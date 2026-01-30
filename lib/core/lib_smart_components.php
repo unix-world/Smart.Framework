@@ -21,17 +21,6 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 //===================================================================================== CLASS START
 //=====================================================================================
 
-//===== pre-read to make this available for errors called from register_shutdown_function() handlers as they cannot handle relative paths ... (Ex: session handler with sqlite)
-if(defined('SMART_TPL_COMPONENTS_APP_ERROR_MSG')) {
-	@http_response_code(500);
-	die('The constant SMART_TPL_COMPONENTS_APP_ERROR_MSG must not be previous defined: '.@basename(__FILE__).' ...');
-} //end if
-define('SMART_TPL_COMPONENTS_APP_ERROR_MSG', (string)file_get_contents('lib/core/templates/app-error-message.inc.htm', false)); // it must not contain any sub-templates
-if((!is_string(SMART_TPL_COMPONENTS_APP_ERROR_MSG)) || ((string)trim((string)SMART_TPL_COMPONENTS_APP_ERROR_MSG) == '')) { // file_get_contents will return FALSE on failure, thus check if is string ; must not be empty string if file exists or read was successful
-	@http_response_code(500);
-	die('Wrong Definition for SMART_TPL_COMPONENTS_APP_ERROR_MSG: '.@basename(__FILE__).' ...');
-} //end if
-//=====
 
 /**
  * Class: SmartComponents - provides various components for Smart.Framework
@@ -39,7 +28,7 @@ if((!is_string(SMART_TPL_COMPONENTS_APP_ERROR_MSG)) || ((string)trim((string)SMA
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	css: notifications.css ; classes: Smart, SmartUtils, SmartFileSystem, SmartTextTranslations, SmartMarkersTemplating
- * @version 	v.20250305
+ * @version 	v.20260128
  * @package 	Application:ViewComponents
  *
  */
@@ -92,48 +81,6 @@ final class SmartComponents {
 		} //end if
 		//--
 		return (string) self::$default_css;
-		//--
-	} //END FUNCTION
-	//================================================================
-
-
-	//================================================================
-	/**
-	 * Compose an App Error Message
-	 *
-	 * @access 		private
-	 * @internal
-	 *
-	 */
-	public static function app_error_message(?string $y_title, ?string $y_name, ?string $y_mode, ?string $y_type, ?string $y_logo, ?int $y_width, ?string $y_area, ?string $y_errmsg, ?string $y_area_one, ?string $y_area_two) : string {
-		//--
-		$y_width = (int) $y_width;
-		if($y_width < 250) {
-			$y_width = 250;
-		} elseif($y_width > 750) {
-			$y_width = 750;
-		} //end if
-		//--
-		$y_area     = (string) trim((string)$y_area); // if this is empty will simply not be displayed
-		$y_area_one = (string) trim((string)$y_area_one); // if this is empty will display: DEBUG OFF
-		$y_area_two = (string) trim((string)$y_area_two); // if this is empty will display: View App Log for more details ...
-		//--
-		return (string) SmartMarkersTemplating::render_template(
-			(string) SMART_TPL_COMPONENTS_APP_ERROR_MSG,
-			[
-				'WIDTH' 	=> (int)    $y_width,
-				'TITLE' 	=> (string) $y_title,
-				'AREA' 		=> (string) $y_area,
-				'LOGO' 		=> (string) $y_logo,
-				'NAME' 		=> (string) $y_name,
-				'MODE' 		=> (string) $y_mode,
-				'TYPE' 		=> (string) $y_type,
-				'ERR-MSG' 	=> (string) $y_errmsg,
-				'AREA-ONE' 	=> (string) $y_area_one,
-				'AREA-TWO' 	=> (string) $y_area_two,
-				'CRR-URL' 	=> (string) SmartUtils::get_server_current_url()
-			]
-		);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -238,7 +185,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'400.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'400.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'400.php');
 				if(function_exists('custom_http_message_400_badrequest')) {
 					return (string) custom_http_message_400_badrequest((string)$y_message, (string)$y_html_message);
@@ -266,7 +213,7 @@ final class SmartComponents {
 		//--
 		if((string)$customErrPages != '') {
 			//--
-			if(SmartFileSystem::is_type_file($customErrPages.'401.php')) {
+			if(is_file($customErrPages.'401.php')) {
 				require_once($customErrPages.'401.php');
 				if(function_exists('custom_http_message_401_unauthorized')) {
 					return (string) custom_http_message_401_unauthorized((string)$y_message, (string)$y_html_message);
@@ -287,7 +234,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'402.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'402.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'402.php');
 				if(function_exists('custom_http_message_402_subscriptionrequired')) {
 					return (string) custom_http_message_402_subscriptionrequired((string)$y_message, (string)$y_html_message);
@@ -308,7 +255,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'403.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'403.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'403.php');
 				if(function_exists('custom_http_message_403_forbidden')) {
 					return (string) custom_http_message_403_forbidden((string)$y_message, (string)$y_html_message);
@@ -329,7 +276,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'404.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'404.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'404.php');
 				if(function_exists('custom_http_message_404_notfound')) {
 					return (string) custom_http_message_404_notfound((string)$y_message, (string)$y_html_message);
@@ -350,7 +297,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'405.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'405.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'405.php');
 				if(function_exists('custom_http_message_405_methodnotallowed')) {
 					return (string) custom_http_message_405_methodnotallowed((string)$y_message, (string)$y_html_message);
@@ -371,7 +318,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'406.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'406.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'406.php');
 				if(function_exists('custom_http_message_406_notacceptable')) {
 					return (string) custom_http_message_406_notacceptable((string)$y_message, (string)$y_html_message);
@@ -392,7 +339,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'408.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'408.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'408.php');
 				if(function_exists('custom_http_message_408_requesttimeout')) {
 					return (string) custom_http_message_408_requesttimeout((string)$y_message, (string)$y_html_message);
@@ -413,7 +360,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'409.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'409.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'409.php');
 				if(function_exists('custom_http_message_409_conflict')) {
 					return (string) custom_http_message_409_conflict((string)$y_message, (string)$y_html_message);
@@ -434,7 +381,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'410.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'410.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'410.php');
 				if(function_exists('custom_http_message_410_gone')) {
 					return (string) custom_http_message_410_gone((string)$y_message, (string)$y_html_message);
@@ -455,7 +402,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'415.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'415.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'415.php');
 				if(function_exists('custom_http_message_415_unsupportedmediatype')) {
 					return (string) custom_http_message_415_unsupportedmediatype((string)$y_message, (string)$y_html_message);
@@ -476,7 +423,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'422.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'422.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'422.php');
 				if(function_exists('custom_http_message_422_unprocessablecontent')) {
 					return (string) custom_http_message_422_unprocessablecontent((string)$y_message, (string)$y_html_message);
@@ -497,7 +444,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'423.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'423.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'423.php');
 				if(function_exists('custom_http_message_423_locked')) {
 					return (string) custom_http_message_423_locked((string)$y_message, (string)$y_html_message);
@@ -518,7 +465,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'424.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'424.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'424.php');
 				if(function_exists('custom_http_message_424_dependencyfailed')) {
 					return (string) custom_http_message_424_dependencyfailed((string)$y_message, (string)$y_html_message);
@@ -539,7 +486,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'429.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'429.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'429.php');
 				if(function_exists('custom_http_message_429_toomanyrequests')) {
 					return (string) custom_http_message_429_toomanyrequests((string)$y_message, (string)$y_html_message);
@@ -560,7 +507,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'500.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'500.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'500.php');
 				if(function_exists('custom_http_message_500_internalerror')) {
 					return (string) custom_http_message_500_internalerror((string)$y_message, (string)$y_html_message);
@@ -581,7 +528,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'501.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'501.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'501.php');
 				if(function_exists('custom_http_message_501_notimplemented')) {
 					return (string) custom_http_message_501_notimplemented((string)$y_message, (string)$y_html_message);
@@ -602,7 +549,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'502.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'502.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'502.php');
 				if(function_exists('custom_http_message_502_badgateway')) {
 					return (string) custom_http_message_502_badgateway((string)$y_message, (string)$y_html_message);
@@ -623,7 +570,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'503.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'503.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'503.php');
 				if(function_exists('custom_http_message_503_serviceunavailable')) {
 					return (string) custom_http_message_503_serviceunavailable((string)$y_message, (string)$y_html_message);
@@ -644,7 +591,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'504.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'504.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'504.php');
 				if(function_exists('custom_http_message_504_gatewaytimeout')) {
 					return (string) custom_http_message_504_gatewaytimeout((string)$y_message, (string)$y_html_message);
@@ -665,7 +612,7 @@ final class SmartComponents {
 		//--
 		if(defined('SMART_FRAMEWORK_CUSTOM_ERR_PAGES')) {
 			//--
-			if(SmartFileSystem::is_type_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'507.php')) {
+			if(is_file(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'507.php')) {
 				require_once(SMART_FRAMEWORK_CUSTOM_ERR_PAGES.'507.php');
 				if(function_exists('custom_http_message_507_insufficientstorage')) {
 					return (string) custom_http_message_507_insufficientstorage((string)$y_message, (string)$y_html_message);
@@ -926,7 +873,7 @@ final class SmartComponents {
 			if(array_key_exists('sqlite', $configs) AND (is_array($configs['sqlite']))) {
 				$arr_powered_sside[] = [
 					'name' 	=> (string) 'SQLite Embedded Database',
-					'logo' 	=> (string) $base_url.'lib/core/img/db/sqlite-logo.svg',
+					'logo' 	=> (string) $base_url.'lib/framework/img/sqlite-logo.svg',
 					'url' 	=> (string) 'https://www.sqlite.org'
 				];
 			} //end if
@@ -934,7 +881,7 @@ final class SmartComponents {
 			if(array_key_exists('dba', $configs) AND (is_array($configs['dba']))) {
 				$arr_powered_sside[] = [
 					'name' 	=> (string) 'DBA/GDBM Embedded DataStore ('.$configs['dba']['handler'].')',
-					'logo' 	=> (string) $base_url.'lib/core/img/db/dba-logo.svg',
+					'logo' 	=> (string) $base_url.'lib/framework/img/dba-logo.svg',
 					'url' 	=> (string) 'https://www.gnu.org/software/gdbm'
 				];
 			} //end if
@@ -942,7 +889,7 @@ final class SmartComponents {
 			if(array_key_exists('redis', $configs) AND (is_array($configs['redis']))) {
 				$arr_powered_sside[] = [
 					'name' 	=> (string) 'Redis In-Memory Distributed Key-Value Store (Caching Data Store)',
-					'logo' 	=> (string) $base_url.'lib/core/img/db/redis-logo.svg',
+					'logo' 	=> (string) $base_url.'lib/framework/img/redis-logo.svg',
 					'url' 	=> (string) 'https://redis.io'
 				];
 			} //end if
@@ -950,7 +897,7 @@ final class SmartComponents {
 			if(array_key_exists('mongodb', $configs) AND (is_array($configs['mongodb']))) {
 				$arr_powered_sside[] = [
 					'name' 	=> (string) 'MongoDB BigData Server',
-					'logo' 	=> (string) $base_url.'lib/core/img/db/mongodb-logo.svg',
+					'logo' 	=> (string) $base_url.'lib/framework/img/mongodb-logo.svg',
 					'url' 	=> (string) 'https://docs.mongodb.com'
 				];
 			} //end if
@@ -958,7 +905,7 @@ final class SmartComponents {
 			if(array_key_exists('pgsql', $configs) AND (is_array($configs['pgsql']))) {
 				$arr_powered_sside[] = [
 					'name' 	=> (string) 'PostgreSQL Database Server',
-					'logo' 	=> (string) $base_url.'lib/core/img/db/postgresql-logo.svg',
+					'logo' 	=> (string) $base_url.'lib/framework/img/postgresql-logo.svg',
 					'url' 	=> (string) 'https://www.postgresql.org'
 				];
 			} //end if
@@ -967,7 +914,7 @@ final class SmartComponents {
 				$tmp_name = (string) trim((string)$configs['mysqli']['type']);
 				$arr_powered_sside[] = [
 					'name' 	=> (string) ucfirst((string)$tmp_name).' Database Server',
-					'logo' 	=> (string) $base_url.'lib/core/img/db/mysql-logo.svg',
+					'logo' 	=> (string) $base_url.'lib/framework/img/mysql-logo.svg',
 					'url' 	=> (string) 'https://mariadb.org'
 				];
 			} //end if

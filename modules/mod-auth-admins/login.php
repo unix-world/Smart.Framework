@@ -23,7 +23,7 @@ define('SMART_APP_MODULE_REALM_AUTH', 'SMART-ADMINS-AREA'); // if set will check
  */
 abstract class AbstractAdminLoginsController extends SmartAbstractAppController {
 
-	// v.20250314
+	// v.20260128
 
 
 	public function Initialize() {

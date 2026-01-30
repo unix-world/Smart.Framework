@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @access 		PUBLIC
  *
- * @version 	v.20250301
+ * @version 	v.20260128
  * @package 	development:modules:PageBuilder
  *
  */
@@ -1538,7 +1538,7 @@ abstract class AbstractFrontendController extends \SmartModExtLib\PageBuilder\Ab
 								$plugin_path 	= (string) \Smart::safe_pathname((string)$plugin_modpath.'plugins/'.$plugin_fname.'.php');
 								$plugin_class 	= (string) 'PageBuilderFrontendPlugin'.\SmartModExtLib\PageBuilder\Utils::composePluginClassName($plugin_part_d).\SmartModExtLib\PageBuilder\Utils::composePluginClassName($plugin_part_f);
 								//--
-								if(((string)$plugin_path != '') AND (\SmartFileSysUtils::checkIfSafeFileOrDirName((string)$plugin_fname)) AND (\SmartFileSysUtils::checkIfSafePath((string)$plugin_modpath)) AND (\SmartFileSysUtils::checkIfSafePath((string)$plugin_path)) AND (\SmartFileSystem::is_type_file((string)$plugin_path))) {
+								if(((string)$plugin_path != '') AND (\SmartFileSysUtils::checkIfSafeFileOrDirName((string)$plugin_fname)) AND (\SmartFileSysUtils::checkIfSafePath((string)$plugin_modpath)) AND (\SmartFileSysUtils::checkIfSafePath((string)$plugin_path)) AND (\SmartFileSysUtils::isFile((string)$plugin_path))) {
 									//--
 									require_once((string)$plugin_path);
 									//--

@@ -47,7 +47,7 @@ if((!function_exists('gzencode')) OR (!function_exists('gzdecode'))) {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart
- * @version 	v.20250214
+ * @version 	v.20260128
  * @package 	@Core
  *
  */
@@ -274,7 +274,7 @@ final class SmartZLib {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart
- * @version 	v.20250214
+ * @version 	v.20260128
  * @package 	@Core
  *
  */
@@ -386,7 +386,7 @@ final class SmartGZip {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart
- * @version 	v.20250214
+ * @version 	v.20260128
  * @package 	@Core
  *
  */
@@ -483,7 +483,7 @@ final class SmartSnappy {
  * @internal
  *
  * @depends 	classes: -
- * @version 	v.20250214
+ * @version 	v.20260128
  * @package 	@Core
  *
  */
@@ -521,7 +521,7 @@ final class SnappyUtils {
  * @internal
  *
  * @depends 	classes: Smart
- * @version 	v.20250714
+ * @version 	v.20260128
  * @package 	@Core
  *
  */
@@ -820,7 +820,7 @@ final class SnappyCompressor {
  * @internal
  *
  * @depends 	classes: Smart
- * @version 	v.20250214
+ * @version 	v.20260128
  * @package 	@Core
  *
  */

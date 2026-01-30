@@ -1,7 +1,7 @@
 <?php
 // Controller: Samples/TestDownload
 // Route: ?/page/samples.test-download (?page=samples.test-download)
-// (c) 2006-2021 unix-world.org - all rights reserved
+// (c) 2006-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT EXECUTION BEFORE RUNTIME READY
@@ -49,6 +49,27 @@ class SmartAppIndexController extends SmartAbstractAppController {
 		} //end if
 		//--
 
+		if(SmartFileSysUtils::pathExists('wpub/') !== true) {
+			$this->PageViewSetErrorStatus(500, 'WPub Dir Path does Not Exists !');
+			return;
+		} //end if
+		if(SmartFileSysUtils::isFile('wpub/') === true) {
+			$this->PageViewSetErrorStatus(500, 'WPub Dir is a File !');
+			return;
+		} //end if
+		if(SmartFileSysUtils::isDir('wpub/') !== true) {
+			$this->PageViewSetErrorStatus(500, 'WPub Dir is Not a Dir !');
+			return;
+		} //end if
+		if(
+			(SmartFileSysUtils::isLink('wpub/') === true)
+			OR
+			(SmartFileSysUtils::getLinkOrigin('wpub/') !== '')
+		) { // just testing here the method ...
+			$this->PageViewSetErrorStatus(500, 'WPub Dir SymLink detection failed !');
+			return;
+		} //end if
+
 		if((string)$this->download_file == '') {
 			$this->PageViewSetErrorStatus(500, 'Empty file name to download !');
 			return;
@@ -60,22 +81,26 @@ class SmartAppIndexController extends SmartAbstractAppController {
 		} //end if
 
 		$test_file = 'modules/mod-samples/views/img/osi.svg';
-		if(SmartFileSystem::is_type_file((string)$this->download_file)) { // avoid re-copy each time this script runs, compare using sha1 file ...
-			if((string)sha1_file((string)$this->download_file) != (string)sha1_file((string)$test_file)) {
-				SmartFileSystem::delete((string)$this->download_file);
-			} //end if
+		if(SmartFileSysUtils::isFile((string)$this->download_file)) { // avoid re-copy each time this script runs, compare using sha1 file ...
+			SmartFileSystem::delete((string)$this->download_file);
 		} //end if
-		if(!SmartFileSystem::is_type_file((string)$this->download_file)) {
+		if(!SmartFileSysUtils::isFile((string)$this->download_file)) {
 			SmartFileSystem::copy((string)$test_file, (string)$this->download_file, true); // copy a file to wpub/ to allow download it (the internal security mechanisms dissalow download files except what is defined in SMART_FRAMEWORK_DOWNLOAD_FOLDERS ...)
 		} //end if
-
-		if(!SmartFileSystem::is_type_file((string)$this->download_file)) {
+		if(SmartFileSysUtils::isFile((string)$this->download_file) !== true) {
 			$this->PageViewSetErrorStatus(404, 'Cannot find the required file for download !');
 			return;
 		} //end if
-
-		if(!SmartFileSystem::have_access_read((string)$this->download_file)) {
+		if(!SmartFileSysUtils::pathIsReadable((string)$this->download_file)) {
 			$this->PageViewSetErrorStatus(500, 'The required file for download is not readable !');
+			return;
+		} //end if
+		if(!SmartFileSysUtils::pathIsWritable((string)$this->download_file)) {
+			$this->PageViewSetErrorStatus(500, 'The required file for download is not writable !');
+			return;
+		} //end if
+		if(!!SmartFileSysUtils::pathIsExecutable((string)$this->download_file)) {
+			$this->PageViewSetErrorStatus(500, 'The required file for download is executable !');
 			return;
 		} //end if
 
@@ -83,8 +108,11 @@ class SmartAppIndexController extends SmartAbstractAppController {
 		$download_link 	= (string) SmartFrameworkRuntime::Create_Download_Link((string)$this->download_file, (string)$download_key); // generate an encrypted internal download link to serve that file once
 
 		$this->PageViewSetRawHeaders([
-			'Z-Test-Header-FileMTime:' 	=> (int)    filemtime($this->download_file),
-			'Z-Test-Header-SHA1File:' 	=> (string) sha1_file($this->download_file)
+			'Z-Test-Header-FileSize:' 	=> (int)    SmartFileSysUtils::fileSize((string)$this->download_file),
+			'Z-Test-Header-FileCTime:' 	=> (int)    SmartFileSysUtils::fileOrDirCTime((string)$this->download_file),
+			'Z-Test-Header-FileMTime:' 	=> (int)    SmartFileSysUtils::fileOrDirMTime((string)$this->download_file),
+			'Z-Test-Header-Md5File:' 	=> (string) SmartFileSysUtils::fileSumMd5((string)$this->download_file),
+			'Z-Test-Header-SHA1File:' 	=> (string) SmartFileSysUtils::fileSumSha1((string)$this->download_file),
 		]);
 
 		$this->PageViewSetCfgs([

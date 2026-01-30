@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: RO
   @area: mod-auth-users
-  @version: 2026-01-15
+  @version: 2026-01-28
   auth-users:
     homepage: 'Pagina Principală'
     auth-required: 'Este necesară Autentificarea'

@@ -29,7 +29,7 @@ if(!SmartAppInfo::TestIfModuleExists('mod-webdav')) {
  */
 class SmartAppAdminController extends \SmartModExtLib\Webdav\ControllerAdmCalDavFs {
 
-	// v.20250124
+	// v.20260128
 
 	public function Run() {
 

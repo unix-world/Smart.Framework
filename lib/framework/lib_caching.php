@@ -38,7 +38,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartEnvironment
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	@Core
  *
  */
@@ -219,7 +219,7 @@ final class SmartCache {
  * @internal
  *
  * @depends 	classes: Smart
- * @version 	v.20250214
+ * @version 	v.20260128
  * @package 	development:Application
  *
  */
@@ -664,7 +664,7 @@ if(defined('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER') AND (SMART_FRAMEWORK_PERS
  *
  * @access 		PUBLIC
  * @depends 	classes: SmartAbstractPersistentCache
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application:Caching
  *
  */

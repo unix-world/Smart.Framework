@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 
 	// ->
-	// v.20250714
+	// v.20260128
 
 	private $db;
 	private $dbFile;
@@ -62,7 +62,7 @@ abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 		$this->db = new \SmartSQliteDb((string)$this->dbFile);
 		$this->db->open();
 		//--
-		if(!\SmartFileSystem::is_type_file((string)$this->dbFile)) {
+		if(!\SmartFileSysUtils::isFile((string)$this->dbFile)) {
 			if($this->db instanceof \SmartSQliteDb) {
 				$this->db->close();
 			} //end if

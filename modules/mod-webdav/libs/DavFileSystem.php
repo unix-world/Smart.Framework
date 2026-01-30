@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class DavFileSystem {
 
 	// ::
-	// v.20250714
+	// v.20260128
 
 	//-- SECURITY CHECK: OK @ safe against .ht* names
 	public static function methodOptions() : int { // 200
@@ -92,7 +92,7 @@ final class DavFileSystem {
 				$display_etag = true;
 			} //end if
 			if($display_etag === true) {
-				\header('ETag: "'.(string)\SmartFileSystem::get_file_md5_checksum((string)$dav_vfs_path).'"');
+				\header('ETag: "'.(string)\SmartFileSysUtils::fileSumMd5((string)$dav_vfs_path).'"');
 			} //end if
 			//--
 		} else { // unknown media type
@@ -309,7 +309,7 @@ final class DavFileSystem {
 		$result = '';
 		for($i=0; $i<10; $i++) {
 			// $result is mixed !!!
-			$result = \SmartUtils::store_uploaded_file( // dot files and valid names are checked in this function
+			$result = \SmartFileSystem::store_uploaded_file( // dot files and valid names are checked in this function
 				(string) $dav_vfs_path, // safe against .ht* names via check in the controller lib
 				'file', 		// var name
 				(int) $i, 		// var index: zero (first) of multi upload $_FILES array[]
@@ -531,7 +531,7 @@ final class DavFileSystem {
 		//--
 		\http_response_code(201); // HTTP/1.1 201 Created
 		\header('Content-length: 0');
-		\header('ETag: "'.(string)\SmartFileSystem::get_file_md5_checksum((string)$dav_vfs_path).'"');
+		\header('ETag: "'.(string)\SmartFileSysUtils::fileSumMd5((string)$dav_vfs_path).'"');
 		\header('Z-Cloud-DAV-Put-FileSize: '.$fsize);
 		return 201;
 		//--
@@ -1041,7 +1041,7 @@ final class DavFileSystem {
 			$display_etag = true;
 		} //end if
 		if($display_etag === true) {
-			$etag_file = (string) \SmartFileSystem::get_file_md5_checksum((string)$dav_vfs_path);
+			$etag_file = (string) \SmartFileSysUtils::fileSumMd5((string)$dav_vfs_path);
 		} //end if
 		//--
 		return array(

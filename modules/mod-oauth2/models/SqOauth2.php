@@ -24,7 +24,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class SqOauth2 {
 
 	// ->
-	// v.20260118
+	// v.20260128
 
 	private $db;
 	private $userId;
@@ -66,7 +66,7 @@ final class SqOauth2 {
 		$this->db = new \SmartSQliteDb((string)$db_path);
 		$this->db->open();
 		//--
-		if(!\SmartFileSystem::is_type_file((string)$db_path)) {
+		if(!\SmartFileSysUtils::isFile((string)$db_path)) {
 			if($this->db instanceof \SmartSQliteDb) {
 				$this->db->close();
 			} //end if

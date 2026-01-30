@@ -36,7 +36,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartUnicode, SmartHashCrypto, SmartMongoDb
- * @version 	v.20250301
+ * @version 	v.20260128
  * @package 	Plugins:PersistentCache:MongoDB
  *
  */
@@ -506,14 +506,14 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 	//===== PRIVATES
 
 
-	private static function getIdKeyHash(string $y_realm, string $y_key) : string {
+	private static function getIdKeyHash(?string $y_realm, ?string $y_key) : string {
 		//--
 		return (string) Smart::base_from_hex_convert((string)SmartHashCrypto::sha512((string)$y_realm.':'.$y_key), 62);
 		//--
 	} //END FUNCTION
 
 
-	private static function initCacheManager() {
+	private static function initCacheManager() : bool {
 		//--
 		if(self::$mongo === false) {
 			return false; //no need to register any more errors, they have already been registered !! {{{SYNC-PCACHE-MONGO-FAILURE}}}
@@ -534,7 +534,7 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 			//--
 			try {
 				self::$mongo = new SmartMongoDb(
-					array(), 				// no custom config
+					null, 					// no custom config
 					(bool) $is_fatal_err 	// fatal err
 				); // use the connection values from configs
 			} catch(Exception $err) { // don't throw if MongoDB error !

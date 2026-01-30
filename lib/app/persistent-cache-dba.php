@@ -35,7 +35,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	SmartDbaPersistentCache, SmartDbaDb, Smart, PHP DBA Extension
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application:Caching
  *
  */

@@ -26,12 +26,14 @@ define('SMART_FRAMEWORK__INFO__CUSTOM_SESSION_ADAPTER', 'DBA: DB file based');
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @access 		PUBLIC
- * @depends 	SmartDbaDb, Smart, SmartPersistentCache, PHP DBA Extension
- * @version 	v.20250107
+ * @depends 	PHP extensions: DBA ; classes: Smart, SmartPersistentCache, SmartDbaDb
+ * @version 	v.20260128
  * @package 	Application:Session
  *
  */
 final class SmartCustomSession extends SmartAbstractCustomSession {
+
+	// compatible with: SessionHandlerInterface
 
 	// ->
 	// DBA Custom Session [OPTIONAL]
@@ -48,7 +50,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function open() {
+	public function open(string $path, string $name) : bool {
 		//--
 		$dba_cfg = (array) Smart::get_from_config('dba');
 		//--
@@ -58,6 +60,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 				'ERROR: Invalid Settings for App Session Handler. See the Error Log for more details ...'
 			);
 			die('');
+			return false;
 		} //end if
 		//--
 		$is_fatal_err = false; // for session do not use fatal errors, just log them
@@ -67,9 +70,9 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$db_path);
 		//--
 		$this->dba = new SmartDbaDb(
-			(string) $db_path, // avoid prefix with sess_ ; the class will check itself if it is a safe, relative path
+			(string) $db_path, 		// avoid prefix with sess_ ; the class will check itself if it is a safe, relative path
 			(string) __CLASS__, 	// desc
-			(bool)   $is_fatal_err // fatal err
+			(bool)   $is_fatal_err 	// fatal err
 		); // use the rest of values from configs
 		//--
 		$this->gc((int)time()); // this runs probabilistic ; no need to check if init, DBA is iterating keys to do the cleanup so at init there are no keys ...
@@ -81,7 +84,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function close() {
+	public function close() : bool {
 		//--
 		$this->dba = null;
 		//--
@@ -92,7 +95,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function write($id, $data) {
+	public function write(string $id, string $data) : bool {
 		//--
 		$key = (string) SmartPersistentCache::safeKey((string)$this->sess_area).':'.SmartPersistentCache::safeKey((string)$this->sess_ns).':'.SmartPersistentCache::safeKey((string)$id);
 		//--
@@ -123,7 +126,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function read($id) {
+	public function read(string $id) : string|false {
 		//--
 		$key = (string) SmartPersistentCache::safeKey((string)$this->sess_area).':'.SmartPersistentCache::safeKey((string)$this->sess_ns).':'.SmartPersistentCache::safeKey((string)$id);
 		//--
@@ -140,7 +143,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function destroy($id) {
+	public function destroy(string $id) : bool {
 		//--
 		$key = (string) SmartPersistentCache::safeKey((string)$this->sess_area).':'.SmartPersistentCache::safeKey((string)$this->sess_ns).':'.SmartPersistentCache::safeKey((string)$id);
 		//--
@@ -155,13 +158,15 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function gc($lifetime) {
+	public function gc(int $lifetime) : int|false {
 		//--
 		if(Smart::random_number(0, 100) == 10) { // 1% chance to cleanup ; PHP is calling session gc with a very small chance ... so call it randomly in 1% of cases on opening the session
-			$this->dba->clearExpiredKeys(250); // session.gc_probability = 1 ; session.gc_divisor = 100 ; run this just on 10% of Garbage Collections ...
+			if($this->dba->clearExpiredKeys(250) !== true) { //; // session.gc_probability = 1 ; session.gc_divisor = 100 ; run this just on 10% of Garbage Collections ...
+				return false;
+			} //end if
 		} //end if
 		//--
-		return true;
+		return 1;
 		//--
 	} //END FUNCTION
 	//==================================================

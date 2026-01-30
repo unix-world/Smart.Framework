@@ -41,8 +41,8 @@ The original software architecture of this web framework allows it to deliver a 
 	- caching policies can be controlled to expire based on content / GET or POST variables INPUT even with changing COOKIES
 
 
-#### This software framework is compatible, stable and actively tested with PHP 7.4 / 8.0 / 8.1 / 8.2 / 8.3 / 8.4 versions.
-**Prefered PHP version** is: **8.2** (LTS).
+#### This software framework is compatible, stable and actively tested with PHP 8.1 / 8.2 / 8.3 / 8.4 / 8.5 versions.
+**Prefered PHP versions** is: **8.4** (LTS).
 
 &nbsp;
 ### Benchmark Scenario:

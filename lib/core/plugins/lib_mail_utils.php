@@ -42,7 +42,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartUtils, SmartFileSysUtils, SmartFileSystem, SmartMailerSend
- * @version 	v.20250307
+ * @version 	v.20260128
  * @package 	Application:Plugins:Mailer
  *
  */
@@ -511,7 +511,7 @@ final class SmartMailerUtils {
 		//--
 		if((string)$logsend_dir != '') {
 			//--
-			if(SmartFileSystem::is_type_dir($logsend_dir)) {
+			if(SmartFileSysUtils::isDir((string)$logsend_dir)) {
 				//--
 				if(is_array($to)) {
 					$mark_to = '@multi@';
@@ -991,7 +991,7 @@ final class SmartMailerUtils {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartUtils, SmartFileSysUtils, SmartFileSystem, SmartMailerMimeDecode, SmartMailerNotes
- * @version 	v.20250714
+ * @version 	v.20260128
  * @package 	Application:Plugins:Mailer
  *
  */
@@ -1270,7 +1270,7 @@ final class SmartMailerMimeParser {
 		//--
 
 		//--
-		if(((string)$the_message_eml == '') OR (!SmartFileSystem::is_type_file((string)$the_message_eml))) {
+		if(((string)$the_message_eml == '') OR (!SmartFileSysUtils::isFile((string)$the_message_eml))) {
 			Smart::raise_error(
 				(string) __METHOD__.' # ERROR: Message File EMPTY or NOT FOUND: `'.$the_message_eml.'`',
 				(string) self::ERR_MSG_TEXT_DECODE
@@ -1934,7 +1934,7 @@ final class SmartMailerMimeParser {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartCipherCrypto, SmartHttpUtils, SmartHttpClient, SmartAuth, SmartUtils
- * @version 	v.20250307
+ * @version 	v.20260128
  * @package 	Application:Plugins:Mailer
  *
  */

@@ -49,7 +49,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, PHP DBA Extension, SmartDbaUtilDb, SmartDbaDb
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application:Plugins:PersistentCache:Dba
  *
  */
@@ -119,9 +119,9 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		return (bool) SmartFileSystem::dir_delete(
+		return (bool) \SmartFileSysUtils::deleteFileOrDir( // recursive delete all p-cache folder
 			(string) SmartFileSysUtils::addPathTrailingSlash((string)self::DBA_FOLDER),
-			true // recursive delete all p-cache folder
+			false // no warn for failures, if other processes are writing already to some sub-folders it may log too much as it can't delete the folder completely
 		);
 		//--
 	} //END FUNCTION
@@ -142,7 +142,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		$dba_obj = self::initCacheManager($y_realm, $y_key);
+		$dba_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($dba_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid DBA Instance: '.$y_realm.':'.$y_key);
 			return false;
@@ -168,7 +168,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 			return -3;
 		} //end if
 		//--
-		$dba_obj = self::initCacheManager($y_realm, $y_key);
+		$dba_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($dba_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid DBA Instance: '.$y_realm.':'.$y_key);
 			return -3;
@@ -194,7 +194,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 			return null;
 		} //end if
 		//--
-		$dba_obj = self::initCacheManager($y_realm, $y_key);
+		$dba_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($dba_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid DBA Instance: '.$y_realm.':'.$y_key);
 			return null;
@@ -227,7 +227,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		$dba_obj = self::initCacheManager($y_realm, $y_key);
+		$dba_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($dba_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid DBA Instance: '.$y_realm.':'.$y_key);
 			return false;
@@ -263,14 +263,14 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 		//--
 		if((string)$y_key == '*') { // delete all keys in this realm
 			//--
-			return (bool) SmartFileSystem::dir_delete(
-				(string) self::getSafeStorageNameDir($y_realm),
-				true // recursive delete all p-cache folder
+			return (bool) \SmartFileSysUtils::deleteFileOrDir( // recursive delete all p-cache folder
+				(string) self::getSafeStorageNameDir((string)$y_realm),
+				false // no warn for failures, if other processes are writing already to some sub-folders it may log too much as it can't delete the folder completely
 			);
 			//--
 		} else { // delete just one key
 			//--
-			$dba_obj = self::initCacheManager($y_realm, $y_key);
+			$dba_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 			if(!is_object($dba_obj)) {
 				Smart::log_warning(__METHOD__.' # Invalid DBA Instance: '.$y_realm.':'.$y_key);
 				return false;
@@ -288,7 +288,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 	//===== PRIVATES
 
 
-	private static function getSafeStorageNameDir($y_realm) {
+	private static function getSafeStorageNameDir(?string $y_realm) : string {
 		//--
 		// This will spread the realms in 000..FFF sub-folders ~ 4096 sub-folders
 		//-- {{{SYNC-PREFIXES-FOR-FS-CACHE}}}
@@ -305,7 +305,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 	} //END FUNCTION
 
 
-	private static function getSafeStorageNameFile($y_realm, $y_key) {
+	private static function getSafeStorageNameFile(?string $y_realm, ?string $y_key) : string {
 		//--
 		// This function will spread the cache files in a range of 0-0-0 z-z-z as of ~ 50000 (+50000 lock files) files for each realm but divided in 37 sub-dirs (very reasonable ; ex, for 10 million keys in a realm will store no more than 200 keys in a db file)
 		//--
@@ -326,14 +326,14 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 	} //END FUNCTION
 
 
-	private static function initCacheManager($y_realm, $y_key) {
+	private static function initCacheManager(?string $y_realm, ?string $y_key) : ?SmartDbaDb {
 		//--
 		if(!self::isActive()) {
 			Smart::log_warning(__METHOD__.' # DBA does not appear to be active in configs');
-			return '';
+			return null;
 		} //end if
 		//--
-		$db_file_path = (string) self::getSafeStorageNameDir($y_realm).self::getSafeStorageNameFile($y_realm, $y_key);
+		$db_file_path = (string) self::getSafeStorageNameDir((string)$y_realm).self::getSafeStorageNameFile((string)$y_realm, (string)$y_key);
 		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$db_file_path);
 		//--
 		$is_fatal_err = false; // for a persistent cache do not use fatal errors, just log them

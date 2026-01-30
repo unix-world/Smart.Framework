@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [Smart.Framework / INIT] v.20250620
+// [Smart.Framework / INIT] v.20260128
 // (c) 2006-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 // {{{SYNC-SMART-APP-INI-SETTINGS}}}
@@ -134,15 +134,15 @@ const SMART_FRAMEWORK_SESSION_HANDLER =  				'files';									// Session Handler
 //const SMART_FRAMEWORK_TRANSLATIONS_BUILTIN_CUSTOM = 	true; 										// This is used only with the built-in YAML Translations adapter ; The YAML @core translation files for EN language are located in `lib/app/translations/` which are hard to manage, if upgrading the lib folder will be rewritten ; the YAML @core translations for other languages are always located in `modules/app/translations/` ; to avoid modify the `lib/app/translations/` by defining this constant and set it to TRUE will look for the EN @core YAML translations in `modules/app/translations/` instead of `lib/app/translations/` which make them easier to maintain if need to modify them ; otherwise if not need to modify them make non-sense ; if this is enabled just make a copy of the YAML files from `lib/app/translations/` to `modules/app/translations/` and enable this constant by set it to TRUE
 //const SMART_FRAMEWORK_TRANSLATIONS_ADAPTER_CUSTOM =  	'modules/app/custom-transl-adapter.php'; 	// Custom Translations Adapter Handler ; if using this will not use the default YAML files based translations which is built-in
 //---------------------------------------- SPECIAL .htaccess FILES CONTENT :: These are set for Apache web server. If you are using another web server you may adjust them.
-//-- .htaccess DENY EXECUTION OF SCRIPTS
+//-- .htaccess DENY EXECUTION OF CGI ; ENFORCE TEXT PLAIN FOR SCRIPTS
 const SMART_FRAMEWORK_HTACCESS_NOEXECUTION = '
-# Prevent Scripts or Executables
+# Prevent CGI Executables ; Enforce Plain Text for some well-known language files
 Options -ExecCGI
-<FilesMatch "\.(html|htm|js|css|sass|scss|shtml|phtml|php|php*|inc|tpl|mtpl|twist|twig|t3fluid|sql|go|pl|rb|py|py*|egg|whl|asp|jsp|sh|bash|bat|cmd|cgi|fcgi|fastcgi|scgi|wsgi|so|dll|dylib|bin|exe)$">
+<FilesMatch "\.(html|htm|js|json|css|sass|scss|shtml|phtml|php|php*|inc|tpl|mtpl|twist|twig|t3fluid|sql|go|py|pl|rb|asp|jsp|sh|bash|bat|cmd)$">
 	SetHandler none
 	ForceType text/plain
 </FilesMatch>
-# r.20250620
+# r.20260124
 '; // php_flag engine off
 //-- .htaccess ACCESS FORBIDDEN
 const SMART_FRAMEWORK_HTACCESS_FORBIDDEN = '

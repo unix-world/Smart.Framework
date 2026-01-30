@@ -41,7 +41,7 @@ define('SMART_FRAMEWORK_RELEASE_MIDDLEWARE', '[I]@v.8.7');
  * @internal
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
  *
- * @version		20250124
+ * @version		20260128
  * @package 	Application
  *
  */
@@ -240,7 +240,7 @@ final class SmartAppIndexMiddleware extends SmartAbstractAppMiddleware {
 		$the_controller_name = (string) $arr[0].'.'.$arr[1];
 		$the_path_to_module = (string) Smart::safe_pathname(SmartFileSysUtils::addPathTrailingSlash('modules/mod-'.Smart::safe_filename((string)$arr[0])));
 		$the_controller_file = (string) Smart::safe_pathname($the_path_to_module.Smart::safe_filename($arr[1]).'.php');
-		if(!SmartFileSystem::is_type_file($the_controller_file)) {
+		if(!SmartFileSysUtils::isFile((string)$the_controller_file)) {
 			if((string)$err404 == '') {
 				$err404 = 'Page does not exist: '.$page;
 			} //end if
@@ -268,7 +268,7 @@ final class SmartAppIndexMiddleware extends SmartAbstractAppMiddleware {
 			return;
 		} //end if
 		if(defined('SMART_APP_MODULE_AUTOLOAD')) {
-			if((!SmartFileSystem::is_type_file((string)$the_path_to_module.'lib/autoload.php')) OR (!SmartFileSystem::have_access_read((string)$the_path_to_module.'lib/autoload.php'))) {
+			if((!SmartFileSysUtils::isFile((string)$the_path_to_module.'lib/autoload.php')) OR (!SmartFileSysUtils::pathIsReadable((string)$the_path_to_module.'lib/autoload.php'))) {
 				SmartFrameworkRuntime::Raise500Error('FAILED to load the lib autoloader for module: '.$arr[0]);
 				return;
 			} //end if
@@ -640,7 +640,7 @@ final class SmartAppIndexMiddleware extends SmartAbstractAppMiddleware {
 			SmartFrameworkRuntime::Raise500Error('Invalid Page Template Path. See the error log !');
 			return;
 		} //end if
-		if(!SmartFileSystem::is_type_dir($the_template_path)) {
+		if(!SmartFileSysUtils::isDir((string)$the_template_path, true)) { // use caching
 			Smart::log_warning('Page Template Path does not Exists: '.$the_template_path);
 			SmartFrameworkRuntime::Raise500Error('Page Template Path does not Exists. See the error log !');
 			return;
@@ -650,7 +650,7 @@ final class SmartAppIndexMiddleware extends SmartAbstractAppMiddleware {
 			SmartFrameworkRuntime::Raise500Error('Invalid Page Template File. See the error log !');
 			return;
 		} //end if
-		if(!SmartFileSystem::is_type_file($the_template_path.$the_template_file)) {
+		if(!SmartFileSysUtils::isFile((string)$the_template_path.$the_template_file)) {
 			Smart::log_warning('Page Template File does not Exists: '.$the_template_path.$the_template_file);
 			SmartFrameworkRuntime::Raise500Error('Page Template File does not Exists. See the error log !');
 			return;

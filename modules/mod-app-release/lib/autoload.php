@@ -14,7 +14,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 
 //--
 // #Modules.AppRelease# :: they are loaded via Dependency Injection
-//--
+//-- v.20260130
 /**
  * Function AutoLoad Modules.AppRelease
  *
@@ -22,7 +22,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
  * @internal
  *
  */
-function autoload__SmartFrameworkLibModulesAppRelease($classname) { // v.20250107
+spl_autoload_register(function(string $classname) : void {
 	//--
 	switch((string)$classname) {
 		//--
@@ -45,9 +45,7 @@ function autoload__SmartFrameworkLibModulesAppRelease($classname) { // v.2025010
 		//--
 	} //end switch
 	//--
-} //END FUNCTION
-//--
-spl_autoload_register('autoload__SmartFrameworkLibModulesAppRelease', true, false); 	// throw / append
+}, true, false); // throw / append
 //--
 
 

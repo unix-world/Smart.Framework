@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20241220
+ * @version 	v.20260128
  *
  */
 final class TestUnitPgSQL {
@@ -121,8 +121,17 @@ final class TestUnitPgSQL {
 		} //end if
 		//--
 		if((string)$err == '') {
-			$tests[] = 'Write [ Insert Ignore ]';
-			$quer_str = 'INSERT INTO "public"."_test_unit_db_server_tests" '.\SmartPgsqlDb::prepare_statement(['variable'=>$variable, 'value'=>$value, 'comments'=>$comments], 'insert'); //.' RETURNING "value", "variable"'; // write_igdata() does not yet support RETURNING as it runs in an anonymous code block that cannot return
+			$tests[] = 'Write [ Insert ]'; // test with escape literal empty string !
+			$quer_str = 'INSERT INTO "public"."_test_unit_db_server_tests" '.\SmartPgsqlDb::prepare_statement(['variable'=>$variable, 'value'=>0, 'comments'=>''], 'insert'); //.' RETURNING "value", "variable"'; // write_igdata() does not yet support RETURNING as it runs in an anonymous code block that cannot return
+			$data = \SmartPgsqlDb::write_data($quer_str, 'Test Write Insert');
+			if($data[1] !== 1) {
+				$err = 'Write / Insert Ignore Test Failed, should return 1 but returned: '.$data[1];
+			} //end if
+		} //end if
+
+		if((string)$err == '') {
+			$tests[] = 'Write [ Insert Ignore ]'; // test with escape literal empty string !
+			$quer_str = 'INSERT INTO "public"."_test_unit_db_server_tests" '.\SmartPgsqlDb::prepare_statement(['variable'=>$variable.'-wr-ignore', 'value'=>'', 'comments'=>false], 'insert'); //.' RETURNING "value", "variable"'; // write_igdata() does not yet support RETURNING as it runs in an anonymous code block that cannot return
 			$data = \SmartPgsqlDb::write_igdata($quer_str, 'Test Write Insert');
 			if($data[1] !== 1) {
 				$err = 'Write / Insert Ignore Test Failed, should return 1 but returned: '.$data[1];
@@ -473,7 +482,7 @@ final class TestUnitPgSQL {
 		//--
 		$end_tests = '===== END TESTS ... '.$time.' sec. =====';
 		//--
-		$img_check = 'lib/core/img/db/postgresql-logo.svg';
+		$img_check = 'lib/framework/img/postgresql-logo.svg';
 		if((string)$err == '') {
 			$img_sign = 'lib/framework/img/sign-info.svg';
 			$text_main = '<span style="color:#83B953;">Test OK: PHP PostgreSQL.</span>';

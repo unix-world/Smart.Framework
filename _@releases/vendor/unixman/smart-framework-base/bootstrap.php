@@ -3,7 +3,7 @@
 // bootstrap/autoload Smart.Framework base classes for Vendor/Composer
 // license: BSD
 // (c) 2022-present unix-world.org
-// r.20260120.2358
+// r.20260130.2358
 
 // ####### DO NOT MODIFY THIS FILE. IT WILL BE REWRITTEN ON ANY UPDATE OF vendor/unixman/smart-framework-base
 // how to install: `php composer.phar require unixman/smart-framework-base @dev`
@@ -13,7 +13,7 @@
 // [ setup for Smart Configs ]
 // create smart-cfg.php ; add the following ; comment out what is unused from below configs ...
 
-define('SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH', (string)realpath(__DIR__.'/../').'/');
+define('SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH', (string)rtrim((string)strtr((string)realpath('../'),['\\'=>'/']),'/').'/');
 
 const SMART_FRAMEWORK_TIMEZONE 					= 'UTC'; 					// 'UTC' or your time zone, ex: 'Europe/London'
 
@@ -36,6 +36,10 @@ const SMART_FRAMEWORK_SSL_CA_FILE = 			'';							// SSL/TLS Context CA Path: caf
 const SMART_FRAMEWORK_CHMOD_DIRS 				= 0770; 					// Folder Permissions: 	default is 0770
 const SMART_FRAMEWORK_CHMOD_FILES 				= 0660; 					// File Permissions: 	default is 0660
 
+const SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE 	= 'Lax'; 					// The UniqueID Cookie SameSite Policy ; if not defined will not use Any Policy (old, compatibility fallback behaviour) ; If set must be one of these values: Lax / Strict or None ; set to None works only with a https secured connection because new browsers require this !
+const SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME 	= 0;						// The UniqueID Cookie LifeTime in seconds ; set to 0 for expire on browser close
+const SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN 	= '';						// The UniqueID Cookie domain: set it (empty) `` for the current subdomain as `sdom.domain.tld` ; set it as `*` or explicit `domain.tld` for all sub-domains of domain.tld ; default is `` (empty) if not defined at all ; this is for advanced use of cookies management in sensitive production environments where you need per sub-domain encapsulated cookies
+
 const SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER 	= false; 					// false | 'redis' | 'mongodb' ; see documentation on how to enable redis or mongodb
 
 const APP_CUSTOM_LOG_PATH						= 'logs/'; 					// logs path, change to match your current log directory
@@ -53,6 +57,16 @@ $configs = [];
 
 //--
 
+// sqlite
+$configs['sqlite'] = [];
+$configs['sqlite']['timeout'] 		= 60;									// connection timeout
+$configs['sqlite']['slowtime'] 		= 0.0025;								// slow query time (for debugging)
+
+// dba
+$configs['dba'] = [];
+$configs['dba']['handler'] 			= '@autoselect'; 						// @autoselect or specific: gdbm, qdbm, db4
+$configs['dba']['slowtime'] 		= 0.0025;								// slow query time (for debugging)
+
 // redis
 $configs['redis'] = [];
 $configs['redis']['server-host']	= '127.0.0.1';							// redis host
@@ -67,9 +81,10 @@ $configs['mongodb'] = [];
 $configs['mongodb']['type'] 		= 'mongo-standalone'; 					// mongodb server(s) type: 'mongo-standalone' | 'mongo-cluster' (sharding) | 'mongo-replica-set:My-Replica' (replica set)
 $configs['mongodb']['server-host']	= '127.0.0.1';							// mongodb host or comma separed list of multiple hosts
 $configs['mongodb']['server-port']	= 27017;								// mongodb port
-$configs['mongodb']['dbname']		= 'some_database';						// mongodb database name
+$configs['mongodb']['dbname']		= 'smart_framework';					// mongodb database name
 $configs['mongodb']['username'] 	= '';									// mongodb username
 $configs['mongodb']['password'] 	= '';									// mongodb Base64-Encoded password
+$configs['mongodb']['authmet'] 		= 'MONGODB-CR'; 						// mongodb auth mechanism ; see https://www.mongodb.com/docs/manual/reference/connection-string/#urioption.authMechanism
 $configs['mongodb']['timeout']		= 5;									// mongodb connect timeout in seconds
 $configs['mongodb']['slowtime']		= 0.0035;								// mongodb slow query time (for debugging) 0.0025 .. 0.0090
 
@@ -97,23 +112,32 @@ $configs['mysqli']['timeout']		= 10;									// server connection timeout (how m
 $configs['mysqli']['slowtime']		= 0.0050; 								// server slow query time (for debugging) 0.0025 .. 0.0090
 $configs['mysqli']['transact']		= 'REPEATABLE READ';					// session Default Transaction Level: 'REPEATABLE READ' | 'READ COMMITTED' | '' to leave it as default
 
-// sqlite
-$configs['sqlite'] = [];
-$configs['sqlite']['timeout'] 		= 60;									// connection timeout
-$configs['sqlite']['slowtime'] 		= 0.0025;								// slow query time (for debugging)
-
-// dba
-$configs['dba']['handler'] 			= '@autoselect'; 						// @autoselect or specific: gdbm, qdbm, db4
-$configs['dba']['slowtime'] 		= 0.0025;								// slow query time (for debugging)
-
 //--
 
 // example of loading a model
-//require_once(__DIR__.'/../app/Models/MyModel.php');
+//require_once(SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH.'app/Models/MyModel.php');
 
 //--
 
 // #end config
+
+*/
+
+/*
+
+// [ setup for Smart Registry ]
+// create smart-app.php ; add the following ...
+
+//-- EXTRACT, FILTER AND REGISTER INPUT VARIABLES: SERVER, GET, POST, COOKIE and SERVER[PATH_INFO] # {{{SYNC-SF-EXTRACT-VARS}}}
+SmartFrameworkRegistry::registerFilteredServerVars((array)(is_array($_SERVER) ? $_SERVER 			: [])); 			// extract and filter $_SERVER ; must be above the line which extracts te PATH_INFO
+SmartFrameworkRegistry::lockServerRegistry();																			// lock request vars registry and prevent re-process the Server vars
+// no support for parse semantic URL in this context, but need path info (as set below, which is handled internally by parse semantic URL ...)
+SmartFrameworkRegistry::setRequestPath((string)SmartFrameworkRegistry::getServerVar('PATH_INFO')); 						// extract the Special PathInfo handled by Smart.Framework using $_SERVER['PATH_INFO'] (the path after the first occurence of `/~` if any, and register it to registry)
+SmartFrameworkRegistry::registerFilteredRequestVars((array)(is_array($_GET)   ? $_GET 				: []), 'GET'); 		// extract and filter $_GET
+SmartFrameworkRegistry::registerFilteredRequestVars((array)(is_array($_POST)  ? $_POST 				: []), 'POST'); 	// extract and filter $_POST
+SmartFrameworkRegistry::registerFilteredCookieVars((array)(is_array($_COOKIE) ? $_COOKIE 			: [])); 			// extract and filter $_COOKIE
+SmartFrameworkRegistry::lockRequestRegistry(); 																			// lock request vars registry and prevent re-process Request or Cookie variables after they were processed 1st time (this is mandatory from security point of view)
+//--
 
 */
 
@@ -135,14 +159,15 @@ if((string)ini_get('zend.multibyte') != '0') {
 	die('Smart.Framework: PHP.INI Zend-MultiByte must be disabled ! Unicode support is managed via MBString into Smart.Framework ...');
 } //end if
 
-if(!define('SMART_FRAMEWORK_VENDOR_BASE_DIR', (string)__DIR__.'/src/')) {
+if(!define('SMART_FRAMEWORK_VENDOR_BASE_DIR', (string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH.'vendor/unixman/smart-framework-base/src/')) {
 	@http_response_code(500);
 	die('Smart.Framework: Failed to define: SMART_FRAMEWORK_VENDOR_BASE_DIR');
 } //end if
 
 const SMART_VENDOR_APP = true; // vendor classes are not includded in any provided modules, use the composer way to install and autoload vendor classes
 const SMART_STANDALONE_APP = true;
-const SMART_FRAMEWORK_LIB_PATH = '';
+const SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH = SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH;
+const SMART_FRAMEWORK_LIB_PATH = 'vendor/unixman/smart-framework-base/src/lib/framework/'; // the relative path to the framework libs, req. for templates and images
 const SMART_FRAMEWORK_VERSION = 'smart.framework.v.8.7'; // major version ; required for the framework libs
 const SMART_FRAMEWORK_SECURITY_FILTER_INPUT = '/[\x00-\x08\x0B-\x0C\x0E-\x1F\x7F]/'; // !!! DO NOT MODIFY THIS UNLESS YOU KNOW WHAT YOU ARE DOING !!! This is a Safe Unicode Filter Input (GET/POST/COOKIE) Variables (Strings) as it will remove all lower dangerous characters: x00 - x1F and x7F except: \t = x09 \n = x0A \r = x0D
 const SMART_FRAMEWORK_CHARSET = 'UTF-8'; // This must be `UTF-8`:: Default Character Set for PHP
@@ -172,6 +197,16 @@ const SMART_SOFTWARE_SQLDB_FATAL_ERR = true; // If set to false will throw \EXCE
 const SMART_SOFTWARE_MKTPL_DEBUG_LEN = 0; // If set will use this TPL Debug Length (255..524280) ; If not set will use default: 512
 const SMART_FRAMEWORK_DEBUG_MODE = false; // enable debug mode
 
+//-- .htaccess DENY EXECUTION OF CGI ; ENFORCE TEXT PLAIN FOR SCRIPTS
+const SMART_FRAMEWORK_HTACCESS_NOEXECUTION = '
+# Prevent CGI Executables ; Enforce Plain Text for some well-known language files
+Options -ExecCGI
+<FilesMatch "\.(html|htm|js|json|css|sass|scss|shtml|phtml|php|php*|inc|tpl|mtpl|twist|twig|t3fluid|sql|go|py|pl|rb|asp|jsp|sh|bash|bat|cmd)$">
+	SetHandler none
+	ForceType text/plain
+</FilesMatch>
+# r.20260124
+'; // php_flag engine off
 //-- .htaccess ACCESS FORBIDDEN
 const SMART_FRAMEWORK_HTACCESS_FORBIDDEN = '
 # Deny Access: Apache 2.2
@@ -203,9 +238,9 @@ if(defined('APP_USE_SMART_VENDOR_ERROR_HANDLER')) {
 } //end if
 
 //--
-function autoload__SmartFrameworkVendorBase($classname) {
+spl_autoload_register(function(string $classname) : void {
 	//--
-	if((string)substr((string)$classname, 0, 5) !== 'Smart') { // must start with Smart
+	if(str_starts_with((string)$classname, 'Smart') !== true) { // class name must start with Smart
 		return;
 	} //end if
 	//--
@@ -226,12 +261,12 @@ function autoload__SmartFrameworkVendorBase($classname) {
 		case 'SmartHashCrypto':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/lib_cryptohs.php'); // smart crypto (utils) hash
 			break;
-		case 'SmartDhKx':
 		case 'SmartCryptoCiphersThreefishCBC':
 		case 'SmartCryptoCiphersTwofishCBC':
 		case 'SmartCryptoCiphersBlowfishCBC':
 		case 'SmartCryptoCiphersOpenSSL':
 		case 'SmartCryptoCiphersHashCryptOFB':
+		case 'SmartDhKx':
 		case 'SmartCipherCrypto':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/lib_cryptoss.php'); // smart crypto (utils) symmetric
 			break;
@@ -270,6 +305,9 @@ function autoload__SmartFrameworkVendorBase($classname) {
 		case 'SmartAuth':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/lib_auth.php'); // smart authentication
 			break;
+		case 'SmartFrameworkRegistry':
+			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/lib_registry.php'); // smart registry
+			break;
 		//-- plugins
 		case 'SmartYamlConverter':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_yaml.php'); // yaml converter
@@ -306,6 +344,10 @@ function autoload__SmartFrameworkVendorBase($classname) {
 		case 'SmartMailerMimeDecode':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_mail_decode.php'); // mail message decoder (mime)
 			break;
+		case 'SmartDbaUtilDb':
+		case 'SmartDbaDb':
+			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_db_dba.php'); // dba db connector
+			break;
 		case 'SmartSQliteFunctions':
 		case 'SmartSQliteUtilDb':
 		case 'SmartSQliteDb':
@@ -325,6 +367,12 @@ function autoload__SmartFrameworkVendorBase($classname) {
 		case 'SmartMysqliExtDb':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_db_mysqli.php'); // mysqli db connector
 			break;
+		case 'SmartDbaPersistentCache':
+			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_pcache_dba.php'); // dba persistent cache
+			break;
+		case 'SmartSQlitePersistentCache':
+			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_pcache_sqlite.php'); // sqlite3 persistent cache
+			break;
 		case 'SmartRedisPersistentCache':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_pcache_redis.php'); // redis persistent cache
 			break;
@@ -341,8 +389,19 @@ function autoload__SmartFrameworkVendorBase($classname) {
 		case 'SmartAsciiCaptcha':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_captcha_ascii.php'); // captcha ascii plugin
 			break;
+		case 'SmartSVGCaptcha':
+			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_captcha_svg.php'); // captcha svg plugin
+			break;
 		case 'SmartImageGdProcess':
 			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/plugins/lib_imgd.php'); // img (gd) process
+			break;
+		//--
+		case 'SmartUtils':
+			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/extras/lib_utils.php'); // utils
+			break;
+		case 'SmartAbstractCustomSession':
+		case 'SmartSession':
+			require_once(SMART_FRAMEWORK_VENDOR_BASE_DIR.'lib/framework/extras/lib_session.php'); // session
 			break;
 		//--
 		default:
@@ -350,19 +409,15 @@ function autoload__SmartFrameworkVendorBase($classname) {
 		//--
 	} //end switch
 	//--
-} //END FUNCTION
+}, true, true); // throw / prepend
 //--
-spl_autoload_register('autoload__SmartFrameworkVendorBase', true, true); // throw / prepend
-//--
-function autoload__SmartFrameworkVendorModClasses($classname) {
-	//--
-	$classname = (string) strval($classname);
+spl_autoload_register(function(string $classname) : void {
 	//--
 	if((strpos((string)$classname, '\\') === false) OR (!preg_match('/^[a-zA-Z0-9_\\\]+$/', (string)$classname))) { // if have no namespace or not valid character set
 		return;
 	} //end if
 	//--
-	if((strpos((string)$classname, 'SmartModExtLib\\') === false) AND (strpos((string)$classname, 'SmartModDataModel\\') === false)) { // must start with this namespaces only
+	if((str_starts_with((string)$classname, 'SmartModExtLib\\') === false) AND (str_starts_with((string)$classname, 'SmartModDataModel\\') === false)) { // must start with this namespaces only
 		return;
 	} //end if
 	//--
@@ -380,8 +435,8 @@ function autoload__SmartFrameworkVendorModClasses($classname) {
 		return; // invalid
 	} //end if
 	//--
-	$dir = (string) SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH.'modules/mod';
-	$dir .= (string) strtolower((string)implode('-', preg_split('/(?=[A-Z])/', (string)$parts[1])));
+	$dir = (string) SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH.'modules/mod';
+	$dir .= (string) strtolower((string)implode('-', (array)preg_split('/(?=[A-Z])/', (string)$parts[1])));
 	if((string)$parts[0] == 'SmartModExtLib') {
 		$dir .= '/libs/';
 	} elseif((string)$parts[0] == 'SmartModDataModel') {
@@ -389,7 +444,7 @@ function autoload__SmartFrameworkVendorModClasses($classname) {
 	} else {
 		return; // other namespaces are not managed here
 	} //end if else
-	$dir = (string) $dir;
+	$dir  = (string) $dir;
 	$file = (string) $parts[2];
 	$path = (string) $dir.$file;
 	$path = (string) trim((string)str_replace(['\\', "\0"], '', (string)$path)); // filter out null byte and backslash
@@ -404,9 +459,129 @@ function autoload__SmartFrameworkVendorModClasses($classname) {
 	//--
 	require_once((string)$path.'.php');
 	//--
-} //END FUNCTION
+}, true, false); // throw / append
 //--
-spl_autoload_register('autoload__SmartFrameworkVendorModClasses', true, false); // throw / append
+
+
+//=====================================================================================
+//===================================================================================== CLASS START
+//=====================================================================================
+
+
 //--
+if((string)trim((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH) == '') {
+	@http_response_code(500);
+	die('Empty value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected in PHP Script: '.@basename(__FILE__).' ...');
+} //end if
+if((string)DIRECTORY_SEPARATOR != '\\') { // do not test on windows, will fail, path may start with c: which is unsafe ...
+	if(SmartFileSysUtils::checkIfSafePath((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH, false, true) != 1) {
+		@http_response_code(500);
+		die('Invalid value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected in PHP Script: '.@basename(__FILE__).' ...');
+	} //end if
+} //end if
+//--
+
+
+/**
+ * Class: SmartFramework - provides app level functionalities.
+ *
+ * THIS CLASS IS FOR PRIVATE USE.
+ * @access 		private
+ * @internal
+ *
+ * @usage 		static object: Class::method() - This class provides only STATIC methods
+ *
+ * @depends 	extensions: classes: Smart, SmartFileSysUtils, SmartMarkersTemplating ; constants: SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260129
+ * @package 	Application
+ *
+ */
+final class SmartFramework { // this class should not depend of plugins, just the base
+
+
+	private static ?string $tpl_err_msg_app = null;
+
+
+	//================================================================
+	/**
+	 * Compose an App Error Message
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 */
+	public static function app_error_message(?string $y_title, ?string $y_name, ?string $y_mode, ?string $y_type, ?string $y_svg_logo, ?int $y_width, ?string $y_area, ?string $y_errmsg, ?string $y_area_one, ?string $y_area_two) : string {
+		//--
+		if(self::$tpl_err_msg_app === null) {
+			self::$tpl_err_msg_app = '';
+			if(SmartFileSysUtils::isFile((string)SMART_FRAMEWORK_LIB_PATH.'templates/app-error-message.inc.htm', true) === true) { // use caching
+				self::$tpl_err_msg_app = (string) SmartFileSysUtils::readStaticFile((string)SMART_FRAMEWORK_LIB_PATH.'templates/app-error-message.inc.htm'); // from 'lib/framework/'
+			} //end if
+		} //end if
+		if((string)trim((string)self::$tpl_err_msg_app) == '') {
+			return (string) 'Smart.Framework App Error Message # TPL is Empty or Not Found: `app-error-message.inc.htm`';
+		} //end if
+		//--
+		$y_width = (int) $y_width;
+		if($y_width < 250) {
+			$y_width = 250;
+		} elseif($y_width > 750) {
+			$y_width = 750;
+		} //end if
+		//--
+		$y_area     = (string) trim((string)$y_area); // if this is empty will simply not be displayed
+		$y_area_one = (string) trim((string)$y_area_one); // if this is empty will display: DEBUG OFF
+		$y_area_two = (string) trim((string)$y_area_two); // if this is empty will display: View App Log for more details ...
+		//--
+		$img_sign_crit = (string) SMART_FRAMEWORK_LIB_PATH.'img/sign-crit-warn.svg'; // from 'lib/framework/'
+		if(SmartFileSysUtils::isFile((string)$img_sign_crit, true)) { // use cached result ; do not warn if not found, to support vendoring
+			$img_sign_crit = (string) SmartFileSysUtils::readStaticFile((string)$img_sign_crit);
+		} else {
+			$img_sign_crit = ''; // reset, support vendoring, can be empty
+		} //end if else
+		//--
+		$y_svg_logo = (string) trim((string)$y_svg_logo);
+		if((string)$y_svg_logo != '') { // do not warn if empty, to support vendoring
+			if((string)substr((string)$y_svg_logo, -4, 4) == '.svg') {
+				if(SmartFileSysUtils::isFile((string)$y_svg_logo, true)) { // use cached result ; do not warn if not found, to support vendoring
+					$y_svg_logo = (string) SmartFileSysUtils::readStaticFile((string)$y_svg_logo);
+				} else {
+					$y_svg_logo = ''; // reset, invalid
+					Smart::log_warning(__METHOD__.' # Logo Not Found');
+				} //end if else
+			} else { // do not warn if not found, to support vendoring
+				$y_svg_logo = ''; // reset, invalid
+				Smart::log_warning(__METHOD__.' # Logo must be SVG');
+			} //end if
+		} //end if
+		//--
+		return (string) SmartMarkersTemplating::render_template(
+			(string) self::$tpl_err_msg_app,
+			[
+				'WIDTH' 	=> (int)    $y_width,
+				'TITLE' 	=> (string) $y_title,
+				'AREA' 		=> (string) $y_area,
+				'CLOGO' 	=> (string) ($img_sign_crit === '') ? '' : 'data:image/svg+xml,'.Smart::escape_url((string)$img_sign_crit),
+				'LOGO' 		=> (string) ($y_svg_logo === '')    ? '' : 'data:image/svg+xml,'.Smart::escape_url((string)$y_svg_logo),
+				'NAME' 		=> (string) $y_name,
+				'MODE' 		=> (string) $y_mode,
+				'TYPE' 		=> (string) $y_type,
+				'ERR-MSG' 	=> (string) $y_errmsg,
+				'AREA-ONE' 	=> (string) $y_area_one,
+				'AREA-TWO' 	=> (string) $y_area_two,
+			]
+		);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+} //END CLASS
+
+
+//=====================================================================================
+//===================================================================================== CLASS END
+//=====================================================================================
+
 
 // #end

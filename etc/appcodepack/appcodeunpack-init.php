@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [AppCodeUnpack / INIT] v.20260120 s.20260120.2358
+// [AppCodeUnpack / INIT] v.20260129 s.20260129.2358
 // (c) 2013-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 // {{{SYNC-SMART-APP-INI-SETTINGS}}}
@@ -104,15 +104,15 @@ const SMART_SOFTWARE_SQLDB_FATAL_ERR = 					true;										// If set to false wi
 //====================
 
 //---------------------------------------- SPECIAL .htaccess FILES CONTENT :: These are set for Apache web server. If you are using another web server you may adjust them.
-//-- .htaccess DENY EXECUTION OF SCRIPTS
+//-- .htaccess DENY EXECUTION OF CGI ; ENFORCE TEXT PLAIN FOR SCRIPTS
 const SMART_FRAMEWORK_HTACCESS_NOEXECUTION = '
-# Prevent Scripts or Executables
+# Prevent CGI Executables ; Enforce Plain Text for some well-known language files
 Options -ExecCGI
-<FilesMatch "\.(html|htm|js|css|sass|scss|shtml|phtml|php|php*|inc|tpl|mtpl|twist|twig|t3fluid|sql|go|pl|rb|py|py*|egg|whl|asp|jsp|sh|bash|bat|cmd|cgi|fcgi|fastcgi|scgi|wsgi|so|dll|dylib|bin|exe)$">
+<FilesMatch "\.(html|htm|js|json|css|sass|scss|shtml|phtml|php|php*|inc|tpl|mtpl|twist|twig|t3fluid|sql|go|py|pl|rb|asp|jsp|sh|bash|bat|cmd)$">
 	SetHandler none
 	ForceType text/plain
 </FilesMatch>
-# r.20250620
+# r.20260124
 '; // php_flag engine off
 //-- .htaccess ACCESS FORBIDDEN
 const SMART_FRAMEWORK_HTACCESS_FORBIDDEN = '
@@ -276,17 +276,23 @@ const SMART_FRAMEWORK_INITS = 'SET'; // avoid reload inits again (if accidentaly
 
 //======= [standalone app]
 
-//== v.20250107
+//== v.20260129
 //--
-ini_set('display_errors', '1'); 											// temporary enable this to display bootstrap errors if any ; will be managed later by Smart Error Handler
-error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); 						// on bootstrap show real-time errors (sync with Smart Error Handler)
+ini_set('display_errors', '1'); 																							// temporary enable this to display bootstrap errors if any ; will be managed later by Smart Error Handler
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); 																		// on bootstrap show real-time errors (sync with Smart Error Handler)
 //--
-const SMART_FRAMEWORK_LIB_PATH =  			false; 							// smart framework lib path
-const SMART_FRAMEWORK_RUNTIME_MODE =  		'web.task'; 					// runtime mode: 'web.task'
-const SMART_STANDALONE_APP =  				true; 							// must be set to false, except standalone scripts !
-const SMART_FRAMEWORK_ADMIN_AREA =  		true; 							// run app in private/admin/task mode
+ob_start();
 //--
-define('SMART_FRAMEWORK_RUNTIME_READY', 	microtime(true)); 				// semaphore, runtime can execute scripts
+define('SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH', (string)rtrim((string)strtr((string)realpath('./'),['\\'=>'/']),'/').'/'); 	// smart framework absolute root path ; using __DIR__ will not work with linked files
+//--
+const SMART_FRAMEWORK_LIB_PATH =  			''; 																			// smart framework lib path
+const SMART_FRAMEWORK_RUNTIME_MODE =  		'web.task'; 																	// runtime mode: 'web.task'
+const SMART_STANDALONE_APP =  				true; 																			// must be set to false, except standalone scripts !
+const SMART_FRAMEWORK_ADMIN_AREA =  		true; 																			// run app in private/admin/task mode
+//--
+define('SMART_FRAMEWORK_RUNTIME_READY', 	microtime(true)); 																// semaphore, runtime can execute scripts
+//--
+ob_end_clean();
 //--
 //==
 

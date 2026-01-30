@@ -23,7 +23,7 @@ final class SmartAppAdminController extends AbstractController {}
 
 abstract class AbstractController extends SmartAbstractAppController {
 
-	// v.20250711
+	// v.20260128
 
 	private ?object $translator = null;
 
@@ -878,7 +878,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 					$template = (string) $basePath.'.yaml';
 					$logo     = (string) $basePath.'.svg';
 					//--
-					if(SmartFileSysUtils::staticFileExists((string)$template) === true) {
+					if(SmartFileSysUtils::isFile((string)$template, true) === true) { // use cache
 						$yaml = (string) SmartFileSysUtils::readStaticFile((string)$template);
 						$yaml = (string) trim((string)$yaml);
 						if((string)$yaml != '') {
@@ -896,7 +896,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 										$data[(string)$key] = (string) trim((string)$val);
 									} //end foreach
 									if($isDataOk === true) {
-										if(SmartFileSysUtils::staticFileExists((string)$logo) === true) {
+										if(SmartFileSysUtils::isFile((string)$logo, true) === true) { // use cache
 											$data['logo'] = (string) SmartFileSysUtils::readStaticFile((string)$logo);
 											$data['logo'] = (string) trim((string)$data['logo']);
 											if((string)$data['logo'] != '') {

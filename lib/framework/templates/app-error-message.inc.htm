@@ -1,4 +1,4 @@
-<!-- Partial Template: Core.AppErrorMessage v.20221225 -->
+<!-- Partial Template: Core.AppErrorMessage v.20260128 -->
 [%%%COMMENT%%%]
 	This should be ONLY a partial HTML template as is used after raising the main error !
 	IMPORTANT: It must not contain sub-templates as this is preloaded as plain text in memory to assure it will be available also for errors called from register_shutdown_function() handlers
@@ -13,7 +13,11 @@
 	<table width="[###WIDTH|int###]" cellspacing="0" cellpadding="8" bordercolor="#ECECEC" border="1" style="border-style: solid; border-color: #ECECEC; border-collapse: collapse;">
 		<tr valign="middle" bgcolor="#FFFFFF">
 			<td width="64" align="center">
-				<img src="[###CRR-URL|html###]lib/framework/img/sign-crit-warn.svg">
+				[%%%IF:CLOGO:!=;%%%]
+				<img src="[###CLOGO|html###]">
+				[%%%ELSE:CLOGO%%%]
+				<!-- no clogo -->
+				[%%%/IF:CLOGO%%%]
 			</td>
 			<td align="center">
 				<center><div>
@@ -29,7 +33,11 @@
 		</tr>
 		<tr valign="top" bgcolor="#FFFFFF">
 			<td width="64" align="center">
-				<img width="48" src="[###CRR-URL|html###][###LOGO|html###]">
+				[%%%IF:LOGO:!=;%%%]
+				<img width="48" src="[###LOGO|html###]">
+				[%%%ELSE:LOGO%%%]
+				<!-- no logo -->
+				[%%%/IF:LOGO%%%]
 				<br>
 				<br>
 				<span style="color:#778899;"><small><sub><b>[###NAME|html###]</b><br><b><i>[###MODE|html###]&nbsp;[###TYPE|html###]</i></b></sub></small></span>

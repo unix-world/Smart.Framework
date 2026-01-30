@@ -30,7 +30,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20251211
+ * @version 	v.20260128
  * @package 	Plugins:ExportAndImport
  *
  */
@@ -38,7 +38,7 @@ final class SmartSpreadSheetExport {
 
 	//->
 
-	private const VERSION = 'excel.2003.xml.spreadsheet:20251211';
+	private const VERSION = 'excel.2003.xml.spreadsheet:20260128';
 
 	private $cellWidth = 150;
 	private $cellHeight = 15;
@@ -141,13 +141,13 @@ final class SmartSpreadSheetExport {
 	//=====================================================================
 	private function escapeStr(?string $y_str, bool $is_head) {
 		//--
-		$y_str = (string) str_replace(["\r\n", "\r"], "\n", (string)$y_str);
-		$y_str = (string) Smart::escape_html((string)$y_str);
+		$y_str = (string) str_replace(["\r\n", "\r"], "\n", (string)$y_str); // convert CR/CRLF to LF
+		//--
+		$y_str = (string) Smart::escape_xml((string)$y_str);
+		//--
 		if($is_head === true) {
 			$y_str = (string) str_replace(["\n", "\t"], ' ', (string)$y_str);
-		} else {
-			$y_str = (string) str_replace("\n", '&#10;', (string)$y_str); // safe new lines (must be done after encoding HTML entities)
-		} //end if else
+		} //end if
 		//--
 		return (string) $y_str;
 		//--
@@ -169,7 +169,7 @@ final class SmartSpreadSheetExport {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartXmlParser
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Plugins:ExportAndImport
  *
  */
@@ -187,11 +187,19 @@ final class SmartSpreadSheetImport {
 			return array();
 		} //end if
 		//--
-		if(stripos($input_str, '<'.'?xml ') !== 0) {
+		if(stripos((string)$input_str, '<'.'?xml ') !== 0) {
 			return array();
 		} //end if
 		//--
-		$input_str = (string) str_replace('&#10;', "\n", $input_str); // FIX: Line Break
+		$input_str = (string) strtr((string)$input_str, [ // fix back specials, see: Smart::escape_xml()
+			'&#xD;' => "\r",
+			'&#13;' => "\r",
+			'&#xA;' => "\n",
+			'&#10;' => "\n",
+			'&#x9;' => "\t",
+			'&#09;' => "\t",
+		]);
+		$input_str = (string) str_replace(["\r\n", "\r"], "\n", (string)$input_str); // convert CR/CRLF to LF
 		//--
 		$csv_arr = (new SmartXmlParser('domxml'))->transform($input_str);
 		$input_str = ''; // free mem
@@ -215,22 +223,32 @@ final class SmartSpreadSheetImport {
 		} //end if
 		$csv_arr = (array) $csv_arr['Row'];
 		//--
-		$hdr_arr = array();
-		$data_arr = array();
+		$hdr_arr  = [];
+		$data_arr = [];
 		//--
 		if($first_line_is_header === true) {
 			$index_data = 1;
 			if(is_array($csv_arr[0] ?? null)) {
 				if(Smart::array_size($csv_arr[0]['Cell'] ?? null) > 0) {
-					for($j=0; $j<Smart::array_size($csv_arr[0]['Cell']); $j++) {
-						if(Smart::array_size($csv_arr[0]['Cell'][$j]) > 0) {
-							if(Smart::array_size($csv_arr[0]['Cell'][$j]['Data'] ?? null) > 0) {
-								if(array_key_exists('@content', (array)$csv_arr[0]['Cell'][$j]['Data'])) {
-									$hdr_arr[] = (string) $csv_arr[0]['Cell'][$j]['Data']['@content'];
+					//--
+					$cellArr = [];
+					//-- fix: if only one row convert associative array into non-associative
+					if(Smart::array_type_test($csv_arr[0]['Cell']) === 2) { // associative
+						$cellArr[] = (array) $csv_arr[0]['Cell'];
+					} else { // list
+						$cellArr = (array) $csv_arr[0]['Cell'];
+					} //end if else
+					//--
+					for($j=0; $j<Smart::array_size($cellArr); $j++) {
+						if(Smart::array_size($cellArr[$j]) > 0) {
+							if(Smart::array_size($cellArr[$j]['Data'] ?? null) > 0) {
+								if(array_key_exists('@content', (array)$cellArr[$j]['Data'])) {
+									$hdr_arr[] = (string) $cellArr[$j]['Data']['@content'];
 								} //end if
 							} //end if
 						} //end if
 					} //end for
+					//--
 				} //end if
 			} //end if
 		} else {
@@ -241,26 +259,36 @@ final class SmartSpreadSheetImport {
 			for($i=$index_data; $i<Smart::array_size($csv_arr); $i++) {
 				if(is_array($csv_arr[$i])) {
 					if(Smart::array_size($csv_arr[$i]['Cell'] ?? null) > 0) {
-						for($j=0; $j<Smart::array_size($csv_arr[$i]['Cell']); $j++) {
-							if(Smart::array_size($csv_arr[$i]['Cell'][$j] ?? null) > 0) {
-								if(Smart::array_size($csv_arr[$i]['Cell'][$j]['Data'] ?? null) > 0) {
-									if(array_key_exists('@content', (array)$csv_arr[$i]['Cell'][$j]['Data'])) {
-										$data_arr[] = (string) $csv_arr[$i]['Cell'][$j]['Data']['@content'];
+						//--
+						$cellArr = [];
+						//-- fix: if only one row convert associative array into non-associative
+						if(Smart::array_type_test($csv_arr[$i]['Cell']) === 2) { // associative
+							$cellArr[] = (array) $csv_arr[$i]['Cell'];
+						} else { // list
+							$cellArr = (array) $csv_arr[$i]['Cell'];
+						} //end if else
+						//--
+						for($j=0; $j<Smart::array_size($cellArr); $j++) {
+							if(Smart::array_size($cellArr[$j] ?? null) > 0) {
+								if(Smart::array_size($cellArr[$j]['Data'] ?? null) > 0) {
+									if(array_key_exists('@content', (array)$cellArr[$j]['Data'])) {
+										$data_arr[] = (string) $cellArr[$j]['Data']['@content'];
 									} else {
 										$data_arr[] = ''; // preserve empty cells in all defined columns
 									} //end if
 								} //end if
 							} //end if
 						} //end for
+						//--
 					} //end if
 				} //end if
 			} //end if
 		} //end if
 		//--
-		return array(
-			'header' 	=> (array) $hdr_arr, // 1st line
-			'data' 		=> (array) $data_arr // the rest of lines
-		);
+		return [
+			'header' 	=> (array) $hdr_arr,  // 1st line
+			'data' 		=> (array) $data_arr, // the rest of lines
+		];
 		//--
 	} //END FUNCTION
 	//=====================================================================

@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20210526
+ * @version 	v.20260130
  *
  */
 final class TestUnitBarcodes {
@@ -195,7 +195,7 @@ final class TestUnitBarcodes {
 		//--
 		$str = (string) self::generateCodeForBarcode1D();
 		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, 'KIX', 'html-png', 2, 20, '#333333', true);
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, 'KIX', 'html-svg', 2, 20, '#333333', true);
 		//--
 	} //END FUNCTION
 	//============================================================

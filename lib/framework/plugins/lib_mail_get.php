@@ -32,7 +32,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @hints 		After each operation on the IMAP4 Server should check the $imap4->error string and if non-empty stop and disconnect to free the socket
  *
  * @depends 	classes: Smart, SmartUnicode
- * @version 	v.20250129
+ * @version 	v.20260128
  * @package 	Plugins:Mailer
  *
  */
@@ -193,8 +193,8 @@ final class SmartMailerImap4Client {
 	public function set_ssl_tls_ca_file($cafile) {
 		//--
 		$this->cafile = '';
-		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) == '1') {
-			if(SmartFileSysUtils::staticFileExists((string)$cafile)) {
+		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) === 1) {
+			if(SmartFileSysUtils::isFile((string)$cafile, true)) { // use cache
 				$this->cafile = (string) $cafile;
 			} //end if
 		} //end if
@@ -1646,7 +1646,7 @@ final class SmartMailerImap4Client {
  * @hints 		After each operation on the POP3 Server should check the $pop3->error string and if non-empty stop and disconnect to free the socket
  *
  * @depends 	classes: Smart, SmartUnicode
- * @version 	v.20250129
+ * @version 	v.20260128
  * @package 	Plugins:Mailer
  *
  */
@@ -1795,8 +1795,8 @@ final class SmartMailerPop3Client {
 	public function set_ssl_tls_ca_file($cafile) {
 		//--
 		$this->cafile = '';
-		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) == '1') {
-			if(SmartFileSysUtils::staticFileExists((string)$cafile)) {
+		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) === 1) {
+			if(SmartFileSysUtils::isFile((string)$cafile, true)) { // use cache
 				$this->cafile = (string) $cafile;
 			} //end if
 		} //end if
@@ -2642,7 +2642,7 @@ final class SmartMailerPop3Client {
 			$ok = 'ERROR: Reply is Empty !';
 		} //end if
 		//--
-		if(!preg_match("/^\+OK/", (string)$reply)) {
+		if(!preg_match('/^\+OK/', (string)$reply)) {
 			$ok = 'ERROR: Reply is not OK !';
 		} //end if
 		//--

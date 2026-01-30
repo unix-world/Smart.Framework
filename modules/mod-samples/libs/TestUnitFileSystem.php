@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20250217
+ * @version 	v.20260128
  *
  */
 final class TestUnitFileSystem {
@@ -65,12 +65,13 @@ final class TestUnitFileSystem {
 		//--
 
 		//--
-		$test_string = '#START#'."\n".'グッド'."\n".'SmartFramework/Test/FileSystem'."\n".\time()."\n".\SMART_FRAMEWORK_HTACCESS_NOINDEXING.\SMART_FRAMEWORK_HTACCESS_FORBIDDEN.\SMART_FRAMEWORK_HTACCESS_NOEXECUTION."\n".'#END#';
+		$test_string = '#START#'."\n".'グッド'."\n".'SmartFramework/Test/FileSystem'."\n".\time()."\n\n".\trim((string)\SMART_FRAMEWORK_HTACCESS_NOINDEXING)."\n\n".\trim((string)\SMART_FRAMEWORK_HTACCESS_FORBIDDEN)."\n\n".\trim((string)\SMART_FRAMEWORK_HTACCESS_NOEXECUTION)."\n\n".'#END#';
 		$test_str_cksum = \SmartHashCrypto::sha512((string)$test_string);
 		$long_prefixed  = \SmartFileSysUtils::prefixedUidPath((string)\sha1((string)\time()), 3);
 		$short_prefixed = \SmartFileSysUtils::prefixedUidPath((string)\Smart::uuid_10_seq(), 2);
 		//--
-		$the_base_folder = 'tmp/tests/';
+		$the_base_folder  = 'tmp/fs-tests/';
+		$the_base_pfolder = 'tmp/#fs-tests/';
 		$the_sufx_folder = 'Folder1';
 		$the_base_file = 'NORMAL-Write_123_@#.txt';
 		//--
@@ -290,7 +291,7 @@ final class TestUnitFileSystem {
 			$the_test = 'Check Add Dir Last (trailing) Slash: Empty Folder Name';
 			$tests[] = $the_test;
 			if((string)$parent_folder != './') {
-				$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
+				$err = 'ERROR :: '.$the_test;
 			} //end if
 		} //end if
 		if((string)$err == '') {
@@ -298,7 +299,7 @@ final class TestUnitFileSystem {
 			$the_test = 'Check Add Dir Last (trailing) Slash: Dot Folder Name: '.$parent_folder;
 			$tests[] = $the_test;
 			if((string)$parent_folder != './') {
-				$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
+				$err = 'ERROR :: '.$the_test;
 			} //end if
 		} //end if
 		if((string)$err == '') {
@@ -306,7 +307,7 @@ final class TestUnitFileSystem {
 			$the_test = 'Check Add Dir Last (trailing) Slash: DotSlash Folder Name: '.$parent_folder;
 			$tests[] = $the_test;
 			if((string)$parent_folder != './') {
-				$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
+				$err = 'ERROR :: '.$the_test;
 			} //end if
 		} //end if
 		if((string)$err == '') {
@@ -314,8 +315,126 @@ final class TestUnitFileSystem {
 			$the_test = 'Check Parent Dir Name with Add Dir Last (trailing) Slash: '.$parent_folder.' # from: '.$the_base_folder;
 			$tests[] = $the_test;
 			if((string)$parent_folder != 'tmp/') {
+				$err = 'ERROR :: '.$the_test;
+			} //end if
+		} //end if
+		//--
+
+		//--
+		$theProtectedRootFolder = (string) \SmartFileSysUtils::addPathTrailingSlash((string)$the_base_pfolder);
+		$theProtectedDir = (string) \SmartFileSysUtils::addPathTrailingSlash($theProtectedRootFolder.'dir1/#dir2/dir3');
+		//--
+		$the_test = 'Pre Cleanup the Static Protected Dir';
+		$tests[] = $the_test;
+		$cleanupProtectedDir = \SmartFileSysUtils::deleteFileOrDir((string)$theProtectedRootFolder, true); // DO NOT CAST ; DO NOT LOG the Warnings
+		if((string)$err == '') {
+			if($cleanupProtectedDir !== true) {
+				$err = 'ERROR :: Pre Cleanup the Static Protected Dir `'.$theProtectedRootFolder.'` #RESULT='.\SmartUtils::pretty_print_var($cleanupProtectedDir);
+			} //end if
+		} //end if
+		//--
+		if((string)$err == '') {
+			$rnd_mode = (int) rand(0,1);
+			$the_test = 'Create a Static Protected Dir [forceHtAccessProtection='.($rnd_mode ? 'TRUE' : 'FALSE').'] : `'.$theProtectedRootFolder.'` # inside: `'.$the_base_folder.'`';
+			$tests[] = $the_test;
+			$result = \SmartFileSysUtils::createProtectedDir((string)$theProtectedRootFolder, (bool)$rnd_mode);
+			if($result !== '') {
 				$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
 			} //end if
+		} //end if
+		//--
+		if((string)$err == '') {
+			$rnd_mode = (int) rand(0,1);
+			$the_test = 'Create a Static Dir [forceHtAccessProtection='.($rnd_mode ? 'TRUE' : 'FALSE').'] : `'.$theProtectedDir.'` # inside: `'.$the_base_folder.'`';
+			$tests[] = $the_test;
+			$result = \SmartFileSysUtils::createDir((string)$theProtectedDir, (bool)$rnd_mode); // must work because the protected folder does not start with #
+			if($result !== true) {
+				$err = 'ERROR :: '.$the_test.' #RESULT='.\SmartUtils::pretty_print_var($result);
+			} //end if
+		} //end if
+		//--
+		if((string)$err == '') {
+			//--
+			$theProtectedFile = (string) $theProtectedDir.'file1.txt';
+			//--
+			$the_test = 'Write a Static File: `'.$theProtectedFile.'` inside the Static Protected Dir: `'.$theProtectedDir.'`';
+			$tests[] = $the_test;
+			$content = 'File: '.$theProtectedFile."\n";
+			$result = \SmartFileSysUtils::writeFile((string)$theProtectedFile, (string)$content); // DO NOT CAST ; DO NOT COMPARE FOR IDENTICAL
+			if($result !== true) {
+				$err = 'ERROR :: '.$the_test.' #RESULT='.\SmartUtils::pretty_print_var($result);
+			} //end if
+			//--
+			if((string)$err == '') { // read first 5 bytes
+				$the_test = 'Read first bytes of the Static File: `'.$theProtectedFile.'`';
+				$tests[] = $the_test;
+				$result = (string) \SmartFileSysUtils::readStaticFile((string)$theProtectedFile, 5); // CAST OK
+				if((string)$result != 'File:') {
+					$err = 'ERROR :: '.$the_test.' #RESULT=`'.$result.'`';
+				} //end if
+			} //end if
+			//--
+			if((string)$err == '') { // write append
+				$the_test = 'Write/Append to the Static File: `'.$theProtectedFile.'`';
+				$tests[] = $the_test;
+				$result = \SmartFileSysUtils::writeAppendToFile((string)$theProtectedFile, '[Test: Append]'."\n"); // DO NOT CAST
+				if($result !== true) {
+					$err = 'ERROR :: '.$the_test.' #RESULT='.\SmartUtils::pretty_print_var($result);
+				} //end if
+			} //end if else
+			//--
+			if((string)$err == '') { // read first `\strlen($content) * 2` bytes ; don't read if oversized
+				$the_test = 'Read (with length limit) the Static File: `'.$theProtectedFile.'`';
+				$tests[] = $the_test;
+				$result = (string) \SmartFileSysUtils::readStaticFile((string)$theProtectedFile, (int)((int)\strlen((string)$content) * 2), true); // CAST OK
+				if((string)$result != (string)$content.'[Test: Append]'."\n") {
+					$err = 'ERROR :: '.$the_test.' #RESULT=`'.$result.'`';
+				} //end if
+			} //end if
+			//--
+			$theProtectedLink = (string) $theProtectedDir.'symlink';
+			if((string)$err == '') {
+				$the_test = 'Create a Link: `'.$theProtectedLink.'` inside the Static Protected Dir: `'.$theProtectedDir.'`';
+				$tests[] = $the_test;
+				$result = \SmartFileSystem::link_create((string)\Smart::real_path((string)$theProtectedFile), (string)$theProtectedLink);
+				if($result !== 1) {
+					$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
+				} //end if
+			} //end if
+			//--
+			$theProtectedBrokenLink = (string) $theProtectedDir.'symlink-broken';
+			if((string)$err == '') {
+				$the_test = 'Create a Link: `'.$theProtectedBrokenLink.'` inside the Static Protected Dir: `'.$theProtectedDir.'`';
+				$tests[] = $the_test;
+				$result = \SmartFileSystem::link_create((string)$theProtectedFile.'.invalid', (string)$theProtectedBrokenLink, false);
+				if($result !== 1) {
+					$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
+				} //end if
+			} //end if
+			//--
+			if((string)$err == '') {
+				$the_test = 'Delete the Static File: `'.$theProtectedFile.'`';
+				$tests[] = $the_test;
+				$result = \SmartFileSysUtils::deleteFileOrDir((string)$theProtectedFile); // DO NOT CAST ; LOG the Warnings
+				if($result !== true) {
+					$err = 'ERROR :: '.$the_test.' #RESULT='.\SmartUtils::pretty_print_var($result);
+				} //end if
+			} //end if
+			//--
+			if((string)$err == '') {
+				$the_test = 'Delete (recursive) the Static Protected Root Dir: `'.$theProtectedRootFolder.'`';
+				$tests[] = $the_test;
+				$result = \SmartFileSysUtils::deleteFileOrDir((string)$theProtectedRootFolder); // DO NOT CAST ; LOG the Warnings
+				if($result !== true) {
+					$err = 'ERROR :: '.$the_test.' #RESULT='.\SmartUtils::pretty_print_var($result);
+				} else {
+					$result = \SmartFileSysUtils::isDir((string)$theProtectedRootFolder); // DO NOT CAST ; SKIP CACHE
+					if($result !== false) {
+						$err = 'ERROR :: '.$the_test.' [Verify] #RESULT=`'.$result.'`';
+					} //end if
+				} //end if
+			} //end if
+			//--
 		} //end if
 		//--
 
@@ -495,6 +614,14 @@ final class TestUnitFileSystem {
 			$the_test = 'FILE GET MTIME: get_file_mtime() / before append : '.$the_file;
 			$tests[] = $the_test;
 			$result = \SmartFileSystem::get_file_mtime($the_file);
+			if(!\is_int($result) OR ((int)$result <= 0) OR ((int)$result < (int)\time())) {
+				$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
+			} //end if
+		} //end if
+		if((string)$err == '') {
+			$the_test = 'FILE GET MTIME: get_file_ctime() / before append : '.$the_file;
+			$tests[] = $the_test;
+			$result = \SmartFileSystem::get_file_ctime($the_file);
 			if(!\is_int($result) OR ((int)$result <= 0) OR ((int)$result < (int)\time())) {
 				$err = 'ERROR :: '.$the_test.' #RESULT='.$result;
 			} //end if
@@ -803,7 +930,7 @@ final class TestUnitFileSystem {
 		//--
 		$test_info = 'FileSystem Operations Test Suite for SmartFramework: PHP';
 		//--
-		$test_heading = 'SmartFramework LibFileSystem Tests: DONE ...';
+		$test_heading = 'SmartFramework FileSystem Tests: DONE ...';
 		//--
 
 		//--

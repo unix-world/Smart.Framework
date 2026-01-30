@@ -18,21 +18,6 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 
 // [REGEX-SAFE-OK] ; [PHP8]
 
-//--
-if(!defined('SMART_FRAMEWORK_HTACCESS_NOEXECUTION')) {
-	@http_response_code(500);
-	die('A required INIT constant has not been defined: SMART_FRAMEWORK_HTACCESS_NOEXECUTION');
-} //end if
-if(!defined('SMART_FRAMEWORK_HTACCESS_FORBIDDEN')) {
-	@http_response_code(500);
-	die('A required INIT constant has not been defined: SMART_FRAMEWORK_HTACCESS_FORBIDDEN');
-} //end if
-if(!defined('SMART_FRAMEWORK_HTACCESS_NOINDEXING')) {
-	@http_response_code(500);
-	die('A required INIT constant has not been defined: SMART_FRAMEWORK_HTACCESS_NOINDEXING');
-} //end if
-//--
-
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -58,7 +43,7 @@ if(!defined('SMART_FRAMEWORK_HTACCESS_NOINDEXING')) {
  * @hints 		This class can handle thread concurency to the filesystem in a safe way by using the LOCK_EX (lock exclusive) feature on each file written / appended thus making also reads to be mostly safe ; Reads can also use optional shared locking if needed
  *
  * @depends 	classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_CHMOD_DIRS, SMART_FRAMEWORK_CHMOD_FILES
- * @version 	v.20260118
+ * @version 	v.20260128
  * @package 	Application:FileSystem
  *
  */
@@ -71,6 +56,9 @@ final class SmartFileSystem {
 	/**
 	 * Fix the Directory CHMOD as defined in SMART_FRAMEWORK_CHMOD_DIRS.
 	 * This provides a safe way to fix chmod on directories (symlinks or files will be skipped) ...
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 	$dir_name 					:: The relative path to the directory name to fix chmod for (folder)
 	 *
@@ -116,6 +104,9 @@ final class SmartFileSystem {
 	 * Fix the File CHMOD as defined in SMART_FRAMEWORK_CHMOD_FILES.
 	 * This provides a safe way to fix chmod on files (symlinks or dirs will be skipped) ...
 	 *
+	 * @access 		private
+	 * @internal
+	 *
 	 * @param 	STRING 	$file_name 					:: The relative path to the file name to fix chmod for (file)
 	 *
 	 * @return 	BOOLEAN								:: TRUE if success, FALSE if not
@@ -160,6 +151,9 @@ final class SmartFileSystem {
 	 * GET the File Size in Bytes. If invalid file or not file or broken link will return 0 (zero).
 	 * This provides a safe way to get the file size (works also with symlinks) ...
 	 *
+	 * @access 		private
+	 * @internal
+	 *
 	 * @param 	STRING 	$file_name 					:: The relative path to the file name to get the size for (file or symlink)
 	 *
 	 * @return 	INTEGER								:: 0 (zero) if file does not exists or invalid file type ; the file size in bytes for the rest of cases
@@ -186,6 +180,9 @@ final class SmartFileSystem {
 	/**
 	 * GET the File Creation Timestamp. If invalid file or not file or broken link will return 0 (zero).
 	 * This provides a safe way to get the file creation timestamp (works also with symlinks) ...
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 	$file_name 					:: The relative path to the file name to get the creation timestamp for (file or symlink)
 	 *
@@ -214,6 +211,9 @@ final class SmartFileSystem {
 	 * GET the File Modification Timestamp. If invalid file or not file or broken link will return 0 (zero).
 	 * This provides a safe way to get the file modification timestamp (works also with symlinks) ...
 	 *
+	 * @access 		private
+	 * @internal
+	 *
 	 * @param 	STRING 	$file_name 					:: The relative path to the file name to get the last modification timestamp for (file or symlink)
 	 *
 	 * @return 	INTEGER								:: 0 (zero) if file does not exists or invalid file type ; the file modification timestamp for the rest of cases
@@ -238,35 +238,11 @@ final class SmartFileSystem {
 
 	//================================================================
 	/**
-	 * GET the File MD5 Checksum. If invalid file or not file or broken link will return empty string.
-	 * This provides a safe way to get the md5_file checksum (works also with symlinks) ...
-	 *
-	 * @param 	STRING 	$file_name 					:: The relative path to the file name to get the last modification timestamp for (file or symlink)
-	 *
-	 * @return 	STRING								:: empty string if file does not exists or invalid file type ; the file md5 checksum for the rest of cases
-	 */
-	public static function get_file_md5_checksum(?string $file_name) : string {
-		//--
-		$file_name = (string) $file_name;
-		//--
-		if((string)trim((string)$file_name) == '') {
-			Smart::log_warning(__METHOD__.' # Skip: Empty FileName');
-			return '';
-		} //end if
-		if(!self::path_real_exists((string)$file_name)) {
-			return '';
-		} //end if
-		//--
-		return (string) @md5_file((string)$file_name); // SMART_APP_FS_ROOT ; should return STRING
-		//--
-	} //END FUNCTION
-	//================================================================
-
-
-	//================================================================
-	/**
 	 * CHECK if a path is a directory (folder) type and exists.
 	 * This provides a safe way to check if a path is directory (folder) (works also with symlinks) ...
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or dir or symlink)
 	 *
@@ -294,6 +270,9 @@ final class SmartFileSystem {
 	 * CHECK if a path is a file type and exists.
 	 * This provides a safe way to check if a path is file (works also with symlinks) ...
 	 *
+	 * @access 		private
+	 * @internal
+	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or dir or symlink)
 	 *
 	 * @return 	BOOLEAN								:: TRUE if file, FALSE if not
@@ -319,6 +298,9 @@ final class SmartFileSystem {
 	/**
 	 * CHECK if a path directory or file is a symlink and exists. Will not check if symlink is broken (not check if symlink origin exists)
 	 * This provides a safe way to check if a path is symlink (may be broken or not) ...
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or dir or symlink)
 	 *
@@ -346,6 +328,9 @@ final class SmartFileSystem {
 	 * CHECK if a path directory or file exists and is readable (includding if a symlink).
 	 * This provides a safe way to check if a path is readable ...
 	 *
+	 * @access 		private
+	 * @internal
+	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or dir or symlink)
 	 *
 	 * @return 	BOOLEAN								:: TRUE if readable, FALSE if not
@@ -371,6 +356,9 @@ final class SmartFileSystem {
 	/**
 	 * CHECK if a path directory or file exists and is writable (includding if a symlink).
 	 * This provides a safe way to check if a path is writable ...
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or dir or symlink)
 	 *
@@ -398,6 +386,9 @@ final class SmartFileSystem {
 	 * CHECK if a path is an executable file.
 	 * This provides a safe way to check if a file path is executable (works also with symlinks) ...
 	 *
+	 * @access 		private
+	 * @internal
+	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or symlink)
 	 *
 	 * @return 	BOOLEAN								:: TRUE if file, FALSE if not
@@ -424,6 +415,9 @@ final class SmartFileSystem {
 	 * CHECK if a path exists (includding if a symlink or a broken symlink).
 	 * This provides a safe way to check if a path exists because using only PHP file_exists() will return false if the path is a broken symlink ...
 	 *
+	 * @access 		private
+	 * @internal
+	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or dir or symlink)
 	 *
 	 * @return 	BOOLEAN								:: TRUE if exists, FALSE if not
@@ -440,7 +434,7 @@ final class SmartFileSystem {
 		clearstatcache(true, (string)$path);
 		//--
 		if((file_exists((string)$path)) OR (is_link((string)$path))) { // {{{SYNC-SF-PATH-EXISTS}}}
-			return true;
+			return true; // file exists will return false on broken links so also test if it is a link
 		} //end if
 		//--
 		return false;
@@ -455,6 +449,9 @@ final class SmartFileSystem {
 	 * This provides a way to check if a path exists but only if take in consideration that the path may be a broken symlink that will return false if checked
 	 * For normal checking if a path exists use SmartFileSystem::path_exists().
 	 * Use this in special cases where you need to check if a path that may be a broken link ...
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 	$path 						:: The relative path name to be checked (file or dir or symlink)
 	 *
@@ -478,11 +475,14 @@ final class SmartFileSystem {
 	//================================================================
 
 
-	//================================================================ READ FILES
+	//================================================================ READ FILE
 	/**
 	 * Safe READ A FILE contents. WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext).
 	 * It can read the full file content or just a part, starting from the zero offset (ex: first 100 bytes only)
 	 * IT CANNOT BE USED TO ACCESS TEMPORARY UPLOAD FILES WHICH ARE ALWAYS ABSOLUTE PATHS. To access uploaded files use the method SmartFileSystem::read_uploaded()
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$file_name 				:: The relative path of file to be read (can be a symlink to a file)
 	 * @param 	INTEGER+ 	$file_len 				:: DEFAULT is 0 (zero) ; If zero will read the entire file ; If > 0 (ex: 100) will read only the first 100 bytes fro the file or less if the file size is under 100 bytes
@@ -611,12 +611,15 @@ final class SmartFileSystem {
 	//================================================================
 
 
-	//================================================================ CREATE AND WRITE FILES
+	//================================================================ WRITE OR APPEND a FILE
 	/**
 	 * Safe CREATE AND/OR WRITE/APPEND CONTENTS TO A FILE. WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext).
 	 * It can create a new file or overwrite an existing file.
 	 * It also can to write append to a file.
 	 * The file will be chmod standardized, as set in SMART_FRAMEWORK_CHMOD_FILES.
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$file_name 				:: The relative path of file to be written (can be an existing symlink to a file)
 	 * @param 	STRING 		$file_content 			:: DEFAULT is '' ; The content string to be written to the file (binary safe)
@@ -652,7 +655,7 @@ final class SmartFileSystem {
 				//--
 				if(self::is_type_link((string)$file_name)) {
 					if(!self::path_real_exists((string)$file_name)) {
-						self::delete((string)$file_name, (bool)$allow_protected_paths); // delete the link if broken
+						self::delete((string)$file_name, (bool)$allow_protected_paths); // delete the link if broken ; {{{SYNC-BROKEN-LINK}}}
 					} //end if
 				} //end if
 				//--
@@ -713,6 +716,9 @@ final class SmartFileSystem {
 	 * Safe CREATE OR WRITE TO A FILE IF NOT EXISTS OR CONTENT DIFFERS. WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext).
 	 * It can only create a new file or overwrite an existing file if the content does not match.
 	 * The file will be chmod standardized, as set in SMART_FRAMEWORK_CHMOD_FILES.
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$file_name 				:: The relative path of file to be written (can be an existing symlink to a file)
 	 * @param 	STRING 		$file_content 			:: DEFAULT is '' ; The content string to be written to the file (binary safe)
@@ -984,7 +990,7 @@ final class SmartFileSystem {
 			//--
 		} //end if
 		//--
-		if($f_cx == true) {
+		if($f_cx === true) {
 			$x_ok = 1;
 		} else {
 			$x_ok = 0;
@@ -996,13 +1002,455 @@ final class SmartFileSystem {
 	//================================================================
 
 
-	//================================================================ READ UPLOADED FILES
+	//================================================================ READ UPLOADED FILE
+	/**
+	 * Get (Reads and return) one Uploaded File
+	 *
+	 * @param STRING 	$var_name					:: The HTML Variable Name
+	 * @param INTEGER 	$var_index					:: The HTML Variable Index: -1 for single file uploads ; 0..n for multi-file uploads ; DEFAULT is -1
+	 * @param INTEGER 	$max_size					:: The max file size in bytes that would be accepted ; set to zero for allow maximum size supported by PHP via INI settings ; DEFAULT is zero
+	 * @param STRING	$allowed_extensions			:: The list of allowed file extensions ; Default is '' ; Example to restrict to several extensions: '<ext1>,<ext2>,...<ext100>,...' ; set to empty string to allow all extenstions supported via Smart.Framework INI: SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS / SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS
+	 * @return ARRAY								:: array [ status => 'OK' | 'WARN' | 'ERR', 'message' => '' | 'WARN Message' | 'ERR Message', 'msg-code' => 0..n, 'filename' => '' | 'filename.ext', 'filetype' => '' | 'ext', 'filesize' => Bytes, 'filecontent' => '' | 'the Contents of the file ...' ]
+	 */
+	public static function get_uploaded_file(?string $var_name, ?int $var_index=-1, ?int $max_size=0, ?string $allowed_extensions='') : array {
+		//-- {{{SYNC-HANDLE-F-UPLOADS}}} v.20220509
+		$var_name 	= (string) trim((string)$var_name);
+		$var_index 	= (int)    $var_index; // can be negative or 0..n
+		$max_size 	= (int)    Smart::format_number_int($max_size,'+');
+		if($max_size <= 0) {
+			$max_size = (int) SmartFileSysUtils::maxUploadFileSize();
+		} //end if
+		$allowed_extensions = (string) trim((string)$allowed_extensions);
+		//--
+		$out = [
+			'status' 		=> 'ERR', 			// 'OK' | 'WARN' | 'ERR'
+			'message' 		=> '???', 			// '' | 'WARN Message' | 'ERR Message'
+			'msg-code' 		=> -999, 			// Message Code
+			'filename' 		=> '', 				// '' | 'filename.ext'
+			'filetype' 		=> '', 				// '' | 'ext'
+			'filesize' 		=> 0, 				// Bytes
+			'filecontent' 	=> '' 				// '' | 'the Contents of the file ...'
+		];
+		//--
+		if((string)$var_name == '') {
+			$out['status'] = 'ERR';
+			$out['message'] = 'Invalid File VarName for Upload';
+			$out['msg-code'] = 2;
+			return (array) $out;
+		} //end if
+		//--
+		if(Smart::array_size($_FILES) <= 0) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'No files uploads detected ...';
+			$out['msg-code'] = 1;
+			return (array) $out;
+		} //end if
+		if((!isset($_FILES[$var_name])) OR (!is_array($_FILES[$var_name]))) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'No files uploads detected for `'.$var_name.'` ...';
+			$out['msg-code'] = 1;
+			return (array) $out;
+		} //end if
+		//--
+		$the_upld_file_name 	= '';
+		$the_upld_file_tmpname 	= '';
+		$the_upld_file_error 	= -777;
+		//--
+		if($var_index >= 0) {
+			if( // {{{SYNC-CHECK-MULTI-UPLOAD-FILES-ARR}}}
+				(!isset($_FILES[$var_name]['name']))     OR (!is_array($_FILES[$var_name]['name']))     OR (!isset($_FILES[$var_name]['name'][$var_index])) OR
+				(!isset($_FILES[$var_name]['tmp_name'])) OR (!is_array($_FILES[$var_name]['tmp_name'])) OR (!isset($_FILES[$var_name]['tmp_name'][$var_index])) OR
+				(!isset($_FILES[$var_name]['error']))    OR (!is_array($_FILES[$var_name]['error']))    OR (!isset($_FILES[$var_name]['error'][$var_index]))
+			) {
+				$out['status'] = 'WARN';
+				$out['message'] = 'No files uploads detected ...';
+				$out['msg-code'] = 1;
+				return (array) $out;
+			} //end if
+			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'][$var_index];
+			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'][$var_index];
+			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'][$var_index];
+		} else {
+			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'];
+			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'];
+			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'];
+		} //end if else
+		//-- check uploaded tmp name
+		$the_upld_file_tmpname = (string) trim((string)$the_upld_file_tmpname);
+		if((string)$the_upld_file_tmpname == '') {
+			$out['status'] = 'WARN';
+			$out['message'] = 'No File Uploaded (Empty TMP Name) ...';
+			$out['msg-code'] = 3;
+			return (array) $out;
+		} //end if
+		//-- fix file name
+		$the_upld_file_name = (string) SmartUnicode::deaccent_str($the_upld_file_name);
+		$the_upld_file_name = (string) str_replace('#', '-', $the_upld_file_name); // {{{SYNC-WEBDAV-#-ISSUE}}}
+		$the_upld_file_name = (string) Smart::safe_filename($the_upld_file_name, '-'); // {{{SYNC-SAFE-FNAME-REPLACEMENT}}}
+		//-- remove versioning if any
+		$the_upld_file_name = (string) SmartFileSysUtils::fnameVersionClear((string)$the_upld_file_name);
+		//-- remove dangerous characters
+		$the_upld_file_name = (string) trim((string)str_replace(['\\', ' ', '?'], ['-', '-', '-'], (string)$the_upld_file_name));
+		$the_upld_file_name = (string) trim((string)$the_upld_file_name);
+		//-- hard limit for file name length for max 100 characters
+		if((string)$the_upld_file_name == '') {
+			$out['status'] = 'WARN';
+			$out['message'] = 'Uploaded File Name is Invalid (Empty)';
+			$out['msg-code'] = 4;
+			return (array) $out;
+		} //end if
+		if(strlen((string)$the_upld_file_name) > 100) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'Uploaded File Name is too long (oversize 100 characters): '.$the_upld_file_name;
+			$out['msg-code'] = 5;
+			return (array) $out;
+		} //end if
+		if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$the_upld_file_name)) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'Uploaded File Name is Invalid (not Safe): '.$the_upld_file_name;
+			$out['msg-code'] = 6;
+			return (array) $out;
+		} //end if
+		//-- protect against dot files .*
+		if(substr((string)$the_upld_file_name, 0, 1) == '.') {
+			$out['status'] = 'WARN';
+			$out['message'] = 'Uploaded File Name is Invalid (Dot .Files are not allowed for safety): '.$the_upld_file_name;
+			$out['msg-code'] = 7;
+			return (array) $out;
+		} //end if
+		//--
+		$tmp_fext = (string) strtolower((string)SmartFileSysUtils::extractPathFileExtension((string)$the_upld_file_name)); // get the extension
+		//-- {{{SYNC-CHK-ALLOWED-DENIED-EXT}}}
+		if((string)$allowed_extensions != '') {
+			if(stripos((string)$allowed_extensions, '<'.$tmp_fext.'>') === false) {
+				$out['status'] = 'WARN';
+				$out['message'] = 'Upload Failed: The uploaded file extension is not in the current custom allowed extensions list for file: '.$the_upld_file_name;
+				$out['msg-code'] = 8;
+				return (array) $out;
+			} //end if
+		} else {
+			if(defined('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS') AND ((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS != '')) {
+				if(stripos((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') === false) {
+					$out['status'] = 'WARN';
+					$out['message'] = 'Upload Failed: The uploaded file extension is not in the current allowed extensions list configuration for file: '.$the_upld_file_name;
+					$out['msg-code'] = 9;
+					return (array) $out;
+				} //end if
+			} //end if
+			if((!defined('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS')) OR (stripos((string)SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') !== false)) {
+				$out['status'] = 'WARN';
+				$out['message'] = 'Upload Failed: The uploaded file extension is denied by the current configuration for file: '.$the_upld_file_name;
+				$out['msg-code'] = 10;
+				return (array) $out;
+			} //end if
+		} //end if else
+		//-- check for upload errors
+		$up_err = '';
+		$up_code = 0;
+		switch((int)$the_upld_file_error) {
+			case UPLOAD_ERR_OK:
+				// OK, no error
+				break;
+			case UPLOAD_ERR_INI_SIZE:
+				$up_code = 101;
+				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the upload_max_filesize directive in php.ini';
+				break;
+			case UPLOAD_ERR_FORM_SIZE:
+				$up_code = 102;
+				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form';
+				break;
+			case UPLOAD_ERR_PARTIAL:
+				$up_code = 103;
+				$up_err = 'UPLOAD ERROR: The uploaded file was only partially uploaded';
+				break;
+			case UPLOAD_ERR_NO_FILE:
+				$up_code = 104;
+				$up_err = 'UPLOAD ERROR: No file was uploaded';
+				break;
+			case UPLOAD_ERR_NO_TMP_DIR:
+				$up_code = 105;
+				$up_err = 'UPLOAD ERROR: Missing a temporary folder';
+				break;
+			case UPLOAD_ERR_CANT_WRITE:
+				$up_code = 106;
+				$up_err = 'UPLOAD ERROR: Failed to write file to disk';
+				break;
+			case UPLOAD_ERR_EXTENSION:
+				$up_code = 107;
+				$up_err = 'UPLOAD ERROR: File upload stopped by extension';
+				break;
+			default:
+				$up_code = 108;
+				$up_err =  'UPLOAD ERROR: Unknown error ...';
+		} //end switch
+		if((string)$up_err != '') {
+			$out['status'] = 'ERR';
+			$out['message'] = (string) $up_err.' for file: '.$the_upld_file_name;
+			$out['msg-code'] = (int) $up_code;
+			return (array) $out;
+		} //end if
+		//-- do upload
+		if(!is_uploaded_file((string)$the_upld_file_tmpname)) {
+			$out['status'] = 'ERR';
+			$out['message'] = 'UPLOAD ERROR: Cannot find the uploaded data for file: '.$the_upld_file_name.' at: '.$the_upld_file_tmpname;
+			$out['msg-code'] = 11;
+			return (array) $out;
+		} //end if
+		$fsize_upld = (int) @filesize((string)$the_upld_file_tmpname); // this is an absolute path, not compatibe with SmartFileSysUtils::fileSize()
+		if((int)$fsize_upld <= 0) { // dissalow upload empty files, does not make sense or there was an error !!!
+			$out['status'] = 'WARN';
+			$out['message'] = 'Upload Failed: File is empty: '.$the_upld_file_name;
+			$out['msg-code'] = 12;
+			return (array) $out;
+		} elseif((int)$fsize_upld > (int)$max_size) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'Upload Failed: File is oversized: '.$the_upld_file_name;
+			$out['msg-code'] = 13;
+			return (array) $out;
+		} //end if
+		//--
+		$out['status'] = 'OK';
+		$out['message'] = '';
+		$out['msg-code'] = 0;
+		$out['filename'] = (string) $the_upld_file_name;
+		$out['filetype'] = (string) $tmp_fext;
+		$out['filecontent'] = (string) self::read_uploaded($the_upld_file_tmpname);
+		$out['filesize'] = (int) strlen($out['filecontent']);
+		return (array) $out;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Store one Uploaded File to a destination directory
+	 *
+	 * @param STRING 	$dest_dir 					:: The destination directory ; Example: 'wpub/my-test/'
+	 * @param STRING 	$var_name					:: The HTML Variable Name
+	 * @param INTEGER 	$var_index					:: The HTML Variable Index: -1 for single file uploads ; 0..n for multi-file uploads
+	 * @param BOOLEAN 	$allow_rewrite 				:: Allow rewrite if already exists that file in the destination directory ; default is TRUE
+	 * @param INTEGER 	$max_size					:: The max file size in bytes that would be accepted ; set to zero for allow maximum size supported by PHP via INI settings
+	 * @param STRING	$allowed_extensions			:: The list of allowed file extensions ; Default is '' ; Example to restrict to several extensions: '<ext1>,<ext2>,...<ext100>,...' ; set to empty string to allow all extenstions supported via Smart.Framework INI: SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS / SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS
+	 * @param STRING 	$new_name 					:: Use a new file name for the uploaded file instead of the original one ; Set to empty string to preserve the uploaded file name ; DEFAULT is ''
+	 * @param BOOLEAN 	$enforce_lowercase 			:: Set to TRUE to enforce lowercase file name ; DEFAULT is FALSE
+	 * @return MIXED								:: '' (empty string) if all OK ; FALSE (bool) if upload failed ; otherwise will return a non-empty string with the ERROR / WARNING message if the file was not successfuly stored in the destination directory
+	 */
+	public static function store_uploaded_file(?string $dest_dir, ?string $var_name, ?int $var_index=-1, bool $allow_rewrite=true, ?int $max_size=0, ?string $allowed_extensions='', ?string $new_name='', bool $enforce_lowercase=false) { // : MIXED return !!
+		//-- {{{SYNC-HANDLE-F-UPLOADS}}} v.20220509
+		$dest_dir = (string) $dest_dir;
+		$var_name = (string) trim((string)$var_name);
+		$var_index = (int) $var_index;
+		if((string)$allow_rewrite === 'versioning') {
+			$allow_rewrite = (string) $allow_rewrite;
+		} else {
+			$allow_rewrite = (bool) $allow_rewrite;
+		} //end if else
+		$max_size = (int) Smart::format_number_int($max_size,'+');
+		if($max_size <= 0) {
+			$max_size = (int) SmartFileSysUtils::maxUploadFileSize();
+		} //end if
+		$allowed_extensions = (string) trim((string)$allowed_extensions);
+		$new_name = (string) $new_name; // an optional override file name (NO extension !!! The extension will be preserved from the uploaded file)
+		//--
+		if((string)$var_name == '') {
+			return 'Invalid File VarName for Upload';
+		} //end if
+		//--
+		if(Smart::array_size($_FILES) <= 0) {
+			return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} no files uploads detected ; should return no error ...
+		} //end if
+		if((!isset($_FILES[$var_name])) OR (!is_array($_FILES[$var_name]))) {
+			return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} no files uploads detected ; should return no error ...
+		} //end if
+		//--
+		if(SmartFileSysUtils::checkIfSafePath((string)$dest_dir) != '1') {
+			return 'Invalid Destination Dir: Unsafe DirName';
+		} //end if
+		$dest_dir = (string) SmartFileSysUtils::addPathTrailingSlash((string)$dest_dir);
+		if(SmartFileSysUtils::checkIfSafePath((string)$dest_dir) != '1') {
+			return 'Invalid Destination Dir: Unsafe Path';
+		} //end if
+		if(SmartFileSysUtils::isDir((string)$dest_dir) !== true) {
+			return 'Invalid Destination Dir: Path must exist and it must be a directory';
+		} //end if
+		//--
+		if(is_array($_FILES[$var_name]['tmp_name'])) { // if detected multi file uploads sent by client, index must be >= 0 to explicit allow this
+			if($var_index >= 0) {
+				// OK
+			} else {
+				return false;
+			} //end if
+		} else { // client sent a single file upload (if PHP code expects multi, need to fix the var index as 0 = -1 to handle this
+			if($var_index === 0) {
+				$var_index = -1; // fix: support the upload of single file when support many
+			} elseif($var_index > 0) {
+				return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} should return no error because the file may not be uploaded
+			} //end if
+		} //end if
+		//--
+		$the_upld_file_name 	= '';
+		$the_upld_file_tmpname 	= '';
+		$the_upld_file_error 	= -777;
+		//--
+		if($var_index >= 0) {
+			if( // {{{SYNC-CHECK-MULTI-UPLOAD-FILES-ARR}}}
+				(!isset($_FILES[$var_name]['name']))     OR (!is_array($_FILES[$var_name]['name']))     OR (!isset($_FILES[$var_name]['name'][$var_index])) OR
+				(!isset($_FILES[$var_name]['tmp_name'])) OR (!is_array($_FILES[$var_name]['tmp_name'])) OR (!isset($_FILES[$var_name]['tmp_name'][$var_index])) OR
+				(!isset($_FILES[$var_name]['error']))    OR (!is_array($_FILES[$var_name]['error']))    OR (!isset($_FILES[$var_name]['error'][$var_index]))
+			) {
+				return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} should return no error because the file may not be uploaded
+			} //end if
+			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'][$var_index];
+			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'][$var_index];
+			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'][$var_index];
+		} else {
+			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'];
+			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'];
+			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'];
+		} //end if else
+		//-- check uploaded tmp name
+		$the_upld_file_tmpname = (string) trim((string)$the_upld_file_tmpname);
+		if((string)$the_upld_file_tmpname == '') {
+			return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} should return no error because the file may not be uploaded
+		} //end if
+		//-- fix file name
+		$the_upld_file_name = (string) SmartUnicode::deaccent_str($the_upld_file_name);
+		$the_upld_file_name = (string) str_replace('#', '-', $the_upld_file_name); // {{{SYNC-WEBDAV-#-ISSUE}}}
+		$the_upld_file_name = (string) Smart::safe_filename($the_upld_file_name, '-'); // {{{SYNC-SAFE-FNAME-REPLACEMENT}}}
+		//-- remove versioning if any
+		$the_upld_file_name = (string) SmartFileSysUtils::fnameVersionClear((string)$the_upld_file_name);
+		//-- remove dangerous characters
+		$the_upld_file_name = (string) trim((string)str_replace(['\\', ' ', '?'], ['-', '-', '-'], (string)$the_upld_file_name));
+		$the_upld_file_name = (string) trim((string)$the_upld_file_name);
+		//-- hard limit for file name length for max 100 characters
+		if((string)$the_upld_file_name == '') {
+			return 'Uploaded File Name is Invalid (Empty)';
+		} //end if
+		if(strlen((string)$the_upld_file_name) > 100) {
+			return 'Uploaded File Name is too long (oversize 100 characters): '.$the_upld_file_name;
+		} //end if
+		if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$the_upld_file_name)) {
+			return 'Uploaded File Name is Invalid (not Safe): '.$the_upld_file_name;
+		} //end if
+		//-- protect against dot files .*
+		if(substr((string)$the_upld_file_name, 0, 1) == '.') {
+			return 'Uploaded File Name is Invalid (Dot .Files are not allowed for safety): '.$the_upld_file_name;
+		} //end if
+		//--
+		$tmp_fext = (string) strtolower((string)SmartFileSysUtils::extractPathFileExtension((string)$the_upld_file_name)); // get the extension
+		if((string)$new_name != '') {
+			if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$new_name)) {
+				return 'Uploaded File New Name: `'.$new_name.'` is Invalid for file name: '.$the_upld_file_name;
+			} //end if
+			if(substr((string)$new_name, 0, 1) == '.') {
+				return 'Uploaded File New Name: `'.$new_name.'` is Invalid (Dot .Files are not allowed for safety): '.$the_upld_file_name;
+			} //end if
+			$the_upld_file_name = (string) SmartFileSysUtils::fnameVersionClear((string)trim((string)$new_name)); // since the new name is provided programatically we do not check if > 100 chars ...
+			if($var_index >= 0) {
+				$the_upld_file_name .= ''.(int)$var_index;
+			} //end if
+			$the_upld_file_name .= '.'.$tmp_fext;
+			if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$the_upld_file_name)) {
+				return 'Uploaded New File Name `'.$the_upld_file_name.'` is Invalid (not Safe): '.$the_upld_file_name;
+			} //end if
+		} //end if
+		if($enforce_lowercase === true) {
+			$the_upld_file_name = (string) strtolower((string)$the_upld_file_name);
+		} //end if
+		//-- {{{SYNC-CHK-ALLOWED-DENIED-EXT}}}
+		if((string)$allowed_extensions != '') {
+			if(stripos((string)$allowed_extensions, '<'.$tmp_fext.'>') === false) {
+				return 'Upload Failed: The uploaded file extension is not in the current custom allowed extensions list for file: '.$the_upld_file_name;
+			} //end if
+		} else {
+			if(defined('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS') AND ((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS != '')) {
+				if(stripos((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') === false) {
+					return 'Upload Failed: The uploaded file extension is not in the current allowed extensions list configuration for file: '.$the_upld_file_name;
+				} //end if
+			} //end if
+			if((!defined('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS')) OR (stripos((string)SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') !== false)) {
+				return 'Upload Failed: The uploaded file extension is denied by the current configuration for file: '.$the_upld_file_name;
+			} //end if
+		} //end if else
+		//-- check for upload errors
+		$up_err = '';
+		switch((int)$the_upld_file_error) {
+			case UPLOAD_ERR_OK:
+				// OK, no error
+				break;
+			case UPLOAD_ERR_INI_SIZE:
+				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the upload_max_filesize directive in php.ini';
+				break;
+			case UPLOAD_ERR_FORM_SIZE:
+				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form';
+				break;
+			case UPLOAD_ERR_PARTIAL:
+				$up_err = 'UPLOAD ERROR: The uploaded file was only partially uploaded';
+				break;
+			case UPLOAD_ERR_NO_FILE:
+				$up_err = 'UPLOAD ERROR: No file was uploaded';
+				break;
+			case UPLOAD_ERR_NO_TMP_DIR:
+				$up_err = 'UPLOAD ERROR: Missing a temporary folder';
+				break;
+			case UPLOAD_ERR_CANT_WRITE:
+				$up_err = 'UPLOAD ERROR: Failed to write file to disk';
+				break;
+			case UPLOAD_ERR_EXTENSION:
+				$up_err = 'UPLOAD ERROR: File upload stopped by extension';
+				break;
+			default:
+				$up_err =  'UPLOAD ERROR: Unknown error ...';
+		} //end switch
+		if((string)$up_err != '') {
+			return (string) $up_err.' for file: '.$the_upld_file_name;
+		} //end if
+		//-- bug-fix: check if uploaded file before re-versioning
+		if(!is_uploaded_file((string)$the_upld_file_tmpname)) {
+			return 'UPLOAD ERROR: Cannot find the uploaded data for file: '.$the_upld_file_name.' at: '.$the_upld_file_tmpname;
+		} //end if
+		//-- if there is an existing file already with the same name
+		if(SmartFileSysUtils::isFile($dest_dir.$the_upld_file_name)) {
+			if((string)$allow_rewrite === 'versioning') {
+				if(!self::rename($dest_dir.$the_upld_file_name, $dest_dir.SmartFileSysUtils::fnameVersionAdd((string)$the_upld_file_name))) { // use default versioning: stdmtime
+					return 'Upload Failed: Destination File Versioning Failed for file: '.$the_upld_file_name;
+				} //end if
+			} elseif($allow_rewrite === false) {
+				return 'Upload Failed: Destination File Exists and Allow Rewrite is turned off for file: '.$the_upld_file_name;
+			} else { // true
+				if(!self::delete($dest_dir.$the_upld_file_name)) { // try to remove the destination file (will be replaced with new uploaded version)
+					return 'Upload Failed: Destination File Exists and could not be removed for file: '.$the_upld_file_name;
+				} //end if
+			} //end if else
+		} //end if
+		//-- do upload
+		$fsize_upld = (int) @filesize((string)$the_upld_file_tmpname); // this is an absolute path, not compatibe with SmartFileSysUtils::fileSize()
+		if((int)$fsize_upld <= 0) { // dissalow upload empty files, does not make sense or there was an error !!!
+			return 'Upload Failed: File is empty: '.$the_upld_file_name;
+		} elseif((int)$fsize_upld > (int)$max_size) {
+			return 'Upload Failed: File is oversized: '.$the_upld_file_name;
+		} //end if
+		if(!self::move_uploaded($the_upld_file_tmpname, $dest_dir.$the_upld_file_name, true)) { // also check sha1-file
+			return 'Failed to Move the Uploaded File: '.$the_upld_file_name.' to the Destination Directory';
+		} //end if
+		//--
+		return ''; // OK
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================ READ UPLOADED FILE :: LOW LEVEL MODE
 	/**
 	 * Safe READ AN UPLOADED FILE contents. WORKS WITH ABSOLUTE PATHS (Ex: /tmp/path/to/uploaded-file.ext).
 	 * INFO: This function is 100% SAFE ON LINUX and UNIX file systems.
 	 * WARNING: This function is NOT VERY SAFE TO USE ON WINDOWS file systems (use it on your own risk) because extra checks over the absolute path are not available on windows paths, thus in theory it may lead to insecure path access if crafted paths may result ...
 	 * It will read the full file content of the uploaded file.
 	 * IT SHOULD BE USED TO ACCESS ONLY TEMPORARY UPLOAD FILES. To read other files use the method SmartFileSystem::read()
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$file_name 				:: The absolute path of the uploaded file to be read
 	 *
@@ -1057,7 +1505,7 @@ final class SmartFileSystem {
 	//================================================================
 
 
-	//================================================================ MOVE UPLOADED FILE
+	//================================================================ MOVE UPLOADED FILE :: LOW LEVEL MODE
 	/**
 	 * Safe MOVE AN UPLOADED FILE to a new RELATIVE location. WORKS WITH ABSOLUTE PATH FOR UPLOADED FILE (Ex: /tmp/path/to/uploaded-file.ext) and a RELATIVE PATH FOR THE DESTINATION FILE (Ex: path/to/a/file.ext).
 	 * INFO: This function is 100% SAFE ON LINUX and UNIX file systems.
@@ -1065,6 +1513,9 @@ final class SmartFileSystem {
 	 * It will move an uploaded file to a new destination.
 	 * The destination file will be rewritten if exists.
 	 * IT SHOULD BE USED TO MOVE ONLY TEMPORARY UPLOAD FILES. To move/rename other files use the method SmartFileSystem::rename()
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$file_name 				:: The absolute path of the uploaded file to be moved
 	 * @param 	STRING 		$newlocation 			:: The relative path of the destination file (the path where to move)
@@ -1154,7 +1605,7 @@ final class SmartFileSystem {
 			//--
 		} //end if
 		//--
-		if($f_cx == true) {
+		if($f_cx === true) {
 			$x_ok = 1;
 		} else {
 			$x_ok = 0;
@@ -1166,10 +1617,13 @@ final class SmartFileSystem {
 	//================================================================
 
 
-	//================================================================ DELETE FILES
+	//================================================================ DELETE FILE
 	/**
 	 * Safe DELETE A FILE. WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext).
 	 * It will delete a file (or a symlink) if exists
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$file_name 				:: The relative path of file to be deleted (can be a symlink to a file)
 	 * @param 	BOOLEAN 	$allow_protected_paths 	:: DEFAULT is FALSE ; If TRUE it may be used to create special protected folders (set to TRUE only if you know what you are really doing and you need to create a folder starting with a `#`, otherwise may lead to security issues ...) ; for task area this is always hardcoded to TRUE and cannot be overrided
@@ -1240,7 +1694,7 @@ final class SmartFileSystem {
 			//--
 		} //end if
 		//--
-		if($f_cx == true) {
+		if($f_cx === true) {
 			$x_ok = 1;
 		} else {
 			$x_ok = 0;
@@ -1318,10 +1772,11 @@ final class SmartFileSystem {
 	 *
 	 * @param 	STRING 		$origin 				:: The origin of the symlink, relative or absolute path or even may be a non-safe path (no path safety checks are implemented over)
 	 * @param 	STRING 		$destination 			:: The destination of the symlink, relative path
+	 * @param 	BOOL 		$warn_if_invalid_origin :: *Optional* ; default is TRUE ; if set to FALSE will not warn if the origin does not exists, allow create a link for future usage ...
 	 *
 	 * @return 	INTEGER								:: 1 if SUCCESS ; 0 on FAIL (this is integer instead of boolean for future extending with status codes)
 	 */
-	public static function link_create(?string $origin, ?string $destination) : int {
+	public static function link_create(?string $origin, ?string $destination, bool $warn_if_invalid_origin=true) : int {
 		//--
 		$origin = (string) $origin;
 		$destination = (string) $destination;
@@ -1335,28 +1790,25 @@ final class SmartFileSystem {
 			return 0;
 		} //end if
 		//--
-		/* DO NOT CHECK, IT MAY BE AN ABSOLUTE + NON-SAFE PATH RETURNED BY SmartFileSystem::link_get_origin() ...
-		if(!SmartFileSysUtils::checkIfSafePath((string)$origin, false)) { // here we do not test against absolute path access because readlink may return an absolute path
-			Smart::log_warning(__METHOD__.' # Invalid Path for Origin : '.$origin);
-			return 0;
-		} //end if
-		*/
+		// DO NOT CHECK IF THE ORIGIN IS AN ABSOLUTE PATH, IT MAY BE
+		//--
 		if(!SmartFileSysUtils::checkIfSafePath((string)$destination)) {
 			Smart::log_warning(__METHOD__.' # Invalid Path for Destination : '.$destination);
 			return 0;
 		} //end if
 		//--
 		if(!self::path_exists((string)$origin)) {
-			Smart::log_warning(__METHOD__.' # Origin does not exists : '.$origin);
-			return 0;
+			if($warn_if_invalid_origin !== false) {
+				Smart::log_warning(__METHOD__.' # Origin does not exists : '.$origin);
+				return 0;
+			} //end if
 		} //end if
 		if(self::path_exists((string)$destination)) {
 			Smart::log_warning(__METHOD__.' # Destination exists : '.$destination);
 			return 0;
 		} //end if
 		//--
-		// DO NOT CHECK, IT MAY BE AN ABSOLUTE + NON-SAFE PATH RETURNED BY SmartFileSystem::link_get_origin() ...
-		//SmartFileSysUtils::raiseErrorIfUnsafePath((string)$origin, false); // here we do not test against absolute path access because readlink may return an absolute path
+		// DO NOT CHECK IF THE ORIGIN IS AN NON-SAFE PATH, IT MAY BE
 		//--
 		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$destination);
 		//--
@@ -1385,6 +1837,9 @@ final class SmartFileSystem {
 	 * Example: create a folder #db/sqlite/ and it's content (files, sub-dirs) will not be accessed by this class but only from outside libraries like SQLite).
 	 * This feature implements a separation between regular file system folders that this class can access and other application level protected folders in order to avoid filesystem direct access to the protected folders.
 	 * As long as all file system operations will be provided only by this class and not using the PHP internal file system functions this separation is safe and secure.
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$dir_name 				:: The relative path of directory to be created (can be an existing symlink to a directory)
 	 * @param 	BOOLEAN 	$recursive 				:: DEFAULT is FALSE ; If TRUE will attempt to create the full directory (folder) structure if not exists and apply over each segment the standardized chmod, as set in SMART_FRAMEWORK_CHMOD_DIRS
@@ -1430,31 +1885,39 @@ final class SmartFileSystem {
 				//--
 				if($recursive === true) {
 					$result = @mkdir((string)$dir_name, SMART_FRAMEWORK_CHMOD_DIRS, true);
-					$dir_elements = (array) explode('/', (string)$dir_name);
-					$tmp_crr_dir = '';
-					for($i=0; $i<count($dir_elements); $i++) { // fix: to chmod all dir segments (in PHP the mkdir chmod is applied only to the last dir segment if recursive mkdir ...)
-						$dir_elements[$i] = (string) trim((string)$dir_elements[$i]);
-						if((string)$dir_elements[$i] != '') {
-							if( // {{{SYNC-RECURSIVE-DIR_CHMOD_SAFETY-CHECKS}}}
-								((string)$dir_elements[$i] != '/')
-								AND
-								((string)$dir_elements[$i] != '.')
-								AND
-								((string)$dir_elements[$i] != '..')
-								AND
-								(Smart::str_contains((string)$dir_elements[$i], '/') == false)
-							) {
-								$tmp_crr_dir .= (string) SmartFileSysUtils::addPathTrailingSlash((string)$dir_elements[$i]);
-								if((string)$tmp_crr_dir != '') {
-									if(self::is_type_dir((string)$tmp_crr_dir)) {
-										self::fix_dir_chmod((string)$tmp_crr_dir); // apply separate chmod to each segment
+					if(
+						($result === true)
+						AND
+						(self::is_type_dir((string)$dir_name)) // must be dir
+						AND
+						(!self::is_type_link((string)$dir_name)) // and not a link ; avoid chown in a linked dir
+					) {
+						$dir_elements = (array) explode('/', (string)$dir_name);
+						$tmp_crr_dir = '';
+						for($i=0; $i<count($dir_elements); $i++) { // fix: to chmod all dir segments (in PHP the mkdir chmod is applied only to the last dir segment if recursive mkdir ...)
+							$dir_elements[$i] = (string) trim((string)$dir_elements[$i]);
+							if((string)$dir_elements[$i] != '') {
+								if( // {{{SYNC-RECURSIVE-DIR_CHMOD_SAFETY-CHECKS}}}
+									((string)$dir_elements[$i] != '/')
+									AND
+									((string)$dir_elements[$i] != '.')
+									AND
+									((string)$dir_elements[$i] != '..')
+									AND
+									(Smart::str_contains((string)$dir_elements[$i], '/') === false)
+								) {
+									$tmp_crr_dir .= (string) trim((string)SmartFileSysUtils::addPathTrailingSlash((string)$dir_elements[$i]));
+									if((string)$tmp_crr_dir != '') {
+										if(self::is_type_dir((string)$tmp_crr_dir)) {
+											self::fix_dir_chmod((string)$tmp_crr_dir); // apply separate chmod to each segment
+										} //end if
 									} //end if
-								} //end if
-							} else {
-								Smart::log_warning(__METHOD__.' # Skip to CHMOD ('.SMART_FRAMEWORK_CHMOD_DIRS.') an Unsafe Directory Segment ['.$dir_elements[$i].']: '.$tmp_crr_dir);
-							} //end if else
-						} //end if
-					} //end for
+								} else {
+									Smart::log_warning(__METHOD__.' # Skip to CHMOD ('.SMART_FRAMEWORK_CHMOD_DIRS.') an Unsafe Directory Segment ['.$dir_elements[$i].']: '.$tmp_crr_dir);
+								} //end if else
+							} //end if
+						} //end for
+					} //end if
 				} else {
 					$result = @mkdir((string)$dir_name, SMART_FRAMEWORK_CHMOD_DIRS);
 					if(self::is_type_dir((string)$dir_name)) {
@@ -1488,7 +1951,7 @@ final class SmartFileSystem {
 			//--
 		} //end if
 		//--
-		if($result == true) {
+		if($result === true) {
 			$out = 1;
 		} else {
 			$out = 0;
@@ -1798,7 +2261,7 @@ final class SmartFileSystem {
 			return 0;
 		} //end if
 		//--
-		if($result == true) {
+		if($result === true) {
 			$out = 1;
 		} else {
 			$out = 0;
@@ -1815,6 +2278,9 @@ final class SmartFileSystem {
 	 * Safe DELETE (REMOVE) A DIRECTORY (FOLDER). IF RECURSIVE WILL REMOVE ALL THE SUB-DIR CONTENTS (FILES AND SUB-DIRS). WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/some-dir).
 	 * It will try to remove the directory (folder) if empty in non-recursive mode or will try to delete all directory content (files and sub-folders), if recursive mode enabled.
 	 * It will FAIL in non-recursive mode if the directory (folder) is not empty.
+	 *
+	 * @access 		private
+	 * @internal
 	 *
 	 * @param 	STRING 		$dir_name 				:: The relative path of directory (folder) to be deleted (removed) ; it can be a symlink to another directory
 	 * @param 	BOOLEAN 	$recursive 				:: DEFAULT is TRUE ; If set to TRUE will remove directory and all it's content ; If FALSE will try just to remove the directory if empty, otherwise will FAIL
@@ -1935,7 +2401,7 @@ final class SmartFileSystem {
 			Smart::log_warning(__METHOD__.' # [R='.(int)$recursive.'] # FAILED to delete a directory: '.$dir_name);
 		} //end if
 		//--
-		if($result == true) {
+		if($result === true) {
 			$out = 1;
 		} else {
 			$out = 0;
@@ -2040,7 +2506,7 @@ final class SmartFileSystem {
  * @hints 		This class can handle thread concurency to the filesystem in a safe way by using the LOCK_EX (lock exclusive) feature on each file written / appended thus making also reads to be safe
  *
  * @depends 	classes: Smart
- * @version 	v.20260103
+ * @version 	v.20260128
  * @package 	Application:FileSystem
  *
  */

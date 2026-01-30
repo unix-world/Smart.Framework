@@ -51,7 +51,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartEnvironment, SmartUnicode, SmartFileSysUtils ; constants: SMART_FRAMEWORK_ERR_PCRE_SETTINGS, SMART_SOFTWARE_MKTPL_DEBUG_LEN (optional)
- * @version 	v.20251210
+ * @version 	v.20260129
  * @package 	@Core:TemplatingEngine
  *
  */
@@ -2953,7 +2953,7 @@ final class SmartMarkersTemplating {
 	//================================================================
 	private static function is_a_valid_relative_file_path_and_exists(string $y_file_path) : bool {
 		//--
-		return (bool) SmartFileSysUtils::staticFileExists((string)$y_file_path);
+		return (bool) SmartFileSysUtils::isFile((string)$y_file_path, true); // use cache
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -2965,6 +2965,10 @@ final class SmartMarkersTemplating {
 		if((strpos((string)$y_file_path, '.php.') !== false) OR ((string)substr((string)$y_file_path, -4, 4) == '.php')) {
 			Smart::raise_error('ERROR: Invalid Marker-TPL File Path (PHP File Extension should not be used for a template): '.$y_file_path);
 			return (string) 'ERROR: (401) in '.__CLASS__;
+		} //end if
+		//--
+		if(SmartFileSysUtils::isFile((string)$y_file_path, true) !== true) { // use caching
+			return ''; // template does not exists
 		} //end if
 		//--
 		return (string) SmartFileSysUtils::readStaticFile((string)$y_file_path, (int)Smart::SIZE_BYTES_16M, true); // {{{SYNC-TPL-MAX-SIZE}}} ; max read size enforced, don't read if oversized

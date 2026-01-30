@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [AppCodeUnpack / APP] v.20260120 s.20260120.2358
+// [AppCodeUnpack / APP] v.20260129 s.20260129.2358
 // (c) 2008-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 
@@ -94,9 +94,9 @@ function AppCodeUnpackIncludeUpgradeScript(string $path_to_upgrade_script) : voi
 final class AppCodeUnpack {
 
 	// ::
-	// v.20260120
+	// v.20260129
 
-	private const APPCODEUNPACK_VERSION = 's.20260120.2358';
+	private const APPCODEUNPACK_VERSION = 's.20260129.2358';
 	private const APPCODEUNPACK_SCRIPT = 'appcodeunpack.php';
 	private const APPCODEUNPACK_TITLE = 'AppCodeUnpack';
 
@@ -123,6 +123,19 @@ final class AppCodeUnpack {
 			self::raiseXXXError(403, ' # Unpack Requires Authentication');
 			die(__METHOD__.' # Unpack Requires Authentication');
 			return null;
+		} //end if
+		//--
+		if((string)trim((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH) == '') {
+			self::raiseXXXError(500, ' # Empty value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
+			die(__METHOD__.' # Empty value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
+			return null;
+		} //end if
+		if((string)DIRECTORY_SEPARATOR != '\\') { // do not test on windows, will fail, path may start with c: which is unsafe ...
+			if(SmartFileSysUtils::checkIfSafePath((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH, false, true) != 1) {
+				self::raiseXXXError(500, ' # Invalid value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
+				die(__METHOD__.' # Invalid value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
+				return null;
+			} //end if
 		} //end if
 		//--
 		$action = (string) trim((string)SmartFrameworkRegistry::getRequestVar('action', '', 'string'));
@@ -631,7 +644,7 @@ final class AppCodeUnpack {
 				} //end if
 				//--
 				if(!$err) {
-					$tmp_att = (array) SmartUtils::read_uploaded_file(
+					$tmp_att = (array) SmartFileSystem::get_uploaded_file(
 						'znetarch',
 						-1,
 						0,

@@ -17,7 +17,7 @@ define('SMART_APP_MODULE_AUTH', true);
 
 final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAppsController {
 
-	// r.20260107
+	// r.20260128
 
 	// SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS 	is verified by Initialize() in AbstractAppsController via AbstractAccountController
 	// Custom request URI Restriction 			is verified by Initialize() in AbstractAppsController via AbstractAccountController

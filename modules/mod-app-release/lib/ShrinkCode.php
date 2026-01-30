@@ -31,7 +31,7 @@ if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR ((string)SMART_FRAMEWORK_RUNTIM
 abstract class ShrinkCode {
 
 	// ->
-	// v.20250107
+	// v.20260128
 
 	protected $isClean = true;
 	protected $sourceCode = '';
@@ -167,7 +167,7 @@ abstract class ShrinkCode {
 				list($pattern, $replacement) = $pattern;
 				// we can safely ignore patterns for positions we've unset earlier,
 				// because we know these won't show up anymore
-				if(array_key_exists($i, $positions) == false) {
+				if(array_key_exists($i, $positions) === false) {
 					continue;
 				} //end if
 				// no need to re-run matches that are still in the part of the

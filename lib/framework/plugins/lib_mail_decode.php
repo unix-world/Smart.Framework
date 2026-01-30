@@ -37,7 +37,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: SmartUnicode, Smart, SmartFileSysUtils, SmartDetectImages
- * @version 	v.20250307
+ * @version 	v.20260128
  * @package 	Plugins:Mailer
  *
  */
@@ -823,7 +823,7 @@ final class SmartMailerMimeDecode {
  * @internal
  *
  * @depends 	classes: Smart, SmartUnicode, SmartMailerNotes
- * @version 	v.20260118
+ * @version 	v.20260128
  *
  */
 final class SmartMailerMimeExtract {

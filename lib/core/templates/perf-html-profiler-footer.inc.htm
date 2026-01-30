@@ -1,8 +1,8 @@
-<!-- HTML Performance Profiler (footer) # r.20210526 -->
+<!-- HTML Performance Profiler (footer) # r.20260122 -->
 <script>
 (function(){
 
-	var copyright = '(c) 2021 unix-world.org';
+	const copyright = '(c) 2021-present unix-world.org';
 
 	if(
 		(typeof SmartFrameworkHTMLPerformanceProfilerSTARTMark == 'undefined') ||
@@ -21,38 +21,38 @@
 		}
 	}
 
-	var displayLocalNumber = function(num, decimals) {
+	const displayLocalNumber = function(num, decimals) {
 		if(typeof decimals == 'undefined') {
 			decimals = 1;
 		}
-		var lNum;
+		let lNum;
 		try {
 			lNum = num.toLocaleString('en-US', { minimumFractionDigits : decimals });
 		} catch(err) {
 			lNum = num;
 		}
 		return lNum;
-	}
+	};
 
-	var theNavUrl = '(current)';
-	var timeTotalResources = 0; // if there are parallel threads, making sum of durations is not reflecting the reality ; fix: calculate as ((theTimeLoadingLastResource - theTimeLoadingFirstResource) + theDurationOfLastResource)
-	var theResourcesNum = 0;
-	var theResourcesArr = [];
-	var recordedFirstResourceLoading = false;
-	var theTimeLoadingFirstResource = 0;
-	var theTimeLoadingLastResource = 0;
-	var theDurationOfLastResource = 0;
-	var recordedPaintEvents = 0;
-	var markedPaintEvents = false;
-	var theTimeFirstPaint = 0;
-	var theTimeFirstContentfulPaint = 0;
-	var theTimeRenderStart = 0;
-	var theTimeRenderDone = 0;
+	let theNavUrl = '(current)';
+	let timeTotalResources = 0; // if there are parallel threads, making sum of durations is not reflecting the reality ; fix: calculate as ((theTimeLoadingLastResource - theTimeLoadingFirstResource) + theDurationOfLastResource)
+	let theResourcesNum = 0;
+	let theResourcesArr = [];
+	let recordedFirstResourceLoading = false;
+	let theTimeLoadingFirstResource = 0;
+	let theTimeLoadingLastResource = 0;
+	let theDurationOfLastResource = 0;
+	let recordedPaintEvents = 0;
+	let markedPaintEvents = false;
+	let theTimeFirstPaint = 0;
+	let theTimeFirstContentfulPaint = 0;
+	let theTimeRenderStart = 0;
+	let theTimeRenderDone = 0;
 
-	var processPerformanceEntry = function(obj) {
+	const processPerformanceEntry = function(obj) {
 
-		// var properties = ['name', 'entryType', 'startTime', 'duration'];
-		// var methods = ['toJSON'];
+		// let properties = ['name', 'entryType', 'startTime', 'duration'];
+		// let methods = ['toJSON'];
 
 		if((!obj) || (obj === null) || (typeof obj !== 'object')) {
 			return;
@@ -61,16 +61,16 @@
 		if(!obj['entryType']) {
 			return;
 		}
-		var entryType = String(obj['entryType'] || '');
+		let entryType = String(obj['entryType'] || '');
 
-		var name = String(obj['name'] || '');
+		let name = String(obj['name'] || '');
 
-		var startTime = parseInt(obj['startTime'] || 0);
+		let startTime = parseInt(obj['startTime'] || 0);
 		if(!isFinite(startTime) || isNaN(startTime)) {
 			startTime = 0;
 		}
 
-		var duration = parseInt(obj['duration'] || 0);
+		let duration = parseInt(obj['duration'] || 0);
 		if(!isFinite(duration) || isNaN(duration)) {
 			duration = 0;
 		}
@@ -80,7 +80,7 @@
 				theNavUrl = name;
 				break;
 			case 'resource':
-				var theResourcePrefix = '';
+				let theResourcePrefix = '';
 				if(markedPaintEvents === false) {
 					if(recordedPaintEvents > 0) {
 						markedPaintEvents = true;
@@ -126,18 +126,18 @@
 				// nothing to do ...
 		}
 
-	}
+	};
 
-	var theLog = [];
+	let theLog = [];
 
-	theLog[theLog.length] = '----- Smart.Framework HTML Performance Profiler LOG: START# -----';
+	theLog[theLog.length] = '-------- Smart.Framework HTML Performance Profiler LOG: START# --------';
 	theLog[theLog.length] = '    - Navigation URL: `' + theNavUrl + '`';
 
 	if(!window.performance) {
 		theLog[theLog.length] = '    - N/A';
 	} else {
-		var estimationOffset = 1.5;
-		var p;
+		let estimationOffset = 1.5;
+		let p;
 		try {
 			p = window.performance.getEntries();
 		} catch(err) {
@@ -145,35 +145,36 @@
 			console.error('HTML Performance Profiler ERRORS: ' + err);
 		}
 		if(Array.isArray(p)) {
-			for(var i=0; i<p.length; i++) {
+			for(let i=0; i<p.length; i++) {
 				processPerformanceEntry(p[i]);
 			}
 			timeTotalResources = ((theTimeLoadingLastResource - theTimeLoadingFirstResource) + theDurationOfLastResource);
-			theLog[theLog.length] = '    - Page Render Start at: ' + theTimeRenderStart + ' ms';
+			theLog[theLog.length] = '    - Page Render Start at: ' + displayLocalNumber(theTimeRenderStart) + ' ms';
 			theLog[theLog.length] = '    - First Paint at: ' + ((theTimeFirstPaint ? displayLocalNumber(theTimeFirstPaint) + ' ms' : displayLocalNumber(theTimeRenderStart + estimationOffset) + ' ms (estimated)'));
 			theLog[theLog.length] = '    - First Contentful Paint at: ' + ((theTimeFirstContentfulPaint ? displayLocalNumber(theTimeFirstContentfulPaint) + ' ms' : displayLocalNumber(theTimeRenderStart + estimationOffset) + ' ms (estimated)'));
 			theLog[theLog.length] = '    - Page Render completed in: ' + displayLocalNumber(theTimeRenderDone) + ' ms';
-			theLog[theLog.length] = '    - Background Loading Page Resources (CSS, JS, Media) completed in: ' + displayLocalNumber(timeTotalResources) + ' ms (' + displayLocalNumber(theResourcesNum,0) + ' resources)';
+			theLog[theLog.length] = '    - Background Loading Page Resources (JS, CSS, Media) completed in: ' + displayLocalNumber(timeTotalResources) + ' ms (' + displayLocalNumber(theResourcesNum,0) + ' resources)';
 			theLog[theLog.length] = '    - TOTAL PAGE TIME: ' + displayLocalNumber(theTimeRenderDone + timeTotalResources) + ' ms';
 		} else {
 			theLog[theLog.length] = '    - ! FAILED ! No Performance Objects Found ...';
 		}
 	}
 
-	var theProfilerVersion = [%%%IF:MODE:==dev;%%%]'# Version: [###VERSION|js|html###] ';[%%%ELSE:MODE%%%]''; // no version[%%%/IF:MODE%%%]
-
-	theLog[theLog.length] = '    [ HTML Performance Profiler ' + theProfilerVersion + '# ' + copyright + ' ]';
+	const theProfilerVersion = [%%%IF:MODE:==dev;%%%]'# Version: [###VERSION|js|html###] ';[%%%ELSE:MODE%%%]''; // no version[%%%/IF:MODE%%%]
 
 	console.log('---------- Smart.Framework HTML Performance Profiler LIST OF PAGE RESOURCES: START# ----------\n' + '@ Navigation URL: `' + theNavUrl + '`\n---------- (' + displayLocalNumber(theResourcesNum,0) + ' resources loaded) ----------\n' + theResourcesArr.join('\n') + '\n---------- Smart.Framework HTML Performance Profiler LIST OF PAGE RESOURCES: #END ----------\n');
 
-	theLog[theLog.length] = '----- Smart.Framework HTML Performance Profiler LOG: #END -----';
+	theLog[theLog.length] = '-------- Smart.Framework HTML Performance Profiler LOG: #END --------';
+
+	theLog[theLog.length] = '';
+	theLog[theLog.length] = '== [ HTML Performance Profiler ' + theProfilerVersion + '# ' + copyright + ' ] ==';
 
 	console.log(theLog.join('\n'));
 
 [%%%IF:MODE:==dev;%%%]
-	theLog[1] = '    - Navigation URL (see in the browser addressbar)'; // clear Navigation URL
+	theLog[1] = '    - Navigation URL (current, see in the browser addressbar)'; // clear Navigation URL
 	try {
-		document.write('<div onmouseover="this.style.opacity=0.95;" onmouseout="this.style.opacity=0.55;" onClick="this.style.visibility=\'hidden\';" title="Smart.Framework.HTML.Performance.Profiler @ Mode: `[###MODE|html|js###]`\nClick on this info message to hide it ..." style="cursor:default; position:fixed; bottom:25px; right:25px; padding:10px; background:#223344; color:#FFFFFF; font-weight:bold; font-size:1rem; opacity:0.55; border-radius:3px;">*** This info message is displayed just in DEV mode. ***<br>Smart.Framework.HTML.Performance.Profiler is ENABLED.<br>Performance metrics are logged in the Browser Console ...<pre id="Smart.Framework.HTML.Performance.Profiler.Log"></pre></div>');
+		document.write('<div onmouseover="this.style.opacity=0.95;" onmouseout="this.style.opacity=0.25;" onClick="this.style.visibility=\'hidden\';" title="Smart.Framework.HTML.Performance.Profiler @ Mode: `[###MODE|html|js###]`\nClick on this info message to hide it ..." style="cursor:default; position:fixed; bottom:25px; right:25px; padding:10px; background:#223344; color:#FFFFFF; font-weight:bold; font-size:1rem; opacity:0.25; border-radius:3px;">======== This info message is displayed just in DEV mode ========<br>Smart.Framework.HTML.Performance.Profiler is ENABLED.<br>Performance metrics are logged in the Browser Console ...<pre id="Smart.Framework.HTML.Performance.Profiler.Log"></pre></div>');
 		setTimeout(function(){ document.getElementById('Smart.Framework.HTML.Performance.Profiler.Log').innerText = theLog.join('\n'); }, 250);
 	} catch(err){}
 [%%%ELSE:MODE%%%]

@@ -84,7 +84,7 @@ array_map(function($const){ if(!defined((string)$const)) { @http_response_code(5
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	extensions: PHP OpenSSL (optional, just for HTTPS) ; classes: Smart, SmartFrameworkSecurity, SmartFileSysUtils, SmartHttpUtils ; constants: SMART_FRAMEWORK_SSL_MODE, SMART_FRAMEWORK_SSL_CIPHERS, SMART_FRAMEWORK_SSL_VFY_HOST, SMART_FRAMEWORK_SSL_VFY_PEER, SMART_FRAMEWORK_SSL_VFY_PEER_NAME, SMART_FRAMEWORK_SSL_ALLOW_SELF_SIGNED, SMART_FRAMEWORK_SSL_DISABLE_COMPRESS ; optional-constant: SMART_FRAMEWORK_SSL_CA_FILE
- * @version 	v.20251208
+ * @version 	v.20260128
  * @package 	@Core:Network
  *
  */
@@ -316,8 +316,8 @@ final class SmartHttpClient {
 	public function set_ssl_tls_ca_file(?string $cafile) : void {
 		//--
 		$this->cafile = '';
-		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) == '1') {
-			if(SmartFileSysUtils::staticFileExists((string)$cafile)) {
+		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) === 1) {
+			if(SmartFileSysUtils::isFile((string)$cafile, true)) { // use cache
 				$this->cafile = (string) $cafile;
 			} //end if
 		} //end if
@@ -1108,8 +1108,8 @@ final class SmartHttpClient {
 			if(in_array((string)strtoupper((string)$this->method), (array)self::PUTBODY_METHODS)) {
 				$this->raw_headers['Accept'] = '*/*';
 				if((string)$this->putbodymode == 'file') {
-					if((SmartFileSysUtils::checkIfSafePath((string)$this->putbodyres) == '1') AND (SmartFileSysUtils::staticFileExists((string)$this->putbodyres) == true)) {
-						$this->put_body_len = (int) @filesize((string)$this->putbodyres); // avoid use smart file system class just for this ...
+					if((SmartFileSysUtils::checkIfSafePath((string)$this->putbodyres) === 1) AND (SmartFileSysUtils::isFile((string)$this->putbodyres) === true)) {
+						$this->put_body_len = (int) SmartFileSysUtils::fileSize((string)$this->putbodyres); // avoid use smart file system class just for this ...
 						if($this->debug) {
 							$this->log .= '[INF] '.$this->method.' resource file: '.(string)$this->putbodyres.' @ Length: '.$this->put_body_len."\n";
 						} //end if
@@ -1345,7 +1345,7 @@ final class SmartHttpClient {
 			//--
 			if((string)$this->putbodymode == 'file') {
 				//--
-				if((SmartFileSysUtils::checkIfSafePath((string)$this->putbodyres) == '1') AND (SmartFileSysUtils::staticFileExists((string)$this->putbodyres) == true)) {
+				if((SmartFileSysUtils::checkIfSafePath((string)$this->putbodyres) === 1) AND (SmartFileSysUtils::isFile((string)$this->putbodyres) === true)) {
 					//--
 					$fp = @fopen((string)$this->putbodyres, 'rb');
 					if($fp) {
@@ -1458,7 +1458,7 @@ final class SmartHttpClient {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartHashCrypto, SmartFrameworkSecurity
- * @version 	v.20251208
+ * @version 	v.20260128
  * @package 	@Core:Network
  *
  */

@@ -46,7 +46,7 @@ define('SMART_APP_TEMPLATES_DIR', 'etc/templates/'); // App Templates Dir
  * @internal
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
  *
- * @version		20250124
+ * @version		20260128
  * @package 	Application
  *
  */
@@ -271,13 +271,13 @@ abstract class SmartAbstractAppMiddleware {
 					//--
 					SmartFileSysUtils::raiseErrorIfUnsafePath((string)$filepath); // re-test finally
 					//-- no need to clear the stat cache as the following checks will do it
-					if(SmartFileSystem::is_type_file((string)$filepath) AND SmartFileSystem::have_access_read((string)$filepath)) {
+					if(SmartFileSysUtils::isFile((string)$filepath) AND SmartFileSysUtils::pathIsReadable((string)$filepath)) {
 						//--
 						if(!headers_sent()) {
 							//--
-							$fsize = (int) SmartFileSystem::get_file_size((string)$filepath);
+							$fsize = (int) SmartFileSysUtils::fileSize((string)$filepath);
 							//--
-							if(($fsize <= 0) OR (!SmartFileSystem::have_access_read((string)$filepath))) {
+							if(($fsize <= 0) OR (!SmartFileSysUtils::pathIsReadable((string)$filepath))) {
 								//--
 								Smart::log_info('File Download', 'Failed: 404 / The requested File is Empty or Not Readable: '.$filepath.' on Client: '.$client_signature);
 								SmartFrameworkRuntime::Raise404Error('WARNING: The requested File is Empty or Not Readable !');

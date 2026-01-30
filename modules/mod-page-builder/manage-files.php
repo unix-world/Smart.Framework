@@ -30,7 +30,7 @@ if(!SmartAppInfo::TestIfModuleExists('mod-webdav')) {
  */
 class SmartAppAdminController extends \SmartModExtLib\Webdav\ControllerAdmDavFs {
 
-	// v.20250124
+	// v.20260128
 
 	public function Run() {
 
@@ -62,12 +62,12 @@ class SmartAppAdminController extends \SmartModExtLib\Webdav\ControllerAdmDavFs 
 		} //end if
 		//--
 		$dav_root_folder = (string) \SmartModExtLib\PageBuilder\Utils::getFilesFolderRoot();
-		if(!SmartFileSystem::path_exists((string)$dav_root_folder)) {
-			SmartFileSystem::dir_create((string)$dav_root_folder, true);
+		if(!SmartFileSysUtils::pathExists((string)$dav_root_folder)) {
+			SmartFileSysUtils::createDir((string)$dav_root_folder);
 		} //end if
-		if(SmartFileSystem::is_type_dir((string)$dav_root_folder)) {
-			if(!SmartFileSystem::path_exists((string)$dav_root_folder.'index.html')) {
-				SmartFileSystem::write((string)$dav_root_folder.'index.html');
+		if(SmartFileSysUtils::isDir((string)$dav_root_folder)) {
+			if(!SmartFileSysUtils::pathExists((string)$dav_root_folder.'index.html')) {
+				SmartFileSysUtils::writeFile((string)$dav_root_folder.'index.html');
 			} //end if
 		} //end if
 		//--

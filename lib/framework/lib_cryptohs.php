@@ -45,7 +45,7 @@ if((!function_exists('hash_algos')) OR (!function_exists('hash_hmac_algos'))) {
  *
  * @access      PUBLIC
  * @depends     PHP hash_algos() / hash() ; classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE
- * @version     v.20260114
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -1043,7 +1043,7 @@ final class SmartHashCrypto {
  *
  * @access      PUBLIC
  * @depends     classes: Smart
- * @version     v.20250203
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */

@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20241220
+ * @version 	v.20260128
  *
  */
 final class TestUnitMySQLi {
@@ -361,7 +361,7 @@ final class TestUnitMySQLi {
 		//--
 		$end_tests = '===== END TESTS ... '.$time.' sec. =====';
 		//--
-		$img_check = 'lib/core/img/db/mysql-logo.svg';
+		$img_check = 'lib/framework/img/mysql-logo.svg';
 		if((string)$err == '') {
 			$img_sign = 'lib/framework/img/sign-info.svg';
 			$text_main = '<span style="color:#83B953;">Test OK: PHP MySQLi.</span>';

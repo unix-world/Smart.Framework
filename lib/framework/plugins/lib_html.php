@@ -28,7 +28,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment, SmartUnicode, SmartValidator ; optional-constant: SMART_FRAMEWORK_SQL_CHARSET
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Plugins:ConvertersAndParsers
  *
  */
@@ -994,7 +994,7 @@ final class SmartHtmlParser {
 			$line .= "\n"; // fix: add back the newline of which the lines were exploded by
 			//--
 			for($charsindex=0; $charsindex<strlen($line); $charsindex++) { // Fix: must be strlen() not SmartUnicode as it will break the parsing
-				if($ignorechar == true) {
+				if($ignorechar === true) {
 					$ignorechar = false;
 				} //end if
 				if(((string)$line[$charsindex] == '<') AND (!$intag)) {

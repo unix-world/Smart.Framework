@@ -16,7 +16,7 @@ define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX
 
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// r.20260107
+	// r.20260128
 
 	// it runs just on auth master server
 	// this is the auth users public authorize (api) used for: signin, register, recovery

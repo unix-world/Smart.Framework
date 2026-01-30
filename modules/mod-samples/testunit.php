@@ -1,7 +1,7 @@
 <?php
 // Controller: Samples/Testunit
 // Route: ?/page/samples.testunit (?page=samples.testunit)
-// (c) 2006-2022 unix-world.org - all rights reserved
+// (c) 2006-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT EXECUTION BEFORE RUNTIME READY
@@ -13,8 +13,9 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 
 //-- this is just for testing purposes (lint) ; otherwise you should prefere to autoload classes by dependency injection only whey are needed !
 require_once('lib/framework/plugins/staticload.php');
+require_once('lib/framework/extras/staticload.php');
 require_once('lib/core/plugins/staticload.php');
-if(SmartFileSystem::is_type_file('modules/smart-extra-libs/staticload.php')) {
+if(is_file('modules/smart-extra-libs/staticload.php')) {
 	require_once('modules/smart-extra-libs/staticload.php');
 } //end if
 //--
@@ -28,6 +29,7 @@ if((SmartEnvironment::isAdminArea() === true) OR (SmartEnvironment::isTaskArea()
 	define('SMART_FRAMEWORK_TESTUNIT_CAPTCHA_MODE', 'cookie');
 } //end if else
 
+// r.20260128
 
 /**
  * Admin Controller
@@ -53,6 +55,18 @@ class SmartAppAdminController extends SmartAbstractAppController {
 		//-- dissalow run this sample if not test mode enabled
 		if(!defined('SMART_FRAMEWORK_TEST_MODE') OR (SMART_FRAMEWORK_TEST_MODE !== true)) {
 			$this->PageViewSetErrorStatus(503, 'ERROR: Test mode is disabled ...');
+			return;
+		} //end if
+		//--
+
+		//--
+		if(SmartAppInfo::TestIfModuleExists('mod-samples') !== true) {
+			$this->PageViewSetErrorStatus(500, 'ERROR: Test if Samples Module exists Failed !');
+			return;
+		} //end if
+		//--
+		if(SmartAppInfo::TestIfTemplateExists('default') !== true) { // will test is this dir exists in `etc/templates`
+			$this->PageViewSetErrorStatus(500, 'ERROR: Test if App Template Default exists Failed !');
 			return;
 		} //end if
 		//--

@@ -26,12 +26,14 @@ define('SMART_FRAMEWORK__INFO__CUSTOM_SESSION_ADAPTER', 'MongoDB: DB NoSQL based
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @access 		PUBLIC
- * @depends 	SmartMongoDb, Smart
- * @version 	v.20250107
+ * @depends 	PHP extensions: MongoDB ; classes: Smart, SmartPersistentCache, SmartMongoDb
+ * @version 	v.20260128
  * @package 	Application:Session
  *
  */
 final class SmartCustomSession extends SmartAbstractCustomSession {
+
+	// compatible with: SessionHandlerInterface
 
 	// ->
 	// MongoDB Custom Session [OPTIONAL]
@@ -49,7 +51,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function open() {
+	public function open(string $path, string $name) : bool {
 		//--
 		$mongo_cfg = (array) Smart::get_from_config('mongodb');
 		//--
@@ -59,12 +61,13 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 				'ERROR: Invalid Settings for App Session Handler. See the Error Log for more details ...'
 			);
 			die('');
+			return false;
 		} //end if
 		//--
 		$is_fatal_err = false; // for session do not use fatal errors, just log them
 		//--
 		$this->mongo = new SmartMongoDb(
-			array(), 				// no custom config
+			null, 					// no custom config
 			(bool)   $is_fatal_err 	// fatal err
 		); // use the connection values from configs
 		//--
@@ -149,7 +152,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function close() {
+	public function close() : bool {
 		//--
 		$this->mongo = null;
 		//--
@@ -160,7 +163,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function write($id, $data) {
+	public function write(string $id, string $data) : bool {
 		//--
 		if((int)$this->sess_expire > 0) {
 			$expire = (int) $this->sess_expire;
@@ -216,9 +219,9 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function read($id) {
+	public function read(string $id) : string|false {
 		//--
-		$arr = array();
+		$arr = [];
 		try {
 			$arr = $this->mongo->findone(
 				(string) $this->collection,
@@ -230,7 +233,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 			);
 		} catch(Exception $err) { // don't throw if MongoDB error !
 			Smart::log_warning('MongoDB Custom Session: Read Error: '.$err->getMessage());
-			return '';
+			return false;
 		} //end try catch
 		//--
 		if(Smart::array_size($arr) <= 0) {
@@ -270,7 +273,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function destroy($id) {
+	public function destroy(string $id) : bool {
 		//--
 		try {
 			$this->mongo->delete(
@@ -295,8 +298,9 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function gc($lifetime) {
+	public function gc(int $lifetime) : int|false {
 		//--
+		$cleared = 0;
 		if(Smart::random_number(0, 100) == 10) { // 1% chance to cleanup ; PHP is calling session gc with a very small chance ... so call it randomly in 1% of cases on opening the session
 			try {
 				$this->mongo->delete(
@@ -311,9 +315,10 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 				Smart::log_warning('MongoDB Custom Session: GC Error: '.$err->getMessage());
 				return false;
 			} //end try catch
+			$cleared = 1;
 		} //end if
 		//--
-		return true; // for MongoDB the Keys are Expiring from it's internal mechanism, so GC will not be used here ...
+		return (int) $cleared; // for MongoDB the Keys are Expiring from it's internal mechanism, so GC will not be used here ...
 		//--
 	} //END FUNCTION
 	//==================================================

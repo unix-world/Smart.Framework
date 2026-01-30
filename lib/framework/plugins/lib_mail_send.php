@@ -40,7 +40,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart, SmartUnicode
- * @version 	v.20250307
+ * @version 	v.20260128
  * @package 	Plugins:Mailer
  *
  */
@@ -1052,7 +1052,7 @@ final class SmartMailerSend {
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20250307
+ * @version 	v.20260128
  * @package 	Plugins:Mailer
  *
  */
@@ -1152,8 +1152,8 @@ final class SmartMailerSmtpClient {
 	public function set_ssl_tls_ca_file($cafile) {
 		//--
 		$this->cafile = '';
-		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) == '1') {
-			if(SmartFileSysUtils::staticFileExists((string)$cafile)) {
+		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) === 1) {
+			if(SmartFileSysUtils::isFile((string)$cafile, true)) { // use cache
 				$this->cafile = (string) $cafile;
 			} //end if
 		} //end if

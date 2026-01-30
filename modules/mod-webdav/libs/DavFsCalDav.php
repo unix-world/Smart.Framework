@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class DavFsCalDav {
 
 	// ::
-	// v.20250714
+	// v.20260128
 
 	private static $caldav_ns = 'xmlns:cal="urn:ietf:params:xml:ns:caldav" xmlns:cs="http://calendarserver.org/ns/"';
 	private static $caldav_urn = 'urn:ietf:params:xml:ns:caldav';
@@ -77,7 +77,7 @@ final class DavFsCalDav {
 			\http_response_code(200);
 			\header('Content-Type: '.self::mimeTypeFile($dav_vfs_path));
 			\header('Content-Length: '.(int)\SmartFileSystem::get_file_size($dav_vfs_path));
-			\header('ETag: "'.(string)\SmartFileSystem::get_file_md5_checksum((string)$dav_vfs_path).'"');
+			\header('ETag: "'.(string)\SmartFileSysUtils::fileSumMd5((string)$dav_vfs_path).'"');
 		} else { // unknown media type
 			\http_response_code(415);
 			return 415;
@@ -313,7 +313,7 @@ final class DavFsCalDav {
 		//--
 		\http_response_code(201); // HTTP/1.1 201 Created
 		\header('Content-length: 0');
-		\header('ETag: "'.(string)\SmartFileSystem::get_file_md5_checksum((string)$dav_vfs_path).'"');
+		\header('ETag: "'.(string)\SmartFileSysUtils::fileSumMd5((string)$dav_vfs_path).'"');
 		\header('Z-Cloud-DAV-Put-FileSize: '.$fsize);
 		return 201;
 		//--
@@ -802,7 +802,7 @@ final class DavFsCalDav {
 			'date-creation-timestamp' 	=> (int) 	0, // \SmartFileSystem::get_file_ctime($dav_vfs_path), // currently is unused
 			'date-modified-timestamp' 	=> (int) 	\SmartFileSystem::get_file_mtime($dav_vfs_path),
 			'size-bytes' 				=> (int)    \SmartFileSystem::get_file_size($dav_vfs_path),
-			'etag-hash' 				=> (string) \SmartFileSystem::get_file_md5_checksum($dav_vfs_path),
+			'etag-hash' 				=> (string) \SmartFileSysUtils::fileSumMd5($dav_vfs_path),
 			'mime-type' 				=> (string) self::mimeTypeFile($dav_vfs_path)
 		);
 		//--

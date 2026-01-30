@@ -123,7 +123,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	-
- * @version 	v.20250805
+ * @version 	v.20260128
  * @package 	development:Application
  *
  */
@@ -235,7 +235,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			);
 			return;
 		} //end if
-		if(!SmartFileSystem::is_type_dir((string)$y_module_path)) {
+		if(!SmartFileSysUtils::isDir((string)$y_module_path, true)) { // use caching
 			Smart::raise_error(
 				__METHOD__.'() :: Wrong Parameter: Module Path does not exists: '.$y_module_path
 			);
@@ -823,7 +823,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetData($data) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
+	final public function PageViewSetData(?array $data) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
@@ -890,7 +890,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetRawHeaders($entries) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
+	final public function PageViewSetRawHeaders(?array $entries) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
@@ -932,12 +932,8 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
-			return false;
-		} //end if
-		if(!Smart::is_nscalar($value)) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Value: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
 		//--
@@ -994,10 +990,10 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	STRING					:: The value currently set in CFGs if any or an empty string
 	 */
-	final public function PageViewGetCfg($param) : string {
+	final public function PageViewGetCfg(?string $param) : string {
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return '';
 		} //end if
 		//--
@@ -1036,7 +1032,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetCfgs($params) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
+	final public function PageViewSetCfgs(?array $params) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
@@ -1069,23 +1065,19 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 * Set a single value for settings into the current controller as PageView Settings (Cfgs)
 	 *
 	 * @param 	STRING 		$param		:: the parameter to be set
-	 * @param 	STRING 		$value		:: the value
+	 * @param 	MIXED 		$value		:: the value
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetCfg($param, $value) : bool {
+	final public function PageViewSetCfg(?string $param, bool|int|float|string|null $value) : bool {
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
 			return false;
 		} //end if
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
-			return false;
-		} //end if
-		if(!Smart::is_nscalar($value)) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Value: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
 		//--
@@ -1220,7 +1212,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL						:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetErrorStatus(?int $code, $msg=null, ?string $logtype='') : bool {
+	final public function PageViewSetErrorStatus(?int $code, bool|int|float|string|null $msg=null, ?string $logtype='') : bool {
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
@@ -1326,10 +1318,10 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	MIXED					:: the content of the specific PageView variable currently set
 	 */
-	final public function PageViewGetVar($param) {
+	final public function PageViewGetVar(?string $param) {
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return null;
 		} //end if
 		//--
@@ -1363,7 +1355,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetVars($params) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
+	final public function PageViewSetVars(?array $params) : bool { // !!! DO NOT FORCE ARRAY TYPE ON METHOD PARAMETER AS IT HAVE TO WORK ALSO NON-ARRAY VARS !!!
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
@@ -1401,19 +1393,15 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetVar($param, $value, bool $overwrite=true) : bool {
+	final public function PageViewSetVar(?string $param, ?string $value, bool $overwrite=true) : bool {
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
 			return false;
 		} //end if
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
-			return false;
-		} //end if
-		if(!Smart::is_nscalar($value)) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Value: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
 		//--
@@ -1425,7 +1413,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			} //end if
 		} //end if
 		//--
-		$this->pageview[(string)$param] = (string)$value; // set
+		$this->pageview[(string)$param] = (string) $value; // set
 		//--
 		return true;
 		//--
@@ -1442,19 +1430,15 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewPrependVar($param, $value) : bool {
+	final public function PageViewPrependVar(?string $param, ?string $value) : bool {
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
 			return false;
 		} //end if
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
-			return false;
-		} //end if
-		if(!Smart::is_nscalar($value)) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Value: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
 		//--
@@ -1481,19 +1465,15 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewAppendVar($param, $value) : bool {
+	final public function PageViewAppendVar(?string $param, ?string $value) : bool {
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
 			return false;
 		} //end if
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
-			return false;
-		} //end if
-		if(!Smart::is_nscalar($value)) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Value: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
 		//--
@@ -1523,7 +1503,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		$this->pageview = array();
+		$this->pageview = [];
 		//--
 		return true;
 		//--
@@ -1539,15 +1519,15 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL					:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewResetVar($param) : bool {
+	final public function PageViewResetVar(?string $param) : bool {
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
 			return false;
 		} //end if
 		//--
-		if((!Smart::is_nscalar($param)) OR ((string)trim((string)$param) == '')) {
-			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter Type: '.$param);
+		if((string)trim((string)$param) == '') {
+			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
 		//--
@@ -1767,29 +1747,26 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 
 
 //=========================
-//==
 /**
  * Function AutoLoad Modules (Libs / Models) via Dependency Injection
  *
  * @access 		private
  * @internal
- * @version		v.20210526
+ * @version		v.20260130
  *
  */
-function autoload__SmartFrameworkModClasses($classname) {
+spl_autoload_register(function(string $classname) : void {
 	//--
-	$classname = (string) $classname;
-	//--
-	if((strpos($classname, '\\') === false) OR (!preg_match('/^[a-zA-Z0-9_\\\]+$/', $classname))) { // if have no namespace or not valid character set
+	if((strpos((string)$classname, '\\') === false) OR (!preg_match('/^[a-zA-Z0-9_\\\]+$/', (string)$classname))) { // if have no namespace or not valid character set
 		return;
 	} //end if
 	//--
-	if((strpos($classname, 'SmartModExtLib\\') === false) AND (strpos($classname, 'SmartModDataModel\\') === false)) { // must start with this namespaces only
+	if((str_starts_with((string)$classname, 'SmartModExtLib\\') === false) AND (str_starts_with((string)$classname, 'SmartModDataModel\\') === false)) { // must start with this namespaces only
 		return;
 	} //end if
 	//--
-	$parts = (array) explode('\\', $classname);
-	if(count($parts) != 3) { // need for [0], [1] and [2]
+	$parts = (array) explode('\\', (string)$classname);
+	if((int)count($parts) != 3) { // need for [0], [1] and [2]
 		return;
 	} //end if
 	if((string)trim((string)$parts[0]) == '') { // type
@@ -1803,7 +1780,7 @@ function autoload__SmartFrameworkModClasses($classname) {
 	} //end if
 	//--
 	$dir = 'modules/mod';
-	$dir .= (string) strtolower((string)implode('-', preg_split('/(?=[A-Z])/', (string)$parts[1])));
+	$dir .= (string) strtolower((string)implode('-', (array)preg_split('/(?=[A-Z])/', (string)$parts[1])));
 	if((string)$parts[0] == 'SmartModExtLib') {
 		$dir .= '/libs/';
 	} elseif((string)$parts[0] == 'SmartModDataModel') {
@@ -1811,7 +1788,7 @@ function autoload__SmartFrameworkModClasses($classname) {
 	} else {
 		return; // other namespaces are not managed here
 	} //end if else
-	$dir = (string) $dir;
+	$dir  = (string) $dir;
 	$file = (string) $parts[2];
 	$path = (string) $dir.$file;
 	$path = (string) trim((string)str_replace(['\\', "\0"], '', (string)$path)); // filter out null byte and backslash
@@ -1826,10 +1803,7 @@ function autoload__SmartFrameworkModClasses($classname) {
 	//--
 	require_once((string)$path.'.php');
 	//--
-} //END FUNCTION
-//==
-spl_autoload_register('autoload__SmartFrameworkModClasses', true, false); // throw / append
-//==
+}, true, false); // throw / append
 //=========================
 
 

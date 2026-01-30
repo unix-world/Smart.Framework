@@ -16,7 +16,7 @@ if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR (((string)SMART_FRAMEWORK_RUNTI
 //-----------------------------------------------------
 
 
-//====================================================== r.20260120
+//====================================================== r.20260128
 // Smart-Framework - App Runtime (this should be loaded only from app web root)
 // DEPENDS: Smart.Framework + Smart.Framework/Components
 // DO NOT MODIFY THIS FILE OR ANY OTHER FILE(S) UNDER lib/* or index.php or admin.php or task.php [They will be all overwritten on any future framework updates or upgrades] !!!
@@ -55,13 +55,11 @@ array_map(function($const){
 	}
 },
 [
-	'SMART_FRAMEWORK_HTACCESS_NOEXECUTION', 'SMART_FRAMEWORK_DOWNLOAD_FOLDERS',
+	'SMART_FRAMEWORK_DOWNLOAD_FOLDERS',
 	'SMART_FRAMEWORK_RESERVED_CONTROLLER_NAMES', 'SMART_FRAMEWORK_NETSERVER_MAXLOAD',
 	'SMART_FRAMEWORK_INFO_DIR_LOG', 'SMART_FRAMEWORK_UUID_COOKIE_NAME',
 	'SMART_SOFTWARE_URL_ALLOW_PATHINFO', 'SMART_SOFTWARE_FRONTEND_DISABLED', 'SMART_SOFTWARE_BACKEND_DISABLED', 'SMART_SOFTWARE_TASK_DISABLED',
 	'SMART_FRAMEWORK_SEMANTIC_URL_DISABLE', 'SMART_FRAMEWORK_SEMANTIC_URL_SKIP_SCRIPT', 'SMART_FRAMEWORK_SEMANTIC_URL_SKIP_MODULE', 'SMART_FRAMEWORK_SEMANTIC_URL_USE_REWRITE',
-	'SMART_FRAMEWORK_SESSION_HANDLER', 'SMART_FRAMEWORK_SESSION_NAME',
-	'SMART_FRAMEWORK_SESSION_LIFETIME', 'SMART_FRAMEWORK_SESSION_DOMAIN', 'SMART_FRAMEWORK_SESSION_ROBOTS',
 	'SMART_SOFTWARE_DISABLE_STATUS_POWERED',
 ]);
 //--
@@ -75,25 +73,14 @@ if(!defined('SMART_FRAMEWORK_UUID_COOKIE_SKIP')) {
 	define('SMART_FRAMEWORK_UUID_COOKIE_SKIP', false); // avoid change it later
 } //end if
 //--
-if(!preg_match('/^[_a-z0-9A-Z]+$/', (string)SMART_FRAMEWORK_SESSION_NAME)) { // {{{SYNC-REGEX-COOKIE-NAME}}}
-	@http_response_code(500);
-	die('A required INIT constant contains invalid characters: SMART_FRAMEWORK_SESSION_NAME');
-} //end if
+
 //--
-if(defined('SMART_FRAMEWORK_SESSION_PREFIX')) {
-	@http_response_code(500);
-	die('A Reserved Constant have been already defined: SMART_FRAMEWORK_SESSION_PREFIX');
+if(!defined('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS')) {
+	define('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS', '');
 } //end if
-//--
-if(defined('SMART_FRAMEWORK_ADMIN_AREA') AND (SMART_FRAMEWORK_ADMIN_AREA === true)) {
-	if(defined('SMART_FRAMEWORK_RUNTIME_MODE') AND ((string)SMART_FRAMEWORK_RUNTIME_MODE == 'web.task')) { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
-		define('SMART_FRAMEWORK_SESSION_PREFIX', 'tsk-sess');
-	} else {
-		define('SMART_FRAMEWORK_SESSION_PREFIX', 'adm-sess');
-	} //end if else
-} else {
-	define('SMART_FRAMEWORK_SESSION_PREFIX', 'idx-sess');
-} //end if else
+if(!defined('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS')) {
+	define('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS', '');
+} //end if
 //--
 
 //--
@@ -167,12 +154,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
-//--------------------------------------- LOAD SMART REGISTRY
-require('lib/lib_registry.php');
 //--------------------------------------- LOAD SMART FILE SYSTEM
 require('lib/core/lib_filesys.php');
-//--------------------------------------- LOAD SMART UTILS (after: registry, file system)
-require('lib/core/lib_utils.php');
 //--------------------------------------- LOAD SMART TRANSLATIONS SUPPORT ; before smart components, it depends on it
 require('lib/core/lib_translations.php');
 //--------------------------------------- LOAD SMART COMPONENTS ; before plugins, some plugins depend on it
@@ -284,7 +267,7 @@ define('SMART_FRAMEWORK_APP_RUNTIME', 'SET'); // stop here !
  * @access 		private
  * @internal
  *
- * @version 	v.20221208
+ * @version 	v.20260128
  *
  */
 interface SmartInterfaceAppBootstrap {
@@ -345,7 +328,7 @@ interface SmartInterfaceAppBootstrap {
  * @access 		private
  * @internal
  *
- * @version 	v.20221208
+ * @version 	v.20260128
  *
  */
 interface SmartInterfaceAppInfo {

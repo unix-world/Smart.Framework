@@ -15,7 +15,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 
 abstract class AbstractAccountController extends \SmartAbstractAppController {
 
-	// r.20250620
+	// r.20260128
 
 	protected ?object $translator = null;
 

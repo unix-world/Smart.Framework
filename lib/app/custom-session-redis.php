@@ -26,12 +26,14 @@ define('SMART_FRAMEWORK__INFO__CUSTOM_SESSION_ADAPTER', 'Redis: Memory based');
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @access 		PUBLIC
- * @depends 	SmartRedisDb, Smart
- * @version 	v.20250107
+ * @depends 	classes: Smart, SmartPersistentCache, SmartRedisDb
+ * @version 	v.20260128
  * @package 	Application:Session
  *
  */
 final class SmartCustomSession extends SmartAbstractCustomSession {
+
+	// compatible with: SessionHandlerInterface
 
 	// ->
 	// Redis Custom Session [OPTIONAL]
@@ -48,7 +50,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function open() {
+	public function open(string $path, string $name) : bool {
 		//--
 		$redis_cfg = (array) Smart::get_from_config('redis');
 		//--
@@ -58,6 +60,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 				'ERROR: Invalid Settings for App Session Handler. See the Error Log for more details ...'
 			);
 			die('');
+			return false;
 		} //end if
 		//--
 		$is_fatal_err = false; // for session do not use fatal errors, just log them
@@ -76,7 +79,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function close() {
+	public function close() : bool {
 		//--
 		$this->redis = null;
 		//--
@@ -87,13 +90,13 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function write($id, $data) {
+	public function write(string $id, string $data) : bool {
 		//--
 		$key = (string) SmartPersistentCache::safeKey((string)$this->sess_area).':'.SmartPersistentCache::safeKey((string)$this->sess_ns).'_'.SmartPersistentCache::safeKey((string)$id);
 		//--
 		$result = $this->redis->set((string)$key, (string)$data);
 		//--
-		if((string)strtoupper((string)trim((string)$result)) != 'OK') {
+		if((string)strtoupper((string)trim((string)$result)) != (string)SmartRedisDb::REDIS_OK) {
 			Smart::log_warning('Redis Custom Session: Failed to write ...');
 			return false;
 		} //end if
@@ -101,7 +104,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 		if((int)$this->sess_expire > 0) {
 			$expire = (int) $this->sess_expire;
 		} else {
-			$expire = (int) ini_get('session.gc_maxlifetime');
+			$expire = (int) intval(ini_get('session.gc_maxlifetime'));
 			if($expire <= 0) {
 				$expire = (int) 3600 * 24; // {{{SYNC-SESS-MAX-HARDCODED-VAL}}} max 24 hours from the last access if browser session, there is a security risk if SMART_FRAMEWORK_SESSION_LIFETIME is zero
 			} //end if
@@ -116,7 +119,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function read($id) {
+	public function read(string $id) : string|false {
 		//--
 		$key = (string) SmartPersistentCache::safeKey((string)$this->sess_area).':'.SmartPersistentCache::safeKey((string)$this->sess_ns).'_'.SmartPersistentCache::safeKey((string)$id);
 		//--
@@ -133,7 +136,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function destroy($id) {
+	public function destroy(string $id) : bool {
 		//--
 		$key = (string) SmartPersistentCache::safeKey((string)$this->sess_area).':'.SmartPersistentCache::safeKey((string)$this->sess_ns).'_'.SmartPersistentCache::safeKey((string)$id);
 		//--
@@ -151,9 +154,9 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function gc($lifetime) {
+	public function gc(int $lifetime) : int|false {
 		//--
-		return true; // for Redis the Keys are Expiring from it's internal mechanism, so GC will have nothing to do here ...
+		return 1; // for Redis the Keys are Expiring from it's internal mechanism, so GC will have nothing to do here ...
 		//--
 	} //END FUNCTION
 	//==================================================

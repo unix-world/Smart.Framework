@@ -18,7 +18,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
  *
  */
 function custom_http_message_401_unauthorized($y_message, $y_html_message='') {
-	//-- 20250622
+	//-- 20260128
 	// {{{SYNC-AUTH-USERS-LOGIN-REDIRECT}}}
 	//--
 	$realRedirectUrl = '';

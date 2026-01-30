@@ -36,7 +36,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	SmartRedisPersistentCache, SmartRedisDb, Smart
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application:Caching
  *
  */

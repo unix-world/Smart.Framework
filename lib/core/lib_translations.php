@@ -35,7 +35,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartPersistentCache, SmartAdapterTextTranslations, SmartFrameworkRegistry
- * @version 	v.20251210
+ * @version 	v.20260128
  * @package 	Application:Translations
  *
  */
@@ -989,7 +989,7 @@ final class SmartTextTranslations {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartTextTranslations, SmartFrameworkRegistry
- * @version 	v.20251210
+ * @version 	v.20260128
  * @package 	Application:Translations
  *
  */
@@ -1117,7 +1117,7 @@ final class SmartTextTranslator {
  * @access 		private
  * @internal
  *
- * @version 	v.20250620
+ * @version 	v.20260128
  * @package 	development:Application
  *
  */

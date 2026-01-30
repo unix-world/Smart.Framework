@@ -46,7 +46,7 @@ if((!function_exists('gzencode')) OR (!function_exists('gzdecode'))) {
 final class AppNetUnPackager {
 
 	// ::
-	// v.20250107
+	// v.20260128
 
 	public const APP_NET_UNPACKAGER_VERSION = 'z.20250107';// {{{SYNC-SF-APPCODE-PACK-UNPACK-PACKAGE-VERSION}}}
 

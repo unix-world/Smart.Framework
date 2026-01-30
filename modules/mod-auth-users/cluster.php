@@ -17,7 +17,7 @@ define('SMART_APP_MODULE_AUTH', true);
 
 final class SmartAppTaskController extends SmartAbstractAppController {
 
-	// r.20250620
+	// r.20260128
 
 	// this is the auth users cluster account sync
 
@@ -177,7 +177,7 @@ final class SmartAppTaskController extends SmartAbstractAppController {
 			OR
 			((int)strlen((string)$email) > 72)
 			OR
-			(strpos((string)$email, '@') == false)
+			(strpos((string)$email, '@') === false)
 			OR
 			(SmartAuth::validate_auth_ext_username((string)$email) !== true)
 		) {

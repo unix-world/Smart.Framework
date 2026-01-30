@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: EN
   @area: mod-auth-users
-  @version: 2026-01-15
+  @version: 2026-01-28
   auth-users:
     homepage: 'Home Page'
     auth-required: 'Sign-In is Required'

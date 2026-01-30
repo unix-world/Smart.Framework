@@ -25,7 +25,7 @@ define('SMART_APP_MODULE_AUTOLOAD', true);
  * @access 		private
  * @internal
  *
- * @version 	v.20260120
+ * @version 	v.20260129
  *
  */
 final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTaskController {
@@ -220,14 +220,15 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 			'lib/framework/lib_valid_parse.php'								=> true,
 			'lib/framework/lib_http_cli.php'								=> true,
 			'lib/framework/lib_auth.php'									=> true,
+			'lib/framework/lib_registry.php'								=> true,
 			//--
+			'lib/framework/plugins/lib_mail_send.php'						=> true,
+			'lib/framework/plugins/lib_db_dba.php'							=> true,
 			'lib/framework/plugins/lib_db_sqlite.php'						=> true,
-			'lib/framework/plugins/lib_db_redis.php'						=> true,
 			//--
-			'lib/lib_registry.php'											=> true,
+			'lib/framework/extras/lib_utils.php'							=> true,
 			//--
 			'lib/core/lib_filesys.php'										=> true,
-			'lib/core/lib_utils.php'										=> true,
 			//--
 			'modules/mod-app-release/lib/AppNetUnPackager.php'				=> true,
 			'modules/mod-app-release/appcodeunpack/appcodeunpack-app.php'	=> false, // do not minify !

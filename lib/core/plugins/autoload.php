@@ -11,7 +11,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //-----------------------------------------------------
 
 
-//-- r.20260118
+//-- r.20260130
 // #PLUGINS# :: they are loaded via Dependency Injection
 //--
 /**
@@ -21,9 +21,9 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
  * @internal
  *
  */
-function autoload__SmartFrameworkCorePlugins($classname) {
+spl_autoload_register(function(string $classname) : void {
 	//--
-	if((string)substr((string)$classname, 0, 5) !== 'Smart') { // must start with Smart
+	if(str_starts_with((string)$classname, 'Smart') !== true) { // class name must start with Smart
 		return;
 	} //end if
 	//--
@@ -36,27 +36,6 @@ function autoload__SmartFrameworkCorePlugins($classname) {
 		case 'SmartMailerMimeParser':
 		case 'SmartMailerUtils':
 			require_once('lib/core/plugins/lib_mail_utils.php');		// mail utils (send, verify, parse)
-			break;
-		//-- db
-		case 'SmartDbaUtilDb':
-		case 'SmartDbaDb':
-			require_once('lib/core/plugins/lib_db_dba.php');			// dba db connector
-			break;
-		//-- persistent cache
-		case 'SmartDbaPersistentCache':
-			require_once('lib/core/plugins/lib_pcache_dba.php'); 		// dba persistent cache
-			break;
-		case 'SmartSQlitePersistentCache':
-			require_once('lib/core/plugins/lib_pcache_sqlite.php'); 	// sqlite3 persistent cache
-			break;
-		//-- session handler
-		case 'SmartAbstractCustomSession':
-		case 'SmartSession':
-			require_once('lib/core/plugins/lib_session.php');			// session handler
-			break;
-		//-- captcha
-		case 'SmartSVGCaptcha':
-			require_once('lib/core/plugins/lib_captcha_svg.php'); 		// captcha svg plugin
 			break;
 		case 'SmartCaptcha':
 			require_once('lib/core/plugins/lib_captcha_form.php'); 		// captcha form manager
@@ -71,9 +50,7 @@ function autoload__SmartFrameworkCorePlugins($classname) {
 		//--
 	} //end switch
 	//--
-} //END FUNCTION
-//--
-spl_autoload_register('autoload__SmartFrameworkCorePlugins', true, true); 	// throw / prepend
+}, true, false); // throw / append
 //--
 
 

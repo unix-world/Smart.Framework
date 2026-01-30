@@ -11,7 +11,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //-----------------------------------------------------
 
 
-//-- r.20260118
+//-- r.20260130
 // #PLUGINS# :: they can be loaded always (require) or as dependency injection (require_once)
 //--
 require_once('lib/framework/plugins/lib_yaml.php');				// yaml converter
@@ -27,18 +27,22 @@ require_once('lib/framework/plugins/lib_mail_get.php'); 		// mail get client (po
 require_once('lib/framework/plugins/lib_mail_notes.php');		// mail notes (mime parsing fixes, decode, encode)
 require_once('lib/framework/plugins/lib_mail_decode.php'); 		// mail message decoder (mime)
 //--
+require_once('lib/framework/plugins/lib_db_dba.php');			// dba db connector
 require_once('lib/framework/plugins/lib_db_sqlite.php');		// sqlite3 db connector
 require_once('lib/framework/plugins/lib_db_redis.php');			// redis db connector
 require_once('lib/framework/plugins/lib_db_mongodb.php');		// mongodb db connector
 require_once('lib/framework/plugins/lib_db_pgsql.php');			// postgresql db connector
 require_once('lib/framework/plugins/lib_db_mysqli.php');		// mysqli db connector
 //--
+require_once('lib/framework/plugins/lib_pcache_dba.php'); 		// dba persistent cache
+require_once('lib/framework/plugins/lib_pcache_sqlite.php'); 	// sqlite3 persistent cache
 require_once('lib/framework/plugins/lib_pcache_redis.php');		// redis persistent cache
 require_once('lib/framework/plugins/lib_pcache_mongodb.php');	// mongodb persistent cache
 //--
 require_once('lib/framework/plugins/lib_spreadsheet.php');		// spreadsheet export / import
 require_once('lib/framework/plugins/lib_qrcode.php'); 			// qrcode integration for captcha
 require_once('lib/framework/plugins/lib_captcha_ascii.php'); 	// captcha ascii plugin
+require_once('lib/framework/plugins/lib_captcha_svg.php'); 		// captcha svg plugin
 require_once('lib/framework/plugins/lib_imgd.php');				// img (gd) process
 //--
 

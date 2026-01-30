@@ -20,7 +20,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 // DEPENDS:
 //	* Smart::
 //	* SmartUnicode::
-//	* SmartComponents:: (optional)
+//	* SmartFramework::
 // DEPENDS-EXT: PHP MySQLi Extension
 //======================================================
 // NOTICE: For MySQLi driver all queries are using MYSQLI_STORE_RESULT (buffered queries) which is the best for data safety
@@ -70,8 +70,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
- * @depends 	extensions: PHP MySQLi ; classes: Smart, SmartEnvironment, SmartUnicode, SmartComponents (optional) ; constants: SMART_FRAMEWORK_SQL_CHARSET
- * @version 	v.20251204
+ * @depends 	extensions: PHP MySQLi ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260128
  * @package 	Plugins:Database:MySQL
  *
  */
@@ -94,7 +94,7 @@ final class SmartMysqliDb {
 	 * Anyway, if there is a need to create an explicit connection to the DEFAULT Server earlier, this function can be used by example in App Bootstrap.
 	 *
 	 */
-	public static function default_connect() {
+	public static function default_connect() { // mixed
 		//--
 		return self::check_connection('DEFAULT', 'DEFAULT-CONNECT');
 		//--
@@ -123,24 +123,24 @@ final class SmartMysqliDb {
 	 * @internal
 	 *
 	 */
-	public static function server_connect($yhost, $yport, $ydb, $yuser, $ypass, $ytimeout, $y_transact_mode='', $y_debug_sql_slowtime=0, $y_type='mariadb') {
+	public static function server_connect(?string $yhost, null|int|string $yport, ?string $ydb, ?string $yuser, ?string $ypass, ?int $ytimeout, ?string $y_transact_mode='', ?float $y_debug_sql_slowtime=0, ?string $y_type='mariadb') { // mixed
 
 		//--
 		if(defined('SMART_FRAMEWORK_SQL_CHARSET')) {
 			if((string)SMART_FRAMEWORK_SQL_CHARSET != 'UTF8') {
 				self::error('[PRE-CONNECT]', 'PHP-MySQLi', 'Check App Configuration', 'The SMART_FRAMEWORK_SQL_CHARSET must be set as: UTF8', 'Invalid INI Settings');
-				return;
+				return null;
 			} //end if
 		} else {
 			self::error('[PRE-CONNECT]', 'PHP-MySQLi', 'Check App Configuration', 'The SMART_FRAMEWORK_SQL_CHARSET must be set', 'Invalid INI Settings');
-			return;
+			return null;
 		} //end if else
 		//--
 
 		//--
 		if(!function_exists('mysqli_init')) {
 			self::error('[PRE-CONNECT]', 'PHP-MySQLi', 'Check MySQLi PHP Extension', 'PHP Extension is required to run this software !', 'Cannot find MySQLi PHP Extension');
-			return;
+			return null;
 		} //end if
 		//--
 
@@ -216,7 +216,7 @@ final class SmartMysqliDb {
 		//--
 		if(((string)$yhost == '') OR ((int)$yport <= 0) OR ((string)$ydb == '') OR ((string)$yuser == '')) { // {{{SYNC-MYSQLI-CFG-PARAMS-CHECK}}}
 			self::error('[PRE-CONNECT]', 'PHP-MySQLi', 'The Default MySQL Configs are not complete !', 'Some of the configs[mysqli] parameters are missing !', 'Can not connect to Server');
-			return;
+			return null;
 		} //end if
 		//--
 
@@ -227,20 +227,22 @@ final class SmartMysqliDb {
 		$driver->report_mode = MYSQLI_REPORT_OFF; // PHP 8.1+ ; the MYSQLI_REPORT_ERROR is not required as all reporting is done by the server here ...
 		//--
 		$connection = @mysqli_init();
+		$connection->options(MYSQLI_OPT_CONNECT_TIMEOUT, (int)$timeout);
+		$connection->options(MYSQLI_OPT_READ_TIMEOUT,    (int)$timeout);
 		@mysqli_options($connection, MYSQLI_OPT_LOCAL_INFILE, false);
 		if(!@mysqli_real_connect($connection, (string)$yhost, (string)$yuser, (string)$password, false, (int)$yport)) {
 			// @mysqli_close($y_connection) if object ; but reusing connections policy dissalow disconnects
 			self::error($yhost.':'.$yport.'@'.$ydb.'#'.$yuser, 'Connect', 'Connect to Server (1)', 'CONNECTION FAILED !!!', 'Connection Failed to Server !');
-			return;
+			return null;
 		} //end if
 		//--
 		if(!is_object($connection)) {
 			self::error($yhost.':'.$yport.'@'.$ydb.'#'.$yuser, 'Connection', 'Connect to Server (2)', 'NO CONNECTION !!!', 'Connection Failed to Server !');
-			return;
+			return null;
 		} //end if
 		if((string)$connection->thread_id == '') {
 			self::error($yhost.':'.$yport.'@'.$ydb.'#'.$yuser, 'Connection', 'Connect to Server (3)', 'INVALID CONNECTION !!!', 'Connection Failed to Server !');
-			return;
+			return null;
 		} //end if
 		//--
 		if(SmartEnvironment::ifDebug()) {
@@ -257,8 +259,8 @@ final class SmartMysqliDb {
 			//--
 			@mysqli_query($connection, "SET CHARACTER SET '{$connCharset}'", MYSQLI_STORE_RESULT);
 			if(@mysqli_errno($connection) !== 0) {
-				self::error(self::get_connection_id($connection), 'Encoding-Charset', 'Failed to set Encoding on Server', 'Error='.@mysqli_error($connection), 'Set='.$connCharset);
-				return;
+				self::error($connection, 'Encoding-Charset', 'Failed to set Encoding on Server', 'Error='.@mysqli_error($connection), 'Set='.$connCharset);
+				return null;
 			} //end if else
 			if(SmartEnvironment::ifDebug()) {
 				SmartEnvironment::setDebugMsg('db', 'mysqli|log', [
@@ -271,8 +273,8 @@ final class SmartMysqliDb {
 			//--
 			@mysqli_query($connection, "SET COLLATION_CONNECTION = '{$connCollation}'", MYSQLI_STORE_RESULT);
 			if(@mysqli_errno($connection) !== 0) {
-				self::error(self::get_connection_id($connection), 'Encoding-Collation', 'Failed to set Collation on Server', 'Error='.@mysqli_error($connection), 'Set='.$connCollation);
-				return;
+				self::error($connection, 'Encoding-Collation', 'Failed to set Collation on Server', 'Error='.@mysqli_error($connection), 'Set='.$connCollation);
+				return null;
 			} //end if else
 			if(SmartEnvironment::ifDebug()) {
 				SmartEnvironment::setDebugMsg('db', 'mysqli|log', [
@@ -285,21 +287,21 @@ final class SmartMysqliDb {
 			//--
 		} else {
 			//--
-			self::error(self::get_connection_id($connection), 'Encoding-Charset', 'Wrong Client Encoding for Server', 'Server='.$connUnicode, 'Client='.SMART_FRAMEWORK_SQL_CHARSET);
-			return;
+			self::error($connection, 'Encoding-Charset', 'Wrong Client Encoding for Server', 'Server='.$connUnicode, 'Client='.SMART_FRAMEWORK_SQL_CHARSET);
+			return null;
 			//--
 		} //end if
 		//--
 
 		//-- under MySQL there is no true Serializable, but anyway will push the server to do it's bests ...
-		$transact = strtoupper((string)$y_transact_mode);
+		$transact = (string) strtoupper((string)$y_transact_mode);
 		switch((string)$transact) {
 			case 'REPEATABLE READ':
 			case 'READ COMMITTED':
 				@mysqli_query($connection, "SET SESSION TRANSACTION ISOLATION LEVEL {$transact}", MYSQLI_STORE_RESULT);
 				if(@mysqli_errno($connection) !== 0) {
-					self::error(self::get_connection_id($connection), 'Set-Session-Transaction-Level', 'Failed to Set Session Transaction Level as '.$transact, 'Error='.@mysqli_error($connection), 'DB='.$ydb);
-					return;
+					self::error($connection, 'Set-Session-Transaction-Level', 'Failed to Set Session Transaction Level as '.$transact, 'Error='.@mysqli_error($connection), 'DB='.$ydb);
+					return null;
 				} //end if else
 				if(SmartEnvironment::ifDebug()) {
 					SmartEnvironment::setDebugMsg('db', 'mysqli|log', [
@@ -317,12 +319,12 @@ final class SmartMysqliDb {
 
 		//--
 		if(!@mysqli_select_db($connection, $ydb)) {
-			self::error(self::get_connection_id($connection), 'Select-DB', 'Failed to select the Database', 'ERROR !!!', 'Database Selection ERROR ...');
-			return;
+			self::error($connection, 'Select-DB', 'Failed to select the Database', 'ERROR !!!', 'Database Selection ERROR ...');
+			return null;
 		} //end if
 		if(@mysqli_errno($connection) !== 0) {
-			self::error(self::get_connection_id($connection), 'Select Database', 'Failed to Select the Database', 'Error='.@mysqli_error($connection), 'DB='.$ydb);
-			return;
+			self::error($connection, 'Select Database', 'Failed to Select the Database', 'Error='.@mysqli_error($connection), 'DB='.$ydb);
+			return null;
 		} //end if else
 		//--
 
@@ -346,7 +348,11 @@ final class SmartMysqliDb {
 	 *
 	 * @param STRING $y_string						:: A String or a Number to be Quoted for LIKES
 	 */
-	public static function quote_likes($y_string) {
+	public static function quote_likes(?string $y_string) : string {
+		//--
+		if((string)$y_string == '') {
+			return '';
+		} //end if
 		//--
 		return (string) str_replace(['\\', '_', '%'], ['\\\\', '\\_', '\\%'], (string)$y_string); // escape for LIKE / SIMILAR: extra special escape: \ = \\ ; _ = \_ ; % = \%
 		//--
@@ -362,14 +368,20 @@ final class SmartMysqliDb {
 	 * @param STRING $y_string						:: A String or a Number to be Escaped
 	 * @param ENUM $y_mode							:: '' = default ; 'likes' = Escape LIKE Syntax (% _)
 	 * @param RESOURCE $y_connection 				:: the connection
-	 * @return STRING 								:: The Escaped String / Number
+	 * @return STRING 								:: The Escaped String without surrounding quotes
 	 *
 	 */
-	public static function escape_str($y_string, $y_mode='', $y_connection='DEFAULT') {
+	public static function escape_str(?string $y_string, ?string $y_mode='', $y_connection='DEFAULT') : string {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'ESCAPE-STR');
 		//==
+
+		//--
+		if((string)$y_string == '') {
+			return '';
+		} //end if
+		//--
 
 		//-- Fix
 		$y_string = (string) SmartUnicode::fix_charset((string)$y_string);
@@ -385,7 +397,7 @@ final class SmartMysqliDb {
 		//--
 
 		//--
-		return $y_string;
+		return (string) $y_string;
 		//--
 
 	} // END FUNCTION
@@ -401,28 +413,30 @@ final class SmartMysqliDb {
 	 * @return 0/1									:: 1 if exists ; 0 if not
 	 *
 	 */
-	public static function check_if_table_exists($y_table, $y_connection='DEFAULT') {
+	public static function check_if_table_exists(?string $y_table, $y_connection='DEFAULT') : int {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'TABLE-CHECK-IF-EXISTS');
 		//==
 
 		//--
-		$y_table = (string) str_replace('"', '', (string)$y_table);
+		$y_table = (string) trim((string)$y_table);
+		if((string)$y_table == '') {
+			return 0;
+		} //end if
 		//--
 
 		//--
-		$arr_data = self::read_data("SHOW TABLES LIKE '".self::escape_str($y_table, '', $y_connection)."'", 'Check if Table Exists', $y_connection);
+		$y_table = (string) str_replace('"', '', (string)$y_table); // remove quotes if any
 		//--
+		$arr_data = self::read_data("SHOW TABLES LIKE '".self::escape_str((string)$y_table, '', $y_connection)."'", 'Check if Table Exists', $y_connection);
 		if(array_key_exists(0, $arr_data) AND ((string)$arr_data[0] == (string)$y_table)) {
-			$out = 1;
-		} else {
-			$out = 0;
+			return 1;
 		} //end if else
 		//--
 
 		//--
-		return $out;
+		return 0;
 		//--
 
 	} //END FUNCTION
@@ -439,7 +453,7 @@ final class SmartMysqliDb {
 	 * @param RESOURCE $y_connection				:: the connection
 	 * @return INTEGER								:: the result of COUNT()
 	 */
-	public static function count_data($queryval, $params_or_title='', $y_connection='DEFAULT') {
+	public static function count_data(?string $queryval, array|null|string $params_or_title='', $y_connection='DEFAULT') : int {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'COUNT-DATA');
@@ -447,6 +461,13 @@ final class SmartMysqliDb {
 
 		//-- samples
 		// $queryval = $queryval = "SELECT COUNT(*) FROM `tablename` WHERE (`field` = 'x')";
+		//--
+
+		//--
+		if((string)trim((string)$queryval) == '') {
+			self::error($y_connection, 'COUNT-DATA', 'Query string is Empty', $queryval, $params_or_title);
+			return 0;
+		} //end if
 		//--
 
 		//--
@@ -459,7 +480,7 @@ final class SmartMysqliDb {
 		//--
 		$use_param_query = false;
 		if(is_array($params_or_title)) {
-			if(Smart::array_size($params_or_title) > 0) {
+			if((int)Smart::array_size($params_or_title) > 0) {
 				$use_param_query = true;
 			} else {
 				$params_or_title = '';
@@ -468,12 +489,12 @@ final class SmartMysqliDb {
 		//--
 		if($use_param_query === true) {
 			$the_query_title = '';
-			$queryval = self::prepare_param_query($queryval, (array)$params_or_title, $y_connection);
+			$queryval = (string) self::prepare_param_query((string)$queryval, (array)$params_or_title, $y_connection);
 		} else {
 			$the_query_title = (string) $params_or_title;
 		} //end if else
 		//--
-		$result = @mysqli_query($y_connection, $queryval, MYSQLI_STORE_RESULT);
+		$result = @mysqli_query($y_connection, (string)$queryval, MYSQLI_STORE_RESULT);
 		$chk = @mysqli_errno($y_connection);
 		$err = @mysqli_error($y_connection);
 		//--
@@ -482,10 +503,6 @@ final class SmartMysqliDb {
 		$error = '';
 		if($chk !== 0) {
 			$error = 'Query FAILED: '.$err;
-		} //end if else
-		if(!is_object($result)) {
-			//$error = 'Query is INVALID (Returns No Data) for this context: '.__FUNCTION__.'()';
-			return 0;
 		} //end if else
 		//--
 
@@ -499,8 +516,12 @@ final class SmartMysqliDb {
 		//--
 		$mysql_result_count = 0; // store COUNT data
 		if((string)$error == '') {
-			$record = @mysqli_fetch_row($result);
-			$mysql_result_count = Smart::format_number_int((int)($record[0] ?? null));
+			if(is_object($result)) {
+				$record = @mysqli_fetch_row($result);
+				if(is_array($record)) {
+					$mysql_result_count = (int) Smart::format_number_int(intval($record[0] ?? null));
+				} //end if
+			} //end if
 		} //end if
 		//--
 
@@ -533,7 +554,7 @@ final class SmartMysqliDb {
 		//-- init vars
 		if((string)$error != '') {
 			//--
-			self::error(self::get_connection_id($y_connection), 'COUNT-DATA', $error, $queryval, $params_or_title);
+			self::error($y_connection, 'COUNT-DATA', $error, $queryval, $params_or_title);
 			return 0;
 			//--
 		} //end else
@@ -546,7 +567,7 @@ final class SmartMysqliDb {
 		//--
 
 		//--
-		return Smart::format_number_int($mysql_result_count, '+'); // be sure is 0 or greater
+		return (int) Smart::format_number_int($mysql_result_count, '+'); // be sure is 0 or greater
 		//--
 
 	} //END FUNCTION
@@ -563,7 +584,7 @@ final class SmartMysqliDb {
 	 * @param RESOURCE $y_connection				:: the connection
 	 * @return ARRAY (non-asociative) of results	:: array('column-0-0', 'column-0-1', null, ..., 'column-0-n', 'column-1-0', 'column-1-1', ... 'column-1-n', ..., 'column-m-0', 'column-m-1', ..., 'column-m-n')
 	 */
-	public static function read_data($queryval, $params_or_title='', $y_connection='DEFAULT') {
+	public static function read_data(?string $queryval, array|null|string $params_or_title='', $y_connection='DEFAULT') : array {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'READ-DATA');
@@ -571,6 +592,13 @@ final class SmartMysqliDb {
 
 		//-- samples
 		// $queryval = "SELECT * FROM `tablename` WHERE (`field` = 'x') ORDER BY `field` ASC LIMIT $limit OFFSET $offset"; // [LIMIT-OFFSET]
+		//--
+
+		//--
+		if((string)trim((string)$queryval) == '') {
+			self::error($y_connection, 'READ-DATA', 'Query string is Empty', $queryval, $params_or_title);
+			return [];
+		} //end if
 		//--
 
 		//--
@@ -592,12 +620,12 @@ final class SmartMysqliDb {
 		//--
 		if($use_param_query === true) {
 			$the_query_title = '';
-			$queryval = self::prepare_param_query($queryval, (array)$params_or_title, $y_connection);
+			$queryval = (string) self::prepare_param_query((string)$queryval, (array)$params_or_title, $y_connection);
 		} else {
 			$the_query_title = (string) $params_or_title;
 		} //end if else
 		//--
-		$result = @mysqli_query($y_connection, $queryval, MYSQLI_STORE_RESULT);
+		$result = @mysqli_query($y_connection, (string)$queryval, MYSQLI_STORE_RESULT);
 		$chk = @mysqli_errno($y_connection);
 		$err = @mysqli_error($y_connection);
 		//--
@@ -606,10 +634,6 @@ final class SmartMysqliDb {
 		$error = '';
 		if($chk !== 0) {
 			$error = 'Query FAILED:'."\n".$err;
-		} //end if else
-		if(!is_object($result)) {
-			//$error = 'Query is INVALID (Returns No Data) for this context: '.__FUNCTION__.'()';
-			return array();
 		} //end if else
 		//--
 
@@ -624,8 +648,10 @@ final class SmartMysqliDb {
 		$number_of_rows = 0;
 		$number_of_fields = 0;
 		if((string)$error == '') {
-			$number_of_rows = @mysqli_num_rows($result);
-			$number_of_fields = @mysqli_num_fields($result);
+			if(is_object($result)) {
+				$number_of_rows = @mysqli_num_rows($result);
+				$number_of_fields = @mysqli_num_fields($result);
+			} //end if
 		} //end if
 		//--
 
@@ -660,22 +686,29 @@ final class SmartMysqliDb {
 		//--
 		if((string)$error != '') {
 			//--
-			self::error(self::get_connection_id($y_connection), 'READ-DATA', $error, $queryval, $params_or_title);
-			return array();
+			self::error($y_connection, 'READ-DATA', $error, $queryval, $params_or_title);
+			return [];
 			//--
 		} else {
+			//--
+			if(!is_object($result)) {
+				//$error = 'Query is INVALID (Returns No Data) for this context: '.__FUNCTION__.'()';
+				return [];
+			} //end if else
 			//--
 			for($i=0; $i<$number_of_rows; $i++) {
 				//--
 				$record = @mysqli_fetch_row($result);
 				//--
-				for($ii=0; $ii<$number_of_fields; $ii++) {
-					if($record[$ii] === null) {
-						$mysql_result_arr[] = null; // preserve null
-					} else {
-						$mysql_result_arr[] = (string) $record[$ii]; // force string
-					} //end if else
-				} // end for
+				if(is_array($record)) {
+					for($ii=0; $ii<$number_of_fields; $ii++) {
+						if($record[$ii] === null) {
+							$mysql_result_arr[] = null; // preserve null
+						} else {
+							$mysql_result_arr[] = (string) $record[$ii]; // force string
+						} //end if else
+					} // end for
+				} //end if
 				//--
 			} //end for
 			//--
@@ -706,7 +739,7 @@ final class SmartMysqliDb {
 	 * @param RESOURCE $y_connection				:: the connection
 	 * @return ARRAY (asociative) of results		:: array(0 => array('column1' => 'val1', 'column2' => null, ... 'column-n' => 't'), 1 => array('column1' => 'val2', 'column2' => 'val2', ... 'column-n' => 'f'), ..., m => array('column1' => 'valM', 'column2' => 'xyz', ... 'column-n' => 't'))
 	 */
-	public static function read_adata($queryval, $params_or_title='', $y_connection='DEFAULT') {
+	public static function read_adata(?string $queryval, array|null|string $params_or_title='', $y_connection='DEFAULT') : array {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'READ-aDATA');
@@ -714,6 +747,13 @@ final class SmartMysqliDb {
 
 		//-- samples
 		// $queryval = "SELECT * FROM `tablename` WHERE (`field` = 'x') ORDER BY `field` ASC LIMIT $limit OFFSET $offset"; // [LIMIT-OFFSET]
+		//--
+
+		//--
+		if((string)trim((string)$queryval) == '') {
+			self::error($y_connection, 'READ-aDATA', 'Query string is Empty', $queryval, $params_or_title);
+			return [];
+		} //end if
 		//--
 
 		//--
@@ -735,12 +775,12 @@ final class SmartMysqliDb {
 		//--
 		if($use_param_query === true) {
 			$the_query_title = '';
-			$queryval = self::prepare_param_query($queryval, (array)$params_or_title, $y_connection);
+			$queryval = (string) self::prepare_param_query((string)$queryval, (array)$params_or_title, $y_connection);
 		} else {
 			$the_query_title = (string) $params_or_title;
 		} //end if else
 		//--
-		$result = @mysqli_query($y_connection, $queryval, MYSQLI_STORE_RESULT);
+		$result = @mysqli_query($y_connection, (string)$queryval, MYSQLI_STORE_RESULT);
 		$chk = @mysqli_errno($y_connection);
 		$err = @mysqli_error($y_connection);
 		//--
@@ -749,10 +789,6 @@ final class SmartMysqliDb {
 		$error = '';
 		if($chk !== 0) {
 			$error = 'Query FAILED:'."\n".$err;
-		} //end if else
-		if(!is_object($result)) {
-			//$error = 'Query is INVALID (Returns No Data) for this context: '.__FUNCTION__.'()';
-			return array();
 		} //end if else
 		//--
 
@@ -767,8 +803,10 @@ final class SmartMysqliDb {
 		$number_of_rows = 0;
 		$number_of_fields = 0;
 		if((string)$error == '') {
-			$number_of_rows = @mysqli_num_rows($result);
-			$number_of_fields = @mysqli_num_fields($result);
+			if(is_object($result)) {
+				$number_of_rows = @mysqli_num_rows($result);
+				$number_of_fields = @mysqli_num_fields($result);
+			} //end if
 		} //end if
 		//--
 
@@ -803,10 +841,15 @@ final class SmartMysqliDb {
 		//--
 		if((string)$error != '') {
 			//--
-			self::error(self::get_connection_id($y_connection), 'READ-aDATA', $error, $queryval, $params_or_title);
-			return array();
+			self::error($y_connection, 'READ-aDATA', $error, $queryval, $params_or_title);
+			return [];
 			//--
 		} else {
+			//--
+			if(!is_object($result)) {
+				//$error = 'Query is INVALID (Returns No Data) for this context: '.__FUNCTION__.'()';
+				return [];
+			} //end if else
 			//--
 			if($number_of_rows > 0) {
 				//--
@@ -816,7 +859,7 @@ final class SmartMysqliDb {
 					//--
 					if(is_array($record)) {
 						//--
-						$tmp_datarow = array();
+						$tmp_datarow = []; // init
 						//--
 						foreach($record as $key => $val) {
 							if($val === null) {
@@ -828,7 +871,7 @@ final class SmartMysqliDb {
 						//--
 						$mysql_result_arr[] = (array) $tmp_datarow;
 						//--
-						$tmp_datarow = array();
+						$tmp_datarow = []; // free
 						//--
 					} //end if
 					//--
@@ -868,7 +911,7 @@ final class SmartMysqliDb {
 	 * @param RESOURCE $y_connection				:: the connection
 	 * @return ARRAY (asociative) of results		:: Returns just a SINGLE ROW as: array('column1' => 'val1', 'column2' => null, ... 'column-n' => 't')
 	 */
-	public static function read_asdata($queryval, $params_or_title='', $y_connection='DEFAULT') {
+	public static function read_asdata(?string $queryval, array|null|string $params_or_title='', $y_connection='DEFAULT') : array {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'READ-asDATA');
@@ -876,6 +919,13 @@ final class SmartMysqliDb {
 
 		//-- samples
 		// $queryval = "SELECT * FROM `tablename` WHERE (`field` = 'x') ORDER BY `field` ASC LIMIT 1 OFFSET $offset"; // [LIMIT-OFFSET]
+		//--
+
+		//--
+		if((string)trim((string)$queryval) == '') {
+			self::error($y_connection, 'READ-asDATA', 'Query string is Empty', $queryval, $params_or_title);
+			return [];
+		} //end if
 		//--
 
 		//--
@@ -897,12 +947,12 @@ final class SmartMysqliDb {
 		//--
 		if($use_param_query === true) {
 			$the_query_title = '';
-			$queryval = self::prepare_param_query($queryval, (array)$params_or_title, $y_connection);
+			$queryval = (string) self::prepare_param_query((string)$queryval, (array)$params_or_title, $y_connection);
 		} else {
 			$the_query_title = (string) $params_or_title;
 		} //end if else
 		//--
-		$result = @mysqli_query($y_connection, $queryval, MYSQLI_STORE_RESULT);
+		$result = @mysqli_query($y_connection, (string)$queryval, MYSQLI_STORE_RESULT);
 		$chk = @mysqli_errno($y_connection);
 		$err = @mysqli_error($y_connection);
 		//--
@@ -911,10 +961,6 @@ final class SmartMysqliDb {
 		$error = '';
 		if($chk !== 0) {
 			$error = 'Query FAILED:'."\n".$err;
-		} //end if else
-		if(!is_object($result)) {
-			//$error = 'Query is INVALID (Returns No Data) for this context: '.__FUNCTION__.'()';
-			return array();
 		} //end if else
 		//--
 
@@ -929,8 +975,10 @@ final class SmartMysqliDb {
 		$number_of_rows = 0;
 		$number_of_fields = 0;
 		if((string)$error == '') {
-			$number_of_rows = @mysqli_num_rows($result);
-			$number_of_fields = @mysqli_num_fields($result);
+			if(is_object($result)) {
+				$number_of_rows = @mysqli_num_rows($result);
+				$number_of_fields = @mysqli_num_fields($result);
+			} //end if
 		} //end if
 		//--
 
@@ -965,12 +1013,17 @@ final class SmartMysqliDb {
 		//--
 		if((string)$error != '') {
 			//--
-			self::error(self::get_connection_id($y_connection), 'READ-asDATA', $error, $queryval, $params_or_title);
-			return array();
+			self::error($y_connection, 'READ-asDATA', $error, $queryval, $params_or_title);
+			return [];
 			//--
 		} else {
 			//--
-			if($number_of_rows == 1) {
+			if(!is_object($result)) {
+				//$error = 'Query is INVALID (Returns No Data) for this context: '.__FUNCTION__.'()';
+				return [];
+			} //end if else
+			//--
+			if((int)$number_of_rows == 1) {
 				//--
 				$record = @mysqli_fetch_assoc($result);
 				//--
@@ -984,14 +1037,12 @@ final class SmartMysqliDb {
 					} //end foreach
 				} //end if
 				//--
-			} else {
+			} elseif((int)$number_of_rows > 1) {
 				//--
-				if($number_of_rows > 1) {
-					self::error(self::get_connection_id($y_connection), 'READ-asDATA', 'The Result contains more than one row ...', $queryval, $params_or_title);
-					return array();
-				} //end if
+				self::error($y_connection, 'READ-asDATA', 'The Result contains more than one row ...', $queryval, $params_or_title);
+				return [];
 				//--
-			} //end if else
+			} //end if
 			//--
 		} //end else
 		//--
@@ -1020,7 +1071,7 @@ final class SmartMysqliDb {
 	 * @param RESOURCE $y_connection				:: the connection
 	 * @return ARRAY 								:: [ 0 => 'control-message', 1 => #affected-rows, 2 => #last-inserted-id(autoincrement)|0|null ]
 	 */
-	public static function write_data($queryval, $params_or_title='', $y_connection='DEFAULT') {
+	public static function write_data(?string $queryval, array|null|string $params_or_title='', $y_connection='DEFAULT') : array {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'WRITE-DATA');
@@ -1033,6 +1084,13 @@ final class SmartMysqliDb {
 		// $queryval = 'DELETE FROM `tablename` WHERE (`id_field` = \'val1\')';
 		// $queryval = 'COMMIT'; // commit transaction (on success)
 		// $queryval = 'ROLLBACK'; // rollback transaction (on error)
+		//--
+
+		//--
+		if((string)trim((string)$queryval) == '') {
+			self::error($y_connection, 'READ-asDATA', 'Query string is Empty', $queryval, $params_or_title);
+			return [ 'erroremptyquerystring: '.'Query string is Empty', 0, null ];
+		} //end if
 		//--
 
 		//--
@@ -1054,12 +1112,12 @@ final class SmartMysqliDb {
 		//--
 		if($use_param_query === true) {
 			$the_query_title = '';
-			$queryval = self::prepare_param_query($queryval, (array)$params_or_title, $y_connection);
+			$queryval = (string) self::prepare_param_query((string)$queryval, (array)$params_or_title, $y_connection);
 		} else {
 			$the_query_title = (string) $params_or_title;
 		} //end if else
 		//--
-		$result = @mysqli_query($y_connection, $queryval, MYSQLI_STORE_RESULT);
+		$result = @mysqli_query($y_connection, (string)$queryval, MYSQLI_STORE_RESULT); // returns FALSE on query failure or TRUE on success
 		$chk = @mysqli_errno($y_connection);
 		$err = @mysqli_error($y_connection);
 		//--
@@ -1157,8 +1215,8 @@ final class SmartMysqliDb {
 			//--
 			$message = 'errorsqlwriteoperation: '.$error;
 			//--
-			self::error(self::get_connection_id($y_connection), 'WRITE-DATA', $error, $queryval, $params_or_title);
-			return array($message, 0);
+			self::error($y_connection, 'WRITE-DATA', $error, $queryval, $params_or_title);
+			return [ (string)$message, 0, null ];
 			//--
 		} else {
 			//--
@@ -1176,7 +1234,7 @@ final class SmartMysqliDb {
 		//--
 
 		//--
-		return array($message, Smart::format_number_int($affected, '+'), $last_insert_id);
+		return [ (string)$message, (int)Smart::format_number_int($affected, '+'), $last_insert_id ];
 		//--
 
 	} //END FUNCTION
@@ -1194,16 +1252,16 @@ final class SmartMysqliDb {
 	 * @param RESOURCE $y_connection 				:: the connection to Server
 	 * @return STRING								:: The SQL partial Statement
 	 */
-	public static function prepare_statement($arrdata, $mode, $y_connection='DEFAULT') {
+	public static function prepare_statement(?array $arrdata, ?string $mode, $y_connection='DEFAULT') : string {
 
-		// version: 170411
+		// version: 20260120
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'PREPARE-STATEMENT');
 		//==
 
 		//--
-		$mode = strtolower((string)$mode);
+		$mode = (string) strtolower((string)trim((string)$mode));
 		//--
 		switch((string)$mode) {
 			//-- associative array
@@ -1219,7 +1277,7 @@ final class SmartMysqliDb {
 				break;
 			//-- invalid
 			default:
-				self::error(self::get_connection_id($y_connection), 'PREPARE-STATEMENT', 'Invalid Mode', '', $mode);
+				self::error($y_connection, 'PREPARE-STATEMENT', 'Invalid Mode', '', $mode);
 				return '';
 		} //end switch
 		//--
@@ -1234,65 +1292,62 @@ final class SmartMysqliDb {
 		//--
 
 		//--
-		if(is_array($arrdata)) {
-			//--
-			foreach($arrdata as $key => $val) {
-				//-- check for SQL INJECTION
-				$key = (string) trim(str_replace(array('`', "'", '"'), array('', '', ''), (string)$key));
-				//-- Except in-select, do not allow invalid keys as they represent the field names ; valid fields must contain only the following chars [A..Z][a..z][0..9][_]
-				if((string)$mode == 'in-select') { // in-select
-					$key = (int) $key; // force int keys
-				} elseif(!self::validate_table_and_fields_names($key)) { // no unicode modifier
-					self::error(self::get_connection_id($y_connection), 'PREPARE-STATEMENT', 'Invalid KEY', '', $key);
-					return '';
-				} //end if
-				//--
-				$val_x = ''; // reset
-				//--
-				if(is_array($val)) { // array (this is a special case, and always escape data)
-					//--
-					$val_x = (string) "'".self::escape_str(Smart::array_to_list($val), '', $y_connection)."'"; // array values will be converted to: <val1>, <val2>, ...
-					//--
-				} elseif($val === null) { // emulate the SQL: NULL
-					//--
-					$val_x = 'NULL';
-					//--
-				} elseif($val === false) { // emulate the SQL: FALSE
-					//--
-					$val_x = 'FALSE';
-					//--
-				} elseif($val === true) { // emulate the SQL: TRUE
-					//--
-					$val_x = 'TRUE';
-					//--
-				} elseif(SmartValidator::validate_numeric_integer_or_decimal_values($val) === true) { // number ; {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
-					//--
-					$val_x = (string) trim((string)$val); // not escaped, it is safe: numeric and can contain just 0-9 - .
-					//--
-				} else { // string or other cases
-					//--
-					$val_x = (string) "'".self::escape_str($val, '', $y_connection)."'";
-					//--
-				} //end if else
-				//--
-				if((string)$mode == 'in-select') { // in-select
-					$tmp_query_w .= $val_x.',';
-				} elseif((string)$mode == 'update') { // update
-					$tmp_query_x .= '`'.$key.'`'.'='.$val_x.',';
-				} else { // insert
-					$tmp_query_y .= '`'.$key.'`'.',';
-					$tmp_query_z .= $val_x.',';
-				} //end if else
-				//--
-			} //end while
-			//--
-		} else {
-			//--
-			self::error(self::get_connection_id($y_connection), 'PREPARE-STATEMENT', 'The first argument must be array !', '', '');
+		if((int)Smart::array_size((array)$arrdata) <= 0) {
+			self::error($y_connection, 'PREPARE-STATEMENT', 'The first argument must be array !', '', '');
 			return '';
-			//--
 		} //end if else
 		//--
+		foreach($arrdata as $key => $val) {
+			//-- check for SQL INJECTION
+			$key = (string) trim((string)str_replace(array('`', "'", '"'), array('', '', ''), (string)$key));
+			//-- Except in-select, do not allow invalid keys as they represent the field names ; valid fields must contain only the following chars [A..Z][a..z][0..9][_]
+			if((string)$mode == 'in-select') { // in-select
+				$key = (int) $key; // force int keys
+			} elseif(!self::validate_table_and_fields_names($key)) { // no unicode modifier
+				self::error($y_connection, 'PREPARE-STATEMENT', 'Invalid KEY', '', $key);
+				return '';
+			} //end if
+			//--
+			$val_x = ''; // reset
+			//--
+			if(is_array($val)) { // array (this is a special case, and always escape data)
+				//--
+				$val_x = (string) "'".self::escape_str((string)Smart::array_to_list((array)$val), '', $y_connection)."'"; // array values will be converted to: <val1>, <val2>, ...
+				//--
+			} elseif($val === null) { // emulate the SQL: NULL
+				//--
+				$val_x = 'NULL';
+				//--
+			} elseif($val === false) { // emulate the SQL: FALSE
+				//--
+				$val_x = 'FALSE';
+				//--
+			} elseif($val === true) { // emulate the SQL: TRUE
+				//--
+				$val_x = 'TRUE';
+				//--
+			} elseif(SmartValidator::validate_numeric_integer_or_decimal_values($val) === true) { // number ; {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
+				//--
+				$val_x = (string) trim((string)$val); // not escaped, it is safe: numeric and can contain just 0-9 - .
+				//--
+			} else { // string or other cases
+				//--
+				$val_x = (string) "'".self::escape_str((string)$val, '', $y_connection)."'";
+				//--
+			} //end if else
+			//--
+			if((string)$mode == 'in-select') { // in-select
+				$tmp_query_w .= $val_x.',';
+			} elseif((string)$mode == 'update') { // update
+				$tmp_query_x .= '`'.$key.'`'.'='.$val_x.',';
+			} else { // insert
+				$tmp_query_y .= '`'.$key.'`'.',';
+				$tmp_query_z .= $val_x.',';
+			} //end if else
+			//--
+		} //end foreach
+		//--
+
 
 		//-- eliminate last comma
 		if((string)$mode == 'in-select') { // in-select
@@ -1334,45 +1389,40 @@ final class SmartMysqliDb {
 	 * @param RESOURCE $y_connection 				:: the connection to Server
 	 * @return STRING								:: The SQL processed (partial/full) Statement
 	 */
-	public static function prepare_param_query($query, $replacements_arr, $y_connection='DEFAULT') { // {{{SYNC-SQL-PARAM-QUERY}}}
+	public static function prepare_param_query(?string $query, ?array $replacements_arr, $y_connection='DEFAULT') : string { // {{{SYNC-SQL-PARAM-QUERY}}}
 
-		// version: 20210328
+		// version: 20260120
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'PREPARE-PARAM-QUERY');
 		//==
 
 		//--
-		if(!is_string($query)) {
-			self::error(self::get_connection_id($y_connection), 'PREPARE-PARAM-QUERY', 'Query is not a string !', print_r($query,1), $replacements_arr);
-			return ''; // single quote is not allowed
-		} //end if
-		//--
 		if((string)trim((string)$query) == '') {
-			self::error(self::get_connection_id($y_connection), 'PREPARE-PARAM-QUERY', 'Query is empty !', (string)$query, $replacements_arr);
+			self::error($y_connection, 'PREPARE-PARAM-QUERY', 'Query is empty !', (string)$query, $replacements_arr);
 			return ''; // empty query not allowed
 		} //end if
 		//--
-		if(!is_array($replacements_arr)) {
-			self::error(self::get_connection_id($y_connection), 'PREPARE-PARAM-QUERY', 'Query Replacements is NOT Array !', (string)$query, $replacements_arr);
-			return ''; // replacements must be an array
-		} //end if
+
 		//--
 		if(Smart::array_size($replacements_arr) <= 0) { // this must be a separate check than if is array ; if there are no replacements return the plain / unchanged query (as below) like it would not contain ?
+			// NO ERROR: do not check if array or array size is > 0 ; can be used for debugging
 			return (string) $query; // this situation is important for a query like: SELECT * FROM table WHERE (json_field::jsonb ? 1) and if it would have no
 		} //end if
+		//--
+
 		//--
 		$out_query = '';
 		//--
 		if(strpos((string)$query, '?') !== false) {
 			//--
 			if(strpos($query, "'") !== false) { // do this check only if contains ? ... this must be avoided as below will be exploded by ? thus if a ? is inside '' this is a problem ...
-				self::error(self::get_connection_id($y_connection), 'PREPARE-PARAM-QUERY', 'Query used for prepare with params in '.__FUNCTION__.'() cannot contain single quotes to prevent possible SQL injections which can produce unpredictable results !', (string)$query, $replacements_arr);
+				self::error($y_connection, 'PREPARE-PARAM-QUERY', 'Query used for prepare with params in '.__FUNCTION__.'() cannot contain single quotes to prevent possible SQL injections which can produce unpredictable results !', (string)$query, $replacements_arr);
 				return ''; // single quote is not allowed
 			} //end if
 			//--
 			$expr_arr = (array) explode('?', (string)$query);
-			$expr_count = count($expr_arr);
+			$expr_count = (int) count($expr_arr);
 			//--
 			for($i=0; $i<$expr_count; $i++) {
 				//--
@@ -1381,7 +1431,7 @@ final class SmartMysqliDb {
 				if($i < ($expr_count - 1)) {
 					//--
 					if(!array_key_exists((string)$i, $replacements_arr)) {
-						self::error(self::get_connection_id($y_connection), 'PREPARE-PARAM-QUERY', 'Invalid Replacements Array size ; Key='.$i, (string)$query, $replacements_arr);
+						self::error($y_connection, 'PREPARE-PARAM-QUERY', 'Invalid Replacements Array size ; Key='.$i, (string)$query, $replacements_arr);
 						return ''; // array key does not exists in replacements
 						break;
 					} //end if
@@ -1422,19 +1472,19 @@ final class SmartMysqliDb {
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public static function new_safe_id($y_mode, $y_id_field, $y_table_name, $y_connection='DEFAULT') {
+	public static function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, $y_connection='DEFAULT') : string {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'NEW-SAFE-ID');
 		//==
 
 		//--
-		if(!self::validate_table_and_fields_names($y_table_name)) {
-			self::error(self::get_connection_id($y_connection), 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Table Name', $y_table_name);
+		if(!self::validate_table_and_fields_names((string)$y_table_name)) {
+			self::error($y_connection, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Table Name', $y_table_name);
 			return '';
 		} //end if
-		if(!self::validate_table_and_fields_names($y_id_field)) {
-			self::error(self::get_connection_id($y_connection), 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Field Name', $y_id_field.' / [Table='.$y_table_name.']');
+		if(!self::validate_table_and_fields_names((string)$y_id_field)) {
+			self::error($y_connection, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Field Name', $y_id_field.' / [Table='.$y_table_name.']');
 			return '';
 		} //end if
 		//--
@@ -1447,8 +1497,8 @@ final class SmartMysqliDb {
 			//--
 			$counter += 1;
 			//--
-			if($counter > 7500) { // loop to max 7500
-				self::error(self::get_connection_id($y_connection), 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 7500) ... try again !');
+			if($counter > 10000) { // loop to max 10000
+				self::error($y_connection, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 10000 cycles) ... try again !');
 				return '';
 			} //end if
 			//--
@@ -1486,7 +1536,7 @@ final class SmartMysqliDb {
 			} //end switch
 			//--
 			$result_arr = array();
-			$result_arr = self::read_data('SELECT `'.$y_id_field.'` FROM `'.$y_table_name.'` WHERE (`'.$y_id_field.'` = \''.self::escape_str($new_id, '', $y_connection).'\') LIMIT 1 OFFSET 0', 'Checking if NEW ID Exists ...', $y_connection);
+			$result_arr = self::read_data('SELECT `'.$y_id_field.'` FROM `'.$y_table_name.'` WHERE (`'.$y_id_field.'` = \''.self::escape_str((string)$new_id, '', $y_connection).'\') LIMIT 1 OFFSET 0', 'Checking if NEW ID Exists ...', $y_connection);
 			$tmp_result = '';
 			if(array_key_exists(0, $result_arr)) {
 				$tmp_result = (string) trim((string)$result_arr[0]);
@@ -1512,7 +1562,7 @@ final class SmartMysqliDb {
 	 * @internal
 	 *
 	 */
-	public static function check_server_version($y_connection='DEFAULT', $y_revalidate=false) {
+	public static function check_server_version($y_connection='DEFAULT', bool $y_revalidate=false) : string {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'CHECK-SERVER-VERSION');
@@ -1541,9 +1591,10 @@ final class SmartMysqliDb {
 		//--
 
 		//--
+		$record = null;
 		if((string)$error != '') {
 			//--
-			self::error(self::get_connection_id($y_connection), 'CHECK-SERVER-VERSION', $error, $queryval, '');
+			self::error($y_connection, 'CHECK-SERVER-VERSION', $error, $queryval, '');
 			return '';
 			//--
 		} else {
@@ -1558,7 +1609,10 @@ final class SmartMysqliDb {
 		//--
 
 		//--
-		$mysql_num_version = trim((string)$record[0]);
+		$mysql_num_version = '0.0';
+		if(is_array($record)) {
+			$mysql_num_version = trim((string)($record[0] ?? null));
+		} //end if
 		//--
 
 		//--
@@ -1600,7 +1654,7 @@ final class SmartMysqliDb {
 	 * @internal
 	 *
 	 */
-	public static function get_connection_id($y_connection) {
+	public static function get_connection_id($y_connection) : string {
 		//--
 		$out = '?CONNECTION?';
 		//--
@@ -1635,11 +1689,7 @@ final class SmartMysqliDb {
 	 * @internal
 	 *
 	 */
-	public static function conform_config_array($cfg) {
-		//--
-		if(!is_array($cfg)) {
-			$cfg = array();
-		} //end if
+	public static function conform_config_array(?array $cfg) : array {
 		//--
 		return (array) Smart::array_init_keys(
 			(array) $cfg,
@@ -1674,7 +1724,7 @@ final class SmartMysqliDb {
 	 * @return HALT EXECUTION IF NO CONNECTION OR CONNECTION BUSY AFTER SEVERAL RETRIES
 	 *
 	 */
-	private static function check_connection($y_connection, $y_description) {
+	private static function check_connection($y_connection, ?string $y_description) { // mixed
 		//--
 		$cfg = (array) Smart::get_from_config('mysqli', 'array');
 		//--
@@ -1683,14 +1733,14 @@ final class SmartMysqliDb {
 			if(!self::$default_connection) { // MySQL default connection check to avoid re-connection which can break transactions
 				//--
 				if(Smart::array_size($cfg) <= 0) {
-					self::error('', 'CHECK-DEFAULT-MYSQLI-CONFIGS', 'The Default MySQLi Configs not detected !', 'The configs[mysqli] is not an array !', $y_description);
+					self::error('', 'CHECK-DEFAULT-MYSQLI-CONFIGS', 'The Default MySQLi Configs not detected !', 'The configs[mysqli] is not an array !', (string)$y_description);
 					return null;
 				} //end if
 				//--
 				$cfg = (array) self::conform_config_array($cfg);
 				//--
 				if(((string)$cfg['server-host'] == '') OR ((int)$cfg['server-port'] <= 0) OR ((string)$cfg['dbname'] == '') OR ((string)$cfg['username'] == '')) { // {{{SYNC-MYSQLI-CFG-PARAMS-CHECK}}}
-					self::error('', 'CHECK-DEFAULT-MYSQLI-CONFIGS', 'The Default MySQLi Configs are not complete !', 'Some of the configs[mysqli] parameters are missing !', $y_description);
+					self::error('', 'CHECK-DEFAULT-MYSQLI-CONFIGS', 'The Default MySQLi Configs are not complete !', 'Some of the configs[mysqli] parameters are missing !', (string)$y_description);
 					return null;
 				} //end if
 				//-- {{{SYNC-CONNECTIONS-IDS}}}
@@ -1747,13 +1797,13 @@ final class SmartMysqliDb {
 		//--
 		if(!is_object($y_connection)) { // if no connection
 			//--
-			self::error(self::get_connection_id($y_connection), 'CHECK-CONNECTION', 'Connection is BROKEN !', 'Connection-ID: '.$y_connection, $y_description);
+			self::error($y_connection, 'CHECK-CONNECTION', 'Connection is BROKEN !', 'Connection-ID: '.self::get_connection_id($y_connection), (string)$y_description);
 			return null;
 			//--
 		} else {
 			//--
 			if((string)$y_connection->thread_id == '') {
-				self::error(self::get_connection_id($y_connection), 'CHECK-CONNECTION', 'Connection LOST !', 'Connection-ID: '.self::get_connection_id($y_connection), $y_description);
+				self::error($y_connection, 'CHECK-CONNECTION', 'Connection LOST !', 'Connection-ID: '.self::get_connection_id($y_connection), $y_description);
 				return null;
 			} //end if
 			//--
@@ -1766,17 +1816,17 @@ final class SmartMysqliDb {
 
 
 	//======================================================
-	private static function validate_table_and_fields_names($y_table_or_field) {
+	private static function validate_table_and_fields_names(?string $y_table_or_field) : bool {
 		//--
-		$y_table_or_field = (string) $y_table_or_field;
+		if((string)trim((string)$y_table_or_field) == '') {
+			return false;
+		} //end if
 		//--
-		if(preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', $y_table_or_field)) {
-			$is_ok = true;
-		} else {
-			$is_ok = false;
-		} //end if else
+		if(preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string)$y_table_or_field)) {
+			return true;
+		} //end if
 		//--
-		return $is_ok;
+		return false;
 		//--
 	} //END FUNCTION
 	//======================================================
@@ -1784,9 +1834,14 @@ final class SmartMysqliDb {
 
 	//======================================================
 	// returns major version for mysql versions
-	private static function major_version($y_version) {
+	private static function major_version(?string $y_version) : string {
 		//--
-		$arr = (array) explode('.', (string)trim((string)$y_version));
+		$y_version = (string) trim((string)$y_version);
+		if((string)$y_version == '') {
+			return '0.0.x';
+		} //end if
+		//--
+		$arr = (array) explode('.', (string)$y_version);
 		if(!array_key_exists(0, $arr)) {
 			$arr[0] = null;
 		} //end if
@@ -1794,7 +1849,7 @@ final class SmartMysqliDb {
 			$arr[1] = null;
 		} //end if
 		//--
-		return (string) trim((string)$arr[0]).'.'.trim((string)$arr[1]).'.x';
+		return (string) trim((string)intval($arr[0])).'.'.trim((string)intval($arr[1])).'.x';
 		//--
 	} //END FUNCTION
 	//======================================================
@@ -1808,23 +1863,17 @@ final class SmartMysqliDb {
 	 * @return :: HALT EXECUTION WITH ERROR MESSAGE
 	 *
 	 */
-	private static function error($y_connection_id, $y_area, $y_error_message, $y_query, $y_params_or_title, $y_warning='') {
+	private static function error($y_connection_id, ?string $y_area, ?string $y_error_message, ?string $y_query='', array|null|string $y_params_or_title='') : void {
 		//--
 		if(defined('SMART_SOFTWARE_SQLDB_FATAL_ERR') AND (SMART_SOFTWARE_SQLDB_FATAL_ERR === false)) {
-			throw new Exception('#MYSQLi-DB@'.$y_connection_id.'# :: Q# // MySQLi Client :: EXCEPTION :: '.$y_area."\n".$y_error_message);
+			throw new Exception('#MYSQLi-DB@'.self::get_connection_id($y_connection_id).'# :: Q# // MySQLi Client :: EXCEPTION :: '.$y_area."\n".$y_error_message);
 			return;
 		} //end if
 		//--
-		$err_log = $y_area."\n".'*** Error-Message: '.$y_error_message."\n".'*** Params / Title:'."\n".print_r($y_params_or_title,1)."\n".'*** Query:'."\n".$y_query;
-		//--
 		$def_warn = 'Execution Halted !';
-		$y_warning = (string) trim((string)$y_warning);
 		if(SmartEnvironment::ifDebug()) {
 			$width = 750;
 			$the_area = (string) $y_area;
-			if((string)$y_warning == '') {
-				$y_warning = (string) $def_warn;
-			} //end if
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
 			if(is_array($y_params_or_title)) {
 				$the_params = '*** Params ***'."\n".print_r($y_params_or_title, 1);
@@ -1846,13 +1895,13 @@ final class SmartMysqliDb {
 		} //end if else
 		//--
 		$out = '';
-		if(class_exists('SmartComponents')) {
-			$out = (string) SmartComponents::app_error_message(
+		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+			$out = (string) SmartFramework::app_error_message(
 				'MySQLi Client',
 				'MariaDB / MySQL',
 				'SQL/DB',
 				'Server',
-				'lib/core/img/db/mysql-logo.svg',
+				(string) SMART_FRAMEWORK_LIB_PATH.'img/mysql-logo.svg', // from: 'lib/framework/'
 				(int)    $width, // width
 				(string) $the_area, // area
 				(string) $the_error_message, // err msg
@@ -1862,7 +1911,7 @@ final class SmartMysqliDb {
 		} //end if
 		//--
 		Smart::raise_error(
-			'#MYSQLi-DB@'.$y_connection_id.' :: Q# // MySQLi Client :: ERROR :: '.$err_log, // err to register
+			'#MYSQLi-DB@'.self::get_connection_id($y_connection_id).' :: Q# // MySQLi Client :: ERROR :: '.$y_area."\n".'*** Error-Message: '.$y_error_message."\n".'*** Params / Title:'."\n".print_r($y_params_or_title,1)."\n".'*** Query:'."\n".$y_query, // err to register
 			$out, // msg to display
 			true // is html
 		);
@@ -1914,8 +1963,8 @@ final class SmartMysqliDb {
  * @usage 		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  * @hints		This class have no catcheable Exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just Exception, so will raise a fatal error !
  *
- * @depends 	extensions: PHP MySQLi ; classes: Smart, SmartEnvironment, SmartUnicode, SmartComponents (optional) ; constants: SMART_FRAMEWORK_SQL_CHARSET
- * @version 	v.20251204
+ * @depends 	extensions: PHP MySQLi ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260128
  * @package 	Plugins:Database:MySQL
  *
  */
@@ -1988,7 +2037,7 @@ final class SmartMysqliExtDb {
 	/**
 	 * Returns the connection resource of the current MariaDB Server / MySQL.
 	 */
-	public function getConnection() {
+	public function getConnection() { // mixed
 		//--
 		return $this->connection;
 		//--
@@ -2005,9 +2054,9 @@ final class SmartMysqliExtDb {
 	 *
 	 * @param STRING $y_string						:: A String or a Number to be Quoted for LIKES
 	 */
-	public function quote_likes($y_string) {
+	public function quote_likes(?string $y_string) : string {
 		//--
-		return (string) SmartMysqliDb::quote_likes($y_string);
+		return (string) SmartMysqliDb::quote_likes((string)$y_string);
 		//--
 	} //END FUNCTION
 
@@ -2018,12 +2067,12 @@ final class SmartMysqliExtDb {
 	 *
 	 * @param STRING $y_string						:: A String or a Number to be Escaped
 	 * @param ENUM $y_mode							:: '' = default ; 'likes' = Escape LIKE Syntax (% _)
-	 * @return STRING 								:: The Escaped String / Number
+	 * @return STRING 								:: The Escaped String without surrounding quotes
 	 *
 	 */
-	public function escape_str($y_string, $y_mode='') {
+	public function escape_str(?string $y_string, ?string $y_mode='') : string {
 		//--
-		return SmartMysqliDb::escape_str($y_string, $y_mode, $this->connection);
+		return (string) SmartMysqliDb::escape_str((string)$y_string, (string)$y_mode, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2035,9 +2084,9 @@ final class SmartMysqliExtDb {
 	 * @return 0/1									:: 1 if exists ; 0 if not
 	 *
 	 */
-	public function check_if_table_exists($y_table) {
+	public function check_if_table_exists(?string $y_table) : int {
 		//--
-		return SmartMysqliDb::check_if_table_exists($y_table, $this->connection);
+		return (int) SmartMysqliDb::check_if_table_exists((string)$y_table, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2050,9 +2099,9 @@ final class SmartMysqliExtDb {
 	 * @param STRING $params_or_title 				:: *optional* array of parameters or query title for easy debugging
 	 * @return INTEGER								:: the result of COUNT()
 	 */
-	public function count_data($queryval, $params_or_title='') {
+	public function count_data(?string $queryval, array|null|string $params_or_title='') : int {
 		//--
-		return SmartMysqliDb::count_data($queryval, $params_or_title, $this->connection);
+		return (int) SmartMysqliDb::count_data((string)$queryval, $params_or_title, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2065,9 +2114,9 @@ final class SmartMysqliExtDb {
 	 * @param STRING $params_or_title 				:: *optional* array of parameters or query title for easy debugging
 	 * @return ARRAY (non-asociative) of results	:: array('column-0-0', 'column-0-1', null, ..., 'column-0-n', 'column-1-0', 'column-1-1', ... 'column-1-n', ..., 'column-m-0', 'column-m-1', ..., 'column-m-n')
 	 */
-	public function read_data($queryval, $params_or_title='') {
+	public function read_data(?string $queryval, array|null|string $params_or_title='') : array {
 		//--
-		return SmartMysqliDb::read_data($queryval, $params_or_title, $this->connection);
+		return (array) SmartMysqliDb::read_data((string)$queryval, $params_or_title, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2080,9 +2129,9 @@ final class SmartMysqliExtDb {
 	 * @param STRING $params_or_title 				:: *optional* array of parameters or query title for easy debugging
 	 * @return ARRAY (asociative) of results		:: array(0 => array('column1' => 'val1', 'column2' => null, ... 'column-n' => 't'), 1 => array('column1' => 'val2', 'column2' => 'val2', ... 'column-n' => 'f'), ..., m => array('column1' => 'valM', 'column2' => 'xyz', ... 'column-n' => 't'))
 	 */
-	public function read_adata($queryval, $params_or_title='') {
+	public function read_adata(?string $queryval, array|null|string $params_or_title='') : array {
 		//--
-		return SmartMysqliDb::read_adata($queryval, $params_or_title, $this->connection);
+		return (array) SmartMysqliDb::read_adata((string)$queryval, $params_or_title, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2100,9 +2149,9 @@ final class SmartMysqliExtDb {
 	 * @param STRING $params_or_title 				:: *optional* array of parameters or query title for easy debugging
 	 * @return ARRAY (asociative) of results		:: Returns just a SINGLE ROW as: array('column1' => 'val1', 'column2' => null, ... 'column-n' => 't')
 	 */
-	public function read_asdata($queryval, $params_or_title='') {
+	public function read_asdata(?string $queryval, array|null|string $params_or_title='') : array {
 		//--
-		return SmartMysqliDb::read_asdata($queryval, $params_or_title, $this->connection);
+		return (array) SmartMysqliDb::read_asdata((string)$queryval, $params_or_title, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2115,9 +2164,9 @@ final class SmartMysqliExtDb {
 	 * @param STRING $params_or_title 				:: *optional* array of parameters or query title for easy debugging
 	 * @return ARRAY 								:: [ 0 => 'control-message', 1 => #affected-rows, 2 => #last-inserted-id(autoincrement)|0|null ]
 	 */
-	public function write_data($queryval, $params_or_title='') {
+	public function write_data(?string $queryval, array|null|string $params_or_title='') : array {
 		//--
-		return SmartMysqliDb::write_data($queryval, $params_or_title, $this->connection);
+		return (array) SmartMysqliDb::write_data((string)$queryval, $params_or_title, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2131,9 +2180,9 @@ final class SmartMysqliExtDb {
 	 * @param ENUM $mode							:: mode: 'insert' | 'update' | 'in-select'
 	 * @return STRING								:: The SQL partial Statement
 	 */
-	public function prepare_statement($arrdata, $mode) {
+	public function prepare_statement(?array $arrdata, ?string $mode) : string {
 		//--
-		return SmartMysqliDb::prepare_statement($arrdata, $mode, $this->connection);
+		return (string) SmartMysqliDb::prepare_statement((array)$arrdata, (string)$mode, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2147,9 +2196,9 @@ final class SmartMysqliExtDb {
 	 * @param ARRAY $arrdata 						:: The non-associative array as of: $arr=array('a');
 	 * @return STRING								:: The SQL processed (partial/full) Statement
 	 */
-	public function prepare_param_query($query, $arrdata) {
+	public function prepare_param_query(?string $query, ?array $arrdata) : string {
 		//--
-		return SmartMysqliDb::prepare_param_query($query, $arrdata, $this->connection);
+		return (string) SmartMysqliDb::prepare_param_query((string)$query, (array)$arrdata, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2163,9 +2212,9 @@ final class SmartMysqliExtDb {
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public function new_safe_id($y_mode, $y_id_field, $y_table_name) {
+	public function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name) : string {
 		//--
-		return SmartMysqliDb::new_safe_id($y_mode, $y_id_field, $y_table_name, $this->connection);
+		return (string) SmartMysqliDb::new_safe_id((string)$y_mode, (string)$y_id_field, (string)$y_table_name, $this->connection);
 		//--
 	} //END FUNCTION
 
@@ -2177,9 +2226,9 @@ final class SmartMysqliExtDb {
 	 * @internal
 	 *
 	 */
-	public function check_server_version($y_revalidate=false) {
+	public function check_server_version(bool $y_revalidate=false) : string {
 		//--
-		return SmartMysqliDb::check_server_version($this->connection, $y_revalidate);
+		return (string) SmartMysqliDb::check_server_version($this->connection, (bool)$y_revalidate);
 		//--
 	} //END FUNCTION
 

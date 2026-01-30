@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 abstract class SqAuthAdmins extends \SmartModDataModel\AuthAdmins\AbstractAuthAdmins {
 
 	// ->
-	// v.20260118
+	// v.20260129
 
 	private $db;
 	private $dbFile;
@@ -87,7 +87,7 @@ abstract class SqAuthAdmins extends \SmartModDataModel\AuthAdmins\AbstractAuthAd
 			return false;
 		} //end if
 		//--
-		if(!\SmartFileSystem::is_type_file((string)$this->dbFile)) {
+		if(!\SmartFileSysUtils::isFile((string)$this->dbFile)) {
 			return false;
 		} //end if
 		//--
@@ -240,7 +240,7 @@ abstract class SqAuthAdmins extends \SmartModDataModel\AuthAdmins\AbstractAuthAd
 			$check_eml = [];
 		} else {
 			$check_eml = (array) $this->db->read_asdata(
-				'SELECT `id` FROM `admins` WHERE (`email` = ?) LIMIT 1 OFFSET 0',
+				'SELECT `id` FROM `admins` WHERE ((`email` IS NOT NULL) AND (`email` = ?)) LIMIT 1 OFFSET 0',
 				[ (string)$data['email'] ]
 			);
 		} //end if else
@@ -402,7 +402,7 @@ abstract class SqAuthAdmins extends \SmartModDataModel\AuthAdmins\AbstractAuthAd
 			$check_eml = [];
 		} else {
 			$check_eml = (array) $this->db->read_asdata(
-				'SELECT `id` FROM `admins` WHERE ((`email` = ?) AND (`id` != ?)) LIMIT 1 OFFSET 0',
+				'SELECT `id` FROM `admins` WHERE (((`email` IS NOT NULL) AND (`email` = ?)) AND (`id` != ?)) LIMIT 1 OFFSET 0',
 				[ (string)$data['email'], (string)$id ]
 			);
 		} //end if else
@@ -1021,7 +1021,7 @@ abstract class SqAuthAdmins extends \SmartModDataModel\AuthAdmins\AbstractAuthAd
 		$this->db = new \SmartSQliteDb((string)$this->dbFile);
 		$this->db->open();
 		//--
-		if(!\SmartFileSystem::is_type_file((string)$this->dbFile)) {
+		if(!\SmartFileSysUtils::isFile((string)$this->dbFile)) {
 			if($this->db instanceof \SmartSQliteDb) {
 				$this->db->close();
 			} //end if

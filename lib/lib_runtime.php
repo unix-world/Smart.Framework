@@ -30,7 +30,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY !!!
  *
  * @depends 	classes: SmartFrameworkSecurity, SmartFrameworkRegistry, SmartUnicode, Smart, SmartHashCrypto, SmartFileSysUtils, SmartFileSystem, SmartUtils, SmartComponents ; constants: SMART_FRAMEWORK_NETSERVER_MAXLOAD, SMART_SOFTWARE_URL_ALLOW_PATHINFO, SMART_FRAMEWORK_SEMANTIC_URL_DISABLE, SMART_FRAMEWORK_VERSION, SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME, SMART_FRAMEWORK_UUID_COOKIE_NAME, SMART_FRAMEWORK_UUID_COOKIE_SKIP, SMART_FRAMEWORK_INFO_DIR_LOG
- * @version		v.20250107
+ * @version		v.20260128
  * @package 	Application
  *
  */
@@ -650,7 +650,7 @@ final class SmartFrameworkRuntime {
 			$err = 'path must end with .php file extension';
 		} elseif(!SmartFileSysUtils::checkIfSafePath((string)$script)) {
 			$err = 'path is not relative/safe';
-		} elseif(!SmartFileSystem::is_type_file((string)$script)) {
+		} elseif(!SmartFileSysUtils::isFile((string)$script)) {
 			$err = 'was not found';
 		} //end if
 		//--
@@ -1429,7 +1429,7 @@ final class SmartFrameworkRuntime {
 		$special_unlock_by_username = ''; // this must be managed later by the authentication system because if accidentally will log out when locked by specific account id will never can re-login again while locked !
 		$unlock_for_area = '';
 		$unlock_for_ip = '';
-		if(SmartFileSystem::is_type_file((string)SMART_FRAMEWORK_SINGLEUSER_LOCK_FILE)) { // here must be used the functions is_file() as the filesys lib is may yet initialized ...
+		if(SmartFileSysUtils::isFile((string)SMART_FRAMEWORK_SINGLEUSER_LOCK_FILE)) { // whould be here use is_file() as the filesys lib may be not yet initialized ...
 			//--
 			$arr = parse_ini_file((string)SMART_FRAMEWORK_SINGLEUSER_LOCK_FILE, true, INI_SCANNER_RAW);
 			/* Sample: .ht-sf-singleuser-mode

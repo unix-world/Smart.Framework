@@ -28,12 +28,14 @@ define('SMART_FRAMEWORK__INFO__CUSTOM_SESSION_ADAPTER', 'SQLite: DB file based')
  * @hints 		The SQLite based key/value store is significant slower than DBA ; whenever is available DBA should be used
  *
  * @access 		PUBLIC
- * @depends 	SmartSQliteDb, Smart, SmartPersistentCache, PHP SQLite3 Extension
- * @version 	v.20250107
+ * @depends 	PHP extensions: SQLite3 ; classes: Smart, SmartPersistentCache, SmartSQliteDb
+ * @version 	v.20260128
  * @package 	Application:Session
  *
  */
 final class SmartCustomSession extends SmartAbstractCustomSession {
+
+	// compatible with: SessionHandlerInterface
 
 	// ->
 	// SQlite Custom Session [OPTIONAL]
@@ -51,7 +53,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function open() {
+	public function open(string $path, string $name) : bool {
 		//--
 		$sqlite_cfg = (array) Smart::get_from_config('sqlite');
 		//--
@@ -61,6 +63,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 				'ERROR: Invalid Settings for App Session Handler. See the Error Log for more details ...'
 			);
 			die('');
+			return false;
 		} //end if
 		//-- {{{SYNC-SESSION-FILE_BASED-PREFIX}}}
 		$path_prefix = (string) SmartPersistentCache::cachePathPrefix(2, (string)$this->sess_ns); // this is a safe path
@@ -69,8 +72,8 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 		//--
 		$this->sqlite = new SmartSQliteDb(
 			(string) $db_path, // avoid prefix with sess_ ; the class will check itself if it is a safe, relative path
-			(int)    $sqlite_cfg['timeout'],
-			false // do not register extra SQL functions, they are not needed in this context
+			(int)    intval($sqlite_cfg['timeout'] ?? null),
+			false    // do not register extra SQL functions, they are not needed in this context
 		); // use the rest of values from configs
 		$this->sqlite->open();
 		//--
@@ -105,7 +108,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function close() {
+	public function close() : bool {
 		//--
 		$this->sqlite = null; // will auto close connection
 		//--
@@ -116,7 +119,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function write($id, $data) {
+	public function write(string $id, string $data) : bool {
 		//--
 		if((int)$this->sess_expire > 0) {
 			$expire = (int) $this->sess_expire;
@@ -156,7 +159,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function read($id) {
+	public function read(string $id) : string|false {
 		//--
 		$arr = (array) $this->sqlite->read_asdata(
 			'SELECT * FROM `smart_framework_sessions` WHERE ((`id` = ?) AND (`area` = ?) AND (`ns` = ?)) LIMIT 1 OFFSET 0',
@@ -182,7 +185,7 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function destroy($id) {
+	public function destroy(string $id) : bool {
 		//--
 		$this->sqlite->write_data(
 			'DELETE FROM `smart_framework_sessions` WHERE ((`id` = ?) AND (`area` = ?) AND (`ns` = ?))',
@@ -202,10 +205,12 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 
 
 	//==================================================
-	public function gc($lifetime) {
+	public function gc(int $lifetime) : int|false {
+		//--
+		$wr = [];
 		//--
 		if(Smart::random_number(0, 100) == 10) { // 1% chance to cleanup ; PHP is calling session gc with a very small chance ... so call it randomly in 1% of cases on opening the session
-			$this->sqlite->write_data(
+			$wr = (array) $this->sqlite->write_data(
 				'DELETE FROM `smart_framework_sessions` WHERE (`expire_at` < ?)',
 				[
 					(int) time() // session.gc_probability = 1 ; session.gc_divisor = 100 ; run this just on 10% of Garbage Collections ...
@@ -214,9 +219,12 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 			if(Smart::random_number(0, 100) == 51) { // run vacuum just in 1% of 1% of cases, aka 0.1% ... the cost is significant !
 				$this->sqlite->write_data('VACUUM');
 			} //end if
+			if(($wr[0] ?? null) !== 'oksqlwriteoperation') {
+				return false;
+			} //end if
 		} //end if
 		//--
-		return true;
+		return (int) ($wr[1] ?? null);
 		//--
 	} //END FUNCTION
 	//==================================================

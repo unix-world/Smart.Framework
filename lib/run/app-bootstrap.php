@@ -48,7 +48,7 @@ define('SMART_SOFTWARE_APP_NAME', 'smart.framework.app'); // REQUIRED BY SMART R
  * @internal
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
  *
- * @version 	v.20260118
+ * @version 	v.20260128
  * @package 	Application
  *
  */
@@ -290,85 +290,78 @@ final class SmartAppBootstrap implements SmartInterfaceAppBootstrap {
 
 	//======================================================================
 	private static function createRequiredDirs() : void {
+
 		//--
 		clearstatcache(true); // do a full clear stat cache at the begining
+		//--
+
 		//-- tmp dir
-		$dir = 'tmp/';
-		if(!SmartFileSystem::is_type_dir($dir)) {
-			SmartFileSystem::dir_create($dir);
-		} //end if
-		if((!SmartFileSystem::is_type_dir($dir)) OR (!SmartFileSystem::have_access_write($dir))) {
+		$dir = 'tmp/'; // do not check if exists, below method will do ; below method needs to run to ensure the .htaccess (and it's content) and index.html
+		$err = (string) SmartFileSysUtils::createProtectedDir((string)$dir); // even if exists, the method needs to run to ensure the .htaccess (and it's content) and index.html
+		if((string)$err != '') {
 			Smart::raise_error(
-				__METHOD__."\n".'General ERROR :: `'.$dir.'` is NOT writable !',
-				'App Init ERROR :: TMP @ '.substr((string)sprintf('%o', (string)fileperms('/tmp')), -4) // this must be explicit if failed to write to TMP folder ... it means cannot log !
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED: '.$err, // failed to create or is not writtable
+				'App Init ERROR :: TMP' // this must be explicit if failed to write to TMP folder ... it means cannot log !
 			);
 			return;
 		} //end if
-		if(!SmartEnvironment::ifDebug()) {
-			if(SmartFileSystem::is_type_file('tmp/SMART-FRAMEWORK__DEBUG-ON')) {
-				if(SmartFileSystem::is_type_dir('tmp/logs/idx/')) {
-					SmartFileSystem::dir_delete('tmp/logs/idx/', true);
-				} //end if
-				if(SmartFileSystem::is_type_dir('tmp/logs/adm/')) {
-					SmartFileSystem::dir_delete('tmp/logs/adm/', true);
-				} //end if
-				SmartFileSystem::delete('tmp/SMART-FRAMEWORK__DEBUG-ON');
-			} //end if
-		} else {
-			SmartFileSystem::write_if_not_exists('tmp/SMART-FRAMEWORK__DEBUG-ON', 'DEBUG:ON');
-		} //end if else
-		if(!SmartFileSystem::is_type_file($dir.'.htaccess')) {
-			SmartFileSystem::write($dir.'.htaccess', trim((string)SMART_FRAMEWORK_HTACCESS_NOINDEXING)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_NOEXECUTION)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_FORBIDDEN)."\n"); // {{{SYNC-TMP-FOLDER-HTACCESS}}}
-			if(!SmartFileSystem::is_type_file($dir.'.htaccess')) {
-				Smart::raise_error(
-					'#SMART-FRAMEWORK-CREATE-REQUIRED-FILES#'."\n".'A required file cannot be created in #TMP: `'.$dir.'.htaccess`',
-					'App Init ERROR TMP#ACCESS' // this must be explicit if failed to write to TMP folder ... it means cannot log !
-				);
-				return;
-			} //end if
+		//--
+		if(SmartFileSysUtils::isFile((string)$dir.'.htaccess') !== true) { // use no cache
+			Smart::raise_error(
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` missing htAccess file !', // failed to create or is not writtable
+				'App Init ERROR :: TMP @ HtAccess' // this must be explicit if failed to write to TMP folder ... it means cannot log !
+			);
+			return;
 		} //end if
-		if(!SmartFileSystem::is_type_file($dir.'index.html')) {
-			SmartFileSystem::write($dir.'index.html', '');
-			if(!SmartFileSystem::is_type_file($dir.'index.html')) {
-				Smart::raise_error(
-					'#SMART-FRAMEWORK-CREATE-REQUIRED-FILES#'."\n".'A required file cannot be created in #TMP: `'.$dir.'index.html`',
-					'App Init ERROR TMP#INDEX-HTML' // this must be explicit if failed to write to TMP folder ... it means cannot log !
-				);
-				return;
-			} //end if
-		} //end if
+		//--
+
 		//-- tmp logs dir
 		$dir = 'tmp/logs/';
-		if(!SmartFileSystem::is_type_dir($dir)) {
-			SmartFileSystem::dir_create($dir);
-			if(SmartFileSystem::is_type_dir($dir)) {
-				SmartFileSystem::write($dir.'index.html', '');
-			} //end if
-		} // end if
-		if(!SmartFileSystem::have_access_write($dir)) {
+		if(SmartFileSysUtils::createDir((string)$dir) !== true) {
 			Smart::raise_error(
-				__METHOD__."\n".'General ERROR :: `'.$dir.'` is NOT writable !',
-				'App Init ERROR TMP#LOGS' // this must be explicit if failed to write to TMP folder ... it means cannot log !
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED !', // failed to create or is not writtable
+				'App Init ERROR :: TMP#LOGS' // this must be explicit if failed to write to TMP folder ... it means cannot log !
 			);
 			return;
 		} //end if
-		if(!SmartFileSystem::is_type_file($dir.'.htaccess')) {
-			SmartFileSystem::write($dir.'.htaccess', trim((string)SMART_FRAMEWORK_HTACCESS_NOINDEXING)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_NOEXECUTION)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_FORBIDDEN)."\n"); // {{{SYNC-TMP-FOLDER-HTACCESS}}}
-		} //end if
+		//--
+
+		//-- tmp logs / DEBUG cleanup
+		if(SmartEnvironment::ifDebug()) {
+			SmartFileSysUtils::writeFile('tmp/SMART-FRAMEWORK__DEBUG-ON', 'DEBUG:ON', true); // skip if identical
+			if(!SmartEnvironment::isAdminArea()) { // IDX
+				SmartFileSysUtils::createDir('tmp/logs/idx/dbg/', true); // enforce htAccess
+			} else { // ADM / TSK
+				if(!SmartEnvironment::isTaskArea()) { // ADM
+					SmartFileSysUtils::createDir('tmp/logs/adm/dbg/', true); // enforce htAccess
+				} else { // TSK
+					SmartFileSysUtils::createDir('tmp/logs/tsk/dbg/', true); // enforce htAccess
+				} //end if else
+			} //end if else
+		} else {
+			if(SmartFileSysUtils::isFile('tmp/SMART-FRAMEWORK__DEBUG-ON')) { // use no cache
+				if(SmartFileSysUtils::isDir('tmp/logs/idx/dbg/')) { // use no cache
+					SmartFileSysUtils::deleteFileOrDir('tmp/logs/idx/dbg/', true); // dir ; warn failures
+				} //end if
+				if(SmartFileSysUtils::isDir('tmp/logs/adm/dbg/')) { // use no cache
+					SmartFileSysUtils::deleteFileOrDir('tmp/logs/adm/dbg/', true); // dir ; warn failures
+				} //end if
+				if(SmartFileSysUtils::isDir('tmp/logs/tsk/dbg/')) { // use no cache
+					SmartFileSysUtils::deleteFileOrDir('tmp/logs/tsk/dbg/', true); // dir ; warn failures
+				} //end if
+				SmartFileSysUtils::deleteFileOrDir('tmp/SMART-FRAMEWORK__DEBUG-ON'); // file
+			} //end if
+		} //end if else
+		//--
+
 		//--
 		if(!SmartEnvironment::isAdminArea()) { // IDX
 			//-- tmp logs/idx dir
 			$dir = 'tmp/logs/idx/';
-			if(!SmartFileSystem::is_type_dir($dir)) {
-				SmartFileSystem::dir_create($dir);
-				if(SmartFileSystem::is_type_dir($dir)) {
-					SmartFileSystem::write($dir.'index.html', '');
-				} //end if
-			} // end if
-			if(!SmartFileSystem::have_access_write($dir)) {
+			if(SmartFileSysUtils::createDir((string)$dir) !== true) {
 				Smart::raise_error(
-					__METHOD__."\n".'General ERROR :: `'.$dir.'` is NOT writable !',
-					'App Init ERROR TMP#LOGS#IDX' // this must be explicit if failed to write to TMP folder ... it means cannot log !
+					__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED !', // failed to create or is not writtable
+					'App Init ERROR :: TMP#LOGS#IDX' // this must be explicit if failed to write to TMP folder ... it means cannot log !
 				);
 				return;
 			} //end if
@@ -378,16 +371,10 @@ final class SmartAppBootstrap implements SmartInterfaceAppBootstrap {
 			if(!SmartEnvironment::isTaskArea()) { // ADM
 				//-- tmp logs/admin dir
 				$dir = 'tmp/logs/adm/';
-				if(!SmartFileSystem::is_type_dir($dir)) {
-					SmartFileSystem::dir_create($dir);
-					if(SmartFileSystem::is_type_dir($dir)) {
-						SmartFileSystem::write($dir.'index.html', '');
-					} //end if
-				} // end if
-				if(!SmartFileSystem::have_access_write($dir)) {
+				if(SmartFileSysUtils::createDir((string)$dir) !== true) {
 					Smart::raise_error(
-						__METHOD__."\n".'General ERROR :: `'.$dir.'` is NOT writable !',
-						'App Init ERROR TMP#LOGS#ADM' // this must be explicit if failed to write to TMP folder ... it means cannot log !
+						__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED !', // failed to create or is not writtable
+						'App Init ERROR :: TMP#LOGS#ADM' // this must be explicit if failed to write to TMP folder ... it means cannot log !
 					);
 					return;
 				} //end if
@@ -395,16 +382,10 @@ final class SmartAppBootstrap implements SmartInterfaceAppBootstrap {
 			} else { // TSK
 				//-- tmp logs/task dir
 				$dir = 'tmp/logs/tsk/';
-				if(!SmartFileSystem::is_type_dir($dir)) {
-					SmartFileSystem::dir_create($dir);
-					if(SmartFileSystem::is_type_dir($dir)) {
-						SmartFileSystem::write($dir.'index.html', '');
-					} //end if
-				} // end if
-				if(!SmartFileSystem::have_access_write($dir)) {
+				if(SmartFileSysUtils::createDir((string)$dir) !== true) {
 					Smart::raise_error(
-						__METHOD__."\n".'General ERROR :: `'.$dir.'` is NOT writable !',
-						'App Init ERROR TMP#LOGS#TSK' // this must be explicit if failed to write to TMP folder ... it means cannot log !
+						__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED !', // failed to create or is not writtable
+						'App Init ERROR :: TMP#LOGS#TSK' // this must be explicit if failed to write to TMP folder ... it means cannot log !
 					);
 					return;
 				} //end if
@@ -412,99 +393,103 @@ final class SmartAppBootstrap implements SmartInterfaceAppBootstrap {
 			} //end if else
 			//--
 		} //end if else
+		//--
+
 		//-- tmp cache dir
 		$dir = 'tmp/cache/';
-		if(!SmartFileSystem::is_type_dir($dir)) {
-			SmartFileSystem::dir_create($dir);
-			if(SmartFileSystem::is_type_dir($dir)) {
-				SmartFileSystem::write($dir.'index.html', '');
-			} //end if
-		} // end if
-		if(!SmartFileSystem::have_access_write($dir)) {
+		if(SmartFileSysUtils::createDir((string)$dir) !== true) {
 			Smart::raise_error(
-				__METHOD__."\n".'General ERROR :: `'.$dir.'` is NOT writable !',
-				'App Init ERROR TMP#CACHE' // this must be explicit if failed to write to TMP folder ... it means cannot log !
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED !', // failed to create or is not writtable
+				'App Init ERROR :: TMP#CACHE' // this must be explicit if failed to write to TMP folder ... it means cannot log !
 			);
 			return;
 		} //end if
-		if(!SmartFileSystem::is_type_file($dir.'.htaccess')) {
-			SmartFileSystem::write($dir.'.htaccess', trim((string)SMART_FRAMEWORK_HTACCESS_NOINDEXING)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_NOEXECUTION)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_FORBIDDEN)."\n"); // {{{SYNC-TMP-FOLDER-HTACCESS}}}
-		} //end if
+		//--
+
 		//-- tmp sessions dir
 		$dir = 'tmp/sessions/';
-		if(!SmartFileSystem::is_type_dir($dir)) {
-			SmartFileSystem::dir_create($dir);
-			if(SmartFileSystem::is_type_dir($dir)) {
-				SmartFileSystem::write($dir.'index.html', '');
-			} //end if
-		} // end if
-		if(!SmartFileSystem::have_access_write($dir)) {
+		if(SmartFileSysUtils::createDir((string)$dir) !== true) {
 			Smart::raise_error(
-				__METHOD__."\n".'General ERROR :: `'.$dir.'` is NOT writable !',
-				'App Init ERROR TMP#SESS' // this must be explicit if failed to write to TMP folder ... it means cannot log !
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED !', // failed to create or is not writtable
+				'App Init ERROR :: TMP#SESS' // this must be explicit if failed to write to TMP folder ... it means cannot log !
 			);
 			return;
 		} //end if
-		if(!SmartFileSystem::is_type_file($dir.'.htaccess')) {
-			SmartFileSystem::write($dir.'.htaccess', trim((string)SMART_FRAMEWORK_HTACCESS_NOINDEXING)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_NOEXECUTION)."\n".trim((string)SMART_FRAMEWORK_HTACCESS_FORBIDDEN)."\n"); // {{{SYNC-TMP-FOLDER-HTACCESS}}}
-		} //end if
+		//--
+
 		//-- wpub dir
 		$dir = 'wpub/'; // {{{SYNC-WPUB-DIR}}}
 		$ctrlfile = $dir.'#wpub';
-		$htfile = $dir.'.htaccess';
 		$robotsfile = $dir.'robots.txt';
-		if(!SmartFileSystem::is_type_dir($dir)) {
-			SmartFileSystem::dir_create($dir);
-			if(SmartFileSystem::is_type_dir($dir)) {
-				SmartFileSystem::write($dir.'index.html', '');
-				SmartFileSystem::write($robotsfile, 'User-agent: *'."\n".'Disallow: *'); // by default avoid robots to index it ; this file can be edited manually
-			} //end if
-		} // end if
-		if(!SmartFileSystem::is_type_dir($dir)) {
+		$existsDir = SmartFileSysUtils::isDir((string)$dir); // use no cache ; do not cast
+		if(SmartFileSysUtils::createPublicDir((string)$dir) !== true) { // even if exists, the method needs to run to ensure the .htaccess (and it's content) and index.html
 			Smart::raise_error(
-				__METHOD__."\n".'General ERROR :: #WEB-PUBLIC Folder: `'.$dir.'` does NOT exists !',
-				'App Init ERROR'
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED !', // failed to create or is not writtable
+				'App Init ERROR :: WEB-PUBLIC' // this must be explicit if failed to write to WEB-PUBLIC folder ... it means cannot log !
 			);
 			return;
 		} //end if
-		if(!SmartFileSystem::have_access_write($dir)) {
+		if(SmartFileSysUtils::isFile((string)$dir.'.htaccess') !== true) { // use no cache
 			Smart::raise_error(
-				__METHOD__."\n".'General ERROR :: #WEB-PUBLIC Folder: `'.$dir.'` is NOT writable !',
-				'App Init ERROR'
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` missing htAccess file !', // failed to create or is not writtable
+				'App Init ERROR :: WEB-PUBLIC @ HtAccess' // this must be explicit if failed to write to WEB-PUBLIC folder ... it means cannot log !
+			);
+		} //end if
+		if($existsDir === false) { // avoid re-create #wpub if wpub/ folder already exists ; the ctrl file is intended for external mout file systems so if they are not mounted this is a fatal error ...
+			if(SmartFileSysUtils::pathExists((string)$ctrlfile) !== true) { // use no cache
+				SmartFileSysUtils::writeFile((string)$ctrlfile, 'Smart.Framework WEB-PUBLIC Control File: #wpub'."\n".'Created by: App-Runtime'."\n".'Date-Time: '.date('Y-m-d H:i:s O')."\n");
+			} //end if
+		} //end if
+		if(SmartFileSysUtils::isFile((string)$ctrlfile) !== true) { // use no cache
+			Smart::raise_error(
+				__METHOD__."\n".'Cannot Connect to FileSystem WEB-PUBLIC, the control file is missing `'.$ctrlfile.'`',
+				'App Init ERROR :: WEB-PUBLIC#CONTROL-FILE'
 			);
 			return;
 		} //end if
-		if(!SmartFileSystem::is_type_file($ctrlfile)) {
-			SmartFileSystem::write($ctrlfile, 'FileName: #wpub (#WEB-PUBLIC)'."\n".'Created by: App-Runtime'."\n".date('Y-m-d H:i:s O'));
-			if(!SmartFileSystem::is_type_file($ctrlfile)) {
-				Smart::raise_error(
-					__METHOD__."\n".'Cannot Connect to FileSystem #WEB-PUBLIC, the control file is missing `'.$ctrlfile.'`',
-					'App Init ERROR'
-				);
-				return;
-			} //end if
-		} //end if
-		if(!SmartFileSystem::is_type_file($htfile)) {
-			SmartFileSystem::write($htfile, (string)trim((string)SMART_FRAMEWORK_HTACCESS_NOEXECUTION)."\n"); // trim((string)SMART_FRAMEWORK_HTACCESS_NOINDEXING)."\n".
-			if(!SmartFileSystem::is_type_file($htfile)) {
-				Smart::raise_error(
-					__METHOD__."\n".'The `.htaccess` file is missing on FileSystem #WEB-PUBLIC: '.$htfile,
-					'App Init ERROR'
-				);
-				return;
-			} //end if
+		if(SmartFileSysUtils::isFile((string)$robotsfile) !== true) { // use no cache
+			SmartFileSysUtils::writeFile((string)$robotsfile, 'User-agent: *'."\n".'Disallow: *'."\n"); // by default avoid robots to index it ; this file can be edited manually
 		} //end if
 		//--
+
+		//-- #db dir
 		$dir = (string) SmartFileSysUtils::APP_DB_FOLDER; // {{{SYNC-APP-DB-FOLDER}}}
-		$err = (string) SmartFileSysUtils::createStaticProtectedDir((string)$dir, true); // using clear stat cache TRUE
+		$ctrlfile = $dir.'#'.trim((string)SmartFileSysUtils::APP_DB_FOLDER, '/');
+		$existsDir = SmartFileSysUtils::isDir((string)SmartFileSysUtils::getSmartFsRootPath().$dir); // use no cache ; do not cast
+		$err = (string) SmartFileSysUtils::createProtectedDir((string)$dir); // even if exists, the method needs to run to ensure the .htaccess (and it's content) and index.html
 		if((string)$err != '') {
 			Smart::raise_error(
-				__METHOD__."\n".'General ERROR :: `'.$dir.'` create: '.$err,
-				'App Init ERROR'
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` creation FAILED: '.$err,
+				'App Init ERROR :: #DB-PATH'
 			);
 			return;
 		} //end if
 		//--
+		if(SmartFileSysUtils::isFile((string)SmartFileSysUtils::getSmartFsRootPath().$dir.'.htaccess') !== true) { // use no cache
+			Smart::raise_error(
+				__METHOD__."\n".'General ERROR :: `'.$dir.'` missing htAccess file !', // failed to create or is not writtable
+				'App Init ERROR :: #DB-PATH @ HtAccess' // this must be explicit if failed to write to #DB folder ... it means cannot log !
+			);
+		} //end if
+		if($existsDir === false) { // avoid re-create ##db if #db/ folder already exists ; the ctrl file is intended for external mout file systems so if they are not mounted this is a fatal error ...
+			if(SmartFileSysUtils::pathExists((string)SmartFileSysUtils::getSmartFsRootPath().$ctrlfile) !== true) {
+				SmartFileSysUtils::writeFile(
+					(string) SmartFileSysUtils::getSmartFsRootPath().$ctrlfile,
+					(string) 'Smart.Framework #DB-PATH Control File: #'.trim((string)SmartFileSysUtils::APP_DB_FOLDER, '/')."\n".'Created by: App-Runtime'."\n".'Date-Time: '.date('Y-m-d H:i:s O')."\n",
+					false, // don't skip
+					true // allow protected paths
+				);
+			} //end if
+		} //end if
+		if(SmartFileSysUtils::isFile((string)SmartFileSysUtils::getSmartFsRootPath().$ctrlfile) !== true) { // use no cache
+			Smart::raise_error(
+				__METHOD__."\n".'Cannot Connect to FileSystem #DB-PATH, the control file is missing `'.$ctrlfile.'`',
+				'App Init ERROR :: #DB-PATH#CONTROL-FILE'
+			);
+			return;
+		} //end if
+		//--
+
 	} //END FUNCTION
 	//======================================================================
 
@@ -678,7 +663,7 @@ final class SmartAppBootstrap implements SmartInterfaceAppBootstrap {
  *
  * @access 		PUBLIC
  * @depends 	-
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application
  *
  */
@@ -700,14 +685,14 @@ final class SmartAppInfo implements SmartInterfaceAppInfo {
 	public static function TestIfModuleExists(string $y_module_name) : bool {
 		//--
 		$y_module_name = (string) Smart::safe_filename((string)$y_module_name);
-		if((string)$y_module_name == '') {
+		if((string)trim((string)$y_module_name) == '') {
 			return false;
 		} //end if
 		//--
 		$prefix = (string) __FUNCTION__;
 		//--
 		if(!array_key_exists((string)$prefix.':'.$y_module_name, (array)self::$cache)) {
-			if(SmartFileSystem::is_type_dir('modules/'.$y_module_name.'/')) {
+			if(SmartFileSysUtils::isDir('modules/'.$y_module_name.'/', true) === true) { // use cache
 				self::$cache[(string)$prefix.':'.$y_module_name] = true;
 			} else {
 				self::$cache[(string)$prefix.':'.$y_module_name] = false;
@@ -731,14 +716,14 @@ final class SmartAppInfo implements SmartInterfaceAppInfo {
 	public static function TestIfTemplateExists(string $y_template_name) : bool {
 		//--
 		$y_template_name = (string) Smart::safe_filename((string)$y_template_name);
-		if((string)$y_template_name == '') {
+		if((string)trim((string)$y_template_name) == '') {
 			return false;
 		} //end if
 		//--
 		$prefix = (string) __FUNCTION__;
 		//--
 		if(!array_key_exists((string)$prefix.':'.$y_template_name, (array)self::$cache)) {
-			if(SmartFileSystem::is_type_dir('etc/templates/'.$y_template_name.'/')) {
+			if(SmartFileSysUtils::isDir('etc/templates/'.$y_template_name.'/', true) === true) { // use cache
 				self::$cache[(string)$prefix.':'.$y_template_name] = true;
 			} else {
 				self::$cache[(string)$prefix.':'.$y_template_name] = false;

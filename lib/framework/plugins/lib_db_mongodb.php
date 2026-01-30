@@ -15,8 +15,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 // DEPENDS:
 //	* Smart::
 //	* SmartEnvironment
-//	* SmartComponents:: (optional)
-// DEPENDS-EXT: PHP MongoDB / PECL (v.1.1.0 or later)
+//	* SmartFramework::
+// DEPENDS-EXT: PHP MongoDB / PECL (v.1.11.1 or later)
 //======================================================
 
 // [PHP8]
@@ -28,7 +28,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 
 
 /**
- * Class Smart MongoDB Client (for PHP MongoDB extension v.1.1.0 or later)
+ * Class Smart MongoDB Client (for PHP MongoDB extension v.1.11.1 or later)
  * Tested and Stable on MongoDB Server versions: 4.4 / 5.0 / 5.1 / 5.2 / 6.0 / 7.0 / 8.0
  *
  * <code>
@@ -53,8 +53,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @hints 		Important: MongoDB database specifies that max BSON document size is 16 megabytes and supports no more than 100 levels of nesting, thus this limit cannot be exceeded from PHP side when creating new mongodb documents: https://docs.mongodb.com/manual/reference/limits/ ; To store documents larger than the maximum size, MongoDB provides the GridFS API
  *
  * @access 		PUBLIC
- * @depends 	extensions: PHP MongoDB ; classes: Smart, SmartEnvironment, SmartComponents (optional)
- * @version 	v.20250107
+ * @depends 	extensions: PHP MongoDB ; classes: Smart, SmartEnvironment, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260128
  * @package 	Plugins:Database:MongoDB
  *
  * @throws 		Exception : Depending how this class it is constructed it may throw Exception or Raise Fatal Error
@@ -100,8 +100,8 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 	/** @var boolean */
 	private $connected = false;
 
-	private const minVersionServer    = '4.4.16'; // min mongodb server version supported ; prev supported version was 3.4.22 (that supports `upsert` and `facet aggregation with fts`) but was too old
-	private const minVersionExtension = '1.5.5';  // prev supported version was 1.3.0 that supports `facet aggregation with fts` is 1.3
+	private const minVersionServer    = '4.4.16';  // min mongodb server version supported ; prev supported version was 3.4.22 (that supports `upsert` and `facet aggregation with fts`) but was too old
+	private const minVersionExtension = '1.11.1';  // for PHP 8.1 min supported version is 1.11.1 but actual is 1.12.1 for OpenBSD ; prev supported version was 1.5.5 ; since 1.3.0 supports `facet aggregation with fts`
 
 
 	//======================================================
@@ -114,7 +114,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 	 * @param 	BOOLEAN 	$y_fatal_err 		:: *Optional* ; Set if Errors handling mode ; Default is TRUE ; if set to FALSE will throw Exception instead of Raise a Fatal Error
 	 *
 	 */
-	public function __construct(array $y_configs_arr=[], bool $y_fatal_err=true) {
+	public function __construct(?array $y_configs_arr=[], bool $y_fatal_err=true) {
 
 		//--
 		$this->fatal_err = (bool) $y_fatal_err;
@@ -130,7 +130,9 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		//--
 
 		//--
-		$y_configs_arr = (array) $y_configs_arr;
+		if(!is_array($y_configs_arr)) {
+			$y_configs_arr = [];
+		} //end if
 		//--
 		if(Smart::array_size($y_configs_arr) <= 0) { // if not from constructor, try to use the default
 			$y_configs_arr = (array) Smart::get_from_config('mongodb', 'array');
@@ -393,7 +395,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 	 *
 	 * @return 	MIXED						:: return a MongoDB ObjectId as OBJECT or STRING if invalid Id
 	 */
-	public function getObjectId(string $id) { // : MIXED
+	public function getObjectId(string $id) : string|object { // : MIXED
 		//--
 		$id = (string) trim((string)$id);
 		if((string)$id == '') {
@@ -404,16 +406,21 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		$err = '';
 		//--
 		if(class_exists('\\MongoDB\\BSON\\ObjectId')) {
+			$objMongoBsonObjId = null;
 			try {
-				$objMongoId = new \MongoDB\BSON\ObjectId((string)$id);
+				$objMongoBsonObjId = new \MongoDB\BSON\ObjectId((string)$id);
 			} catch(\Exception $e) {
+				$objMongoBsonObjId = null;
 				$err = (string) $e->getMessage(); // this must be non-fatal as if malformed string is sent this class will throw
 			} //end if else
+			if(is_object($objMongoBsonObjId)) {
+				$objMongoId = $objMongoBsonObjId;
+			} //end if
 		} else {
 			$err = 'MongoDB ObjectId Class not found ...';
 		} //end if else
 		if((string)$err != '') {
-			Smart::log_notice('#MongoDB# :: Get ObjectID: '.$err);
+			Smart::log_notice('#MongoDB# :: Get ObjectID Failed: '.$err);
 		} //end if
 		//--
 		return $objMongoId; // mixed: Object or String
@@ -656,6 +663,8 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 	 * @method MIXED		delete(STRING $strCollection, ARRAY $arrFilter)												:: delete single or many documents from a collection that are matching the filter criteria
 	 * @method MIXED		command($arrCmd)																			:: run a command over database like: aggregate, distinct, mapReduce, create Collection, drop Collection, ...
 	 * @method MIXED		igcommand($arrCmd)																			:: run a command over database and ignore if error ; in the case of throw error will ignore it and will not stop execution ; will return the errors instead of result like: create Collection which may throw errors if collection already exists, drop Collection, similar if does not exists
+	 *
+	 * @return MIXED
 	 *
 	 * <code>
 	 * // Sample Count Records
@@ -1399,8 +1408,8 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		} //end if else
 		//--
 
-		//--
-		$options = array(
+		//-- disableClientPersistence
+		$options = [
 			'connect' 					=> false, // lazy
 			'connectTimeoutMS' 			=> (int) ($this->timeout * 1000),
 			'socketTimeoutMS' 			=> (int) (SMART_FRAMEWORK_NETSOCKET_TIMEOUT * 1000),
@@ -1408,8 +1417,9 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			'serverSelectionTryOnce' 	=> false, // searches for a server up to the serverSelectionTimeoutMS value
 			'readConcernLevel' 			=> $concern_rd, // rd concern
 			'w' 						=> $concern_wr, // wr concern
-			'wTimeoutMS' 				=> (int) (SMART_FRAMEWORK_NETSOCKET_TIMEOUT * 1000) // if this is 0 (no timeout) the write operation will block indefinitely
-		);
+			'wTimeoutMS' 				=> (int) (SMART_FRAMEWORK_NETSOCKET_TIMEOUT * 1000), // if this is 0 (no timeout) the write operation will block indefinitely
+			'disableClientPersistence' 	=> true, // available since driver version 1.10.0 ; be not persistent / shared with other Manager objects
+		];
 		if($replica !== false) {
 			$options['replicaSet'] = (string) $replica;
 			$nfo_replica = ' @ [replicaSet='.$replica.']';
@@ -1586,13 +1596,13 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		} //end if else
 		//--
 		$out = '';
-		if(class_exists('SmartComponents')) {
-			$out = (string) SmartComponents::app_error_message(
+		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+			$out = (string) SmartFramework::app_error_message(
 				'MongoDB Manager',
 				'MongoDB',
 				'NoSQL/DB',
 				'Server',
-				'lib/core/img/db/mongodb-logo.svg',
+				(string) SMART_FRAMEWORK_LIB_PATH.'img/mongodb-logo.svg', // from: 'lib/framework/'
 				(int)    $width, // width
 				(string) $the_area, // area
 				(string) $the_error_message, // err msg

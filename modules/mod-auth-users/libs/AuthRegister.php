@@ -29,7 +29,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20250314
+ * @version 	v.20260128
  * @package 	modules:AuthUsers
  *
  */
@@ -105,7 +105,7 @@ final class AuthRegister {
 			OR
 			((int)\strlen((string)$email) > 72)
 			OR
-			(\strpos((string)$email, '@') == false)
+			(\strpos((string)$email, '@') === false)
 			OR
 			(\SmartAuth::validate_auth_ext_username((string)$email) !== true)
 		) {
@@ -260,7 +260,7 @@ final class AuthRegister {
 			OR
 			((int)\strlen((string)$email) > 72)
 			OR
-			(\strpos((string)$email, '@') == false)
+			(\strpos((string)$email, '@') === false)
 			OR
 			(\SmartAuth::validate_auth_ext_username((string)$email) !== true)
 		) {

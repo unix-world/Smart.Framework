@@ -7,10 +7,10 @@
 // Changing the code below is on your own risk and may lead to severe disrupts in the execution of this software !
 //####################
 
-//== v.20260103
+//== v.20260129
 //--
-ini_set('display_errors', '1'); 											// temporary enable this to display bootstrap errors if any ; will be managed later by Smart Error Handler
-error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); 						// on bootstrap show real-time errors (sync with Smart Error Handler)
+ini_set('display_errors', '1'); 																							// temporary enable this to display bootstrap errors if any ; will be managed later by Smart Error Handler
+error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); 																		// on bootstrap show real-time errors (sync with Smart Error Handler)
 //--
 if((is_file('.sf-unpack')) OR (is_file('maintenance.html'))) { // {{{SYNC-HTTP-NOCACHE-HEADERS}}}
 	@http_response_code(503); // 503 maintenance mode
@@ -25,23 +25,23 @@ if((is_file('.sf-unpack')) OR (is_file('maintenance.html'))) { // {{{SYNC-HTTP-N
 //==
 ob_start();
 //--
-define('SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH', (string)__DIR__.'/'); 			// smart framework absolute root path
+define('SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH', (string)rtrim((string)strtr((string)realpath('./'),['\\'=>'/']),'/').'/'); 	// smart framework absolute root path ; using __DIR__ will not work with linked files
 //--
-const SMART_FRAMEWORK_LIB_PATH =  			'lib/framework/'; 				// smart framework lib path
-const SMART_FRAMEWORK_RUNTIME_MODE =  		'web.app'; 						// runtime mode: 'web.app'
-const SMART_STANDALONE_APP =  				false; 							// must be set to false, except standalone scripts !
-const SMART_FRAMEWORK_ADMIN_AREA =  		true; 							// run app in private/admin mode
+const SMART_FRAMEWORK_LIB_PATH =  			'lib/framework/'; 																// smart framework lib path
+const SMART_FRAMEWORK_RUNTIME_MODE =  		'web.app'; 																		// runtime mode: 'web.app'
+const SMART_STANDALONE_APP =  				false; 																			// must be set to false, except standalone scripts !
+const SMART_FRAMEWORK_ADMIN_AREA =  		true; 																			// run app in private/admin mode
 //--
-define('SMART_FRAMEWORK_RUNTIME_READY', 	microtime(true)); 				// semaphore, runtime can execute scripts
+define('SMART_FRAMEWORK_RUNTIME_READY', 	microtime(true)); 																// semaphore, runtime can execute scripts
 //--
-require('etc/init.php'); 													// the PHP.INI local settings (they must be called first !!!)
+require('etc/init.php'); 																									// the PHP.INI local settings (they must be called first !!!)
 //--
-require(SMART_FRAMEWORK_LIB_PATH.'smart-error-handler.php'); 				// Smart Framework Error Handler
-require('lib/smart-runtime.php'); 											// Smart Runtime
-require('etc/config-admin.php'); 											// Admin Config
-require('lib/run/abstract-controller.php'); 								// Service Controller Definition
-require('lib/run/middleware.php'); 											// Service Handler Definition
-require('lib/run/middleware-admin.php'); 									// Admin Service Handler
+require(SMART_FRAMEWORK_LIB_PATH.'smart-error-handler.php'); 																// Smart Framework Error Handler
+require('lib/smart-runtime.php'); 																							// Smart Runtime
+require('etc/config-admin.php'); 																							// Admin Config
+require('lib/run/abstract-controller.php'); 																				// Service Controller Definition
+require('lib/run/middleware.php'); 																							// Service Handler Definition
+require('lib/run/middleware-admin.php'); 																					// Admin Service Handler
 //--
 //==
 //--

@@ -65,6 +65,10 @@ if(
 	die('Invalid INIT constant value for SMART_FRAMEWORK_CHMOD_FILES: '.SMART_FRAMEWORK_CHMOD_FILES.' (decimal) / '.str_pad((string)decoct(SMART_FRAMEWORK_CHMOD_FILES), 4, '0', STR_PAD_LEFT).' (octal)');
 } //end if
 //--
+if(!defined('SMART_FRAMEWORK_HTACCESS_NOEXECUTION')) {
+	@http_response_code(500);
+	die('A required INIT constant has not been defined: SMART_FRAMEWORK_HTACCESS_NOEXECUTION');
+} //end if
 if(!defined('SMART_FRAMEWORK_HTACCESS_FORBIDDEN')) {
 	@http_response_code(500);
 	die('A required INIT constant has not been defined: SMART_FRAMEWORK_HTACCESS_FORBIDDEN');
@@ -113,7 +117,7 @@ if((string)$var == 'some-string') {
  *
  * @access      PUBLIC
  * @depends     extensions: PHP JSON ; classes: SmartUnicode, SmartFrameworkSecurity, SmartEnvironment ; constants: SMART_FRAMEWORK_CHARSET ; optional-constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE, SMART_FRAMEWORK_NETSERVER_ID, SMART_FRAMEWORK_INFO_LOG
- * @version     v.20260115
+ * @version     v.20260128
  * @package     @Core
  *
  */
@@ -4049,8 +4053,8 @@ final class Smart {
  *
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
- * @depends 	classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_CHMOD_DIRS, SMART_FRAMEWORK_CHMOD_FILES
- * @version 	v.20260120
+ * @depends 	classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_CHMOD_DIRS, SMART_FRAMEWORK_CHMOD_FILES, SMART_FRAMEWORK_HTACCESS_FORBIDDEN, SMART_FRAMEWORK_HTACCESS_NOINDEXING
+ * @version 	v.20260128
  * @package 	@Core:FileSystem
  *
  */
@@ -4064,7 +4068,35 @@ final class SmartFileSysUtils {
 	 */
 	public const APP_DB_FOLDER = '#db/'; // {{{SYNC-APP-DB-FOLDER}}}
 
-	private static $cachedStaticFilePaths = [];
+	/**
+	 * @access 		private
+	 * @internal
+	 */
+	public  const SPECIAL_PATHS   = [ '/', '.', '..', '|', ':', '\\' ]; // {{{SYNC-APP-SPECIAL-PATHS}}}
+
+	/**
+	 * @access 		private
+	 * @internal
+	 */
+	private const PROTECTED_PATHS = [ // linux & bsd: well-known protected system paths
+		'/', // aka root
+		'/#trash', 			'/apps', 			'/applications',
+		'/altroot', 		'/backup', 			'/bkp', 			'/bin', 			'/boot',
+		'/bsd', 			'/bsd.booted', 		'/bsd.mp', 			'/bsd.rd', 			'/bsd.sp',
+		'/cores',			'/dev', 			'/db', 				'/etc',
+		'/games', 			'/home', 			'/initrd.img',
+		'/lib', 			'/lib32', 			'/lib64', 			'/libexec', 		'/library',
+		'/lost+found', 		'/media', 			'/mnt', 			'/opt', 			'/private',
+		'/proc', 			'/pkg',				'/rescue', 			'/root', 			'/run',
+		'/sbin', 			'/snap',			'/srv', 			'/swapfile', 		'/sys',
+		'/system', 			'/tmp', 			'/usr', 			'/users', 			'/var',
+		'/vmlinuz', 		'/vol',				'/volumes',			'/www', 			'/zfs',
+	];
+
+	private static ?string $sfrootpath = null;
+
+	private static array $cachedStaticDirPaths  = [];
+	private static array $cachedStaticFilePaths = [];
 
 
 	//================================================================
@@ -4113,55 +4145,309 @@ final class SmartFileSysUtils {
 
 	//================================================================
 	/**
-	 * FAST CHECK IF A STATIC FILE EXISTS AND IS READABLE. WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext).
-	 * It should be used just with static files which does not changes between executions ; it does not use safe lock checks
+	 * Get the file permissions for a File or Dir, as string
+	 * WORKS WITH ABSOLUTE OR RELATIVE PATHS
 	 *
-	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be read (can be a symlink to a file)
-	 * @param 	BOOL 		$skip_cached 						:: if TRUE will do a full check if exists, not using cached result
+	 * <code>
+	 *
+	 * // To compare a string '0770' as this method may return with an octal chmod as 0777 by example, use the below code:
+	 * if(str_pad((string)decoct(0777), 4, '0', STR_PAD_LEFT) === SmartFileSysUtils::getFileOrDirPerms('some/path')) {
+	 * 		// OK ...
+	 * }
+	 *
+	 * </code>
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 * @param 	STRING 		$file_or_dir 						:: The path of a file or dir to be verified
+	 *
+	 * @return 	STRING											:: '' (empty string) if fail or if success may be as example: '0770' or '0660' ...
+	 *
+	 */
+	public static function getFileOrDirPerms(string $file_or_dir) : string { // returns empty string or ex: '0770' | '0660'
+		//--
+		if((string)trim((string)$file_or_dir) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return '';
+		} //end if
+		//--
+		return (string) trim((string)substr((string)sprintf('%o', (string)fileperms((string)$file_or_dir)), -4)); // will return
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns true if Path is Readable
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/something)
+	 *
+	 * @param 	STRING 		$relative_path 						:: The relative path to a file or dir to be tested (can be a symlink)
+	 *
+	 * @return 	BOOL											:: if Path is readable returns TRUE ; otherwise return FALSE
+	 */
+	public static function pathIsReadable(?string $relative_path) : bool {
+		//--
+		if((string)trim((string)$relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return false;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!file_exists((string)$smartRootPath.$relative_path)) {
+			return false;
+		} //end if
+		//--
+		if(!is_readable((string)$smartRootPath.$relative_path)) {
+			return false;
+		} //end if
+		//--
+		return true;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns true if Path is Writable
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/something)
+	 *
+	 * @param 	STRING 		$relative_path 						:: The relative path to a file or dir to be tested (can be a symlink)
+	 *
+	 * @return 	BOOL											:: if Path is writable returns TRUE ; otherwise return FALSE
+	 */
+	public static function pathIsWritable(?string $relative_path) : bool {
+		//--
+		if((string)trim((string)$relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return false;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!file_exists((string)$smartRootPath.$relative_path)) {
+			return false;
+		} //end if
+		//--
+		if(!is_writable((string)$smartRootPath.$relative_path)) {
+			return false;
+		} //end if
+		//--
+		return true;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns true if Path is Executable
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/something)
+	 *
+	 * @param 	STRING 		$relative_path 						:: The relative path to a file or dir to be tested (can be a symlink)
+	 *
+	 * @return 	BOOL											:: if Path is executable returns TRUE ; otherwise return FALSE
+	 */
+	public static function pathIsExecutable(?string $relative_path) : bool {
+		//--
+		if((string)trim((string)$relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return false;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!file_exists((string)$smartRootPath.$relative_path)) {
+			return false;
+		} //end if
+		//--
+		if(!is_executable((string)$smartRootPath.$relative_path)) {
+			return false;
+		} //end if
+		//--
+		return true;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns true if Path Exists
+	 * If the path is a symlink but is broken will return false !
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/something)
+	 *
+	 * @param 	STRING 		$relative_path 						:: The relative path to a file or dir to be tested (can be a symlink)
+	 *
+	 * @return 	BOOL											:: if Path exists returns TRUE ; otherwise return FALSE
+	 */
+	public static function pathExists(?string $relative_path) : bool {
+		//--
+		if((string)trim((string)$relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return false;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if((file_exists((string)$smartRootPath.$relative_path)) OR (is_link((string)$smartRootPath.$relative_path))) { // {{{SYNC-SF-PATH-EXISTS}}}
+			return true; // file exists will return false on broken links so also test if it is a link
+		} //end if
+		//--
+		return false;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns the origin of a SymLink
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/something)
+	 *
+	 * @param 	STRING 		$relative_path 						:: The relative path to a symlink
+	 *
+	 * @return 	STRING											:: if not a SymLink or the link origin does not exists (broken link) returns EMPTY STRING ; otherwise return the symlink ORIGIN PATH
+	 */
+	public static function getLinkOrigin(?string $relative_path) : string {
+		//--
+		if((string)trim((string)$relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return '';
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!is_link((string)$smartRootPath.$relative_path)) { // no need to check if exists, this method does both
+			return '';
+		} //end if
+		//--
+		return (string) @readlink((string)$smartRootPath.$relative_path);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Check if a path is a SymLink (checks also if exists)
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/something)
+	 *
+	 * @param 	STRING 		$relative_path 						:: The relative path to a file or dir to be tested (can be a symlink)
+	 *
+	 * @return 	BOOL											:: if is a SymLink returns TRUE ; otherwise return FALSE
+	 */
+	public static function isLink(?string $relative_path) : bool {
+		//--
+		if((string)trim((string)$relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return false;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!is_link((string)$smartRootPath.$relative_path)) { // no need to check if exists, this method does both
+			return false;
+		} //end if
+		//--
+		return true;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Check if a path is a Dir (checks also if exists)
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/dir)
+	 * Can use or not a cached result
+	 *
+	 * @param 	STRING 		$dir_relative_path 					:: The relative path of dir to be read (can be a symlink to a dir)
+	 * @param 	BOOL 		$use_cache 							:: *Optional* ; default is FALSE ; if TRUE will check if exists using cached result
+	 *
+	 * @return 	BOOL											:: TRUE if dir exists, is not link and path is safe ; FALSE otherwise
+	 */
+	public static function isDir(?string $dir_relative_path, bool $use_cache=false) : bool {
+		//--
+		if((string)trim((string)$dir_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return false;
+		} //end if
+		//--
+		if(!is_array(self::$cachedStaticDirPaths)) {
+			self::$cachedStaticDirPaths = [];
+		} //end if
+		if($use_cache === true) {
+			if(array_key_exists((string)$dir_relative_path, (array)self::$cachedStaticDirPaths)) {
+				self::$cachedStaticDirPaths[(string)$dir_relative_path]++; // keep number ou accesses
+				return (bool) self::$cachedStaticDirPaths[(string)$dir_relative_path];
+			} //end if
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		$deny_absolute_path = true;
+		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+			$deny_absolute_path = false;
+		} //end if
+		//--
+		// do not use clearstatcache(), too much overhead and may generate errors on very busy file systems
+		//--
+		$ok = true;
+		if(!is_dir((string)$smartRootPath.$dir_relative_path)) { // no need to check if exists, this method does both
+			$ok = false;
+		} //end if
+		//--
+		self::$cachedStaticDirPaths[(string)$dir_relative_path] = (int) $ok; // 0 or 1 (will increment above, if more than 1 access)
+		//--
+		return (bool) self::$cachedStaticDirPaths[(string)$dir_relative_path];
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Check if a path is a File (checks also if exists)
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 * Can use or not a cached result
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be tested (can be a symlink to a file)
+	 * @param 	BOOL 		$use_cache 							:: *Optional* ; default is FALSE ; if TRUE will check if exists using cached result
 	 *
 	 * @return 	BOOL											:: TRUE if file exists and path is safe ; FALSE otherwise
 	 */
-	public static function staticFileExists(?string $file_relative_path, bool $skip_cached=false) : bool {
+	public static function isFile(?string $file_relative_path, bool $use_cache=false) : bool {
 		//--
 		if((string)trim((string)$file_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
 		//--
 		if(!is_array(self::$cachedStaticFilePaths)) {
 			self::$cachedStaticFilePaths = [];
 		} //end if
-		if($skip_cached !== true) {
+		if($use_cache === true) {
 			if(array_key_exists((string)$file_relative_path, (array)self::$cachedStaticFilePaths)) {
 				self::$cachedStaticFilePaths[(string)$file_relative_path]++; // keep number ou accesses
 				return (bool) self::$cachedStaticFilePaths[(string)$file_relative_path];
 			} //end if
 		} //end if
 		//--
-		$staticRootPath = (string) self::getStaticFilesRootPath();
+		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
+		// do not use clearstatcache(), too much overhead and may generate errors on very busy file systems
+		//--
 		$ok = true;
-		if(
-			(self::checkIfSafePath((string)$file_relative_path) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
-			OR
-			(self::checkIfSafePath((string)$staticRootPath.$file_relative_path, (bool)$deny_absolute_path) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
-		) {
-			return false;
-		} //end if
-		//--
-		/* // do not use clearstatcache(), this is intended for STATIC FILES ONLY
-		if($skip_cached === true) {
-			clearstatcache(true, (string)$staticRootPath.$file_relative_path);
-		} //end if
-		*/
-		//--
-		if(!is_file((string)$staticRootPath.$file_relative_path)) {
-			$ok = false;
-		} elseif(!is_readable((string)$staticRootPath.$file_relative_path)) {
+		if(!is_file((string)$smartRootPath.$file_relative_path)) { // no need to check if exists, this method does both
 			$ok = false;
 		} //end if
 		//--
@@ -4175,42 +4461,250 @@ final class SmartFileSysUtils {
 
 	//================================================================
 	/**
-	 * FAST READ A STATIC FILE CONTENTS ONLY. ALSO CHECKS IF THE FILE EXISTS AND IS READABLE. WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext).
-	 * It should be used just with static files which does not changes between executions ; it does not use safe lock checks
+	 * Returns the File MD5 Checksum of a File
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be tested (can be a symlink to a file)
+	 *
+	 * @return 	STRING											:: the File MD5 Checksum or empty string if does not exists
+	 */
+	public static function fileSumMd5(?string $file_relative_path) : string {
+		//--
+		if((string)trim((string)$file_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return '';
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!is_file((string)$smartRootPath.$file_relative_path)) {
+			return '';
+		} //end if
+		//--
+		return (string) md5_file((string)$smartRootPath.$file_relative_path);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns the File SHA1 Checksum of a File
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be tested (can be a symlink to a file)
+	 *
+	 * @return 	STRING											:: the File SHA1 Checksum or empty string if does not exists
+	 */
+	public static function fileSumSha1(?string $file_relative_path) : string {
+		//--
+		if((string)trim((string)$file_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return '';
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!is_file((string)$smartRootPath.$file_relative_path)) {
+			return '';
+		} //end if
+		//--
+		return (string) sha1_file((string)$smartRootPath.$file_relative_path);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns the File Size of a File
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be tested (can be a symlink to a file)
+	 *
+	 * @return 	INT												:: the File Size or zero if does not exists
+	 */
+	public static function fileSize(?string $file_relative_path) : int {
+		//--
+		if((string)trim((string)$file_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return 0;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!is_file((string)$smartRootPath.$file_relative_path)) {
+			return 0;
+		} //end if
+		//--
+		return (int) filesize((string)$smartRootPath.$file_relative_path);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns the Creation Time of a File or a Dir
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext ; or: path/to/a/dir)
+	 *
+	 * @param 	STRING 		$file_or_dir_relative_path 			:: The relative path of file or dir to be tested (can be a symlink to a file or dir)
+	 *
+	 * @return 	INT												:: the Creation Time or zero if does not exists
+	 */
+	public static function fileOrDirCTime(?string $file_or_dir_relative_path) : int {
+		//--
+		if((string)trim((string)$file_or_dir_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return 0;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!file_exists((string)$smartRootPath.$file_or_dir_relative_path)) {
+			return 0;
+		} //end if
+		//--
+		return (int) filectime((string)$smartRootPath.$file_or_dir_relative_path);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Returns the Modification Time of a File or a Dir
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext ; or: path/to/a/dir)
+	 *
+	 * @param 	STRING 		$file_or_dir_relative_path 			:: The relative path of file or dir to be tested (can be a symlink to a file or dir)
+	 *
+	 * @return 	INT												:: the Modification Time or zero if does not exists
+	 */
+	public static function fileOrDirMTime(?string $file_or_dir_relative_path) : int {
+		//--
+		if((string)trim((string)$file_or_dir_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return 0;
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		if(!file_exists((string)$smartRootPath.$file_or_dir_relative_path)) {
+			return 0;
+		} //end if
+		//--
+		return (int) filemtime((string)$smartRootPath.$file_or_dir_relative_path);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Read a File
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 * It does not use safe lock checks
 	 *
 	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be read (can be a symlink to a file)
-	 * @param 	INTEGER+	$length 							:: DEFAULT is 0 (zero) ; If zero will read the entire file ; If > 0 (ex: 100) will read only the first 100 bytes fro the file or less if the file size is under 100 bytes
-	 * @param 	BOOL 		$dont_read_if_overSized 			:: DEFAULT is FALSE ; if set to TRUE and a Max length is Set the file will not be read if size is more than max length
-	 * @param 	BOOL 		$skip_cached 						:: if TRUE will do a full check if exists, not using cached result
+	 * @param 	INTEGER+	$length 							:: *Optional* ; DEFAULT is NULL ; If NULL or <= 0 will read the entire file ; If > 0 (ex: 100) will read only the first 100 bytes fro the file or less if the file size is under 100 bytes
+	 * @param 	BOOL 		$dont_read_if_overSized 			:: *Optional* ; DEFAULT is FALSE ; if set to TRUE and a Max length is Set the file will not be read if size is more than max length
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
 	 *
 	 * @return 	STRING											:: The file contents or an empty string if file not found or cannot read file or other error cases
 	 */
-	public static function readStaticFile(?string $file_relative_path, ?int $length=null, bool $dont_read_if_overSized=false, bool $skip_cached=false) : string {
+	public static function readFile(?string $file_relative_path, ?int $length=null, bool $dont_read_if_overSized=false, bool $allow_protected_relative_paths=false) : string {
 		//--
-		if(self::staticFileExists((string)$file_relative_path, (bool)$skip_cached) !== true) {
-			Smart::log_warning(__METHOD__.' # File Path is Invalid: Empty / Unsafe / Not Found / Not Readable: `'.$file_relative_path.'`');
+		return (string) self::fsFileRead((string)$file_relative_path, (int)$length, (bool)$dont_read_if_overSized, false, (bool)$allow_protected_relative_paths); // use NO cache
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Read a Static File
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 * It does not use safe lock checks
+	 *
+	 * IMPORTANT: It will check if File Exists using a cached result to avoid overload File System checks ; this is intended to be used for static files which do not change between executions
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be read (can be a symlink to a file)
+	 * @param 	INTEGER+	$length 							:: *Optional* ; DEFAULT is NULL ; If NULL or <= 0 will read the entire file ; If > 0 (ex: 100) will read only the first 100 bytes fro the file or less if the file size is under 100 bytes
+	 * @param 	BOOL 		$dont_read_if_overSized 			:: *Optional* ; DEFAULT is FALSE ; if set to TRUE and a Max length is Set the file will not be read if size is more than max length
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
+	 *
+	 * @return 	STRING											:: The file contents or an empty string if file not found or cannot read file or other error cases
+	 */
+	public static function readStaticFile(?string $file_relative_path, ?int $length=null, bool $dont_read_if_overSized=false, bool $allow_protected_relative_paths=false) : string {
+		//--
+		return (string) self::fsFileRead((string)$file_relative_path, (int)$length, (bool)$dont_read_if_overSized, true, (bool)$allow_protected_relative_paths); // use cache
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * READ A FILE or a STATIC FILE.
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 * It does not use safe lock checks
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be read (can be a symlink to a file)
+	 * @param 	INTEGER+	$length 							:: If NULL or <= 0 will read the entire file ; If > 0 (ex: 100) will read only the first 100 bytes fro the file or less if the file size is under 100 bytes
+	 * @param 	BOOL 		$dont_read_if_overSized 			:: If set to TRUE and a Max length is Set the file will not be read if size is more than max length
+	 * @param 	BOOL 		$use_cache 							:: *Optional* ; default is FALSE ; if TRUE will check if exists using cached result
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
+	 *
+	 * @return 	STRING											:: The file contents or an empty string if file not found or cannot read file or other error cases
+	 */
+	private static function fsFileRead(?string $file_relative_path, ?int $length, bool $dont_read_if_overSized, bool $use_cache, bool $allow_protected_relative_paths) : string {
+		//--
+		if((string)trim((string)$file_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
 			return '';
 		} //end if
 		//--
 		$length = (int) $length;
 		if((int)$length <= 0) {
-			$length = null;
+			$length = 0;
 		} //end if
 		//--
-		// do not use clearstatcache(), this is intended for STATIC FILES ONLY
+		// do not use clearstatcache(), too much overhead and may generate errors on very busy file systems
 		//--
-		$staticRootPath = (string) self::getStaticFilesRootPath();
+		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
-		self::raiseErrorIfUnsafePath((string)$file_relative_path); // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
-		self::raiseErrorIfUnsafePath((string)$staticRootPath.$file_relative_path, (bool)$deny_absolute_path); // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+		if(
+			(self::checkIfSafePath((string)$file_relative_path,                true,                      (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			OR
+			(self::checkIfSafePath((string)$smartRootPath.$file_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+		) {
+			Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Path: `'.$file_relative_path.'`');
+			return '';
+		} //end if
+		//--
+		if(self::isFile((string)$file_relative_path, (bool)$use_cache) !== true) {
+			Smart::log_warning(__METHOD__.' # File Path is Invalid: Empty / Unsafe / Not Found / Not Readable: `'.$smartRootPath.$file_relative_path.'`');
+			return '';
+		} //end if
+		//--
+		if(!is_readable((string)$smartRootPath.$file_relative_path)) {
+			Smart::log_warning(__METHOD__.' # Failed to Read a File, Not Readable: `'.$smartRootPath.$file_relative_path.'`');
+			return '';
+		} //end if
 		//--
 		if($dont_read_if_overSized === true) { // {{{SYNC-DONT-READ-FILE-IF-SPECIFIC-LEN-AND-OVERSIZED}}}
-			if((int)filesize((string)$staticRootPath.$file_relative_path) > (int)$length) { // if this param is set to TRUE even if the max length was not specified and that is zero stop here !
+			if((int)filesize((string)$smartRootPath.$file_relative_path) > (int)$length) { // if this param is set to TRUE even if the max length was not specified and that is zero stop here !
 				return '';
 			} //end if
 		} //end if
@@ -4218,7 +4712,7 @@ final class SmartFileSysUtils {
 		$fcontent = null;
 		if((int)$length > 0) {
 			$fcontent = file_get_contents(
-				(string) $staticRootPath.$file_relative_path,
+				(string) $smartRootPath.$file_relative_path,
 				false, // don't use include path
 				null, // context resource
 				0, // start from begining (negative offsets still don't work)
@@ -4226,7 +4720,7 @@ final class SmartFileSysUtils {
 			);
 		} else {
 			$fcontent = file_get_contents(
-				(string) $staticRootPath.$file_relative_path,
+				(string) $smartRootPath.$file_relative_path,
 				false, // don't use include path
 				null, // context resource
 				0 // start from begining (negative offsets still don't work)
@@ -4235,7 +4729,7 @@ final class SmartFileSysUtils {
 		} //end if else
 		//--
 		if($fcontent === false) { // check
-			Smart::log_warning(__METHOD__.' # Failed to Read a File: `'.$file_relative_path.'`');
+			Smart::log_warning(__METHOD__.' # Failed to Read a File: `'.$smartRootPath.$file_relative_path.'`');
 			return '';
 		} //end if
 		//--
@@ -4247,76 +4741,164 @@ final class SmartFileSysUtils {
 
 	//================================================================
 	/**
-	 * FAST WRITE A STATIC FILE WITH CONTENTS. ONLY WRITES IF THE FILE CONTENT DIFFERS OR DOES NOT EXISTS. WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext).
-	 * It should be used just with static files which does not changes too often between executions ; it does not use safe lock checks
+	 * Write a File
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 * It does not use safe lock checks
 	 *
 	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be written (can be a symlink to a file)
 	 * @param 	STRING		$contents 							:: The file contents
-	 * @param 	BOOL 		$skip_check_if_exists 				:: default is FALSE ; if set to TRUE if file exists will don't check if the content is identical
+	 * @param 	BOOL 		$skip_if_identical 					:: *Optional* ; Default is FALSE ; if set to TRUE will do not rewrite the file if content is identical ; this may be an optimization to avoid intensive writes on the file system ; but is optimal just with small content ; if content is large may be better to keep this option to FALSE
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
 	 *
 	 * @return 	BOOL											:: TRUE if success, FALSE if fail
 	 */
-	public static function writeStaticFile(?string $file_relative_path, ?string $contents, bool $skip_check_if_exists=false) : bool {
+	public static function writeFile(?string $file_relative_path, ?string $contents='', bool $skip_if_identical=false, bool $allow_protected_relative_paths=false) : bool {
+		//-- {{{SYNC_FILESYSUTILS-WRITEFILE-PLUS-MINUS-ALLOWPROTECTEDPATHS}}}
+		return (bool) self::fsFileWriteOrAppend((string)$file_relative_path, (string)$contents, (bool)$skip_if_identical, false, (bool)$allow_protected_relative_paths); // write in non-append mode
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Write Append to a File
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 * It does not use safe lock checks
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be written (can be a symlink to a file)
+	 * @param 	STRING		$contents 							:: The file contents
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
+	 *
+	 * @return 	BOOL											:: TRUE if success, FALSE if fail
+	 */
+	public  static function writeAppendToFile(?string $file_relative_path, ?string $contents='', bool $allow_protected_relative_paths=false) : bool {
+		//--
+		return (bool) self::fsFileWriteOrAppend((string)$file_relative_path, (string)$contents, false, true, (bool)$allow_protected_relative_paths); // write in append mode ; can't do identical check, the meaning of append is to be atomic apend to the existing content and may not be compared in async Fs operations ...
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * WRITE OR APPEND A FILE WITH CONTENTS
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext)
+	 * It does not use safe lock checks
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 * @param 	STRING 		$file_relative_path 				:: The relative path of file to be written (can be a symlink to a file)
+	 * @param 	STRING		$contents 							:: The file contents
+	 * @param 	BOOL 		$skip_if_identical 					:: If set to TRUE if file exists will don't check if the content is identical ; this is an optimization to avoid intensive writes on the file system ; but is optimal just with small content ; if content is large may be better to turn this option to FALSE
+	 * @param 	BOOL 		$write_append 						:: If this parameter is set to TRUE the above parameter has no effect because will use write.append not write so nothing to compare
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
+	 *
+	 * @return 	BOOL											:: TRUE if success, FALSE if fail
+	 */
+	private static function fsFileWriteOrAppend(?string $file_relative_path, ?string $contents, bool $skip_if_identical, bool $write_append, bool $allow_protected_relative_paths) : bool {
 		//--
 		if(!defined('SMART_FRAMEWORK_CHMOD_FILES')) {
-			Smart::log_warning(__METHOD__.' # Skip: A required constant (SMART_FRAMEWORK_CHMOD_FILES) has not been defined ...');
+			Smart::raise_error(__METHOD__.' # Skip: A required constant (SMART_FRAMEWORK_CHMOD_FILES) has not been defined ...');
 			return false;
 		} //end if
 		//--
-		if(self::staticFileExists((string)$file_relative_path, true) === true) { // skip cached !
-			if($skip_check_if_exists === true) {
-				return true;
-			} else {
-				$chkContents = (string) self::readStaticFile((string)$file_relative_path); // no need to skip caching, was checked above via staticFileExists
-				if((string)$chkContents === (string)$contents) {
-					return true;
-				} //end if
-			} //end if else
+		if((string)trim((string)$file_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return false;
 		} //end if
 		//--
-		// do not use clearstatcache(), this is intended for STATIC FILES ONLY
+		if($write_append === true) { // write append
+			if($skip_if_identical === true) {
+				Smart::raise_error(__METHOD__.' # Conflict: both parameters are set to TRUE: `skip_check_identical` and `write_append`, this is unsupported !');
+				return false;
+			} //end if
+		} else { // normal write
+			if(self::isFile((string)$file_relative_path) === true) { // use no cache
+				if($skip_if_identical === true) {
+					$chkContents = (string) self::fsFileRead((string)$file_relative_path, null, false, false, (bool)$allow_protected_relative_paths); // use no cache
+					if((string)$chkContents === (string)$contents) {
+					//	Smart::log_notice(__METHOD__.' # Skip File Write, Content is Identical: '.$file_relative_path);
+						return true;
+					} //end if
+				} //end if else
+			} //end if
+		} //end if
 		//--
-		$staticRootPath = (string) self::getStaticFilesRootPath();
+		// do not use clearstatcache(), too much overhead and may generate errors on very busy file systems
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
-		self::raiseErrorIfUnsafePath((string)$file_relative_path); // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
-		self::raiseErrorIfUnsafePath((string)$staticRootPath.$file_relative_path, (bool)$deny_absolute_path); // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
-		//--
-		if(is_dir((string)$staticRootPath.$file_relative_path)) {
-			Smart::log_warning(__METHOD__.' # Failed to Write the File, it is a Dir: `'.$staticRootPath.$file_relative_path.'`');
+		if(
+			(self::checkIfSafePath((string)$file_relative_path,                true,                      (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			OR
+			(self::checkIfSafePath((string)$smartRootPath.$file_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+		) {
+			Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Path: `'.$file_relative_path.'`');
 			return false;
 		} //end if
 		//--
+		if(is_dir((string)$smartRootPath.$file_relative_path)) {
+			Smart::log_warning(__METHOD__.' # Failed to Write the File, it is a Dir: `'.$smartRootPath.$file_relative_path.'`');
+			return false;
+		} //end if
+		//--
+		if((is_link((string)$smartRootPath.$file_relative_path)) AND (!file_exists((string)$smartRootPath.$file_relative_path))) { // broken link ; {{{SYNC-BROKEN-LINK}}}
+			Smart::log_warning(__METHOD__.' # Failed to Write the File, it is a Broken Link: `'.$smartRootPath.$file_relative_path.'`');
+			return false; // DO NOT REMOVE THE BROKEN LINK, it may be by example `wpub/#wpub` linked from an external volume
+		} //end if
+		//--
+		$writeFlags = LOCK_EX; // do not cast
+		if($write_append === true) {
+			$writeFlags = FILE_APPEND | LOCK_EX; // do not cast
+		} //end if
+		//--
 		$result = file_put_contents(
-			(string) $staticRootPath.$file_relative_path,
+			(string) $smartRootPath.$file_relative_path,
 			(string) $contents,
-			LOCK_EX
+			$writeFlags // do not cast
 		);
 		//--
 		if($result === false) { // check
-			Smart::log_warning(__METHOD__.' # Failed to Write the File: `'.$staticRootPath.$file_relative_path.'`');
+			Smart::log_warning(__METHOD__.' # Failed to Write the File: `'.$smartRootPath.$file_relative_path.'`');
 			return false;
 		} //end if
 		$flen = (int) strlen((string)$contents);
 		if($result !== (int)$flen) {
-			Smart::log_warning(__METHOD__.' # Writing the File: `'.$staticRootPath.$file_relative_path.'` has returned an incomplete result, only '.$flen.' bytes were written');
+			Smart::log_warning(__METHOD__.' # Writing the File: `'.$smartRootPath.$file_relative_path.'` has returned an incomplete result, only '.$flen.' bytes were written');
 			return false;
 		} //end if
-		if(!is_file((string)$staticRootPath.$file_relative_path)) {
-			Smart::log_warning(__METHOD__.' # Failed to Write the File, Not Found: `'.$staticRootPath.$file_relative_path.'`');
+		if(!is_file((string)$smartRootPath.$file_relative_path)) {
+			Smart::log_warning(__METHOD__.' # Failed to Write the File, Not Found: `'.$smartRootPath.$file_relative_path.'`');
 			return false;
 		} //end if
 		//--
 		// {{{SYNC-DO-NOT-CHECK-FILESIZE-AFTER-FILE-WRITE}}} ; DO NOT CHECK filesize, may fail on busy writes, cost too much in execution on slow or busy file systems because the disk write cache delays ; trust the file_put_contents result and the disk write promise
 		//--
-		if(!is_dir((string)$staticRootPath.$file_relative_path)) { // avoid chmod if it is a dir
-			if(!chmod((string)$staticRootPath.$file_relative_path, SMART_FRAMEWORK_CHMOD_FILES)) {
-				Smart::log_warning(__METHOD__.' # Failed to CHMOD the File: `'.$staticRootPath.$file_relative_path.'`');
+		if(!is_dir((string)$smartRootPath.$file_relative_path)) { // avoid chmod if it is a dir
+			if(!chmod((string)$smartRootPath.$file_relative_path, SMART_FRAMEWORK_CHMOD_FILES)) {
+				Smart::log_warning(__METHOD__.' # Failed to CHMOD the File: `'.$smartRootPath.$file_relative_path.'`');
 			} //end if
+		} //end if
+		//--
+		/* this will log warnings on slow file systems becuse there are delays between set chmod and get chmod
+		$filePerms = (string) self::getFileOrDirPerms((string)$smartRootPath.$file_relative_path);
+		$fileReqPerms = (string) str_pad((string)decoct(SMART_FRAMEWORK_CHMOD_FILES), 4, '0', STR_PAD_LEFT);
+		//	Smart::log_notice(__METHOD__.' # Perms for `'.$smartRootPath.$file_relative_path.'`: `'.$filePerms.'` and must be: `'.$fileReqPerms.'`');
+		if((string)$filePerms != (string)$fileReqPerms) {
+			Smart::log_warning(__METHOD__.' # Invalid CHMOD for File: `'.$smartRootPath.$file_relative_path.'` ; have `'.$filePerms.'` but expected: `'.$fileReqPerms.'`');
+		} //end if
+		*/
+		//--
+		if(!is_readable((string)$smartRootPath.$file_relative_path)) {
+			Smart::log_warning(__METHOD__.' # File is Not Readable: `'.$smartRootPath.$file_relative_path.'`');
+			return false;
 		} //end if
 		//--
 		return true;
@@ -4327,184 +4909,161 @@ final class SmartFileSysUtils {
 
 	//================================================================
 	/**
-	 * Create a Protected Directory (Folder)
+	 * Delete a File or Symlink or Directory (including recursive entries)
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext ; Or: path/to/a/dir )
+	 * It does not use safe lock checks
 	 *
-	 * @access 		private
-	 * @internal
+	 * if FILE or LINK will delete it
+	 * if DIR will (recursive) delete a directory and all it's content but will NOT follow symlinks (if any) to avoid to delete other unintended stuff ...
 	 *
+	 * @param 	STRING 		$file_or_dir_relative_path 			:: The relative path of file or dir to be deleted (can be a symlink)
+	 * @param 	BOOL 		$warn_failures 						:: *Optional* ; default is FALSE ; if set to TRUE will log all the warnings otherwise will ignore them
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
+	 *
+	 * @return 	BOOL											:: TRUE if success, FALSE if fail
 	 */
-	public static function createStaticProtectedDir(?string $dir_relative_path, bool $clearStatCache=false) : string {
+	public static function deleteFileOrDir(?string $file_or_dir_relative_path, bool $warn_failures=false, bool $allow_protected_relative_paths=false) : bool {
 		//--
-		$dir_relative_path = (string) trim((string)$dir_relative_path);
+		// do not use clearstatcache(), too much overhead and may generate errors on very busy file systems
 		//--
-		if((string)$dir_relative_path == '') {
-			return 'ERR: Protected Folder is Empty !';
+		if((string)trim((string)$file_or_dir_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path'); // this warning will always do, does not depend on $warn_failures
+			return false;
 		} //end if
 		//--
-		// protected paths mostly may start with a `#` but not always true, there are situations like creating sub-protected folders, ex: `tmp/#protected`
-		//--
-		if((string)(string)$dir_relative_path == '#') {
-			return 'ERR: Protected Folder is Invalid !';
-		} //end if
-		if((string)(string)$dir_relative_path == '#/') {
-			return 'ERR: Protected Folder is Invalid !';
-		} //end if
-		//--
-		$dir_relative_path = (string) trim((string)$dir_relative_path, '/').'/';
-		if((string)substr((string)$dir_relative_path, -1, 1) != '/') {
-			return 'ERR: Protected Folder Mising Slash Suffix !';
-		} //end if
-		if((string)(string)$dir_relative_path == '/') {
-			return 'ERR: Protected Folder is Absolute Root !';
-		} //end if
-		//--
-		$staticRootPath = (string) self::getStaticFilesRootPath();
+		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		$file_or_dir_real_path = (string) $file_or_dir_relative_path;
+		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
+			$file_or_dir_real_path = (string) self::addPathTrailingSlash((string)Smart::fix_path_separator((string)realpath((string)$smartRootPath))).$file_or_dir_relative_path;
+			if((string)trim((string)$file_or_dir_real_path) == '') {
+				if($warn_failures !== false) {
+					Smart::log_warning(__METHOD__.' # Failed to get the Real Path for `'.$smartRootPath.$file_or_dir_relative_path.'`');
+				} //end if
+				return false;
+			} //end if
+		} //end if else
+		//-- do not cast the following 2 lines !
+		$isOkPathRelative = self::checkIfSafePath((string)$file_or_dir_relative_path, true,                      (bool)$allow_protected_relative_paths); // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+		$isOkPathAbsolute = self::checkIfSafePath((string)$file_or_dir_real_path,     (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths); // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+		//--
+		if($isOkPathRelative !== 1) {
+			if($warn_failures !== false) {
+				Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Relative Path for `'.$file_or_dir_relative_path.'`');
+			} //end if
+			return false;
+		} //end if
+		if($isOkPathAbsolute !== 1) {
+			if($warn_failures !== false) {
+				Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Absolute (Real) Path for `'.$smartRootPath.$file_or_dir_relative_path.'` as `'.$file_or_dir_real_path.'`');
+			} //end if
+			return false;
 		} //end if
 		//--
-		if( // both must be allowed to be verified as protected paths, in the case that $staticRootPath is empty, second check will be on $dir_relative_path ...
-			(self::checkIfSafePath((string)$dir_relative_path, true, true) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
-			OR
-			(self::checkIfSafePath((string)$staticRootPath.$dir_relative_path, (bool)$deny_absolute_path, true) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
-		) {
-			return 'ERR: Protected Folder path is Unsafe !';
+		if(!file_exists((string)$file_or_dir_real_path)) {
+			if(is_link((string)$file_or_dir_real_path)) { // {{{SYNC-BROKEN-LINK}}} ; MUST do this check and above one, as the above method may return FALSE if a link exists but is broken
+				// broken link, will be deleted below
+			} else {
+				return true; // must be true, maybe another sub-process has already deleted it
+			} //end if
 		} //end if
 		//--
-		if($clearStatCache === true) {
-			clearstatcache(true, (string)$staticRootPath.$dir_relative_path); // this should be used just for `#db/` which is sensitive on security, not for sub-folders
-		} //end if
-		//--
-		if(is_dir((string)$staticRootPath.$dir_relative_path)) {
+		if(is_file((string)$file_or_dir_real_path) OR is_link((string)$file_or_dir_real_path)) { // file or symlink
 			//--
-			// OK, dir exists
-			//--
-		} elseif(
-			(!file_exists((string)$staticRootPath.$dir_relative_path))
-			AND
-			(!is_link((string)$staticRootPath.$dir_relative_path))
-		) { // {{{SYNC-SF-PATH-EXISTS}}}
-			//--
-			@mkdir((string)$staticRootPath.$dir_relative_path, SMART_FRAMEWORK_CHMOD_DIRS, true); // do not test mkdir, may return false if folder exists
-			if(is_dir((string)$staticRootPath.$dir_relative_path) !== true) {
-				return 'ERR: Protected Folder path Failed to be Created !';
+			if(unlink((string)$file_or_dir_real_path) !== true) {
+				if($warn_failures !== false) {
+					Smart::log_warning(__METHOD__.' # Failed to remove the File or SymLink `'.$file_or_dir_real_path.'`: '.$e->getMessage());
+				} //end if
+				return false;
 			} //end if
 			//--
-			$dirSegments = (array) explode('/', (string)$dir_relative_path); // use only the relative path to get elements, DO NOT WANT TO CHMOD THE REST OF THE PATH !
-			$crrDir = '';
-			for($i=0; $i<count($dirSegments); $i++) { // fix: to chmod all dir segments (in PHP the mkdir chmod is applied only to the last dir segment if recursive mkdir ...)
-				$dirSegments[$i] = (string) trim((string)$dirSegments[$i]);
-				if((string)$dirSegments[$i] != '') {
-					if( // {{{SYNC-RECURSIVE-DIR_CHMOD_SAFETY-CHECKS}}}
-						((string)$dirSegments[$i] != '/')
+			return true;
+			//--
+		} elseif(is_dir((string)$file_or_dir_real_path)) {
+			//--
+			try {
+				//--
+				$rdi =  new RecursiveIteratorIterator( // part of the SPL :: Standard PHP Library
+					new RecursiveDirectoryIterator((string)$file_or_dir_real_path),
+					RecursiveIteratorIterator::CHILD_FIRST,
+					FilesystemIterator::UNIX_PATHS // apparently the FilesystemIterator::SKIP_DOTS option is not working thus fix this by detect below `.` and `..`
+				//	FilesystemIterator::UNIX_PATHS | FilesystemIterator::SKIP_DOTS
+				// DO NOT USE: FilesystemIterator::FOLLOW_SYMLINKS option here, don't want to delete files and dirs in linked dirs !
+				);
+				//--
+				//	$debugPathsArr = [];
+				foreach($rdi as $item) {
+					$name = (string) strtr((string)
+						trim((string)$item->getFilename()), // fileName, amke it safe
+						[ // get rid of weird paths or filename, just in case ...
+							'\\' 	=> '',
+							'/' 	=> '',
+							':' 	=> '',
+							'|' 	=> '',
+						]
+					);
+					// above and below: partial, from {{{SYNC-SMARTFRAMEWORK-SPECIAL-PATHS}}}
+					if(
+						((string)trim((string)$name) != '')
 						AND
-						((string)$dirSegments[$i] != '.')
+						(!in_array((string)$name, (array)self::SPECIAL_PATHS))
 						AND
-						((string)$dirSegments[$i] != '..')
-						AND
-						(Smart::str_contains((string)$dirSegments[$i], '/') == false)
-					) {
-						$crrDir .= (string) $dirSegments[$i].'/';
-						if(
-							(is_dir((string)$staticRootPath.$crrDir)) // must be dir
+						(!in_array((string)$name, (array)self::PROTECTED_PATHS))
+					) { // fix: the option FilesystemIterator::SKIP_DOTS does not work ... so detect here `.` and `..`
+						$path = (string) trim((string)$item->getPathname()); // filePath
+						if( // {{{SYNC-SMARTFRAMEWORK-SPECIAL-PATHS}}}
+							((string)trim((string)$path) != '')
 							AND
-							(!is_link((string)$staticRootPath.$crrDir)) // and not a link
+							(!in_array((string)$path, (array)self::SPECIAL_PATHS))
+							AND
+							(!in_array((string)$path, (array)self::PROTECTED_PATHS))
 						) {
-							if(!chmod((string)$staticRootPath.$crrDir, SMART_FRAMEWORK_CHMOD_DIRS)) {
-								Smart::log_warning(__METHOD__.' # Failed to CHMOD the Dir: `'.$staticRootPath.$crrDir.'`');
-							} //end if
+							$isDir = (bool) (!!$item->isDir() && !$item->isLink()); // fix: if reported as dir must not be link, otherwise will not work the rmdir below !
+							if($isDir === true) { // dir
+							//	$debugPathsArr[] = '[D] `'.$path.'` : `'.$name.'`';
+								if(rmdir((string)$item->getPathname()) !== true) {
+									if($warn_failures !== false) {
+										Smart::log_warning(__METHOD__.' # Failed to remove a Sub-Dir `'.$path.'` inside the Dir `'.$file_or_dir_real_path.'`');
+									} //end if
+									// do not return false, delete as much as doable ...
+								} //end if
+							} else { // file or symlink inside a sir or sub-dir
+								//	$debugPathsArr[] = '[F] `'.$path.'` : `'.$name.'`';
+								if(unlink((string)$item->getPathname()) !== true) {
+									if($warn_failures !== false) {
+										Smart::log_warning(__METHOD__.' # Failed to remove a File or SymLink `'.$path.'` inside the Dir `'.$file_or_dir_real_path.'`');
+									} //end if
+									// do not return false, delete as much as doable ...
+								} //end if
+							} //end if else
 						} //end if
-					} else {
-						Smart::log_warning(__METHOD__.' # Skip to CHMOD an Invalid Segment ['.$dirSegments[$i].'] for Dir: `'.$staticRootPath.$crrDir.'`');
 					} //end if
+				} //end foreach
+				//	echo "\n".implode("\n", (array)$debugPathsArr)."\n";
+				//--
+			} catch (Exception $e) {
+				//--
+				if($warn_failures !== false) {
+					Smart::log_warning(__METHOD__.' # Failed to remove some entries of the Dir `'.$file_or_dir_real_path.'`, ErrMsg: '.$e->getMessage());
 				} //end if
-			} //end for
+				return false;
+				//--
+			} //end try catch
 			//--
-		} //end if
-		if(!is_writable((string)$staticRootPath.$dir_relative_path)) {
-			return 'ERR: Protected Folder is Not Writable !';
-		} //end if
-		//--
-		$fpathHtAccess = (string) $dir_relative_path.'.htaccess';
-		if(is_dir((string)$staticRootPath.$fpathHtAccess)) {
-			return 'ERR: Protected Folder access-protection Write Failed, is a Dir !';
-		} //end if
-		$wrContentHtAccess = '### Smart.Framework // '.__METHOD__.' @ HtAccess Protected Folder :: `'.$dir_relative_path.'` ###'."\n".SMART_FRAMEWORK_HTACCESS_NOINDEXING.SMART_FRAMEWORK_HTACCESS_FORBIDDEN."\n".'### END ###'."\n";
-		$doRwHtAccess = true;
-		if(is_file((string)$staticRootPath.$fpathHtAccess)) {
-			$rdContentHtAccess = file_get_contents(
-				(string) $staticRootPath.$fpathHtAccess,
-				false, // don't use include path
-				null, // context resource
-				0 // start from begining (negative offsets still don't work)
-				// max length to read ; don't use this parameter here ...
-			);
-			if($rdContentHtAccess !== false) {
-				if((string)$wrContentHtAccess === (string)$rdContentHtAccess) {
-					$doRwHtAccess = false;
+			if(rmdir((string)$file_or_dir_real_path) !== true) {
+				if($warn_failures !== false) {
+					Smart::log_warning(__METHOD__.' # Failed to remove the Dir `'.$file_or_dir_real_path.'`');
 				} //end if
+				return false;
 			} //end if
-		} //end if
-		if($doRwHtAccess !== false) {
-			$resultHtAccess = file_put_contents(
-				(string) $staticRootPath.$fpathHtAccess,
-				(string) $wrContentHtAccess,
-				LOCK_EX
-			);
-			if($resultHtAccess === false) { // fatal, .htaccess must be exist
-				return 'ERR: Protected Folder access-protection Write Failed !';
-			} //end if
-			if($resultHtAccess !== (int)strlen((string)$wrContentHtAccess)) { // fatal, .htaccess must be exist
-				return 'ERR: Protected Folder access-protection Write Invalid Length !';
-			} //end if
-			if(!is_file((string)$staticRootPath.$fpathHtAccess)) { // fatal, .htaccess must be exist
-				return 'ERR: Protected Folder access-protection File Not Found !';
-			} //end if
-			// {{{SYNC-DO-NOT-CHECK-FILESIZE-AFTER-FILE-WRITE}}} ; DO NOT CHECK filesize, may fail on busy writes, cost too much in execution on slow or busy file systems because the disk write cache delays ; trust the file_put_contents result and the disk write promise
-			if(!is_dir((string)$staticRootPath.$fpathHtAccess)) { // avoid chmod if it is a dir
-				if(!chmod((string)$staticRootPath.$fpathHtAccess, SMART_FRAMEWORK_CHMOD_FILES)) { // non-fatal, just a chmod
-					Smart::log_warning(__METHOD__.' # Failed to CHMOD the File: `'.$staticRootPath.$fpathHtAccess.'`');
-				} //end if
-			} //end if
-		} //end if
+			//--
+			return true;
+			//--
+		} //end if else
 		//--
-		$fpathIndexHtm = (string) $dir_relative_path.'index.html';
-		if(is_dir((string)$staticRootPath.$fpathIndexHtm)) {
-			return 'ERR: Protected Folder index-protection Write Failed, is a Dir !';
-		} //end if
-		$doRwIndexHtm = true;
-		if(
-			(is_file((string)$staticRootPath.$fpathIndexHtm))
-			AND
-			((int)filesize((string)$staticRootPath.$fpathIndexHtm) <= 0)
-		) {
-			$doRwIndexHtm = false;
-		} //end if
-		if($doRwIndexHtm !== false) {
-			$resultIndexHtm = file_put_contents(
-				(string) $staticRootPath.$fpathIndexHtm,
-				'', // empty contents
-				LOCK_EX
-			);
-			if($resultIndexHtm === false) { // non-fatal, there is already an htaccess
-				Smart::log_warning(__METHOD__.' # Protected Folder index-protection Write Failed on File: '.$staticRootPath.$fpathIndexHtm);
-				return '';
-			} //end if
-			if(!is_file((string)$staticRootPath.$fpathIndexHtm)) { // non-fatal, there is already an htaccess
-				Smart::log_warning(__METHOD__.' # Protected Folder index-protection File Not Found: '.$staticRootPath.$fpathIndexHtm);
-				return '';
-			} //end if
-			if(!is_dir((string)$staticRootPath.$fpathIndexHtm)) { // avoid chmod if it is a dir
-				if(!chmod((string)$staticRootPath.$fpathIndexHtm, SMART_FRAMEWORK_CHMOD_FILES)) { // non-fatal, there is already an htaccess
-					Smart::log_warning(__METHOD__.' # Failed to CHMOD the File: `'.$staticRootPath.$fpathIndexHtm.'`');
-					return '';
-				} //end if
-			} //end if
-		} //end if
-		//--
-		return '';
+		return false;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -4512,12 +5071,353 @@ final class SmartFileSysUtils {
 
 	//================================================================
 	/**
+	 * Create a Directory (Folder)
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/dir)
+	 * It does not use safe lock checks
+	 *
+	 * @param 	STRING 		$dir_relative_path 					:: The relative path of dir to be created
+	 * @param 	BOOL 		$forceHtAccessProtection 			:: *Optional* ; default is FALSE ; if set to TRUE will create additional htAccess and Index files inside the dir
+	 *
+	 * @return 	BOOL											:: TRUE if success, FALSE if fail
+	 */
+	public static function createDir(?string $dir_relative_path, bool $forceHtAccessProtection=false) : bool {
+		//--
+		$err = (string) self::fsDirCreate(
+			(string) $dir_relative_path,
+			false,   // skip zero level htAccess
+			(bool)   $forceHtAccessProtection,
+			false,   // disallow protected relative paths
+			false    // non-public mode
+		);
+		if((string)$err != '') {
+			Smart::log_notice(__METHOD__.' # Warn: '.$err);
+			return false;
+		} //end if
+		return true;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Create a Public Access Directory (Folder)
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/dir)
+	 * It does not use safe lock checks
 	 *
 	 * @access 		private
 	 * @internal
 	 *
+	 * @param 	STRING 		$dir_relative_path 					:: The relative path of dir to be created
+	 *
+	 * @return 	BOOL											:: TRUE if success, FALSE if fail
 	 */
-	public static function getStaticFilesRootPath() : string {
+	public static function createPublicDir(?string $dir_relative_path) : bool {
+		//--
+		$err = (string) self::fsDirCreate(
+			(string) $dir_relative_path,
+			true,  // creates zero level htAccess
+			false, // do not enforce htaccess
+			false, // disallow protected relative paths
+			true   // public mode
+		);
+		if((string)$err != '') {
+			Smart::log_notice(__METHOD__.' # Warn: '.$err);
+			return false;
+		} //end if
+		return true;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Create a Protected Directory (Folder) ; Ex: `#/protected-dir`
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/dir)
+	 * It does not use safe lock checks
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 * @param 	STRING 		$dir_relative_path 					:: The relative path of dir to be created
+	 * @param 	BOOL 		$forceHtAccessProtection 			:: *Optional* ; default is TRUE ; if set to FALSE will NOT create additional htAccess and Index files inside the dir
+	 *
+	 * @return 	STRING											:: '' (empty string) if success, 'error message' if fail
+	 *
+	 */
+	public static function createProtectedDir(?string $dir_relative_path, bool $forceHtAccessProtection=true) : string {
+		//--
+		return (string) self::fsDirCreate(
+			(string) $dir_relative_path,
+			true,    // creates zero level htAccess
+			(bool)   $forceHtAccessProtection, // do enforce htaccess by default
+			true,    // allow protected relative paths
+			false    // non-public mode
+		);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Create a Dir or a Protected Directory
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/dir)
+	 * It does not use safe lock checks
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 * @param 	STRING 		$dir_relative_path 					:: The relative path of dir to be created
+	 * @param 	BOOL 		$levelZeroProtection 				:: If set to TRUE will create additional htAccess and Index files in the first level of the dir
+	 * @param 	BOOL 		$forceHtAccessProtection 			:: If set to TRUE will create additional htAccess and Index files in the last level of the dir
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
+	 * @param 	BOOL 		$publicAccess 						:: If set to TRUE will create a public access dir without the htAccess protection ; does not support create additional htAccess or operating Protected Relative Paths in this mode
+	 *
+	 * @return 	STRING											:: '' (empty string) if success, 'error message' if fail
+	 *
+	 */
+	private static function fsDirCreate(?string $dir_relative_path, bool $levelZeroProtection, bool $forceHtAccessProtection, bool $allow_protected_relative_paths, bool $publicAccess) : string {
+		//--
+		// {{{SYNC-LOGIC-SMARTFILESYS-CREATE-DIR-W/O-HTACCESS}}}
+		//--
+		if(!defined('SMART_FRAMEWORK_CHMOD_DIRS')) {
+			Smart::raise_error(__METHOD__.' # Skip: A required constant (SMART_FRAMEWORK_CHMOD_DIRS) has not been defined ...');
+			return 'ERR: Undefined SMART_FRAMEWORK_CHMOD_DIRS !';
+		} //end if
+		if(!defined('SMART_FRAMEWORK_CHMOD_FILES')) {
+			Smart::raise_error(__METHOD__.' # Skip: A required constant (SMART_FRAMEWORK_CHMOD_FILES) has not been defined ...');
+			return 'ERR: Undefined SMART_FRAMEWORK_CHMOD_FILES !';
+		} //end if
+		//--
+		if((string)trim((string)$dir_relative_path) == '') {
+			Smart::log_warning(__METHOD__.' # Empty Path');
+			return 'ERR: Folder Path is Empty !';
+		} //end if
+		//--
+		if($publicAccess === true) { // {{{SYNC-HTACCESS-MODE-PUBLIC-PROTECTED}}}
+			if($forceHtAccessProtection === true) {
+				Smart::raise_error(__METHOD__.' # Conflict: both parameters are set to TRUE: `publicAccess` and `forceHtAccessProtection`, this is unsupported !');
+				return 'ERR: Invalid Method Parameters: publicAccess vs. forceHtAccessProtection !';
+			} //end if
+			if($allow_protected_relative_paths === true) {
+				Smart::raise_error(__METHOD__.' # Conflict: both parameters are set to TRUE: `publicAccess` and `allow_protected_relative_paths`, this is unsupported !');
+				return 'ERR: Invalid Method Parameters: publicAccess vs. allow_protected_relative_paths !';
+			} //end if
+		} //end if
+		//--
+		$dir_relative_path = (string) trim((string)$dir_relative_path, '/').'/';
+		if((string)substr((string)$dir_relative_path, -1, 1) != '/') {
+			return 'ERR: Folder Mising Slash Suffix !';
+		} //end if
+		if((string)(string)$dir_relative_path == '/') {
+			return 'ERR: Folder is Absolute Root !';
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		$deny_absolute_path = true;
+		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+			$deny_absolute_path = false;
+		} //end if
+		//--
+		if( // both must be allowed to be verified as protected paths, in the case that $smartRootPath is empty, second check will be on $dir_relative_path ...
+			(self::checkIfSafePath((string)$dir_relative_path, true, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			OR
+			(self::checkIfSafePath((string)$smartRootPath.$dir_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+		) {
+			return 'ERR: Folder path is Unsafe or Disallowed: `'.$dir_relative_path.'`';
+		} //end if
+		//-- #end sync
+		$errHtAccess = '';
+		$errSubHtAccess = '';
+		$dirLevels = 0;
+		$isNowCreated = false;
+		$existsDir = false;
+		if(is_dir((string)$smartRootPath.$dir_relative_path)) {
+			//--
+			$existsDir = true; // OK, dir exists
+			//--
+		} else { // {{{SYNC-SF-PATH-EXISTS}}}
+			//--
+			if(
+				(
+					(is_link((string)$smartRootPath.rtrim((string)$dir_relative_path, '/'))) // fix: a broken link check must not have a trailing slash
+					OR
+					(is_link((string)$smartRootPath.$dir_relative_path)) // check also this way, with a trailing slash, some os supports it
+				)
+				AND
+				(!file_exists((string)$smartRootPath.$dir_relative_path))
+			) { // broken link ; {{{SYNC-BROKEN-LINK}}}
+				Smart::log_warning(__METHOD__.' # Failed, Path exists and is a Broken Link: `'.$smartRootPath.$dir_relative_path.'`');
+				return 'ERR: Folder path Failed to be Created, Broken Link !'; // DO NOT REMOVE THE BROKEN LINK, it may be by example `wpub/` linked from an external volume
+			} //end if
+			//--
+			if(!file_exists((string)$smartRootPath.$dir_relative_path)) {
+				$isNowCreated = true;
+				@mkdir((string)$smartRootPath.$dir_relative_path, SMART_FRAMEWORK_CHMOD_DIRS, true); // do not test mkdir, may return false if folder exists
+				if(is_dir((string)$smartRootPath.$dir_relative_path) !== true) {
+					return 'ERR: Folder path Failed to be Created !';
+				} //end if
+			} //end if
+			//--
+		} //end if
+		//--
+		if(($existsDir === false) AND ($isNowCreated === false)) {
+			return 'ERR: Folder cannot be Created !';
+		} //end if
+		//--
+		$dirSegments = (array) explode('/', (string)$dir_relative_path); // use only the relative path to get elements, DO NOT WANT TO CHMOD THE REST OF THE PATH !
+		$crrDir = '';
+		for($i=0; $i<count($dirSegments); $i++) { // fix: to chmod all dir segments (in PHP the mkdir chmod is applied only to the last dir segment if recursive mkdir ...)
+			$dirLevels = (int) $i;
+			$dirSegments[$i] = (string) trim((string)$dirSegments[$i]);
+			if((string)$dirSegments[$i] != '') {
+				if( // {{{SYNC-RECURSIVE-DIR_CHMOD_SAFETY-CHECKS}}}
+					((string)$dirSegments[$i] != '/')
+					AND
+					((string)$dirSegments[$i] != '.')
+					AND
+					((string)$dirSegments[$i] != '..')
+					AND
+					(Smart::str_contains((string)$dirSegments[$i], '/') === false)
+				) {
+					$crrDir .= (string) $dirSegments[$i].'/';
+					if(
+						(is_dir((string)$smartRootPath.$crrDir)) // must be dir
+						AND
+						(!is_link((string)$smartRootPath.$crrDir)) // and not a link ; avoid chown in a linked dir
+						AND
+						(!is_link((string)$smartRootPath.rtrim((string)$crrDir, '/'))) // and not a link ; avoid chown in a linked dir ; fix: a broken link check must not have a trailing slash
+					) {
+						//-- chmod dir ; if dir existed do not chmod again to avoid overload to the FS
+						if($isNowCreated === true) { // if new created don't know how many segments were before existing, re-apply chmod to all segments
+							if(!chmod((string)$smartRootPath.$crrDir, SMART_FRAMEWORK_CHMOD_DIRS)) {
+								Smart::log_warning(__METHOD__.' # Failed to CHMOD the Dir: `'.$smartRootPath.$crrDir.'`');
+							} //end if
+						} //end if
+						//-- if the 1st level of the folder ALWAYS create htaccess file
+						if($i === 0) {
+							if($levelZeroProtection === true) {
+								$errHtAccess = (string) self::fsDirHtAccessCreate((string)$crrDir, (bool)$allow_protected_relative_paths, (bool)$publicAccess);
+							} //end if
+						} //end if
+						//-- create index file in the dir and every sub-dir 1..n levels
+						$fpathIndexHtm = (string) $crrDir.'index.html';
+						if(is_dir((string)$smartRootPath.$fpathIndexHtm)) { // non-fatal
+							Smart::log_warning(__METHOD__.' # Folder index-protection is Dir: '.$smartRootPath.$fpathIndexHtm);
+						} elseif(!file_exists((string)$smartRootPath.$fpathIndexHtm)) {
+							if(!is_link((string)$smartRootPath.$fpathIndexHtm)) { // skip rewrite if linked
+								$resultIndexHtm = file_put_contents(
+									(string) $smartRootPath.$fpathIndexHtm,
+									'', // empty contents
+									LOCK_EX
+								);
+								if($resultIndexHtm === false) { // non-fatal
+									Smart::log_warning(__METHOD__.' # Folder index-protection Write Failed on File: '.$smartRootPath.$fpathIndexHtm);
+								} else { // non-fatal
+									if(!chmod((string)$smartRootPath.$fpathIndexHtm, SMART_FRAMEWORK_CHMOD_FILES)) { // non-fatal, there is already an htaccess
+										Smart::log_warning(__METHOD__.' # Failed to CHMOD the Folder index-protection File: `'.$smartRootPath.$fpathIndexHtm.'`');
+									} //end if
+								} //end if else
+							} //end if
+						} //end if
+						//--
+					} //end if
+				} else {
+					Smart::log_warning(__METHOD__.' # Skip to CHMOD an Invalid Segment ['.$dirSegments[$i].'] for Dir: `'.$smartRootPath.$crrDir.'`');
+				} //end if
+			} //end if
+		} //end for
+		//--
+		/* this will log warnings on slow file systems becuse there are delays between set chmod and get chmod
+		$dirPerms = (string) self::getFileOrDirPerms((string)$smartRootPath.$dir_relative_path);
+		$dirReqPerms = (string) str_pad((string)decoct(SMART_FRAMEWORK_CHMOD_DIRS), 4, '0', STR_PAD_LEFT);
+		//	Smart::log_notice(__METHOD__.' # Perms for `'.$smartRootPath.$dir_relative_path.'`: `'.$dirPerms.'` and must be: `'.$dirReqPerms.'`');
+		if((string)$dirPerms != (string)$dirReqPerms) {
+			Smart::log_warning(__METHOD__.' # Invalid CHMOD for Dir: `'.$smartRootPath.$dir_relative_path.'` ; have `'.$dirPerms.'` but expected: `'.$dirReqPerms.'`');
+		} //end if
+		*/
+		//--
+		if(!is_writable((string)$smartRootPath.$dir_relative_path)) {
+			return 'ERR: Folder is Not Writable !';
+		} //end if
+		//--
+		if((string)$errHtAccess != '') {
+			return 'ERR: '.$errHtAccess;
+		} //end if
+		if((int)$dirLevels > 0) { // skip for the 1st level, has been created above
+			if($forceHtAccessProtection === true) { // if not 1st level dir ONLY create if forceHtAccessProtection is set explicit to TRUE
+				if($publicAccess !== true) {
+					$errSubHtAccess = (string) self::fsDirHtAccessCreate((string)$dir_relative_path, (bool)$allow_protected_relative_paths, (bool)$publicAccess);
+				} //end if
+				if((string)$errSubHtAccess != '') {
+					return (string) 'ERR: '.$errSubHtAccess;
+				} //end if
+			} //end if
+		} //end if
+		//--
+		return ''; // OK
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Add htAccess file to Dir
+	 *
+	 * @access 		private
+	 * @internal
+	 */
+	private static function fsDirHtAccessCreate(?string $dir_relative_path, bool $allow_protected_relative_paths, bool $publicAccess) : string {
+		//--
+		// {{{SYNC-LOGIC-SMARTFILESYS-CREATE-DIR-W/O-HTACCESS}}}
+		//--
+		if(!defined('SMART_FRAMEWORK_HTACCESS_NOEXECUTION')) {
+			Smart::raise_error(__METHOD__.' # Skip: A required constant (SMART_FRAMEWORK_HTACCESS_NOEXECUTION) has not been defined ...');
+			return 'Undefined SMART_FRAMEWORK_HTACCESS_NOEXECUTION !';
+		} //end if
+		if(!defined('SMART_FRAMEWORK_HTACCESS_NOINDEXING')) {
+			Smart::raise_error(__METHOD__.' # Skip: A required constant (SMART_FRAMEWORK_HTACCESS_NOINDEXING) has not been defined ...');
+			return 'Undefined SMART_FRAMEWORK_HTACCESS_NOINDEXING !';
+		} //end if
+		if(!defined('SMART_FRAMEWORK_HTACCESS_FORBIDDEN')) {
+			Smart::raise_error(__METHOD__.' # Skip: A required constant (SMART_FRAMEWORK_HTACCESS_FORBIDDEN) has not been defined ...');
+			return 'Undefined SMART_FRAMEWORK_HTACCESS_FORBIDDEN !';
+		} //end if
+		//--
+		if((string)substr((string)$dir_relative_path, -1, 1) != '/') {
+			return 'Folder Mising Slash Suffix !';
+		} //end if
+		if((string)(string)$dir_relative_path == '/') {
+			return 'Folder is Absolute Root !';
+		} //end if
+		//--
+		$mode = 'Protected';
+		$contentHtAccess = '### Smart.Framework // '.__METHOD__.' @ HtAccess ['.$mode.'] Folder :: `'.$dir_relative_path.'` ###'."\n\n".trim((string)SMART_FRAMEWORK_HTACCESS_NOINDEXING)."\n\n".trim((string)SMART_FRAMEWORK_HTACCESS_FORBIDDEN)."\n\n".'### END ###'."\n";
+		if($publicAccess === true) {
+			$mode = 'Public';
+			$contentHtAccess = '### Smart.Framework // '.__METHOD__.' @ HtAccess ['.$mode.'] Folder :: `'.$dir_relative_path.'` ###'."\n\n".trim((string)SMART_FRAMEWORK_HTACCESS_NOEXECUTION)."\n\n".'### END ###'."\n";
+		} //end if
+		//-- {{{SYNC_FILESYSUTILS-WRITEFILE-PLUS-MINUS-ALLOWPROTECTEDPATHS}}}
+		if(self::fsFileWriteOrAppend((string)$dir_relative_path.'.htaccess', (string)$contentHtAccess, true, false, true) !== true) { // allow protected paths
+			return 'Folder htAccess ['.$mode.'] Write Failed !';
+		} //end if
+		//--
+		return ''; // OK
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * @access 		private
+	 * @internal
+	 */
+	public static function getSmartFsRootPath() : string {
 		//--
 		if(!defined('SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH')) {
 			Smart::raise_error(
@@ -4527,21 +5427,30 @@ final class SmartFileSysUtils {
 			return '';
 		} //end if
 		//--
-		$staticRootPath = (string) trim((string)SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH);
+		if(self::$sfrootpath !== null) {
+			return (string) self::$sfrootpath;
+		} //end if
 		//--
-		if((string)$staticRootPath == '') {
+		$smartRootPath = (string) trim((string)SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH);
+		if((string)$smartRootPath == '') {
 			return '';
 		} //end if
 		//--
-		if((string)$staticRootPath == '/') {
+		if( // {{{SYNC-SMARTFRAMEWORK-SPECIAL-PATHS}}}
+			((string)trim((string)$smartRootPath) == '')
+			OR
+			(!!in_array((string)$smartRootPath, (array)self::SPECIAL_PATHS))
+			OR
+			(!!in_array((string)$smartRootPath, (array)self::PROTECTED_PATHS))
+		) {
 			Smart::raise_error(
-				__METHOD__.' # The Static Root Path is disallowed as: `/`',
+				__METHOD__.' # The Static Path is disallowed (unsaf: `'.$smartRootPath.'`',
 				'Smart.Framework / FileSystem Utils / [SECURITY]: INVALID ROOT PATH, ROOT SLASH !' // msg to display
 			);
 			return '';
 		} //end if
 		//--
-		if((string)substr((string)$staticRootPath, -1, 1) != '/') {
+		if((string)substr((string)$smartRootPath, -1, 1) != '/') {
 			Smart::raise_error(
 				__METHOD__.' # The Static Root Path is invalid, trailing slash missing: `'.SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH.'`',
 				'Smart.Framework / FileSystem Utils / [SECURITY]: INVALID ROOT PATH, TRAILING SLASH !' // msg to display
@@ -4549,7 +5458,7 @@ final class SmartFileSysUtils {
 			return '';
 		} //end if
 		//--
-		if(self::testIfProtectedPath((string)$staticRootPath) !== 1) {
+		if(self::testIfProtectedPath((string)$smartRootPath) !== 1) {
 			Smart::raise_error(
 				__METHOD__.' # The Static Root Path is invalid, cannot be protected (should not start with #): `'.SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH.'`',
 				'Smart.Framework / FileSystem Utils / [SECURITY]: INVALID ROOT PATH, PROTECTED PATH !' // msg to display
@@ -4557,7 +5466,9 @@ final class SmartFileSysUtils {
 			return '';
 		} //end if
 		//--
-		return (string) $staticRootPath;
+		self::$sfrootpath = (string) $smartRootPath;
+		//--
+		return (string) self::$sfrootpath;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -4818,10 +5729,10 @@ final class SmartFileSysUtils {
 			return './'; // this is a mandatory security fix for the cases when used with dirname() which may return empty or just .
 		} //end if
 		//--
-		$staticRootPath = (string) self::getStaticFilesRootPath();
+		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
@@ -5212,7 +6123,7 @@ final class SmartFileSysUtils {
 	 *
 	 * @param STRING 		$yfile			the filename or path (includding file extension) ; Ex: file.ext or path/to/file.ext
 	 * @param MIXED 		$ydisposition 	NULL or EMPTY STRING (leave as is) ; ENUM: attachment | inline - to force a disposition type ; BOOLEAN: FALSE to get just Mime Type (TRUE is currently not used)
-	 * @return MIXED 						ARRAY [ 0 => mimeType ; 1 => inline/attachment; filename="file.ext" ; 2 => inline/attachment ] ; IF $ydisposition == FALSE will return STRING: mimeType
+	 * @return MIXED 						ARRAY [ 0 => mimeType ; 1 => inline/attachment; filename="file.ext" ; 2 => inline/attachment ] ; IF $ydisposition === FALSE will return STRING: mimeType
 	 */
 	private static function mimeEval(?string $yfile, $ydisposition=null) { // mixed type: STRING | ARRAY
 		//--
@@ -5867,7 +6778,11 @@ final class SmartFileSysUtils {
 				]);
 				SmartEnvironment::setDebugMsg('extra', '***SMART-CLASSES:INTERNAL-CACHE***', [
 					'title' => 'Smart (FileSysUtils) // Internal Cache',
-					'data' => 'Dump of Cached Static Paths:'."\n".print_r(self::$cachedStaticFilePaths,1)
+					'data' => 'Dump of Cached Static Dir Paths:'."\n".print_r(self::$cachedStaticDirPaths,1)
+				]);
+				SmartEnvironment::setDebugMsg('extra', '***SMART-CLASSES:INTERNAL-CACHE***', [
+					'title' => 'Smart (FileSysUtils) // Internal Cache',
+					'data' => 'Dump of Cached Static File Paths:'."\n".print_r(self::$cachedStaticFilePaths,1)
 				]);
 			} //end if
 		} //end if

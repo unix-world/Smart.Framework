@@ -19,7 +19,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 //	* SmartFileSysUtils::
 //	* SmartUnicode::
 // 	* SmartHashCrypto::
-//	* SmartComponents::
+//	* SmartFramework::
 // DEPENDS-EXT: PHP SQLite3 Extension
 //======================================================
 
@@ -35,6 +35,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * The SLQLite file path should be starting with '#db/' or 'tmp/', which are protected via HtAccess files or by config.
  * Do not use other dir prefixes unless you know what you are doing ...
+ * Or you have to protect the SQlite DB folder by placing it outside the web root or restrict the access via web server configs.
  *
  * Tested and Stable on SQLite versions: 3.x
  *
@@ -66,8 +67,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @usage 		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
- * @depends 	extensions: PHP SQLite (3) ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFileSysUtils, (optional) SmartComponents
- * @version 	v.20260118
+ * @depends 	extensions: PHP SQLite (3) ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFileSysUtils, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260128
  * @package 	Application:Plugins:Database:SQLite
  *
  */
@@ -93,7 +94,7 @@ final class SmartSQliteDb {
 	 * @param BOOLEAN $register_extra_functions 	:: If set to FALSE will not register the default extra SQL functions ; default is TRUE ; extra SQL functions can be set later with register_sql_function()
 	 *
 	 */
-	public function __construct($sqlite_db_file, $timeout_busy_sec=60, $register_extra_functions=true) {
+	public function __construct(?string $sqlite_db_file, ?int $timeout_busy_sec=60, bool $register_extra_functions=true) {
 
 		//--
 		if((string)$sqlite_db_file == '') {
@@ -148,7 +149,7 @@ final class SmartSQliteDb {
 	 * Opens the current SQLite DB (similar to server connect).
 	 * This must be called prior any other DB operations: read / write / count / ...
 	 */
-	public function open() {
+	public function open() : void {
 		$this->db = SmartSQliteUtilDb::open($this->file, $this->timeoutbusysec, $this->regextfuncs);
 		if($this->db) {
 			$this->opened = true;
@@ -163,7 +164,7 @@ final class SmartSQliteDb {
 	 * This is for safety and should be used when coding to explicit close the DB after ending operations to avoid DB corruption in high-load environments.
 	 * Otherwise, it will be closed automatically on object __destruct() ...
 	 */
-	public function close() {
+	public function close() : void {
 		if($this->opened === true) {
 			SmartSQliteUtilDb::close($this->db, $this->file);
 			$this->opened = false;
@@ -182,10 +183,8 @@ final class SmartSQliteDb {
 	 *
 	 * @param STRING $y_string						:: A String or a Number to be Quoted for LIKES
 	 */
-	public function quote_likes($y_string) {
-		//--
-		return (string) SmartSQliteUtilDb::quote_likes($y_string);
-		//--
+	public function quote_likes(?string $y_string) : string {
+		return (string) SmartSQliteUtilDb::quote_likes((string)$y_string);
 	} //END FUNCTION
 	//--
 
@@ -195,10 +194,8 @@ final class SmartSQliteDb {
 	 * Will return the escaper character for likes syntax: \
 	 * This is intended to be used with the ESCAPE keyword that must follow a LIKE escaped syntax
 	 */
-	public static function likes_escaper() {
-		//--
-		return '\\';
-		//--
+	public static function likes_escaper() : string {
+		return (string) SmartSQliteUtilDb::likes_escaper();
 	} //END FUNCTION
 	//--
 
@@ -213,11 +210,11 @@ final class SmartSQliteDb {
 	 *
 	 * @param STRING $string 						:: A String or a Number to be Escaped
 	 * @param ENUM $y_mode							:: '' = default ; 'likes' = Escape LIKE Syntax (\ % _) ; SELECT * FROM table1 WHERE name LIKE '%a\_b' ESCAPE '\' ;
-	 * @return STRING 								:: The Escaped String / Number
+	 * @return STRING 								:: The Escaped String without surrounding quotes
 	 */
-	public function escape_str($string, $y_mode='') {
+	public function escape_str(?string $string, ?string $y_mode='') : string {
 		$this->check_opened();
-		return SmartSQliteUtilDb::escape_str($this->db, $string, $y_mode);
+		return (string) SmartSQliteUtilDb::escape_str($this->db, (string)$string, (string)$y_mode);
 	} //END FUNCTION
 	//--
 
@@ -231,8 +228,8 @@ final class SmartSQliteDb {
 	 * @return STRING 								:: JSON string
 	 *
 	 */
-	public function json_encode($mixed_content) {
-		return SmartSQliteUtilDb::json_encode($mixed_content);
+	public function json_encode($mixed_content) : string {
+		return (string) SmartSQliteUtilDb::json_encode($mixed_content);
 	} //END FUNCTION
 	//--
 
@@ -244,9 +241,9 @@ final class SmartSQliteDb {
 	 * @param STRING $func 							:: A PHP or custom Function Name (will be registered with `custom_fx_` as prefix
 	 * @param INTEGER $argnum 						:: The number of required args ; If this parameter is -1, then the SQL function may take any number of arguments
 	 */
-	public function register_sql_function($func, $argnum, $sqlname) {
+	public function register_sql_function(?string $func, ?int $argnum, ?string $sqlname) : bool {
 		$this->check_opened();
-		SmartSQliteUtilDb::register_sql_function($this->db, (string)$func, (int)$argnum, (string)$sqlname); // force $sqlname as string to avoid be null (null can be used ONLY internal)
+		return (bool) SmartSQliteUtilDb::register_sql_function($this->db, (string)$func, (int)$argnum, (string)$sqlname); // force $sqlname as string to avoid be null (null can be used ONLY internal)
 	} //END FUNCTION
 	//--
 
@@ -259,9 +256,9 @@ final class SmartSQliteDb {
 	 * @return BOOLEAN 								:: TRUE if exists, FALSE if not
 	 *
 	 */
-	public function check_if_table_exists($table_name) {
+	public function check_if_table_exists(?string $table_name) : int {
 		$this->check_opened();
-		return SmartSQliteUtilDb::check_if_table_exists($this->db, (string)$table_name);
+		return (int) SmartSQliteUtilDb::check_if_table_exists($this->db, (string)$table_name);
 	} //END FUNCTION
 	//--
 
@@ -276,9 +273,9 @@ final class SmartSQliteDb {
 	 * @param STRING $qtitle 						:: *optional* query title for easy debugging
 	 * @return INTEGER 								:: the result of COUNT()
 	 */
-	public function count_data($query, $qparams='', $qtitle='') {
+	public function count_data(?string $query, array|null|string $qparams='', ?string $qtitle='') : int {
 		$this->check_opened();
-		return SmartSQliteUtilDb::count_data($this->db, $query, $qparams, $qtitle);
+		return (int) SmartSQliteUtilDb::count_data($this->db, (string)$query, $qparams, (string)$qtitle);
 	} //END FUNCTION
 	//--
 
@@ -293,9 +290,9 @@ final class SmartSQliteDb {
 	 * @param STRING $qtitle 						:: *optional* query title for easy debugging
 	 * @return ARRAY (non-asociative) of results	:: array('column-0-0', 'column-0-1', null, ..., 'column-0-n', 'column-1-0', 'column-1-1', ... 'column-1-n', ..., 'column-m-0', 'column-m-1', ..., 'column-m-n')
 	 */
-	public function read_data($query, $qparams='', $qtitle='') {
+	public function read_data(?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		$this->check_opened();
-		return SmartSQliteUtilDb::read_data($this->db, $query, $qparams, $qtitle);
+		return (array) SmartSQliteUtilDb::read_data($this->db, (string)$query, $qparams, (string)$qtitle);
 	} //END FUNCTION
 	//--
 
@@ -310,9 +307,9 @@ final class SmartSQliteDb {
 	 * @param STRING $qtitle 						:: *optional* query title for easy debugging
 	 * @return ARRAY (asociative) of results		:: array(0 => array('column1' => 'val1', 'column2' => null, ... 'column-n' => 't'), 1 => array('column1' => 'val2', 'column2' => 'val2', ... 'column-n' => 'f'), ..., m => array('column1' => 'valM', 'column2' => 'xyz', ... 'column-n' => 't'))
 	 */
-	public function read_adata($query, $qparams='', $qtitle='') {
+	public function read_adata(?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		$this->check_opened();
-		return SmartSQliteUtilDb::read_adata($this->db, $query, $qparams, $qtitle);
+		return (array) SmartSQliteUtilDb::read_adata($this->db, (string)$query, $qparams, (string)$qtitle);
 	} //END FUNCTION
 	//--
 
@@ -332,9 +329,9 @@ final class SmartSQliteDb {
 	 * @param STRING $qtitle 						:: *optional* query title for easy debugging
 	 * @return ARRAY (asociative) of results		:: Returns just a SINGLE ROW as: array('column1' => 'val1', 'column2' => null, ... 'column-n' => 't')
 	 */
-	public function read_asdata($query, $qparams='', $qtitle='') {
+	public function read_asdata(?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		$this->check_opened();
-		return SmartSQliteUtilDb::read_asdata($this->db, $query, $qparams, $qtitle);
+		return (array) SmartSQliteUtilDb::read_asdata($this->db, (string)$query, $qparams, (string)$qtitle);
 	} //END FUNCTION
 	//--
 
@@ -349,9 +346,9 @@ final class SmartSQliteDb {
 	 * @param STRING $qtitle 						:: *optional* query title for easy debugging
 	 * @return ARRAY 								:: [ 0 => 'control-message', 1 => #affected-rows, 2 => #last-inserted-id(autoincrement)|0|null ]
 	 */
-	public function write_data($query, $qparams='', $qtitle='') {
+	public function write_data(?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		$this->check_opened();
-		return SmartSQliteUtilDb::write_data($this->db, $query, $qparams, $qtitle);
+		return (array) SmartSQliteUtilDb::write_data($this->db, (string)$query, $qparams, (string)$qtitle);
 	} //END FUNCTION
 	//--
 
@@ -366,9 +363,9 @@ final class SmartSQliteDb {
 	 * @param ENUM $mode							:: mode: 'insert' | 'update' | 'in-select'
 	 * @return STRING								:: The SQL partial Statement
 	 */
-	public function prepare_statement($arrdata, $mode) {
+	public function prepare_statement(?array $arrdata, ?string $mode) : string {
 		$this->check_opened();
-		return SmartSQliteUtilDb::prepare_statement($this->db, $arrdata, $mode);
+		return (string) SmartSQliteUtilDb::prepare_statement($this->db, (array)$arrdata, (string)$mode);
 	} //END FUNCTION
 	//--
 
@@ -383,9 +380,9 @@ final class SmartSQliteDb {
 	 * @param ARRAY $arrdata 						:: The non-associative array as of: $arr=array('a');
 	 * @return STRING								:: The SQL processed (partial/full) Statement
 	 */
-	public function prepare_param_query($query, $arrdata) {
+	public function prepare_param_query(?string $query, ?array $arrdata) : string {
 		$this->check_opened();
-		return SmartSQliteUtilDb::prepare_param_query($this->db, $query, $arrdata);
+		return (string) SmartSQliteUtilDb::prepare_param_query($this->db, (string)$query, (array)$arrdata);
 	} //END FUNCTION
 	//--
 
@@ -400,9 +397,9 @@ final class SmartSQliteDb {
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public function new_safe_id($mode, $id_field, $table_name) {
+	public function new_safe_id(?string $mode, ?string $id_field, ?string $table_name) : string {
 		$this->check_opened();
-		return SmartSQliteUtilDb::new_safe_id($this->db, $mode, $id_field, $table_name);
+		return (string) SmartSQliteUtilDb::new_safe_id($this->db, (string)$mode, (string)$id_field, (string)$table_name);
 	} //END FUNCTION
 	//--
 
@@ -420,9 +417,9 @@ final class SmartSQliteDb {
 	 * @internal
 	 *
 	 */
-	public function create_table($table_name, $table_schema, $table_arr_indexes=array()) {
+	public function create_table(?string $table_name, ?string $table_schema, ?array $table_arr_indexes=[]) : bool {
 		$this->check_opened();
-		return SmartSQliteUtilDb::create_table($this->db, (string)$table_name, (string)$table_schema, (array)$table_arr_indexes);
+		return (bool) SmartSQliteUtilDb::create_table($this->db, (string)$table_name, (string)$table_schema, (array)$table_arr_indexes);
 	} //END FUNCTION
 	//--
 
@@ -435,7 +432,7 @@ final class SmartSQliteDb {
 	 * @internal
 	 *
 	 */
-	public function get_filename() {
+	public function get_filename() : string {
 		return (string) $this->file;
 	} //END FUNCTION
 	//--
@@ -448,12 +445,11 @@ final class SmartSQliteDb {
 	 * @access 		private
 	 * @internal
 	 */
-	private function check_exists() {
-		$exists = false;
-		if(((string)$this->get_filename() != '') AND (is_file((string)$this->get_filename()))) {
-			$exists = true;
+	private function check_exists() : bool {
+		if(((string)$this->get_filename() != '') AND (SmartFileSysUtils::isFile((string)$this->get_filename()))) {
+			return true;
 		} //end if
-		return $exists;
+		return false;
 	} //END FUNCTION
 	//--
 
@@ -466,7 +462,7 @@ final class SmartSQliteDb {
 	 * @internal
 	 *
 	 */
-	private function check_opened() {
+	private function check_opened() : void {
 		if($this->opened !== true) {
 			Smart::log_notice('The DataBase: '.$this->file.' was not opened or has been already closed !');
 		} //end if
@@ -498,8 +494,8 @@ final class SmartSQliteDb {
  *
  * @usage 		static object: Class::method() - This class provides only STATIC methods
  *
- * @depends 	extensions: PHP SQLite (3) ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFileSysUtils, SmartFileSysUtils, (optional) SmartComponents
- * @version 	v.20260118
+ * @depends 	extensions: PHP SQLite (3) ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFileSysUtils, SmartFileSysUtils, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260128
  * @package 	Application:Plugins:Database:SQLite
  *
  */
@@ -513,10 +509,10 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function check_is_available() {
+	public static function check_is_available() : void {
 		//--
 		if(!class_exists('SQLite3')) {
-			self::error('', 'CHECK-IF-AVAILABLE', 'SQLite3 PHP Extenstion is not available !', '', '');
+			self::error('', 'CHECK-IF-AVAILABLE', 'SQLite3 PHP Extenstion is not available !');
 			return;
 		} //end if
 		//--
@@ -526,23 +522,23 @@ final class SmartSQliteUtilDb {
 
 	//======================================================
 	// SQLite will automatically lock file on write access (does not allow multiple write acess at same time)
-	public static function open(?string $db_fpath, ?int $timeout_busy_sec=60, ?bool $register_extra_functions=true) {
+	public static function open(?string $db_fpath, ?int $timeout_busy_sec=60, ?bool $register_extra_functions=true) : ?SQLite3 { // returns null | db instance
 		//-- check if available
 		self::check_is_available();
 		//--
 		$register_extra_functions = (bool) $register_extra_functions;
 		//--
 		if((string)trim((string)$db_fpath) == '') {
-			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path is empty !', '', '');
-			return;
+			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path is empty !');
+			return null;
 		} //end if
 		//--
 		if((string)substr((string)$db_fpath, -7, 7) != '.sqlite') {
-			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB must have .sqlite file extension !', '', '');
-			return;
+			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB must have .sqlite file extension !');
+			return null;
 		} //end if
 		//--
-		$staticRootPath = (string) SmartFileSysUtils::getStaticFilesRootPath();
+		$staticRootPath = (string) SmartFileSysUtils::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
 		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
@@ -550,25 +546,25 @@ final class SmartSQliteUtilDb {
 		} //end if
 		//--
 		if(SmartFileSysUtils::checkIfSafePath((string)$db_fpath, true, true) != 1) { // deny absolute path access ; allow protected path access (starting with #)
-			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path is invalid !', '', '');
-			return;
+			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path is invalid !');
+			return null;
 		} //end if
 		if(SmartFileSysUtils::checkIfSafePath((string)$staticRootPath.$db_fpath, (bool)$deny_absolute_path, true) != 1) { // allow absolute path access ; allow protected path access (starting with #)
-			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB full path is invalid !', '', '');
-			return;
+			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB full path is invalid !');
+			return null;
 		} //end if
 		//--
 		if(is_dir((string)$staticRootPath.$db_fpath)) {
-			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path is a directory !', '', '');
-			return;
+			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path is a directory !');
+			return null;
 		} //end if
 		//--
 		$dir_of_db = (string) Smart::dir_name((string)$db_fpath); // ok, get from relative
 		//--
-		$err = (string) SmartFileSysUtils::createStaticProtectedDir((string)$dir_of_db); // {{{SYNC-APP-DB-FOLDER}}} ; this checks also if safe path of dir
+		$err = (string) SmartFileSysUtils::createProtectedDir((string)$dir_of_db, false); // {{{SYNC-APP-DB-FOLDER}}} ; do not force htAccess ; this checks also if safe path of dir
 		if((string)$err != '') {
-			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path creation failed # '.$err, '', '');
-			return;
+			self::error((string)$db_fpath, 'OPEN', 'ERROR: DB path creation failed # '.$err);
+			return null;
 		} //end if
 		//-- open DB connection
 		try {
@@ -612,20 +608,20 @@ final class SmartSQliteUtilDb {
 			//--
 		} catch (Exception $e) {
 			//--
-			self::error((string)$db_fpath, 'OPEN', $e->getMessage(), 'Catch Exception ...', '');
-			return;
+			self::error((string)$db_fpath, 'OPEN', (string)$e->getMessage(), 'Catch Exception');
+			return null;
 			//--
 		} //end try catch
 		//--
 		if(is_file((string)$staticRootPath.$db_fpath)) {
-			if(filesize((string)$staticRootPath.$db_fpath) <= 0) {
+			if((int)filesize((string)$staticRootPath.$db_fpath) <= 0) {
 				if(defined('SMART_FRAMEWORK_CHMOD_FILES')) {
 					chmod((string)$staticRootPath.$db_fpath, SMART_FRAMEWORK_CHMOD_FILES);
 				} //end if
 			} //end if
 			if(!is_writable((string)$staticRootPath.$db_fpath)) { // MUST NOT check Write Access since in some situations the DB can be in Read-Only Mode !!!
-				self::error((string)$db_fpath, 'OPEN', 'The DB File have not read access', 'Failed to set Fix CHMOD on this file !', $db_fpath);
-				return;
+				self::error((string)$db_fpath, 'OPEN', 'The DB File have not read access', 'Failed to set Fix CHMOD on this file !', (string)$db_fpath);
+				return null;
 			} //end if
 			// the write access will result in write query fail and must not be checked here ... (when DB is read-only)
 		} //end if
@@ -636,8 +632,8 @@ final class SmartSQliteUtilDb {
 		//--
 		if(@$db->lastErrorCode() !== 0) {
 			$sqlite_error = 'SQLite3-ERR:: '.@$db->lastErrorMsg();
-			self::error((string)$db_fpath, 'OPEN', 'Failed to Open DB File', $db_fpath."\n".'ERR: '.$sqlite_error, $db_fpath);
-			return;
+			self::error((string)$db_fpath, 'OPEN', 'Failed to Open DB File', 'ERR: '.$sqlite_error, (string)$db_fpath);
+			return null;
 		} //end if
 		//--
 		if(SmartEnvironment::ifDebug()) {
@@ -717,7 +713,7 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function close($db, $infofile='') {
+	public static function close($db, $infofile='') : bool {
 		//--
 		//self::check_connection($db);
 		//-- close DB connection
@@ -766,10 +762,10 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function check_connection($db) {
+	public static function check_connection($db) : void {
 		//--
 		if(!($db instanceof SQLite3)) {
-			self::error($db, 'CHECK-CONNECTION', 'DB-Object is not an instance of SQLite3 !', '', '');
+			self::error($db, 'CHECK-CONNECTION', 'DB-Object is not an instance of SQLite3 !');
 			return;
 		} //end if else
 		//--
@@ -778,9 +774,13 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function register_sql_function($db, $func, $argnum, $custom=null) {
+	public static function register_sql_function($db, ?string $func, ?int $argnum, ?string $custom=null) : bool {
 		//--
-		if((string)trim((string)$func) == '') {
+		$func = (string) trim((string)$func);
+		if((string)$func == '') {
+			return false;
+		} //end if
+		if(!preg_match((string)Smart::REGEX_SAFE_VAR_NAME, (string)$func)) {
 			return false;
 		} //end if
 		//--
@@ -790,6 +790,13 @@ final class SmartSQliteUtilDb {
 			$fx = 'smart_'.$func;
 			$ex = 'SmartSQliteFunctions::'.$func;
 		} else {
+			$custom = (string) trim((string)$custom);
+			if((string)$custom == '') {
+				return false;
+			} //end if
+			if(!preg_match((string)Smart::REGEX_SAFE_VAR_NAME, (string)$custom)) {
+				return false;
+			} //end if
 			$fx = 'custom_fx_'.$custom;
 			$ex = (string) $func;
 		} //end if else
@@ -836,44 +843,44 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function check_if_table_exists($db, $table_name) {
+	public static function check_if_table_exists($db, ?string $table_name) : int {
 		//--
 		self::check_connection($db);
 		//--
-		$tquery = 'SELECT `name` FROM `sqlite_master` WHERE `type`=\'table\' AND `name`=\''.self::escape_str($db, $table_name).'\'';
-		$test = self::read_data($db, $tquery);
-		//--
-		$sqlite_error = '';
-		//if(!$test) {
-		if((Smart::array_size($test) <= 0) OR (((string)$test[0]) !== ((string)$table_name))) {
-			//--
-			$sqlite_error = 'SQLite3-ERR:: '.@$db->lastErrorMsg();
-			//--
-		} //end if else
-		//--
-		if((string)$sqlite_error != '') { // if test failed means table is not available
-			$out = 0;
-		} else {
-			$out = 1;
+		$table_name = (string) trim((string)$table_name);
+		if((string)$table_name == '') {
+			return 0;
 		} //end if
 		//--
-		return $out;
+		$tquery = 'SELECT `name` FROM `sqlite_master` WHERE `type`=\'table\' AND `name`=\''.self::escape_str($db, (string)$table_name).'\'';
+		$test = (array) self::read_data($db, (string)$tquery);
+		//--
+		if((Smart::array_size($test) <= 0) OR (((string)($test[0] ?? null)) !== ((string)$table_name))) {
+			return 0;
+		} //end if else
+		//--
+		return 1;
 		//--
 	} //END FUNCTION
 	//======================================================
 
 
 	//======================================================
-	public static function count_data($db, $query, $qparams='', $qtitle='') {
+	public static function count_data($db, ?string $query, array|null|string $qparams='', ?string $qtitle='') : int {
 		//--
 		self::check_connection($db);
+		//--
+		if((string)trim((string)$query) == '') {
+			self::error($db, 'COUNT-DATA', 'Query string is Empty', (string)$query, $qparams);
+			return 0;
+		} //end if
 		//--
 		if(SmartEnvironment::ifDebug()) {
 			$time_start = microtime(true);
 		} //end if
 		//--
 		if(is_array($qparams)) {
-			$query = self::prepare_param_query($db, $query, $qparams);
+			$query = (string) self::prepare_param_query($db, (string)$query, (array)$qparams);
 		} //end if
 		//--
 		$result = @$db->query($query);
@@ -890,7 +897,7 @@ final class SmartSQliteUtilDb {
 			//--
 			if(is_array($res)) {
 				//--
-				$num_count = (int) $res[0];
+				$num_count = (int) intval($res[0] ?? null);
 				//--
 			} else {
 				//--
@@ -904,7 +911,7 @@ final class SmartSQliteUtilDb {
 			//--
 		} else {
 			//--
-			$sqlite_error = 'SQLite3-ERR:: '.@$db->lastErrorMsg();
+			$sqlite_error = 'SQLite3-ERR:: (Count): '.@$db->lastErrorMsg();
 			//--
 			$num_count = 0;
 			//--
@@ -929,27 +936,32 @@ final class SmartSQliteUtilDb {
 		} //end if
 		//--
 		if((string)$sqlite_error != '') {
-			self::error($db, 'COUNT-DATA', $sqlite_error, $query, $qparams);
+			self::error($db, 'COUNT-DATA', (string)$sqlite_error, (string)$query, $qparams);
 			return 0;
 		} //end if
 		//--
-		return Smart::format_number_int($num_count, '+'); // be sure is 0 or greater
+		return (int) Smart::format_number_int($num_count, '+'); // be sure is 0 or greater
 		//--
 	} //END FUNCTION
 	//======================================================
 
 
 	//======================================================
-	public static function read_data($db, $query, $qparams='', $qtitle='') {
+	public static function read_data($db, ?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		//--
 		self::check_connection($db);
+		//--
+		if((string)trim((string)$query) == '') {
+			self::error($db, 'READ-DATA', 'Query string is Empty', (string)$query, $qparams);
+			return [];
+		} //end if
 		//--
 		if(SmartEnvironment::ifDebug()) {
 			$time_start = microtime(true);
 		} //end if
 		//--
 		if(is_array($qparams)) {
-			$query = self::prepare_param_query($db, $query, $qparams);
+			$query = (string) self::prepare_param_query($db, (string)$query, (array)$qparams);
 		} //end if
 		//--
 		$result = @$db->query($query);
@@ -998,7 +1010,7 @@ final class SmartSQliteUtilDb {
 			//--
 		} else {
 			//--
-			$sqlite_error = 'SQLite3-ERR:: '.@$db->lastErrorMsg();
+			$sqlite_error = 'SQLite3-ERR:: (Read): '.@$db->lastErrorMsg();
 			//--
 			$arr_data = array();
 			//--
@@ -1023,8 +1035,8 @@ final class SmartSQliteUtilDb {
 		} //end if
 		//--
 		if((string)$sqlite_error != '') {
-			self::error($db, 'READ-DATA', $sqlite_error, $query, $qparams);
-			return array();
+			self::error($db, 'READ-DATA', (string)$sqlite_error, (string)$query, $qparams);
+			return [];
 		} //end if
 		//--
 		return (array) $arr_data;
@@ -1034,16 +1046,21 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function read_adata($db, $query, $qparams='', $qtitle='') {
+	public static function read_adata($db, ?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		//--
 		self::check_connection($db);
+		//--
+		if((string)trim((string)$query) == '') {
+			self::error($db, 'READ-aDATA', 'Query string is Empty', (string)$query, $qparams);
+			return [];
+		} //end if
 		//--
 		if(SmartEnvironment::ifDebug()) {
 			$time_start = microtime(true);
 		} //end if
 		//--
 		if(is_array($qparams)) {
-			$query = self::prepare_param_query($db, $query, $qparams);
+			$query = (string) self::prepare_param_query($db, (string)$query, (array)$qparams);
 		} //end if
 		//--
 		$result = @$db->query($query);
@@ -1084,7 +1101,7 @@ final class SmartSQliteUtilDb {
 					//--
 				} else {
 					//--
-					$sqlite_error = 'SQLite3-ERR:: Result is not an array (asRead) !';
+					$sqlite_error = 'SQLite3-ERR:: Result is not an array (aRead) !';
 					//--
 					break;
 					//--
@@ -1096,7 +1113,7 @@ final class SmartSQliteUtilDb {
 			//--
 		} else {
 			//--
-			$sqlite_error = 'SQLite3-ERR:: '.@$db->lastErrorMsg();
+			$sqlite_error = 'SQLite3-ERR:: (aRead): '.@$db->lastErrorMsg();
 			//--
 			$arr_data = array();
 			//--
@@ -1121,8 +1138,8 @@ final class SmartSQliteUtilDb {
 		} //end if
 		//--
 		if((string)$sqlite_error != '') {
-			self::error($db, 'READ-aDATA', $sqlite_error, $query, $qparams);
-			return array();
+			self::error($db, 'READ-aDATA', (string)$sqlite_error, (string)$query, $qparams);
+			return [];
 		} //end if
 		//--
 		return (array) $arr_data;
@@ -1133,16 +1150,21 @@ final class SmartSQliteUtilDb {
 
 	//======================================================
 	// CAN BE USED JUST WITH ONE ROW !!!
-	public static function read_asdata($db, $query, $qparams='', $qtitle='') {
+	public static function read_asdata($db, ?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		//--
 		self::check_connection($db);
+		//--
+		if((string)trim((string)$query) == '') {
+			self::error($db, 'READ-asDATA', 'Query string is Empty', (string)$query, $qparams);
+			return [];
+		} //end if
 		//--
 		if(SmartEnvironment::ifDebug()) {
 			$time_start = microtime(true);
 		} //end if
 		//--
 		if(is_array($qparams)) {
-			$query = self::prepare_param_query($db, $query, $qparams);
+			$query = (string) self::prepare_param_query($db, (string)$query, (array)$qparams);
 		} //end if
 		//--
 		$result = @$db->query($query);
@@ -1154,7 +1176,7 @@ final class SmartSQliteUtilDb {
 			//--
 			$sqlite_error = '';
 			//--
-			$arr_data = array();
+			$arr_data = [];
 			//--
 			while($res = @$result->fetchArray(SQLITE3_ASSOC)) {
 				//--
@@ -1177,7 +1199,9 @@ final class SmartSQliteUtilDb {
 							//--
 						} else {
 							//--
-							$sqlite_error = 'SQLite3-ERR:: Result contains more than one row !';
+							$sqlite_error = 'SQLite3-ERR:: Result contains more than one row (asRead) !';
+							//--
+							$arr_data = [];
 							//--
 							break;
 							//--
@@ -1187,7 +1211,9 @@ final class SmartSQliteUtilDb {
 					//--
 				} else {
 					//--
-					$sqlite_error = 'SQLite3-ERR:: Result is not an array (aRead) !';
+					$sqlite_error = 'SQLite3-ERR:: Result is not an array (asRead) !';
+					//--
+					$arr_data = [];
 					//--
 					break;
 					//--
@@ -1199,9 +1225,17 @@ final class SmartSQliteUtilDb {
 			//--
 		} else {
 			//--
-			$sqlite_error = 'SQLite3-ERR:: '.@$db->lastErrorMsg();
+			$sqlite_error = 'SQLite3-ERR:: (asRead): '.@$db->lastErrorMsg();
 			//--
-			$arr_data = array();
+			$arr_data = [];
+			//--
+		} //end if else
+		//--
+		if((int)$number_of_rows > 1) { // can be zero
+			//--
+			$sqlite_error = 'SQLite3-ERR:: Result must contain only one row (asRead) !';
+			//--
+			$arr_data = [];
 			//--
 		} //end if
 		//--
@@ -1224,8 +1258,8 @@ final class SmartSQliteUtilDb {
 		} //end if
 		//--
 		if((string)$sqlite_error != '') {
-			self::error($db, 'READ-asDATA', $sqlite_error, $query, $qparams);
-			return array();
+			self::error($db, 'READ-asDATA', (string)$sqlite_error, (string)$query, $qparams);
+			return [];
 		} //end if
 		//--
 		return (array) $arr_data;
@@ -1235,16 +1269,21 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function write_data($db, $query, $qparams='', $qtitle='') {
+	public static function write_data($db, ?string $query, array|null|string $qparams='', ?string $qtitle='') : array {
 		//--
 		self::check_connection($db);
+		//--
+		if((string)trim((string)$query) == '') {
+			self::error($db, 'WRITE-DATA', 'Query string is Empty', (string)$query, $qparams);
+			return [ 'erroremptyquerystring: '.'Query string is Empty', 0, null ];
+		} //end if
 		//--
 		if(SmartEnvironment::ifDebug()) {
 			$time_start = microtime(true);
 		} //end if
 		//--
 		if(is_array($qparams)) {
-			$query = self::prepare_param_query($db, $query, $qparams);
+			$query = (string) self::prepare_param_query($db, (string)$query, (array)$qparams);
 		} //end if
 		//--
 		$result = @$db->exec($query);
@@ -1310,14 +1349,14 @@ final class SmartSQliteUtilDb {
 		//--
 		if((string)$sqlite_error != '') {
 			$message = 'errorsqlwriteoperation: '.$sqlite_error;
-			self::error($db, 'WRITE-DATA', $sqlite_error, $query, $qparams);
-			return array($message, 0);
+			self::error($db, 'WRITE-DATA', (string)$sqlite_error, (string)$query, $qparams);
+			return [ (string)$message, 0, null ];
 		} else {
 			$last_insert_id = (string) @$db->lastInsertRowID();
 			$message = 'oksqlwriteoperation';
 		} //end if
 		//--
-		return array($message, Smart::format_number_int($affected_rows, '+'), $last_insert_id);
+		return [ (string)$message, (int)Smart::format_number_int($affected_rows, '+'), $last_insert_id ];
 		//--
 	} //END FUNCTION
 	//======================================================
@@ -1325,7 +1364,11 @@ final class SmartSQliteUtilDb {
 
 	//======================================================
 	// IMPORTANT: in SQLite when using this to escape a LIKE expression it must be followed by ESCAPE keyword to indicate the escaping character used
-	public static function quote_likes($y_string) {
+	public static function quote_likes(?string $y_string) : string {
+		//--
+		if((string)$y_string == '') {
+			return '';
+		} //end if
 		//--
 		return (string) str_replace(['\\', '_', '%'], ['\\\\', '\\_', '\\%'], (string)$y_string); // escape for LIKE: extra special escape: \ = \\ ; _ = \_ ; % = \%
 		//--
@@ -1334,7 +1377,7 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function likes_escaper() {
+	public static function likes_escaper() : string {
 		//--
 		return '\\'; // return the escaper character for likes syntax: \ ; this is intended to be used with the ESCAPE keyword that must follow a LIKE escaped syntax
 		//--
@@ -1346,9 +1389,13 @@ final class SmartSQliteUtilDb {
 	// IMPORTANT: in SQLite when using this to escape a LIKE expression it must be followed by ESCAPE keyword to indicate the escaping character used
 	// Ex SQL: SELECT * FROM table1 WHERE name LIKE '%a\_b' ESCAPE '\'
 	// Ex: PHP self::read_(a|as)data($db, 'SELECT * FROM table1 WHERE name LIKE \'%'.self::escape_str($db, 'a_b', 'likes').'\' ESCAPE \''.self::likes_escaper().'\'');
-	public static function escape_str($db, $y_string, $y_mode='') {
+	public static function escape_str($db, ?string $y_string, ?string $y_mode='') : string {
 		//--
 		self::check_connection($db);
+		//--
+		if((string)$y_string == '') {
+			return '';
+		} //end if
 		//--
 		$y_string = (string) SmartUnicode::fix_charset((string)$y_string); // Fix
 		$y_mode = (string) trim((string)strtolower((string)$y_mode));
@@ -1366,9 +1413,15 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function json_encode($y_mixed_content) {
+	public static function json_encode($y_mixed_content, int $y_depth=512) : string {
+		//-- {{{SYNC-JSON-DEFAULT-AND-MAX-DEPTH}}}
+		if((int)$y_depth <= 0) {
+			$y_depth = 512; // default
+		} elseif((int)$y_depth > 1024) {
+			$y_depth = 1024; // max
+		} //end if
 		//--
-		$json = (string) @json_encode($y_mixed_content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE, 512); // {{{SYNC-JSON-DEFAULT-AND-MAX-DEPTH}}} ; Fix: must return a string ; depth was added in PHP 5.5 only !
+		$json = (string) @json_encode($y_mixed_content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT | JSON_INVALID_UTF8_SUBSTITUTE, (int)$y_depth); // {{{SYNC-JSON-DEFAULT-AND-MAX-DEPTH}}} ; Fix: must return a string ; depth was added in PHP 5.5 only !
 		if((string)$json == '') {
 			Smart::log_warning('Invalid Encoded Json in '.__METHOD__.'() for input: '.print_r($y_mixed_content,1)); // this should not happen except if PHP's json encode fails !!!
 			$json = '[]'; // FIX: to make compatible with PostgreSQL JSON/JSON-B fields that cannot be empty, consider empty array
@@ -1381,12 +1434,12 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function prepare_statement($db, $arrdata, $mode) {
+	public static function prepare_statement($db, ?array $arrdata, ?string $mode) : string {
 
-		// version: 170411
+		// version: 20260120
 
 		//--
-		$mode = strtolower((string)$mode);
+		$mode = (string) strtolower((string)trim((string)$mode));
 		//--
 		switch((string)$mode) {
 			//-- associative array
@@ -1402,7 +1455,7 @@ final class SmartSQliteUtilDb {
 				break;
 			//-- invalid
 			default:
-				self::error($db, 'PREPARE-STATEMENT', 'Invalid Mode', '', $mode);
+				self::error($db, 'PREPARE-STATEMENT', 'Invalid Mode', '', (string)$mode);
 				return '';
 		} //end switch
 		//--
@@ -1417,64 +1470,60 @@ final class SmartSQliteUtilDb {
 		//--
 
 		//--
-		if(is_array($arrdata)) {
-			//--
-			foreach($arrdata as $key => $val) {
-				//-- check for SQL INJECTION
-				$key = (string) trim(str_replace(array('`', "'", '"'), array('', '', ''), (string)$key));
-				//-- except in-select, do not allow invalid keys as they represent the field names ; valid fields must contain only the following chars [A..Z][a..z][0..9][_]
-				if((string)$mode == 'in-select') { // in-select
-					$key = (int) $key; // force int keys
-				} elseif(!self::validate_table_and_fields_names($key)) { // no unicode modifier
-					self::error($db, 'PREPARE-STATEMENT', 'Invalid KEY', '', $key);
-					return '';
-				} //end if
-				//--
-				$val_x = ''; // reset
-				//--
-				if(is_array($val)) { // array (this is a special case, and always escape data)
-					//--
-					$val_x = (string) "'".self::escape_str($db, Smart::array_to_list($val))."'"; // array values will be converted to: <val1>, <val2>, ...
-					//--
-				} elseif($val === null) { // emulate the SQL: NULL
-					//--
-					$val_x = 'NULL';
-					//--
-				} elseif($val === false) { // emulate the SQL: FALSE
-					//--
-					$val_x = 'FALSE';
-					//--
-				} elseif($val === true) { // emulate the SQL: TRUE
-					//--
-					$val_x = 'TRUE';
-					//--
-				} elseif(SmartValidator::validate_numeric_integer_or_decimal_values($val) === true) { // number ; {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
-					//--
-					$val_x = (string) trim((string)$val); // not escaped, it is safe: numeric and can contain just 0-9 - .
-					//--
-				} else { // string or other cases
-					//--
-					$val_x = (string) "'".self::escape_str($db, $val)."'";
-					//--
-				} //end if else
-				//--
-				if((string)$mode == 'in-select') { // in-select
-					$tmp_query_w .= $val_x.',';
-				} elseif((string)$mode == 'update') { // update
-					$tmp_query_x .= '`'.$key.'`'.'='.$val_x.','; // no field escaping
-				} else { // insert
-					$tmp_query_y .= '`'.$key.'`'.','; // no field escaping
-					$tmp_query_z .= $val_x.',';
-				} //end if else
-				//--
-			} //end while
-			//--
-		} else {
-			//--
-			self::error($db, 'PREPARE-STATEMENT', 'The second argument must be array !', '', '');
+		if((int)Smart::array_size((array)$arrdata) <= 0) {
+			self::error($db, 'PREPARE-STATEMENT', 'The data to prepare array is Empty !');
 			return '';
+		} //end if
+		//--
+		foreach($arrdata as $key => $val) {
+			//-- check for SQL INJECTION
+			$key = (string) trim((string)str_replace(array('`', "'", '"'), array('', '', ''), (string)$key));
+			//-- except in-select, do not allow invalid keys as they represent the field names ; valid fields must contain only the following chars [A..Z][a..z][0..9][_]
+			if((string)$mode == 'in-select') { // in-select
+				$key = (int) $key; // force int keys
+			} elseif(!self::validate_table_and_fields_names((string)$key)) { // no unicode modifier
+				self::error($db, 'PREPARE-STATEMENT', 'Invalid KEY', '', (string)$key);
+				return '';
+			} //end if
 			//--
-		} //end if else
+			$val_x = ''; // reset
+			//--
+			if(is_array($val)) { // array (this is a special case, and always escape data)
+				//--
+				$val_x = (string) "'".self::escape_str($db, (string)Smart::array_to_list((array)$val))."'"; // array values will be converted to: <val1>, <val2>, ...
+				//--
+			} elseif($val === null) { // emulate the SQL: NULL
+				//--
+				$val_x = 'NULL';
+				//--
+			} elseif($val === false) { // emulate the SQL: FALSE
+				//--
+				$val_x = 'FALSE';
+				//--
+			} elseif($val === true) { // emulate the SQL: TRUE
+				//--
+				$val_x = 'TRUE';
+				//--
+			} elseif(SmartValidator::validate_numeric_integer_or_decimal_values($val) === true) { // number ; {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
+				//--
+				$val_x = (string) trim((string)$val); // not escaped, it is safe: numeric and can contain just 0-9 - .
+				//--
+			} else { // string or other cases
+				//--
+				$val_x = (string) "'".self::escape_str($db, (string)$val)."'";
+				//--
+			} //end if else
+			//--
+			if((string)$mode == 'in-select') { // in-select
+				$tmp_query_w .= $val_x.',';
+			} elseif((string)$mode == 'update') { // update
+				$tmp_query_x .= '`'.$key.'`'.'='.$val_x.','; // no field escaping
+			} else { // insert
+				$tmp_query_y .= '`'.$key.'`'.','; // no field escaping
+				$tmp_query_z .= $val_x.',';
+			} //end if else
+			//--
+		} //end foreach
 		//--
 
 		//-- eliminate last comma
@@ -1516,24 +1565,15 @@ final class SmartSQliteUtilDb {
 	 * @param ARRAY $arrdata 						:: The non-associative array as of: $arr=array('a');
 	 * @return STRING								:: The SQL processed (partial/full) Statement
 	 */
-	public static function prepare_param_query($db, $query, $replacements_arr) { // {{{SYNC-SQL-PARAM-QUERY}}}
-		//-- version: 20210328
-		if(!is_string($query)) {
-			self::error($db, 'PREPARE-PARAM-QUERY', 'Query is not a string !', print_r($query,1), $replacements_arr);
-			return ''; // query must be a string
-		} //end if
-		//--
+	public static function prepare_param_query($db, ?string $query, ?array $replacements_arr) : string { // {{{SYNC-SQL-PARAM-QUERY}}}
+		//-- version: 20260120
 		if((string)trim((string)$query) == '') {
 			self::error($db, 'PREPARE-PARAM-QUERY', 'Query is empty !', (string)$query, $replacements_arr);
 			return ''; // empty query not allowed
 		} //end if
 		//--
-		if(!is_array($replacements_arr)) {
-			self::error($db, 'PREPARE-PARAM-QUERY', 'Query Replacements is NOT Array !', (string)$query, $replacements_arr);
-			return ''; // replacements must be an array
-		} //end if
-		//--
 		if(Smart::array_size($replacements_arr) <= 0) { // this must be a separate check than if is array ; if there are no replacements return the plain / unchanged query (as below) like it would not contain ?
+			// NO ERROR: do not check if array or array size is > 0 ; can be used for debugging
 			return (string) $query; // this situation is important for a query like: SELECT * FROM table WHERE (json_field::jsonb ? 1) and if it would have no
 		} //end if
 		//--
@@ -1547,7 +1587,7 @@ final class SmartSQliteUtilDb {
 			} //end if
 			//--
 			$expr_arr = (array) explode('?', (string)$query);
-			$expr_count = count($expr_arr);
+			$expr_count = (int) count((array)$expr_arr);
 			//--
 			for($i=0; $i<$expr_count; $i++) {
 				//--
@@ -1584,16 +1624,14 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function new_safe_id($db, $y_mode, $y_id_field, $y_table_name) {
+	public static function new_safe_id($db, ?string $y_mode, ?string $y_id_field, ?string $y_table_name) : string {
 		//--
-		$y_table_name = (string) $y_table_name;
-		if(!self::validate_table_and_fields_names($y_table_name)) {
+		if(!self::validate_table_and_fields_names((string)$y_table_name)) {
 			self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Table Name', $y_table_name);
 			return '';
 		} //end if
 		//--
-		$y_id_field = (string) $y_id_field;
-		if(!self::validate_table_and_fields_names($y_id_field)) {
+		if(!self::validate_table_and_fields_names((string)$y_id_field)) {
 			self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Field Name', $y_id_field.' / [Table='.$y_table_name.']');
 			return '';
 		} //end if
@@ -1605,12 +1643,12 @@ final class SmartSQliteUtilDb {
 			//--
 			$counter += 1;
 			//--
-			if($counter > 5500) { // loop to max 5500
-				self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 5500) ... try again !');
+			if((int)$counter > 5000) { // loop to max 5000
+				self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 5000 cycles) ... try again !');
 				return '';
 			} //end if
 			//--
-			if(($counter % 500) == 0) {
+			if((int)((int)$counter % 1000) == 0) { // for sqlite lower timings, no 500
 				sleep(1);
 			} //end if
 			//--
@@ -1656,7 +1694,7 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function create_table($db, $table_name, $table_schema, $table_indexes=array()) {
+	public static function create_table($db, ?string $table_name, ?string $table_schema, ?array $table_indexes=[]) : bool {
 		//-- samples
 		// $table_indexes = '';
 		// $table_indexes = 'date_time ASC, status_delete, status_read';
@@ -1665,12 +1703,16 @@ final class SmartSQliteUtilDb {
 		self::check_connection($db);
 		//-- check names
 		$table_name = (string) $table_name;
-		if(!self::validate_table_and_fields_names($table_name)) {
-			self::error($db, 'CREATE TABLE', 'Create Table: '.$table_name, 'Invalid Table Name', $table_name);
-			return '';
+		if(!self::validate_table_and_fields_names((string)$table_name)) {
+			self::error($db, 'CREATE TABLE', 'Create Table: `'.$table_name.'`', 'Invalid Table Name');
+			return false;
+		} //end if
+		if((string)trim((string)$table_schema) == '') {
+			self::error($db, 'CREATE TABLE', 'Create Table: `'.$table_name.'`', 'Schema is Empty');
+			return false;
 		} //end if
 		//-- check if table exists
-		if(self::check_if_table_exists($db, $table_name) == 1) { // if test failed means table is not available
+		if(self::check_if_table_exists($db, (string)$table_name) === 1) { // if test failed means table is not available
 			return true;
 		} //end if
 		//-- the create table query
@@ -1678,25 +1720,21 @@ final class SmartSQliteUtilDb {
 		//--
 		$idx_query = '';
 		//--
-		if((is_array($table_indexes)) AND (Smart::array_size($table_indexes) > 0)) {
-			//--
+		if((int)Smart::array_size($table_indexes) > 0) {
 			foreach($table_indexes as $key => $val) {
 				if(!self::validate_table_and_fields_names((string)$key)) {
 					self::error($db, 'CREATE TABLE', 'Create Table: '.$table_name, 'Invalid Index Name', (string)$key);
-					return '';
+					return false;
 				} //end if
 				if(is_array($val)) {
 					$idx_query .= ' CREATE '.strtoupper((string)$val['mode']).' INDEX IF NOT EXISTS \''.(string)$key.'\' ON `'.(string)$table_name.'` ('.$val['index'].');';
 				} else {
 					$idx_query .= ' CREATE INDEX IF NOT EXISTS \''.(string)$key.'\' ON `'.(string)$table_name.'` ('.$val.');';
 				} //end if else
-			} //end for
-			//--
+			} //end foreach
 		} //end if
 		//--
-		$query = (string) $tbl_query.$idx_query;
-		//--
-		self::write_data($db, $query); // this will die with message if query have errors
+		self::write_data($db, (string)$tbl_query.$idx_query); // this will die with message if query have errors ; nothing to return
 		//--
 		return true;
 		//--
@@ -1705,22 +1743,24 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	private static function validate_table_and_fields_names($y_table_or_field) {
+	private static function validate_table_and_fields_names(?string $y_table_or_field) : bool {
+		//--
+		if((string)trim((string)$y_table_or_field) == '') {
+			return false;
+		} //end if
 		//--
 		if(preg_match('/^[A-Za-z_][A-Za-z0-9_]*$/', (string)$y_table_or_field)) {
-			$is_ok = true;
-		} else {
-			$is_ok = false;
-		} //end if else
+			return true;
+		} //end if
 		//--
-		return $is_ok;
+		return false;
 		//--
 	} //END FUNCTION
 	//======================================================
 
 
 	//======================================================
-	private static function get_connection_id($db) {
+	private static function get_connection_id($db) : string {
 		//--
 		$out = (string) self::$invalid_conn;
 		//--
@@ -1756,27 +1796,23 @@ final class SmartSQliteUtilDb {
 	 * @return :: HALT EXECUTION WITH ERROR MESSAGE
 	 *
 	 */
-	private static function error($db, $y_area, $y_error_message, $y_query, $y_params_or_title, $y_warning='') {
+	private static function error($db, ?string $y_area, ?string $y_error_message, ?string $y_query='', array|null|string $y_params_or_title='') : void {
 		//--
 		if(!($db instanceof SQLite3)) {
-			$the_conn = (string) $db;
+			$the_conn = (string) strval($db);
 		} else {
 			$the_conn = (string) self::get_connection_id($db);
 		} //end if else
 		//--
 		if(defined('SMART_SOFTWARE_SQLDB_FATAL_ERR') AND (SMART_SOFTWARE_SQLDB_FATAL_ERR === false)) {
-			throw new Exception('#SQLITE-DB@'.SmartFileSysUtils::extractPathFileName((string)$the_conn).'# :: Q# // SQLite Client :: EXCEPTION :: '.$y_area."\n".$y_error_message);
+			throw new Exception('#SQLITE-DB@'.$the_conn.'# :: Q# // SQLite Client :: EXCEPTION :: '.$y_area."\n".$y_error_message);
 			return;
 		} //end if
 		//--
 		$def_warn = 'Execution Halted !';
-		$y_warning = (string) trim((string)$y_warning);
 		if(SmartEnvironment::ifDebug()) {
 			$width = 750;
 			$the_area = (string) $y_area;
-			if((string)$y_warning == '') {
-				$y_warning = (string) $def_warn;
-			} //end if
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
 			if(is_array($y_params_or_title)) {
 				$the_params = '*** Params ***'."\n".print_r($y_params_or_title, 1);
@@ -1798,13 +1834,13 @@ final class SmartSQliteUtilDb {
 		} //end if else
 		//--
 		$out = '';
-		if(class_exists('SmartComponents')) {
-			$out = (string) SmartComponents::app_error_message(
+		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+			$out = (string) SmartFramework::app_error_message(
 				'SQLite Client',
 				'SQLite',
 				'Embedded',
 				'SQL/DB',
-				'lib/core/img/db/sqlite-logo.svg',
+				(string) SMART_FRAMEWORK_LIB_PATH.'img/sqlite-logo.svg', // from: 'lib/framework/'
 				(int)    $width, // width
 				(string) $the_area, // area
 				(string) $the_error_message, // err msg
@@ -1849,7 +1885,7 @@ final class SmartSQliteUtilDb {
  * @usage 		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartUnicode
- * @version 	v.20260118
+ * @version 	v.20260128
  * @package 	Application:Plugins:Database:SQLite
  *
  */
@@ -1858,46 +1894,46 @@ final class SmartSQliteFunctions {
 	// ::
 
 
-	public static function time() {
+	public static function time() : int {
 		//--
 		return (int) time();
 		//--
 	} //END FUNCTION
 
 
-	public static function date($format='Y-m-d H:i:s', $timestamp=null) {
+	public static function date(?string $format='Y-m-d H:i:s', null|string|int $timestamp=null) : string {
 		//--
 		if($timestamp === null) {
 			$timestamp = (int) time();
 		} //end if
 		//--
-		return (string) date((string)$format, (int)$timestamp);
+		return (string) date((string)$format, (int)intval($timestamp));
 		//--
 	} //END FUNCTION
 
 
-	public static function date_diff($date_start, $date_end) { // return date diff in days
+	public static function date_diff(?string $date_start, ?string $date_end) : int { // return date diff in days
 		//--
 		return (int) Smart::floor_number(((int)@strtotime((string)$date_start) - (int)@strtotime((string)$date_end)) / (3600 * 24));
 		//--
 	} //END FUNCTION
 
 
-	public static function period_diff($date_start, $date_end) { // return date period diff in months
+	public static function period_diff(?string $date_start, ?string $date_end) : int { // return date period diff in months
 		//--
 		$date_start = (string) date('Y-m-d', @strtotime((string)$date_start));
-		$date_end = (string) date('Y-m-d', @strtotime((string)$date_end));
+		$date_end   = (string) date('Y-m-d', @strtotime((string)$date_end));
 		//--
 		$datetime_start = new DateTime((string)$date_start);
 		$datetime_end 	= new DateTime((string)$date_end);
 		$diff = $datetime_start->diff($datetime_end);
 		//--
-		return (int) ($diff->format('%y') * 12 + $diff->format('%m'));
+		return (int) (intval($diff->format('%y')) * 12 + intval($diff->format('%m')));
 		//--
 	} //END FUNCTION
 
 
-	public static function strtotime($str) {
+	public static function strtotime(?string $str) : int {
 		//--
 		$time = (int) strtotime((string)$str);
 		if($time < 0) {
@@ -1909,174 +1945,178 @@ final class SmartSQliteFunctions {
 	} //END FUNCTION
 
 
-	public static function utf8_enc($str) {
+	public static function utf8_enc(?string $str) : string {
 		//--
 		return (string) SmartUnicode::utf8_enc((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function utf8_dec($str) {
+	public static function utf8_dec(?string $str) : string {
 		//--
 		return (string) SmartUnicode::utf8_dec((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function urlencode($str) {
+	public static function urlencode(?string $str) : string {
 		//--
 		return (string) urlencode((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function urldecode($str) {
+	public static function urldecode(?string $str) : string {
 		//--
 		return (string) urldecode((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function rawurlencode($str) {
+	public static function rawurlencode(?string $str) : string {
 		//--
 		return (string) rawurlencode((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function rawurldecode($str) {
+	public static function rawurldecode(?string $str) : string {
 		//--
 		return (string) rawurldecode((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function base64_encode($str) {
+	public static function base64_encode(?string $str) : string {
 		//--
 		return (string) Smart::b64_enc((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function base64_decode($str) {
+	public static function base64_decode(?string $str) : string {
 		//--
 		return (string) Smart::b64_dec((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function bin2hex($str) {
+	public static function bin2hex(?string $str) : string {
 		//--
 		return (string) bin2hex((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function hex2bin($str) {
+	public static function hex2bin(?string $str) : string {
 		//--
 		return (string) hex2bin((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function crc32b($str) {
+	public static function crc32b(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::crc32b((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function md5($str) {
+	public static function md5(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::md5((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sha1($str) {
+	public static function sha1(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sha1((string)$str);
 		//--
 	} //END FUNCTION
 
-	public static function sha224($str) {
+	public static function sha224(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sha224((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sha256($str) {
+	public static function sha256(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sha256((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sha384($str) {
+	public static function sha384(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sha384((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sha512($str) {
+	public static function sha512(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sha512((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sh3a224($str) {
+	public static function sh3a224(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sh3a224((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sh3a256($str) {
+	public static function sh3a256(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sh3a256((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sh3a384($str) {
+	public static function sh3a384(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sh3a384((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function sh3a512($str) {
+	public static function sh3a512(?string $str) : string {
 		//--
 		return (string) SmartHashCrypto::sh3a512((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function strlen($str) {
+	public static function strlen(?string $str) : int {
 		//--
 		return (int) strlen((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function charlen($str) {
+	public static function charlen(?string $str) : int {
 		//--
 		return (int) SmartUnicode::str_len((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function str_wordcount($str) {
+	public static function str_wordcount(?string $str) : int {
 		//--
 		return (int) SmartUnicode::str_wordcount((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function strip_tags($str, $allowable_tags='') {
+	public static function strip_tags(?string $str, ?string $allowable_tags='') : string {
+		//--
+		if((string)$str == '') {
+			return '';
+		} //end if
 		//--
 		$allowable_tags = (string) trim((string)$allowable_tags);
 		//--
@@ -2090,30 +2130,28 @@ final class SmartSQliteFunctions {
 	} //END FUNCTION
 
 
-	public static function striptags($str) {
+	public static function striptags(?string $str) : string {
 		//--
 		return (string) Smart::stripTags((string)$str);
 		//--
 	} //END FUNCTION
 
 
-	public static function deaccent_str($str) {
+	public static function deaccent_str(?string $str) : string {
 		//--
 		return (string) SmartUnicode::deaccent_str($str);
 		//--
 	} //END FUNCTION
 
 
-	// SQLite does not have BOOLEAN, so map to INT
-	public static function json_arr_contains($json, $val) {
+	// SQLite does not have BOOLEAN, so map to INT 0/1
+	public static function json_arr_contains(?string $json, ?string $val) : int {
 		//--
 		$arr = Smart::json_decode((string)$json);
-		//--
 		if(!is_array($arr)) {
 			return 0; // false (as int)
 		} //end if
-		//--
-		if(Smart::array_type_test($arr) != 1) { // expects non-associative array
+		if((int)Smart::array_type_test($arr) != 1) { // expects non-associative array
 			return 0; // false (as int)
 		} //end if
 		//--
@@ -2122,8 +2160,8 @@ final class SmartSQliteFunctions {
 	} //END FUNCTION
 
 
-	// SQLite does not have BOOLEAN, so map to INT
-	public static function json_obj_contains($json, $key, $val) {
+	// SQLite does not have BOOLEAN, so map to INT 0/1
+	public static function json_obj_contains(?string $json, ?string $key, ?string $val) : int {
 		//--
 		$key = (string) trim((string)$key);
 		if((string)$key == '') {
@@ -2131,19 +2169,17 @@ final class SmartSQliteFunctions {
 		} //end if
 		//--
 		$arr = Smart::json_decode((string)$json);
-		//--
 		if(!is_array($arr)) {
 			return 0; // false (as int)
 		} //end if
-		//--
-		if(Smart::array_type_test($arr) != 2) { // expects associative array
+		if((int)Smart::array_type_test($arr) != 2) { // expects associative array
 			return 0; // false (as int)
 		} //end if
 		//--
 		$exists = false;
 		foreach($arr as $k => $v) {
 			if((string)$k == (string)$key) {
-				if((string)$v == (string)$val) {
+				if((string)strval($v) == (string)$val) {
 					$exists = true;
 					break;
 				} //end if
@@ -2155,22 +2191,20 @@ final class SmartSQliteFunctions {
 	} //END FUNCTION
 
 
-	public static function json_arr_delete($json, $val) {
+	public static function json_arr_delete(?string $json, ?string $val) : string {
 		//--
 		$arr = Smart::json_decode((string)$json);
-		//--
 		if(!is_array($arr)) {
 			return '[]';
 		} //end if
-		//--
-		if(Smart::array_type_test($arr) != 1) { // expects non-associative array
+		if((int)Smart::array_type_test($arr) != 1) { // expects non-associative array
 			return '[]';
 		} //end if
 		//--
 		$newarr = [];
 		for($i=0; $i<Smart::array_size($arr); $i++) {
-			if((string)$arr[$i] != (string)$val) {
-				if((is_scalar($arr[$i])) OR (is_null($arr[$i]))) {
+			if((is_scalar($arr[$i])) OR (is_null($arr[$i]))) {
+				if((string)strval($arr[$i]) != (string)$val) {
 					$newarr[] = $arr[$i]; // mixed: number or string (do not force string, to avoid change type)
 				} //end if
 			} //end if
@@ -2181,23 +2215,23 @@ final class SmartSQliteFunctions {
 	} //END FUNCTION
 
 
-	public static function json_obj_delete($json, $key, $val) {
+	public static function json_obj_delete(?string $json, ?string $key, ?string $val) : string {
 		//--
 		$arr = Smart::json_decode((string)$json);
-		//--
 		if(!is_array($arr)) {
 			return '[]';
 		} //end if
-		//--
-		if(Smart::array_type_test($arr) != 2) { // expects associative array
+		if((int)Smart::array_type_test($arr) != 2) { // expects associative array
 			return '[]';
 		} //end if
 		//--
 		$newarr = [];
 		foreach($arr as $k => $v) {
 			if((string)$k == (string)$key) {
-				if((string)$v == (string)$val) {
-					continue; // skip
+				if((is_scalar($v)) OR (is_null($v))) {
+					if((string)strval($v) == (string)$val) {
+						continue; // skip
+					} //end if
 				} //end if
 			} //end if
 			if((is_scalar($v)) OR (is_null($v))) {
@@ -2210,21 +2244,19 @@ final class SmartSQliteFunctions {
 	} //END FUNCTION
 
 
-	public static function json_arr_append($json, $jsval) {
+	public static function json_arr_append(?string $json, ?string $jsval) {
 		//--
 		$arr = Smart::json_decode((string)$json);
-		//--
 		if(!is_array($arr)) {
 			return '[]';
 		} //end if
-		//--
-		if(Smart::array_type_test($arr) != 1) { // expects non-associative array
+		if((int)Smart::array_type_test($arr) != 1) { // expects non-associative array
 			return '[]';
 		} //end if
 		//--
 		$val = Smart::json_decode((string)$jsval);
 		$jsval = ''; // free mem
-		if(Smart::array_type_test($val) == 2) { // expects non-associative array or string
+		if((int)Smart::array_type_test($val) == 2) { // expects non-associative array or string
 			return '[]';
 		} //end if
 		//--
@@ -2241,21 +2273,19 @@ final class SmartSQliteFunctions {
 	} //END FUNCTION
 
 
-	public static function json_obj_append($json, $jsval) {
+	public static function json_obj_append(?string $json, ?string $jsval) : string {
 		//--
 		$arr = Smart::json_decode((string)$json);
-		//--
 		if(!is_array($arr)) {
 			return '[]';
 		} //end if
-		//--
-		if(Smart::array_type_test($arr) != 2) { // expects associative array
+		if((int)Smart::array_type_test($arr) != 2) { // expects associative array
 			return '[]';
 		} //end if
 		//--
 		$val = Smart::json_decode((string)$jsval);
 		$jsval = ''; // free mem
-		if(Smart::array_type_test($val) == 1) { // expects associative array or string
+		if((int)Smart::array_type_test($val) == 1) { // expects associative array or string
 			return '[]';
 		} //end if
 		//--

@@ -29,7 +29,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260118
+ * @version 	v.20260128
  * @package 	modules:AuthUsers
  *
  */
@@ -280,7 +280,7 @@ final class AuthClusterUser {
 			OR
 			((int)\strlen((string)$email) > 72)
 			OR
-			(\strpos((string)$email, '@') == false)
+			(\strpos((string)$email, '@') === false)
 			OR
 			(\SmartAuth::validate_auth_ext_username((string)$email) !== true)
 		) {
@@ -452,7 +452,7 @@ final class AuthClusterUser {
 			OR
 			((int)\strlen((string)$email) > 72)
 			OR
-			(\strpos((string)$email, '@') == false)
+			(\strpos((string)$email, '@') === false)
 			OR
 			(\SmartAuth::validate_auth_ext_username((string)$email) !== true)
 		) {
@@ -469,15 +469,15 @@ final class AuthClusterUser {
 		$userData = [];
 		$isLocalWorkspace = false;
 		if(
-			(\SmartFileSystem::path_exists((string)$userDbPath) === true)
+			(\SmartFileSysUtils::pathExists((string)$userDbPath) === true) // not a broken link
 			AND
-			(\SmartFileSystem::is_type_dir((string)$userDbPath) === true)
+			(\SmartFileSysUtils::isDir((string)$userDbPath) === true)
 			AND
-			(\SmartFileSystem::path_exists((string)$userDbPath.'account.json') === true)
+			(\SmartFileSysUtils::pathExists((string)$userDbPath.'account.json') === true) // not a broken link
 			AND
-			(\SmartFileSystem::is_type_file((string)$userDbPath.'account.json') === true)
+			(\SmartFileSysUtils::isFile((string)$userDbPath.'account.json') === true)
 		) { // local workspace (master or slave server)
-			$userJsonData = (string) \trim((string)\SmartFileSystem::read((string)$userDbPath.'account.json', 0, 'no', 'yes', true, false));
+			$userJsonData = (string) \trim((string)\SmartFileSysUtils::readFile((string)$userDbPath.'account.json', null, false, true)); // allow protected paths
 			if((string)$userJsonData == '') {
 				\Smart::log_warning(__METHOD__.' # Account Data JSON is Empty for `'.$email.'`');
 				return [];
@@ -563,7 +563,7 @@ final class AuthClusterUser {
 			OR
 			((int)\strlen((string)$email) > 72)
 			OR
-			(\strpos((string)$email, '@') == false)
+			(\strpos((string)$email, '@') === false)
 			OR
 			(\SmartAuth::validate_auth_ext_username((string)$email) !== true)
 		) {
@@ -613,21 +613,21 @@ final class AuthClusterUser {
 			return false;
 		} //end if
 		//--
-		$err = (string) \SmartFileSysUtils::createStaticProtectedDir((string)\SmartFileSysUtils::APP_DB_FOLDER); // {{{SYNC-APP-DB-FOLDER}}}
+		$err = (string) \SmartFileSysUtils::createProtectedDir((string)\SmartFileSysUtils::APP_DB_FOLDER); // {{{SYNC-APP-DB-FOLDER}}}
 		if((string)$err != '') {
-			\Smart::log_warning(__METHOD__.' # Failed to Create Protected DB Base Dir for: `'.$userDbPath.'` for ID: `'.$id.'`');
+			\Smart::log_warning(__METHOD__.' # Failed to Create Protected DB Base Dir for: `'.$userDbPath.'` for ID: `'.$id.'`, Err: '.$err);
 			return false;
 		} //end if
 		//--
-		$err = (string) \SmartFileSysUtils::createStaticProtectedDir((string)$userDbPath);
+		$err = (string) \SmartFileSysUtils::createProtectedDir((string)$userDbPath); // sensitive, ensure htaccess also here
 		if((string)$err != '') {
-			\Smart::log_warning(__METHOD__.' # Failed to Create Protected DB Dir for: `'.$userDbPath.'` for ID: `'.$id.'`');
+			\Smart::log_warning(__METHOD__.' # Failed to Create Protected DB Dir for: `'.$userDbPath.'` for ID: `'.$id.'`, Err: '.$err);
 			return false;
 		} //end if
 		//--
-		$wr = (int) \SmartFileSystem::write((string)$userDbPath.'account.json', (string)$jsonContent, 'w', true);
-		if($wr !== 1) {
-			\Smart::log_warning(__METHOD__.' # Failed to Write Data JSON for: `'.$userDbPath.'` for ID: `'.$id.'`');
+		$wr = \SmartFileSysUtils::writeFile((string)$userDbPath.'account.json', (string)$jsonContent, false, true); // do not cast ; allow protected paths
+		if($wr !== true) {
+			\Smart::log_warning(__METHOD__.' # Failed to Write Data JSON for: `'.$userDbPath.'` for ID: `'.$id.'`, Result: '.$wr);
 			return false;
 		} //end if
 		//--

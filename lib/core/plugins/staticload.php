@@ -11,20 +11,13 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //-----------------------------------------------------
 
 
-//-- r.20260118
+//-- r.20260130
 // #PLUGINS# :: they can be loaded always (require) or as dependency injection (require_once)
 //--
 require_once('lib/core/plugins/lib_robot.php'); 			// smart robot
 //--
 require_once('lib/core/plugins/lib_mail_utils.php');		// mail utils (verify, parse)
 //--
-require_once('lib/core/plugins/lib_db_dba.php');			// dba db connector
-require_once('lib/core/plugins/lib_pcache_dba.php'); 		// dba persistent cache
-require_once('lib/core/plugins/lib_pcache_sqlite.php'); 	// sqlite3 persistent cache
-//--
-require_once('lib/core/plugins/lib_session.php');			// session storage
-//--
-require_once('lib/core/plugins/lib_captcha_svg.php'); 		// captcha svg plugin
 require_once('lib/core/plugins/lib_captcha_form.php'); 		// captcha form manager
 //--
 require_once('lib/core/plugins/lib_viewhelpers.php'); 		// viewhelpers (html / js)

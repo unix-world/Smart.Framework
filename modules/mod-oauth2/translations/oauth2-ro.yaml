@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: RO
   @area: mod-oauth2
-  @version: 2025-07-11
+  @version: 2026-01-28
   oauth2:
     yes: 'Da'
     no: 'Nu'

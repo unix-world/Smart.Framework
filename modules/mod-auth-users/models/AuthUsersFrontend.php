@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class AuthUsersFrontend {
 
 	// ::
-	// v.20260118
+	// v.20260129
 
 
 	private static $db = null;
@@ -37,7 +37,7 @@ final class AuthUsersFrontend {
 			//--
 			if(self::$db === null) {
 				//-- TODO: do not use the same DB for all users if SQLite, can't scale ... use an algorithm to have a single DB for each user containing all the info
-				$sqlitedbfile = (string) \SmartFileSysUtils::APP_DB_FOLDER.'auth-users.sqlite'; // {{{SYNC-APP-DB-FOLDER}}}
+				$sqlitedbfile = (string) \SmartFileSysUtils::APP_DB_FOLDER.'auth-users-'.\SmartHashCrypto::safesuffix('Mod.AuthUsers').'.sqlite'; // {{{SYNC-APP-DB-FOLDER}}}
 				//--
 				if(!\SmartFileSysUtils::checkIfSafePath((string)$sqlitedbfile, true, true)) { // dissalow absolute ; allow protected
 					\Smart::raise_error(
@@ -47,18 +47,10 @@ final class AuthUsersFrontend {
 					return;
 				} //end if
 				//--
-				if(!\SmartFileSystem::is_type_file((string)$sqlitedbfile)) {
-					\Smart::raise_error(
-						__CLASS__.': SQLite DB File does NOT Exists !',
-						'AuthUsers ERROR: Please set the DB first by using first the AuthUsers Backend ...'
-					);
-					return;
-				} //end if
-				//--
 				self::$db = new \SmartSQliteDb((string)$sqlitedbfile);
 				self::$db->open();
 				//--
-				if(!\SmartFileSystem::is_type_file((string)$sqlitedbfile)) {
+				if(!\SmartFileSysUtils::isFile((string)$sqlitedbfile)) {
 					if(self::$db instanceof \SmartSQliteDb) {
 						self::$db->close();
 					} //end if
@@ -67,6 +59,21 @@ final class AuthUsersFrontend {
 						'AuthUsers ERROR: DB NOT FOUND (1)'
 					);
 					return;
+				} //end if
+				//--
+				if(self::$db->check_if_table_exists('auth_users') != 1) {
+					$sql = (string) \SmartFileSysUtils::readFile('modules/mod-auth-users/models/sql/sqlite/auth-users-schema.sql');
+					if((string)$sql == '') {
+						if(self::$db instanceof \SmartSQliteDb) {
+							self::$db->close();
+						} //end if
+						\Smart::raise_error(
+							__CLASS__.': SQLite Schema SQL File does NOT Exists or is NOT Readable !',
+							'AuthUsers ERROR: DB Schema SQL File does NOT Exists or is NOT Readable (1)'
+						);
+						return;
+					} //end if
+					self::$db->write_data((string)$sql);
 				} //end if
 				//--
 			} //end if
@@ -84,8 +91,8 @@ final class AuthUsersFrontend {
 			} //end if
 			//--
 			if(\SmartPgsqlDb::check_if_schema_exists('smart_runtime') != 1) {
-				$sql = (string) \SmartFileSystem::read('_sql/postgresql/init-smart-framework.sql');
-				if((string)$sql == '') {
+				$sql = (string) \SmartFileSysUtils::readFile('_sql/postgresql/init-smart-framework.sql');
+				if((string)\trim((string)$sql) == '') {
 					\Smart::raise_error(
 						__CLASS__.': PostgreSQL Init Schema SQL File does NOT Exists or is NOT Readable !',
 						'AuthUsers ERROR: DB Init Schema SQL File does NOT Exists or is NOT Readable (2)'
@@ -96,8 +103,8 @@ final class AuthUsersFrontend {
 			} //end if
 			//--
 			if((\SmartPgsqlDb::check_if_schema_exists('web') != 1) OR (\SmartPgsqlDb::check_if_table_exists('auth_users', 'web') != 1)) {
-				$sql = (string) \SmartFileSystem::read('modules/mod-auth-users/models/sql/postgresql/auth-users-schema.sql');
-				if((string)$sql == '') {
+				$sql = (string) \SmartFileSysUtils::readFile('modules/mod-auth-users/models/sql/postgresql/auth-users-schema.sql');
+				if((string)\trim((string)$sql) == '') {
 					\Smart::raise_error(
 						__CLASS__.': PostgreSQL Schema SQL File does NOT Exists or is NOT Readable !',
 						'AuthUsers ERROR: DB Schema SQL File does NOT Exists or is NOT Readable (2)'
@@ -266,7 +273,7 @@ final class AuthUsersFrontend {
 			OR
 			((int)\strlen((string)$data['email']) > 72)
 			OR
-			(\strpos((string)$data['email'], '@') == false)
+			(\strpos((string)$data['email'], '@') === false)
 			OR
 			(\SmartAuth::validate_auth_ext_username((string)$data['email']) !== true)
 		) {

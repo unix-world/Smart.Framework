@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class PageBuilderFrontend {
 
 	// ::
-	// v.20260118
+	// v.20260128
 
 
 	private static $db = null;
@@ -47,7 +47,7 @@ final class PageBuilderFrontend {
 					return;
 				} //end if
 				//--
-				if(!\SmartFileSystem::is_type_file((string)$sqlitedbfile)) {
+				if(!\SmartFileSysUtils::isFile((string)$sqlitedbfile)) {
 					\Smart::raise_error(
 						__CLASS__.': SQLite DB File does NOT Exists !',
 						'PageBuilder ERROR: Please set the DB first by using first the PageBuilder Backend ...'
@@ -58,7 +58,7 @@ final class PageBuilderFrontend {
 				self::$db = new \SmartSQliteDb((string)$sqlitedbfile);
 				self::$db->open();
 				//--
-				if(!\SmartFileSystem::is_type_file((string)$sqlitedbfile)) {
+				if(!\SmartFileSysUtils::isFile((string)$sqlitedbfile)) {
 					if(self::$db instanceof \SmartSQliteDb) {
 						self::$db->close();
 					} //end if

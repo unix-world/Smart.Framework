@@ -49,7 +49,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20251215
+ * @version 	v.20260128
  * @package 	PageBuilder
  *
  */
@@ -1167,7 +1167,7 @@ final class Manager {
 		$fdir = (string) \SmartModExtLib\PageBuilder\Utils::getMediaFolderByObjectId((string)$y_id);
 		//--
 		$arr_imgs = array();
-		if(\SmartFileSystem::is_type_dir($fdir)) {
+		if(\SmartFileSysUtils::isDir($fdir)) {
 			$arr_imgs = (array) \SmartModExtLib\PageBuilder\Utils::getMediaFolderContent($fdir);
 			if(\Smart::array_size($arr_imgs) > 0) {
 				for($i=0; $i<\Smart::array_size($arr_imgs); $i++) {
@@ -1302,16 +1302,16 @@ final class Manager {
 		//--
 		if(!$err) {
 			$fdir = (string) \SmartModExtLib\PageBuilder\Utils::getMediaFolderByObjectId((string)$query['id']);
-			if(!\SmartFileSystem::is_type_dir((string)$fdir)) {
-				\SmartFileSystem::dir_create((string)$fdir, true);
-				if(!\SmartFileSystem::is_type_dir((string)$fdir)) {
+			if(!\SmartFileSysUtils::isDir((string)$fdir)) {
+				\SmartFileSysUtils::createDir((string)$fdir);
+				if(!\SmartFileSysUtils::isDir((string)$fdir)) {
 					$err = 'Failed to Create Storage Folder';
 				} //end if
 			} //end if
 		} //end if
 		if(!$err) {
-			if(!\SmartFileSystem::is_type_file((string)$fdir.'index.html')) {
-				\SmartFileSystem::write((string)$fdir.'index.html', '');
+			if(!\SmartFileSysUtils::isFile((string)$fdir.'index.html')) {
+				\SmartFileSysUtils::writeFile((string)$fdir.'index.html', '');
 			} //end if
 		} //end if
 		if(!$err) {
@@ -1327,16 +1327,16 @@ final class Manager {
 			} else {
 				$file = (string) \Smart::safe_filename('img-'.\strtolower((string)\Smart::uuid_10_seq()).'.'.$img_ext);
 			} //end if
-			if(!\SmartFileSystem::write((string)$fdir.$file, (string)$y_content)) {
+			if(!\SmartFileSysUtils::writeFile((string)$fdir.$file, (string)$y_content)) {
 				$err = 'Failed to Create Storage File';
 			} //end if
 		} //end if
 		//--
 		if(!$err) {
 			$rdir = (string) \SmartModExtLib\PageBuilder\Utils::getMediaFolderRoot();
-			if(\SmartFileSystem::is_type_dir((string)$rdir)) {
-				if(!\SmartFileSystem::is_type_file((string)$rdir.'index.html')) {
-					\SmartFileSystem::write((string)$rdir.'index.html', '');
+			if(\SmartFileSysUtils::isDir((string)$rdir)) {
+				if(!\SmartFileSysUtils::isFile((string)$rdir.'index.html')) {
+					\SmartFileSysUtils::writeFile((string)$rdir.'index.html', '');
 				} //end if
 			} //end if
 		} //end if
@@ -1399,7 +1399,7 @@ final class Manager {
 		//--
 		if(!$err) {
 			$fdir = (string) \SmartModExtLib\PageBuilder\Utils::getMediaFolderByObjectId((string)$query['id']);
-			if(!\SmartFileSystem::is_type_dir($fdir)) {
+			if(!\SmartFileSysUtils::isDir($fdir)) {
 				$err = 'Invalid Media Container';
 			} else {
 				$is_used = (int) \SmartModDataModel\PageBuilder\PageBuilderBackend::getExprContextUsageCount($fdir.$y_filename); // {{{SYNC-PAGEBUILDER-MEDIA-USAGE-CHECK}}}
@@ -1409,27 +1409,26 @@ final class Manager {
 			} //end if
 		} //end if
 		if(!$err) {
-			if(!\SmartFileSystem::is_type_file($fdir.$y_filename)) {
+			if(!\SmartFileSysUtils::isFile($fdir.$y_filename)) {
 				$err = 'Invalid File Name';
 			} //end if
 		} //end if
 		if(!$err) {
-			if(!\SmartFileSystem::delete($fdir.$y_filename)) {
+			if(!\SmartFileSysUtils::deleteFileOrDir($fdir.$y_filename)) {
 				$err = 'ERROR Deleting the File';
 			} //end if
 		} //end if
 		if(!$err) {
-			if(\SmartFileSystem::is_type_file($fdir.$y_filename)) {
+			if(\SmartFileSysUtils::pathExists($fdir.$y_filename)) {
 				$err = 'FAILED to Delete the File';
 			} //end if
 		} //end if
 		//--
-		// getMediaFolderContent
 		if(!$err) {
-			if(\SmartFileSystem::is_type_dir($fdir)) {
+			if(\SmartFileSysUtils::isDir($fdir)) {
 				$remaining_imgs_arr = (array) \SmartModExtLib\PageBuilder\Utils::getMediaFolderContent($fdir);
 				if(\Smart::array_size($remaining_imgs_arr) <= 0) {
-					if(!\SmartFileSystem::dir_delete($fdir)) {
+					if(!\SmartFileSysUtils::deleteFileOrDir($fdir)) {
 						$err = 'FAILED to Delete the (Empty) Media Container for this Object';
 					} //end if
 				} //end if
@@ -2123,7 +2122,7 @@ final class Manager {
 				//--
 				$chk_is_used = 0;
 				$fdir = (string) \SmartModExtLib\PageBuilder\Utils::getMediaFolderByObjectId((string)$tmp_rd_arr['id']);
-				if(\SmartFileSystem::is_type_dir($fdir)) {
+				if(\SmartFileSysUtils::isDir($fdir)) {
 					$arr_imgs = (array) \SmartModExtLib\PageBuilder\Utils::getMediaFolderContent($fdir);
 					if(\Smart::array_size($arr_imgs) > 0) {
 						for($i=0; $i<\Smart::array_size($arr_imgs); $i++) {
@@ -2145,9 +2144,9 @@ final class Manager {
 					$chk_del = (int) \SmartModDataModel\PageBuilder\PageBuilderBackend::deleteRecordById($tmp_rd_arr['id']);
 					//--
 					if($chk_del == 1) {
-						if(\SmartFileSystem::is_type_dir($fdir)) {
-							\SmartFileSystem::dir_delete($fdir, true);
-							if(\SmartFileSystem::path_exists($fdir)) {
+						if(\SmartFileSysUtils::isDir($fdir)) {
+							\SmartFileSysUtils::deleteFileOrDir($fdir);
+							if(\SmartFileSysUtils::pathExists($fdir)) {
 								\Smart::log_warning(__METHOD__.' # Failed to Remove the Media Folder for ObjectID: '.$tmp_rd_arr['id']);
 							} //end if
 						} //end if

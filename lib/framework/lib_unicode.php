@@ -142,15 +142,6 @@ if(mb_substitute_character() !== 63) {
  *  //chunk_split()                 -                                       [!!-]       This really breaks unicode strings ... Use only with non-unicode characters, will break the unicode strings if unicode characters are multibyte
  *  //--
  *  //-----------------------------------------------------------------------------------------------------
- *  //---------------   DEPRECATED Functions, AVOID TO USE THEM ...         ---------------
- *  //---------------   They are not binary safe and will be OFF since PHP7 ---------------
- *  // Replacement hint: ereg("^(5|6)$", 'some value') [=] preg_match("/^(5|6)$/", 'some value')
- *  //-----------------------------------------------------------------------------------------------------
- *  //ereg()                        preg_match*()                           [ok]        Will work after regex pattern conversion ; If String is unicode, then using \u regex modifier is required
- *  //eregi()                       preg_match*()                           [ok]        Will work after regex pattern conversion ; If String is unicode, then using \u regex modifier is required
- *  //ereg_replace()                preg_replace*()                         [ok]        Will work after regex pattern conversion ; If String is unicode, then using \u regex modifier is required
- *  //eregi_replace()               preg_replace*()                         [ok]        Will work after regex pattern conversion ; If String is unicode, then using \u regex modifier is required
- *  //-----------------------------------------------------------------------------------------------------
  *  //-----------------------------------------------------------------------------------------------------
  *
  * </code>
@@ -160,7 +151,7 @@ if(mb_substitute_character() !== 63) {
  *
  * @access      PUBLIC
  * @depends     extensions: PHP MBString, PHP XML ; constants: SMART_FRAMEWORK_CHARSET, SMART_FRAMEWORK_SECURITY_FILTER_INPUT
- * @version     v.20251210
+ * @version     v.20260128
  * @package     @Core
  *
  */

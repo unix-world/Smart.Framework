@@ -18,7 +18,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 //	* Smart::
 //	* SmartFileSysUtils::
 // 	* SmartHashCrypto::
-//	* SmartComponents::
+//	* SmartFramework::
 // DEPENDS-EXT: PHP DBA Extension
 //======================================================
 
@@ -46,8 +46,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage 		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @access 		PUBLIC
- * @depends 	extensions: PHP DBA Extension ; classes: Smart, SmartEnvironment, SmartHashCrypto, SmartFileSysUtils, (optional) SmartComponents
- * @version 	v.20260118
+ * @depends 	extensions: PHP DBA Extension ; classes: Smart, SmartEnvironment, SmartHashCrypto, SmartFileSysUtils, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260128
  * @package 	Application:Plugins:Database:Dba
  *
  */
@@ -56,8 +56,8 @@ final class SmartDbaDb {
 	// ->
 
 	private $file 		= null;
-	private $dbres 		= '';
 	private $dba 		= null;
+	private $dbres 		= '';
 
 	private $handler;
 	private $hext;
@@ -209,7 +209,7 @@ final class SmartDbaDb {
 	 *
 	 * @return BOOLEAN Will return TRUE if available and FALSE if not
 	 */
-	public function isAvailable() {
+	public function isAvailable() : bool {
 		//--
 		if($this->dba) {
 			return true;
@@ -226,7 +226,7 @@ final class SmartDbaDb {
 			]);
 		} //end if
 		//--
-		return (bool) SmartDbaUtilDb::isDbaAndHandlerAvailable($this->handler);
+		return (bool) SmartDbaUtilDb::isDbaAndHandlerAvailable((string)$this->handler);
 		//--
 	} //END FUNCTION
 	//======================================================
@@ -240,7 +240,7 @@ final class SmartDbaDb {
 	 *
 	 * @return STRING The Real Path to the current DB File OR Empty string if there is no connection on this instance
 	 */
-	public function getDbRealPath() {
+	public function getDbRealPath() : string {
 		//--
 		if(!$this->dba) {
 			return '';
@@ -261,7 +261,7 @@ final class SmartDbaDb {
 	 *
 	 * @return INTEGER	number of seconds the key will expire ; -1 if the key does not expire (is persistent) ; -2 if the key does not exists ; -3 if N/A or ERR
 	 */
-	public function getTtl($key) {
+	public function getTtl(?string $key) : bool|int {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -294,7 +294,7 @@ final class SmartDbaDb {
 		$ttl = -2; // default if not found is -2
 		if($op !== false) {
 			$rlen = (int) strlen((string)$op);
-			$ttl = $this->getKeyTtlFromDbRecord( // will unset key if expired
+			$ttl = (int) $this->getKeyTtlFromDbRecord( // will unset key if expired
 				SmartDbaUtilDb::dataUnpack((string)$op), // mixed
 				(string) $key,
 				(string) $hash
@@ -321,13 +321,13 @@ final class SmartDbaDb {
 			//--
 		} //end if
 		//--
-		if($ttl === -3) {
+		if((int)$ttl === -3) {
 			$ttl = -2; // expired, but emulate does not exists
-		} elseif($ttl < -3) {
+		} elseif((int)$ttl < -3) {
 			$ttl = -3; // there was an error
 		} //end if else
 		//--
-		return $ttl; // mixed: -3 / -2 / -1 / expiration in seconds (INTEGER+)
+		return (int) $ttl; // mixed: -3 / -2 / -1 / expiration in seconds (INTEGER+)
 		//--
 	} //END FUNCTION
 	//======================================================
@@ -342,7 +342,7 @@ final class SmartDbaDb {
 	 *
 	 * @return MIXED	Returns FALSE if the Key is expired or Invalid ; NULL if the Key does not exists ; STRING as the value of the given Key as set in DB
 	 */
-	public function getKey($key) {
+	public function getKey(?string $key) : bool|null|string {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -421,7 +421,7 @@ final class SmartDbaDb {
 	 *
 	 * @return BOOLEAN	Returns TRUE if the key was set or FALSE if not (that might be an error)
 	 */
-	public function setKey($key, $value, $expire=0) {
+	public function setKey(?string $key, ?string $value, ?int $expire=0) : bool {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -504,7 +504,7 @@ final class SmartDbaDb {
 	 *
 	 * @return BOOLEAN	TRUE if Key Exists or FALSE if not
 	 */
-	public function keyExists($key) {
+	public function keyExists(?string $key) : bool {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -574,7 +574,7 @@ final class SmartDbaDb {
 	 *
 	 * @return BOOLEAN	Returns TRUE if the key was unset or FALSE if not
 	 */
-	public function unsetKey($key) {
+	public function unsetKey(?string $key) : bool {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -638,7 +638,7 @@ final class SmartDbaDb {
 	 *
 	 * @return BOOLEAN	Returns TRUE if was running or FALSE if not
 	 */
-	public function optimizeDb($randomly=false) {
+	public function optimizeDb(bool $randomly=false) : bool {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -696,7 +696,7 @@ final class SmartDbaDb {
 	 *
 	 * @return ARRAY A non-associative array with all, non-expired keys in DB or empty array if no key available ; Ex: [ key1, key2, ..., keyN ]
 	 */
-	public function getKeysList() {
+	public function getKeysList() : array {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -750,7 +750,7 @@ final class SmartDbaDb {
 	 * @param INTEGER+ $limit How many Keys to iterate ; If zero will iterate over all ; If non zero and positive will stop after reaching this limit
 	 * @return BOOLEAN Will return TRUE if success or FALSE if not
 	 */
-	public function clearExpiredKeys($limit=0) {
+	public function clearExpiredKeys(?int $limit=0) : bool {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -768,7 +768,7 @@ final class SmartDbaDb {
 			$time_start = microtime(true);
 		} //end if
 		//--
-		$xarr = (array) $this->iterateAllDbKeysAndCleanup($limit);
+		$xarr = (array) $this->iterateAllDbKeysAndCleanup((int)$limit);
 		//--
 		if(SmartEnvironment::ifDebug()) {
 			//--
@@ -802,7 +802,7 @@ final class SmartDbaDb {
 	 *
 	 * @return BOOLEAN Will return TRUE on success and FALSE if FAIL
 	 */
-	public function truncateDb($testFirstKey=false) {
+	public function truncateDb(bool $testFirstKey=false) : bool {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -870,7 +870,7 @@ final class SmartDbaDb {
 
 
 	//======================================================
-	private function iterateAllDbKeysAndCleanup($limit=0) {
+	private function iterateAllDbKeysAndCleanup(?int $limit=0) : array {
 		//--
 		$key = @dba_firstkey($this->dba);
 		if($key === false) {
@@ -928,7 +928,7 @@ final class SmartDbaDb {
 
 
 	//======================================================
-	private function checkDbRecordIntegrity($value, $key, $hash, $checkKey=true) {
+	private function checkDbRecordIntegrity($value, ?string $key, ?string $hash, bool $checkKey=true) : bool {
 		//--
 		if(!is_array($value)) {
 			return false;
@@ -960,34 +960,10 @@ final class SmartDbaDb {
 
 
 	//======================================================
-	// return mixed: false (if invalid or expired) else string
-	private function getKeyIdFromDbRecord($value, $hash) {
-		//--
-		if($this->checkDbRecordIntegrity($value, null, $hash, false) !== true) {
-			return false; // invalid record
-		} //end if
-		//--
-		if(
-			((int)$value['expire'] <= 0) OR  // does not expires
-			(((int)$value['expire'] > 0) AND ((int)$value['expire'] > (int)time())) // expires but not yet expired
-		) { // not expired
-			$key = (string) $value['key']; // ok
-		} else {
-			$key = false; // expired
-			@dba_delete((string)$hash, $this->dba); // remove expired
-		} //end if else
-		//--
-		return $key;
-		//--
-	} //END FUNCTION
-	//======================================================
-
-
-	//======================================================
 	// return mixed: -4 (if invalid) ; -3 if expired ; -2 is reserved in parent function as default, key not found ; -1 if does not expire ; positive integer with expiration in seconds
-	private function getKeyTtlFromDbRecord($value, $key, $hash) {
+	private function getKeyTtlFromDbRecord($value, ?string $key, ?string $hash) : int {
 		//--
-		if($this->checkDbRecordIntegrity($value, $key, $hash) !== true) {
+		if($this->checkDbRecordIntegrity($value, (string)$key, (string)$hash) !== true) {
 			return -4; // invalid record
 		} //end if
 		//--
@@ -1011,10 +987,34 @@ final class SmartDbaDb {
 
 	//======================================================
 	// return mixed: false (if invalid or expired) else string
-	private function getKeyValFromDbRecord($value, $key, $hash) {
+	private function getKeyIdFromDbRecord($value, ?string $hash) : bool|null|string { // mixed
 		//--
-		if($this->checkDbRecordIntegrity($value, $key, $hash) !== true) {
-			return false; // invalid record
+		if($this->checkDbRecordIntegrity($value, null, (string)$hash, false) !== true) {
+			return null; // invalid record
+		} //end if
+		//--
+		if(
+			((int)$value['expire'] <= 0) OR  // does not expires
+			(((int)$value['expire'] > 0) AND ((int)$value['expire'] > (int)time())) // expires but not yet expired
+		) { // not expired
+			$key = (string) $value['key']; // ok
+		} else {
+			$key = false; // expired
+			@dba_delete((string)$hash, $this->dba); // remove expired
+		} //end if else
+		//--
+		return $key;
+		//--
+	} //END FUNCTION
+	//======================================================
+
+
+	//======================================================
+	// return mixed: false (if invalid or expired) else string
+	private function getKeyValFromDbRecord($value, ?string $key, ?string $hash) : bool|null|string {
+		//--
+		if($this->checkDbRecordIntegrity($value, (string)$key, (string)$hash) !== true) {
+			return null; // invalid record
 		} //end if
 		//--
 		if(
@@ -1034,7 +1034,7 @@ final class SmartDbaDb {
 
 
 	//======================================================
-	private function check_key($key) {
+	private function check_key(?string $key) : bool|string {
 		//--
 		if((string)trim((string)$key) == '') {
 			return 'The Key is Empty';
@@ -1050,7 +1050,7 @@ final class SmartDbaDb {
 
 
 	//======================================================
-	private function open(?bool $truncate=false) {
+	private function open(?bool $truncate=false) : bool {
 		//--
 		if($this->err !== false) {
 			return false;
@@ -1073,7 +1073,7 @@ final class SmartDbaDb {
 			return true;
 		} //end if
 		//--
-		$staticRootPath = (string) SmartFileSysUtils::getStaticFilesRootPath();
+		$staticRootPath = (string) SmartFileSysUtils::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
 		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
@@ -1102,10 +1102,10 @@ final class SmartDbaDb {
 			return false;
 		} //end if
 		//--
-		$err = (string) SmartFileSysUtils::createStaticProtectedDir((string)$dir_of_db); // {{{SYNC-APP-DB-FOLDER}}} ; this checks also if safe path of dir
+		$err = (string) SmartFileSysUtils::createProtectedDir((string)$dir_of_db, false); // {{{SYNC-APP-DB-FOLDER}}} ; do not force htAccess ; this checks also if safe path of dir
 		if((string)$err != '') {
 			$this->error('OPEN', 'ERROR: DB path creation failed # '.$err);
-			return;
+			return false;
 		} //end if
 		//--
 		$dir_of_db = (string) SmartFileSysUtils::addPathTrailingSlash((string)$dir_of_db);
@@ -1136,7 +1136,7 @@ final class SmartDbaDb {
 
 
 	//======================================================
-	private function close($halt=true) {
+	private function close(bool $halt=true) : bool {
 		//--
 		if($this->dba) {
 			//--
@@ -1169,7 +1169,7 @@ final class SmartDbaDb {
 
 
 	//======================================================
-	private function fixDbFileExtensionByHandler($file, $hext) {
+	private function fixDbFileExtensionByHandler(?string $file, ?string $hext) : string {
 		//--
 		$file = (string) trim((string)$file);
 		$file = (string) trim((string)$file, '.');
@@ -1213,12 +1213,11 @@ final class SmartDbaDb {
 	 * @param STRING $y_area :: The Area
 	 * @param STRING $y_error_message :: The Error Message to Display
 	 * @param STRING $y_key :: The key
-	 * @param STRING $y_warning :: The Warning Title
 	 *
 	 * @return :: HALT EXECUTION WITH ERROR MESSAGE
 	 *
 	 */
-	private function error($y_area, $y_error_message, $y_key='', $y_warning='') {
+	private function error(?string $y_area, ?string $y_error_message, ?string $y_key='') : void {
 		//--
 		$this->err = true; // required, to halt driver
 		//--
@@ -1236,13 +1235,9 @@ final class SmartDbaDb {
 		} //end if
 		//--
 		$def_warn = 'Execution Halted !';
-		$y_warning = (string) trim((string)$y_warning);
 		if(SmartEnvironment::ifDebug()) {
 			$width = 750;
 			$the_area = (string) $y_area;
-			if((string)$y_warning == '') {
-				$y_warning = (string) $def_warn;
-			} //end if
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
 			$the_params = '- '.$this->description.' -';
 			$the_query_info = (string) $y_key;
@@ -1260,13 +1255,13 @@ final class SmartDbaDb {
 		} //end if else
 		//--
 		$out = '';
-		if(class_exists('SmartComponents')) {
-			$out = (string) SmartComponents::app_error_message(
+		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+			$out = (string) SmartFramework::app_error_message(
 				'Dba Client',
 				'Dba',
 				'Embedded',
 				'DataStore/DB',
-				'lib/core/img/db/dba-logo.svg',
+				(string) SMART_FRAMEWORK_LIB_PATH.'img/dba-logo.svg', // from: 'lib/framework/'
 				(int)    $width, // width
 				(string) $the_area, // area
 				(string) $the_error_message, // err msg
@@ -1305,7 +1300,7 @@ final class SmartDbaDb {
  * @usage 		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	extensions: PHP DBA Extension ; classes: Smart
- * @version 	v.20260118
+ * @version 	v.20260128
  * @package 	Application:Plugins:Database:Dba
  *
  */
@@ -1323,7 +1318,7 @@ final class SmartDbaUtilDb {
 	 * @param STRING $handler *Optional* The handler to check ; leave it empty to check the handler from configs: dba.handler
 	 * @return BOOLEAN Will return TRUE if DBA extension is available and the handler is available ; FALSE if not
 	 */
-	public static function isDbaAndHandlerAvailable($handler='') {
+	public static function isDbaAndHandlerAvailable(?string $handler='') : bool {
 		//--
 		if((string)$handler == '') {
 			$handler = (string) self::getCfgHandler();
@@ -1351,7 +1346,7 @@ final class SmartDbaUtilDb {
 	 *
 	 * @return STRING The DBA Handler from configs, if available, or empty string if not
 	 */
-	public static function getDbaHandler() {
+	public static function getDbaHandler() : string {
 		//--
 		$handler = (string) self::getCfgHandler();
 		//--
@@ -1374,7 +1369,7 @@ final class SmartDbaUtilDb {
 	 *
 	 * @return ARRAY The array list of available handlers or empty array if DBA extension is not found
 	 */
-	public static function getDbaHandlers() {
+	public static function getDbaHandlers() : array {
 		//--
 		if(is_array(self::$handlers)) {
 			return (array) self::$handlers;
@@ -1397,7 +1392,12 @@ final class SmartDbaUtilDb {
 	 * @param MIXED $originalData The data to be packed ; can be: string, array, number ...
 	 * @return STRING the packed data
 	 */
-	public static function dataPack($originalData) {
+	public static function dataPack($originalData) : string {
+		//--
+		if(is_object($originalData)) {
+			Smart::log_warning('#DBA# :: '.__FUNCTION__.'() Objects cannot be serialized');
+			return '';
+		} //end if
 		//--
 		return (string) Smart::seryalize($originalData);
 		//--
@@ -1410,7 +1410,7 @@ final class SmartDbaUtilDb {
 	 * @param STRING $packedData The previous packed data
 	 * @return MIXED the unpacked data ; can be: string, array, number ...
 	 */
-	public static function dataUnpack($packedData) {
+	public static function dataUnpack(?string $packedData) { // mixed
 		//--
 		return Smart::unseryalize((string)$packedData); // mixed
 		//--
@@ -1421,7 +1421,7 @@ final class SmartDbaUtilDb {
 
 
 	// the allowed safe handlers that have no limits on record data size and are fast and reliable, in prefered order
-	private static function allowedSafeHandlers() {
+	private static function allowedSafeHandlers() : array {
 		//--
 		return [ // {{{SYNC-SAFE-DBA-HANDLERS}}}
 			'gdbm', // GNU DB, aka GDBM
@@ -1432,7 +1432,7 @@ final class SmartDbaUtilDb {
 	} //END FUNCTION
 
 
-	private static function getCfgHandler() {
+	private static function getCfgHandler() : string {
 		//--
 		if(self::$handler !== null) {
 			return (string) self::$handler;
@@ -1441,7 +1441,7 @@ final class SmartDbaUtilDb {
 		$arr = (array) Smart::get_from_config('dba', 'array');
 		//--
 		if(is_array($arr)) {
-			if((string)$arr['handler'] == '@autoselect') {
+			if((string)($arr['handler'] ?? null) == '@autoselect') {
 				self::$handler = '';
 				$handlers = (array) self::getDbaHandlers();
 				$safehanders = (array) self::allowedSafeHandlers();
@@ -1454,7 +1454,7 @@ final class SmartDbaUtilDb {
 					} //end for
 				} //end if
 			} else {
-				self::$handler = (string) $arr['handler'];
+				self::$handler = (string) ($arr['handler'] ?? null);
 			} //end if else
 		} else {
 			self::$handler = ''; // must be non-null

@@ -33,7 +33,7 @@ define('SMART_FRAMEWORK__INFO__TEXT_TRANSLATIONS_ADAPTER', 'YAML: File based');
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartFileSystem, SmartFileSysUtils, SmartYamlConverter, SmartTextTranslations ; constants: SMART_FRAMEWORK_RELEASE_VERSION, SMART_FRAMEWORK_RELEASE_TAGVERSION, SMART_APP_MODULES_RELEASE, SMART_FRAMEWORK__INFO__TEXT_TRANSLATIONS_ADAPTER
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application:Translations:Adapters:Yaml
  *
  */
@@ -105,7 +105,7 @@ final class SmartAdapterTextTranslations implements SmartInterfaceAdapterTextTra
 		$fdb_file = (string) $fdb_dir.$fdb_template.'.yaml';
 		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$fdb_file);
 		//--
-		if(!SmartFileSystem::is_type_dir((string)$fdb_dir)) {
+		if(!SmartFileSysUtils::isDir((string)$fdb_dir)) {
 			//--
 			// INFO: To be able to fallback to the default language, don't make this error FATAL ERROR except if this is the default language selected
 			//--
@@ -118,7 +118,7 @@ final class SmartAdapterTextTranslations implements SmartInterfaceAdapterTextTra
 			return array();
 		} //end if
 		//--
-		if(!SmartFileSystem::is_type_file($fdb_file)) {
+		if(!SmartFileSysUtils::isFile((string)$fdb_file)) {
 			//--
 			// INFO: To be able to fallback to the default language, don't make this error FATAL ERROR except if this is the default language selected
 			//--

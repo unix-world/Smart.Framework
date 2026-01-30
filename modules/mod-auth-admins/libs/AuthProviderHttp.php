@@ -31,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @ignore
  *
- * @version 	v.20251230
+ * @version 	v.20260128
  * @package 	development:modules:AuthAdmins
  *
  */

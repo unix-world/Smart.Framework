@@ -1,7 +1,7 @@
 
 // oauth2 :: formRecord Handler
 // (c) 2023-present unix-world.org
-// v.20250622
+// v.20260128
 
 const oauth2FormHandler = new class{constructor(){ // STATIC CLASS
 	'use strict';

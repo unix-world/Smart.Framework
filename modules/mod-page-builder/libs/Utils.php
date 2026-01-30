@@ -26,7 +26,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	PageBuilder
  *
  */
@@ -138,16 +138,16 @@ final class Utils {
 		//--
 		$dir = (string) \Smart::safe_pathname(self::getMediaFolderRoot().\Smart::safe_filename((string)$prefix, '@').'/'.\Smart::safe_filename((string)$suffix, '@').'/'.\Smart::safe_filename((string)$y_id, '@').'/');
 		//--
-		if(\SmartFileSystem::is_type_dir((string)$dir)) {
+		if(\SmartFileSysUtils::isDir((string)$dir)) {
 			//-- create index files only if dir exists
 			$level1 = (string) \Smart::safe_pathname(self::getMediaFolderRoot().\Smart::safe_filename((string)$prefix, '@').'/');
-			if(!\SmartFileSystem::is_type_file((string)$level1.'index.html')) {
-				\SmartFileSystem::write((string)$level1.'index.html', '');
+			if(!\SmartFileSysUtils::isFile((string)$level1.'index.html')) {
+				\SmartFileSysUtils::writeFile((string)$level1.'index.html', '');
 			} //end if
 			//--
 			$level2 = (string) \Smart::safe_pathname(self::getMediaFolderRoot().\Smart::safe_filename((string)$prefix, '@').'/'.\Smart::safe_filename((string)$suffix, '@').'/');
-			if(!\SmartFileSystem::is_type_file((string)$level2.'index.html')) {
-				\SmartFileSystem::write((string)$level2.'index.html', '');
+			if(!\SmartFileSysUtils::isFile((string)$level2.'index.html')) {
+				\SmartFileSysUtils::writeFile((string)$level2.'index.html', '');
 			} //end if
 			//--
 		} //end if
@@ -162,7 +162,7 @@ final class Utils {
 		$arr_imgs = array();
 		//--
 		if(\SmartFileSysUtils::checkIfSafePath((string)$y_media_dir)) {
-			if(\SmartFileSystem::is_type_dir((string)$y_media_dir)) {
+			if(\SmartFileSysUtils::isDir((string)$y_media_dir)) {
 				$files_n_dirs = (array) (new \SmartGetFileSystem(true))->get_storage((string)$y_media_dir, false, false);
 				if((int)\Smart::array_size($files_n_dirs['list-files']) > 0) {
 					for($i=0; $i<\Smart::array_size($files_n_dirs['list-files']); $i++) {
@@ -177,7 +177,7 @@ final class Utils {
 									'img' 	=> (string) $y_media_dir.$files_n_dirs['list-files'][$i],
 									'file' 	=> (string) $files_n_dirs['list-files'][$i],
 									'type' 	=> (string) $tmp_ext,
-									'size' 	=> (string) \SmartUtils::pretty_print_bytes((int)\SmartFileSystem::get_file_size((string)$y_media_dir.$files_n_dirs['list-files'][$i]), 1, '')
+									'size' 	=> (string) \SmartUtils::pretty_print_bytes((int)\SmartFileSysUtils::fileSize((string)$y_media_dir.$files_n_dirs['list-files'][$i]), 1, '')
 								];
 								break;
 							default:

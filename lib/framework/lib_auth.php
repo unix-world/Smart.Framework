@@ -52,7 +52,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartEnvironment, SmartCipherCrypto
- * @version 	v.20260115
+ * @version 	v.20260128
  * @package 	@Core:Authentication
  *
  */
@@ -520,7 +520,15 @@ final class SmartAuth {
 		//--
 		$y_user_name = (string) trim((string)$y_user_name);
 		if(SmartEnvironment::isAdminArea() === false) { // index area
-			if(((string)$y_user_name == '') OR (self::validate_auth_ext_username((string)$y_user_name, false) !== true)) {
+			if(
+				((string)$y_user_name == '')
+				OR
+				( // allow either to support also vendoring, if the username is not email is still supported
+					(self::validate_auth_ext_username((string)$y_user_name) !== true) // Smart.Framework [I] standard, use email, support mod auth users
+					AND
+					(self::validate_auth_username((string)$y_user_name, false) !== true) // external vendoring support, username as in the [A] area
+				)
+			) {
 				Smart::log_warning(__METHOD__.' # Invalid [I] UserName ...');
 				return false;
 			} //end if
@@ -1381,7 +1389,7 @@ final class SmartAuth {
 			Smart::log_warning(__METHOD__.' # User ID is Empty');
 			return '';
 		} //end if
-		if(self::validate_auth_username((string)$id) !== true) { // check reasonable must be ON because needs at least 5 characters
+		if(self::validate_auth_username((string)$id, true) !== true) { // check reasonable must be ON because needs at least 5 characters
 			Smart::log_warning(__METHOD__.' # Invalid User ID: `'.$id.'` for Area: `'.$area.'`');
 			return '';
 		} //end if

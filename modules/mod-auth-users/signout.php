@@ -16,7 +16,7 @@ define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX, ADMIN, TASK, SHARED
 
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// r.20251229
+	// r.20260128
 
 	private ?object $translator = null;
 

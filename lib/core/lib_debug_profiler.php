@@ -29,7 +29,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @internal
  *
  * @depends 	css: tpl-highlight.css ; classes: Smart, SmartComponents
- * @version 	v.20260115
+ * @version 	v.20260128
  * @package 	Application:Development
  *
  */
@@ -140,8 +140,10 @@ final class SmartDebugProfiler {
 		if((string)$y_debug_token == '') {
 			return false;
 		} //end if
-		//-- the use of safe_filename() here is safe because the params are validated above
-		$the_dir = 'tmp/logs/'.Smart::safe_filename($y_area).'/'.date('Y-m-d@H').'-debug-data/'.Smart::safe_filename($y_debug_token).'/';
+		//--
+
+		//-- {{{SYNC-SMARTFRAMEWORK-DEBUG-PATH}}} ; the use of safe_filename() here is safe because the params are validated above
+		$the_dir = 'tmp/logs/'.Smart::safe_filename($y_area).'/dbg/'.date('Y-m-d@H').'-debug-data/'.Smart::safe_filename($y_debug_token).'/';
 		//-- #END# SYNC
 
 		//--
@@ -149,19 +151,18 @@ final class SmartDebugProfiler {
 		//--
 
 		//--
-		if($is_main) {
-			$the_file = $the_dir.'debug-main.log';
-		} else {
-			$the_file = $the_dir.'debug-sub-req-'.time().'-'.SmartHashCrypto::sha1($the_request_uri).'.log';
+		$the_file = (string) $the_dir.'debug-main.log';
+		if(!$is_main) {
+			$the_file = (string) $the_dir.'debug-sub-req-'.time().'-'.SmartHashCrypto::sha1($the_request_uri).'.log';
 		} //end if else
 		//--
 
 		//--
-		if(!SmartFileSystem::is_type_dir($the_dir)) {
+		if(!SmartFileSysUtils::isDir($the_dir)) {
 			SmartFileSystem::dir_create($the_dir, true); // recursive
 		} //end if
 		//--
-		if(SmartFileSystem::is_type_dir($the_dir)) {
+		if(SmartFileSysUtils::isDir($the_dir)) {
 			if(SmartFileSystem::have_access_write($the_dir)) {
 				//-- generate extra debug info
 				if(is_array(self::$extraDebuggers)) {
@@ -290,10 +291,8 @@ final class SmartDebugProfiler {
 		//--
 		if((strpos((string)$y_tpl_file, 'etc/') === 0) OR (strpos((string)$y_tpl_file, 'lib/') === 0) OR (strpos((string)$y_tpl_file, 'modules/') === 0)) {
 			if(SmartFileSysUtils::checkIfSafePath((string)$y_tpl_file)) {
-				if(SmartFileSysUtils::staticFileExists((string)$y_tpl_file)) {
-					if(SmartFileSystem::is_type_file((string)$y_tpl_file)) {
-						return true;
-					} //end if
+				if(SmartFileSysUtils::isFile((string)$y_tpl_file)) {
+					return true;
 				} //end if
 			} //end if
 		} //end if
@@ -353,7 +352,7 @@ final class SmartDebugProfiler {
 			];
 		} //end if
 		//--
-		if(!SmartFileSysUtils::staticFileExists((string)$y_tpl_file)) {
+		if(!SmartFileSysUtils::isFile((string)$y_tpl_file, true)) { // use cache
 			return (array) [
 				'dbg-file-name' 	=> (string) '',
 				'dbg-file-contents' => (string) '',
@@ -462,12 +461,16 @@ final class SmartDebugProfiler {
 			return '';
 		} //end if
 		//--
-		$y_debug_token = trim((string)$y_debug_token);
+
+		//--
+		$y_debug_token = (string) trim((string)$y_debug_token);
 		if((string)$y_debug_token == '') {
 			return '';
 		} //end if
 		//--
-		$the_dir = 'tmp/logs/'.Smart::safe_filename($y_area).'/'.date('Y-m-d@H').'-debug-data/'.Smart::safe_filename($y_debug_token).'/';
+
+		//-- {{{SYNC-SMARTFRAMEWORK-DEBUG-PATH}}}
+		$the_dir = 'tmp/logs/'.Smart::safe_filename($y_area).'/dbg/'.date('Y-m-d@H').'-debug-data/'.Smart::safe_filename($y_debug_token).'/';
 		//-- #END# SYNC
 
 		//--
@@ -731,7 +734,7 @@ final class SmartDebugProfiler {
 		$arr_bw = (array) SmartComponents::get_imgdesc_by_bw_id((string)$arr_ident['bw']);
 		//--
 		$log .= '<div class="smartframework_debugbar_status smartframework_debugbar_status_highlight" style="width:450px;"><b>Client Runtime: Info</b></div>';
-		$log .= '<div class="smartframework_debugbar_inforow">'.'<div style="display:inline-block; margin-right:20px; margin-bottom:10px; margin-top:10px; margin-left:5px;"><img src="'.Smart::escape_html(SmartUtils::get_server_current_url().(string)$arr_bw['img']).'" width="64" height="64" alt="'.Smart::escape_html((string)$arr_bw['img']).'" title="'.Smart::escape_html($arr_bw['img']).'"></div> <div style="display:inline-block;"><b>Browser User-Agent Signature:</b> '.Smart::escape_html((string)SmartUtils::get_visitor_useragent()).'<br><b>Browser ID / Browser Class / Client OS:</b> '.Smart::escape_html((string)$arr_ident['bw'].' / '.(string)$arr_ident['bc'].' / '.(string)$arr_ident['os']).'<br><b>Browser Is Mobile:</b> '.Smart::escape_html((string)$arr_ident['mobile']).'<br><b>Client IP / Client Proxy IP:</b> '.Smart::escape_html((string)$arr_ident['ip'].' / '.(trim((string)$arr_ident['px']) ? (string)$arr_ident['px'] : '-')).'</div>'.'</div>';
+		$log .= '<div class="smartframework_debugbar_inforow">'.'<div style="display:inline-block; margin-right:20px; margin-bottom:10px; margin-top:10px; margin-left:5px;"><img src="'.Smart::escape_html((string)SmartUtils::get_server_current_url().(string)$arr_bw['img']).'" width="64" height="64" alt="'.Smart::escape_html((string)$arr_bw['img']).'" title="'.Smart::escape_html((string)$arr_bw['img']).'"><br><br></div><div style="display:inline-block;"><b>Browser User-Agent Signature:</b> '.Smart::escape_html((string)SmartUtils::get_visitor_useragent()).'<br><b>Browser ID / Browser Class / Client OS:</b> '.Smart::escape_html((string)$arr_ident['bw'].' / '.(string)$arr_ident['bc'].' / '.(string)$arr_ident['os']).'<br><b>Browser Is Mobile:</b> '.Smart::escape_html((string)$arr_ident['mobile']).'<br><b>Client IP / Client Proxy IP:</b> '.Smart::escape_html((string)$arr_ident['ip'].' / '.(trim((string)$arr_ident['px']) ? (string)$arr_ident['px'] : '-')).'</div>'.'</div>';
 		//--
 		$log .= '<div class="smartframework_debugbar_status smartframework_debugbar_status_highlight" style="width:450px;"><b>Server App Runtime: Powered by</b></div>';
 		$log .= '<div class="smartframework_debugbar_inforow">';

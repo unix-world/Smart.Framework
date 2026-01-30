@@ -36,7 +36,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartUnicode, SmartRedisDb
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Plugins:PersistentCache:Redis
  *
  */
@@ -252,7 +252,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 		self::$redis->multi();
 		$result = self::$redis->set((string)$real_key, (string)$y_value); // returns: OK or if in transaction: QUEUED
 		if((string)strtoupper((string)trim((string)$result)) == 'QUEUED') {
-			$result = 'OK'; // fix for in-transaction result
+			$result = (string) SmartRedisDb::REDIS_OK; // fix for in-transaction result
 		} //end if
 		if((int)$y_expiration > 0) {
 			$resexp = self::$redis->expire((string)$real_key, (int)$y_expiration); // returns: 0/1 or if in transaction: QUEUED
@@ -275,7 +275,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 		self::$redis->unwatch(); // normally there's no need to manually call UNWATCH after EXEC, but just in case, to avoid locks ...
 		//--
 		if(
-			(((string)strtoupper((string)trim((string)$result)) == 'OK') AND ((string)strtoupper((string)trim((string)$transact_test_arr['result'])) == 'OK'))
+			(((string)strtoupper((string)trim((string)$result)) == (string)SmartRedisDb::REDIS_OK) AND ((string)strtoupper((string)trim((string)$transact_test_arr['result'])) == (string)SmartRedisDb::REDIS_OK))
 			AND
 			(((string)trim((string)$resexp) == '1') AND ((string)trim((string)$transact_test_arr['resexp']) == '1'))
 		) {
@@ -343,7 +343,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 	//===== PRIVATES
 
 
-	private static function initCacheManager() {
+	private static function initCacheManager() : bool {
 		//--
 		if(!self::isActive()) {
 			Smart::log_warning(__METHOD__.' # Redis does not appear to be active in configs');

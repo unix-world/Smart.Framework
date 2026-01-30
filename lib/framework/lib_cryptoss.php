@@ -61,9 +61,9 @@ if(!function_exists('gmp_binomial')) { // test the newest method from GMP ; req.
  *
  * @usage       static object: Class::method() - This class provides only STATIC methods
  *
- * @depends     classes: Smart, SmartEnvironment, SmartHashCrypto, SmartCryptoCiphersTwofishCBC, SmartCryptoCiphersBlowfishCBC, SmartCryptoCiphersOpenSSL, SmartCryptoCiphersHashCryptOFB, SmartDhKx
+ * @depends     classes: Smart, SmartEnvironment, SmartHashCrypto, SmartCryptoCiphersTwofishCBC, SmartCryptoCiphersBlowfishCBC, SmartCryptoCiphersOpenSSL, SmartCryptoCiphersHashCryptOFB, SmartDhKx ; constants: (optional) SMART_FRAMEWORK_SECURITY_CRYPTO
  *
- * @version     v.20250714
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -550,7 +550,7 @@ final class SmartCipherCrypto {
 	//==============================================================
 	/**
 	 * Select and Provide the Crypto Algo for: encrypt / decrypt
-	 * depends on constant: SMART_FRAMEWORK_SECURITY_CRYPTO
+	 * depends *optional* on constant: SMART_FRAMEWORK_SECURITY_CRYPTO
 	 * Internal: 'hash/sha3-384' ; default
 	 * Using OpenSSL (faster): 'openssl/{cipher}/{mode}' ; or other, hash, without OpenSSL: hash/{mode}
 	 * If the constant SMART_FRAMEWORK_SECURITY_CRYPTO is set will override the default
@@ -2489,7 +2489,7 @@ final class SmartCipherCrypto {
  * @internal
  *
  * @depends     PHP GMP extension ; classes: Smart
- * @version     v.20250714
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -3271,7 +3271,7 @@ final class SmartCryptoCiphersThreefishCBC {
  * @internal
  *
  * @depends     classes: Smart, SmartEnvironment
- * @version     v.20250714
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -4014,7 +4014,7 @@ die();
  * @internal
  *
  * @depends     classes: Smart, SmartHashCrypto
- * @version     v.20250714
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -4629,7 +4629,7 @@ echo 'plain text: '.$plaintext; // it should be: 'this is some example plain tex
  * @internal
  *
  * @depends     classes: Smart, SmartEnvironment, SmartHashCrypto
- * @version     v.20260114
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -5035,7 +5035,7 @@ final class SmartCryptoCiphersHashCryptOFB {
  * @internal
  *
  * @depends     extensions: PHP OpenSSL ; classes: Smart, SmartHashCrypto
- * @version     v.20250714
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -5395,7 +5395,7 @@ final class SmartCryptoCiphersOpenSSL {
  * @internal
  *
  * @depends     PHP GMP extension (optional, only if uses BigInt) ; classes: Smart, SmartHashCrypto, SmartCipherCrypto, SmartCryptoCiphersBlowfishCBC
- * @version     v.20250714
+ * @version     v.20260128
  * @package     @Core:Crypto
  *
  */

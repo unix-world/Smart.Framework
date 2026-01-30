@@ -15,8 +15,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 // Smart-Framework - Redis Database Client
 // DEPENDS:
 //	* Smart::
-//	* SmartEnvironment
-//	* SmartComponents:: (optional)
+//	* SmartEnvironment::
+//	* SmartFramework::
 // DEPENDS-EXT: PHP Sockets
 //======================================================
 
@@ -52,14 +52,16 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @hints 		for the rest of supported methods take a look at the SmartRedisDb class magic __call method ; Visit: http://redis.io/commands ; Most of the base methods are implemented.
  *
  * @access 		PUBLIC
- * @depends 	extensions: PHP Sockets ; classes: Smart, SmartEnvironment, SmartComponents (optional)
- * @version 	v.20251204
+ * @depends 	extensions: PHP Sockets ; classes: Smart, SmartEnvironment, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
+ * @version 	v.20260128
  * @package 	Plugins:Database:Redis
  *
  */
 final class SmartRedisDb {
 
 	// ->
+
+	public const REDIS_OK = 'OK';
 
 	/**
 	 * The Receiving Buffer Length (512..16384) ; Default is 4096
@@ -120,7 +122,7 @@ final class SmartRedisDb {
 	 * @param FLOAT $y_debug_exch_slowtime 	:: *OPTIONAL* The Debug Slow Time in microseconds to Record slow Queries
 	 *
 	 */
-	public function __construct($y_description='DEFAULT', $y_fatal_err=false, $host='', $port='', $db='', $password='', $timeout=5, $y_debug_exch_slowtime=0.0005) {
+	public function __construct(?string $y_description='DEFAULT', bool $y_fatal_err=false, ?string $host='', null|int|string $port='', null|int|string $db='', ?string $password='', ?int $timeout=5, ?float $y_debug_exch_slowtime=0.0005) {
 		//--
 		$this->err = false;
 		//--
@@ -146,9 +148,9 @@ final class SmartRedisDb {
 			return;
 		} //end if
 		//--
-		$this->server = $host.':'.$port;
+		$this->server = (string) $host.':'.$port;
 		//--
-		$this->db = Smart::format_number_int($db, '+');
+		$this->db = (int) Smart::format_number_int(intval($db), '+');
 		if($this->db < 0) {
 			$this->db = 0;
 		} //end if
@@ -210,7 +212,7 @@ final class SmartRedisDb {
 	 * @returns VOID
 	 *
 	 */
-	public function setRecvBuf($buff) {
+	public function setRecvBuf(?int $buff) : void {
 		//--
 		$this->recvbuf = (int) $buff;
 		//--
@@ -261,8 +263,10 @@ final class SmartRedisDb {
 	 * @method	STRING		info()										:: Returns information and statistics about the server
 	 * @method	INT			dbsize()									:: Return the number of keys in the currently-selected database
 	 * @method	STRING		flushdb()									:: Remove all keys from the selected database ; This command never fails ; Returns OK
+	 *
+	 * @return 	MIXED 		false|null|string|array 					:: FALSE if the command is not supported ; otherwise will return the result of the command which may be: NULL | STRING | ARRAY
 	 */
-	public function __call($method, array $args) {
+	public function __call($method, array $args) : false|null|string|array {
 		//--
 		if($this->err !== false) {
 			if(SmartEnvironment::ifDebug()) {
@@ -393,7 +397,7 @@ final class SmartRedisDb {
 					return null;
 				} //end if
 				//--
-				return $this->run_command((string)$method, (array)$args);
+				return $this->run_command((string)$method, (array)$args); // null | string | array
 				//--
 				break;
 			case 'AUTH': // password ; returns OK
@@ -409,6 +413,8 @@ final class SmartRedisDb {
 				//--
 		} //end switch
 		//--
+		return false; // unsupported command
+		//--
 	} //END FUNCTION
 	//======================================================
 
@@ -421,18 +427,15 @@ final class SmartRedisDb {
 	 * @internal
 	 *
 	 */
-	private function run_command(string $method, array $args) {
+	private function run_command(string $method, array $args) : null|string|array {
 		//--
 		if(!$this->socket) {
 			$this->error('Redis Connection / Run', 'Connection Failed', 'Method: '.$method); // fatal error
 			return null;
 		} //end if
 		//--
-		$method = (string) $method;
-		$args = (array) $args;
-		//--
-		array_unshift($args, $method);
-		$cmd = '*'.count($args)."\r\n"; // no. of arguments
+		array_unshift($args, (string)$method);
+		$cmd = '*'.count((array)$args)."\r\n"; // no. of arguments
 		foreach($args as $z => $item) {
 			$cmd .= '$'.strlen($item)."\r\n"; // str length
 			$cmd .= $item."\r\n"; // key contents
@@ -440,7 +443,7 @@ final class SmartRedisDb {
 		//--
 		if((string)$cmd == '') {
 			//--
-			$this->error('Redis Run Command', 'Empty commands are not allowed ...', ''); // fatal error
+			$this->error('Redis Run Command', 'Empty commands are not allowed ...'); // fatal error
 			return null;
 			//--
 		} //end if
@@ -451,7 +454,7 @@ final class SmartRedisDb {
 		//--
 		@fwrite($this->socket, $cmd);
 		//--
-		$response = $this->parse_response($method);
+		$response = $this->parse_response((string)$method); // mixed
 		//--
 		if(SmartEnvironment::ifDebug()) {
 			//--
@@ -551,7 +554,7 @@ final class SmartRedisDb {
 			//--
 			SmartEnvironment::setDebugMsg('db', 'redis|log', [
 				'type' 			=> (string) $dtype,
-				'data' 			=> (string) strtoupper($method).' :: '.$this->description,
+				'data' 			=> (string) strtoupper((string)$method).' :: '.$this->description,
 				'command' 		=> (string) Smart::text_cut_by_limit((string)implode(' ', (array)$args), 1024, true, '[...data-longer-than-1024-bytes-is-not-logged-all-here...]'),
 				'time' 			=> (string) Smart::format_number_dec($time_end, 9, '.', ''),
 				'rows' 			=> (int)   (($datasize === null) ? (is_array($response) ? count($response) : (int)((bool)strlen((string)$response))) : $datasize),
@@ -561,14 +564,14 @@ final class SmartRedisDb {
 			//--
 		} //end if
 		//--
-		return $response;
+		return $response; // null | string | array
 		//--
 	} //END FUNCTION
 	//======================================================
 
 
 	//======================================================
-	private function parse_response($method) {
+	private function parse_response(string $method) : null|string|array {
 		//--
 		$result = null;
 		//--
@@ -603,14 +606,9 @@ final class SmartRedisDb {
 					$this->error('Redis Connection / Response', 'Connection Failed (2)', 'Method: '.$method); // fatal error
 					return null;
 				} //end if
-				//--
-				/* Old Buggy Method
-				$line = @fread($this->socket, ($result + 2));
-				$result = substr($line, 0, (strlen($line) - 2));
-				*/
-				//### Fix from: Predis\Connection\StreamConnection->read() # case: case '$':
-				$size = (int) $result;
-				$bytes_left = ($size += 2);
+				//-- Fix from: Predis\Connection\StreamConnection->read() # case: case '$':
+				$size = (int) intval($result);
+				$bytes_left = (int) ($size += 2);
 				$result = '';
 				do {
 					$chunk = @fread($this->socket, min((int)$bytes_left, $this->recvbuf)); // 4096 was instead of $this->recvbuf
@@ -619,8 +617,8 @@ final class SmartRedisDb {
 						return null;
 					} //end if
 					$result .= (string) $chunk;
-					$bytes_left = (int) $size - strlen($result);
-				} while($bytes_left > 0);
+					$bytes_left = (int) ((int)$size - (int)strlen((string)$result));
+				} while((int)$bytes_left > 0);
 				$result = (string) substr((string)$result, 0, -2);
 				//###
 				//--
@@ -630,22 +628,25 @@ final class SmartRedisDb {
 			//--
 			$count = (int) $result;
 			//--
-			for($i=0, $result=array(); $i<$count; $i++) {
+			for($i=0, $result=[]; $i<$count; $i++) {
 				//--
-				$result[] = $this->parse_response($method);
+				$result[] = $this->parse_response((string)$method);
 				//--
 			} //end for
 			//--
 		} //end if else
 		//--
-		return $result;
+		return $result; // null | string | array
 		//--
 	} //END FUNCTION
 	//======================================================
 
 
 	//======================================================
-	private function connect() {
+	private function connect() { // : null | resource | false
+		//--
+		$errno  = null; // init
+		$errstr = null; // init
 		//--
 		if(!is_resource($this->socket)) { // try to connect or re-use the connection
 			//--
@@ -660,13 +661,13 @@ final class SmartRedisDb {
 					]);
 				} //end if
 				//--
-				$errno = 0;
+				$errno  = 0;
 				$errstr = 'Trying to reuse the connection: '.$this->socket;
 				//--
 			} else {
 				//--
 				// DO NOT DISABLE/RESTORE ERROR LOGS HERE, THIS IS A DB AND ALL ERRORS SHOULD BE LOGGED
-				$this->socket = @stream_socket_client($this->server, $errno, $errstr, $this->timeout);
+				$this->socket = @stream_socket_client((string)$this->server, $errno, $errstr, (int)$this->timeout, STREAM_CLIENT_CONNECT);
 				//--
 				if(SmartEnvironment::ifDebug()) {
 					//--
@@ -734,7 +735,7 @@ final class SmartRedisDb {
 	 * @internal
 	 *
 	 */
-	public function disconnect() {
+	public function disconnect() : void {
 		//--
 		if($this->socket) {
 			//--
@@ -767,12 +768,12 @@ final class SmartRedisDb {
 	 * @param STRING $y_area :: The Area
 	 * @param STRING $y_error_message :: The Error Message to Display
 	 * @param STRING $y_query :: The query
-	 * @param STRING $y_warning :: The Warning Title
 	 *
-	 * @return :: HALT EXECUTION WITH ERROR MESSAGE
+	 * @throws Log Warning | HALT EXECUTION WITH ERROR MESSAGE
 	 *
+	 * @return void
 	 */
-	private function error($y_area, $y_error_message, $y_query='', $y_warning='') {
+	private function error(?string $y_area, ?string $y_error_message, ?string $y_query='') : void {
 		//--
 		$this->err = true; // required, to halt driver
 		//--
@@ -790,13 +791,9 @@ final class SmartRedisDb {
 		} //end if
 		//--
 		$def_warn = 'Execution Halted !';
-		$y_warning = (string) trim((string)$y_warning);
 		if(SmartEnvironment::ifDebug()) {
 			$width = 750;
 			$the_area = (string) $y_area;
-			if((string)$y_warning == '') {
-				$y_warning = (string) $def_warn;
-			} //end if
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
 			$the_params = '- '.$this->description.' -';
 			$the_query_info = (string) $y_query;
@@ -812,13 +809,13 @@ final class SmartRedisDb {
 		} //end if else
 		//--
 		$out = '';
-		if(class_exists('SmartComponents')) {
-			$out = (string) SmartComponents::app_error_message(
+		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+			$out = (string) SmartFramework::app_error_message(
 				'Redis Client',
 				'Redis',
 				'MemDB',
 				'Server',
-				'lib/core/img/db/redis-logo.svg',
+				(string) SMART_FRAMEWORK_LIB_PATH.'img/redis-logo.svg', // from: 'lib/framework/'
 				(int)    $width, // width
 				(string) $the_area, // area
 				(string) $the_error_message, // err msg

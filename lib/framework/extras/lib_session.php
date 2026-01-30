@@ -15,10 +15,10 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 // Smart-Framework - Session Manager
 // DEPENDS:
 //	* Smart::
+//	* SmartFileSysUtils::
 //	* SmartHashCrypto::
-//	* SmartFileSystem::
-//	* SmartUtils::
 //	* SmartPersistentCache::
+//	* SmartUtils::
 // DEPENDS-EXT: PHP Session Module
 //======================================================
 //#NOTICE: GC is controlled via
@@ -67,7 +67,7 @@ if(!function_exists('session_start')) {
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	extensions: PHP Session Module ; classes: Smart, SmartUtils
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application:Plugins:Session
  *
  */
@@ -85,13 +85,13 @@ final class SmartSession {
 	 *
 	 * returns BOOLEAN TRUE if active, FALSE if not
 	 */
-	public static function active() {
+	public static function active() : bool {
 		//--
 		if(self::$active === 0) {
 			return false;
-		} else {
-			return true;
-		} //end if else
+		} //end if
+		//--
+		return true;
 		//--
 	} //END FUNCTION
 	//==================================================
@@ -103,14 +103,9 @@ final class SmartSession {
 	 *
 	 * @param MIXED $yvariable 		variable name to get a specific variable or NULL to get all session data
 	 *
-	 * @return MIXED $_SESSION (if $yvariable) or $_SESSION[$yvariable] or null if not found or the $yvariable is empty string
+	 * @return MIXED $_SESSION 		(if $yvariable) or $_SESSION[$yvariable] or null if not found or the $yvariable is empty string
 	 */
-	public static function get($yvariable=null) {
-		//--
-		// if $yvariable is NULL will return the full $_SESSION
-		if(!Smart::is_nscalar($yvariable)) {
-			return null;
-		} //end if
+	public static function get(?string $yvariable=null) { // mixed
 		//--
 		self::start(); // start session if not already started
 		//--
@@ -118,15 +113,17 @@ final class SmartSession {
 			$_SESSION = []; //emulate session
 		} //end if
 		//--
-		if($yvariable === null) {
+		if($yvariable === null) { // if is NULL will return the full $_SESSION
 			return (array) $_SESSION; // array, all the session variables at once
-		} elseif((string)trim((string)$yvariable) == '') {
+		} //end if
+		//--
+		if((string)trim((string)$yvariable) == '') {
 			return null; // variable must be explicit null or a non-empty string
 		} elseif(array_key_exists((string)$yvariable, $_SESSION)) {
 			return $_SESSION[(string)$yvariable]; // mixed
-		} else {
-			return null; // other cases: not found
 		} //end if else
+		//--
+		return null; // other cases: not found
 		//--
 	} //END FUNCTION
 	//==================================================
@@ -141,9 +138,9 @@ final class SmartSession {
 	 *
 	 * @return BOOLEAN 					TRUE if successful, FALSE if not
 	 */
-	public static function set(string $yvariable, $yvalue) {
+	public static function set(string $yvariable, $yvalue) : bool {
 		//--
-		if(!$yvariable) {
+		if((string)$yvariable == '') {
 			return false;
 		} //end if
 		//--
@@ -175,9 +172,9 @@ final class SmartSession {
 	 *
 	 * @return BOOLEAN 					TRUE if successful, FALSE if not
 	 */
-	public static function unsets(string $yvariable) {
+	public static function unsets(string $yvariable) : bool {
 		//--
-		return (bool) self::set($yvariable, null);
+		return (bool) self::set((string)$yvariable, null);
 		//--
 	} //END FUNCTION
 	//==================================================
@@ -190,7 +187,7 @@ final class SmartSession {
 	 * It should be called just on special circumstances (Ex: force start session without using set/get).
 	 *
 	 */
-	public static function start() {
+	public static function start() : void {
 		//=====
 		//--
 		if(self::$started !== false) {
@@ -207,7 +204,7 @@ final class SmartSession {
 		//--
 		//=====
 		//--
-		$browser_os_ip_identification = SmartUtils::get_os_browser_ip(); // get browser and os identification
+		$browser_os_ip_identification = (array) SmartUtils::get_os_browser_ip(); // get browser and os identification
 		//--
 		if((string)$browser_os_ip_identification['bw'] == '@s#') { // class 'rb' is handled below
 			return; // this must be before identify bot ; in this case start no session for the self browser (session is blocked before a request to finalize thus it cannot be used !!!)
@@ -227,12 +224,20 @@ final class SmartSession {
 		//--
 		$sf_sess_mode = 'files';
 		$sf_sess_area = 'default-sess';
-		$sf_sess_ns = 'unknown';
-		$sf_sess_dir = 'tmp/sess';
+		$sf_sess_ns   = 'unknown';
+		$sf_sess_dir  = 'tmp/sess';
 		//--
 		//=====
+		if(!defined('SMART_FRAMEWORK_SESSION_HANDLER')) {
+			Smart::log_warning('FATAL ERROR: Undefined Session Handler :: SMART_FRAMEWORK_SESSION_HANDLER');
+			return;
+		} //end if
+		if((string)trim((string)SMART_FRAMEWORK_SESSION_HANDLER) === '') {
+			Smart::log_warning('FATAL ERROR: Empty Session Handler :: SMART_FRAMEWORK_SESSION_HANDLER');
+			return;
+		} //end if
 		if(!defined('SMART_FRAMEWORK_SESSION_PREFIX')) {
-			Smart::log_warning('FATAL ERROR: Invalid Session Prefix :: SMART_FRAMEWORK_SESSION_PREFIX');
+			Smart::log_warning('FATAL ERROR: Undefined Session Prefix :: SMART_FRAMEWORK_SESSION_PREFIX');
 			return;
 		} //end if
 		if((strlen(SMART_FRAMEWORK_SESSION_PREFIX) < 3) OR (strlen(SMART_FRAMEWORK_SESSION_PREFIX) > 9)) {
@@ -245,7 +250,7 @@ final class SmartSession {
 		} //end if
 		//--
 		if(!defined('SMART_FRAMEWORK_SESSION_NAME')) {
-			Smart::log_warning('FATAL ERROR: Invalid Session Name :: SMART_FRAMEWORK_SESSION_NAME');
+			Smart::log_warning('FATAL ERROR: Undefined Session Name :: SMART_FRAMEWORK_SESSION_NAME');
 			return;
 		} //end if
 		if((strlen(SMART_FRAMEWORK_SESSION_NAME) < 7) OR (strlen(SMART_FRAMEWORK_SESSION_NAME) > 25)) { // {{{SYNC-SF-UID-SESS-COOKIE-NAME-LENGTH}}}
@@ -257,7 +262,7 @@ final class SmartSession {
 			return;
 		} //end if
 		//--
-		if(!SmartFileSystem::is_type_dir('tmp/sessions/')) {
+		if(!SmartFileSysUtils::isDir('tmp/sessions/')) {
 			Smart::log_warning('FATAL ERROR: The Folder \'tmp/sessions/\' does not exists for use with Session !');
 			return;
 		} //end if
@@ -338,13 +343,13 @@ final class SmartSession {
 		$sf_sess_dir = (string) Smart::safe_pathname((string)$sf_sess_dir);
 		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$sf_sess_dir);
 		//--
-		if(!SmartFileSystem::is_type_dir((string)$sf_sess_dir)) {
-			SmartFileSystem::dir_create((string)$sf_sess_dir, true); // recursive
+		if(!SmartFileSysUtils::isDir((string)$sf_sess_dir)) {
+			SmartFileSysUtils::createDir((string)$sf_sess_dir);
 		} //end if
-		SmartFileSystem::write_if_not_exists('tmp/sessions/'.$sf_sess_area.'/'.'index.html', '');
+		SmartFileSysUtils::writeFile('tmp/sessions/'.$sf_sess_area.'/'.'index.html', '', true); // skip if identical
 		//=====
 		//--
-		@session_save_path((string)$sf_sess_dir);
+		@session_save_path((string)SmartFileSysUtils::getSmartFsRootPath().$sf_sess_dir);
 		@session_cache_limiter('nocache');
 		//--
 		$the_name_of_session = (string) SMART_FRAMEWORK_SESSION_NAME.'__ID_'.Smart::base_from_hex_convert((string)$the_sess_hash_pub_key, 62); // protect session name data agains forgers
@@ -391,14 +396,7 @@ final class SmartSession {
 			$sess_obj->sess_ns = (string) $sf_sess_ns;
 			$sess_obj->sess_expire = (int) $tmp_exp_seconds;
 			//--
-			session_set_save_handler(
-				array($sess_obj, 'open'),
-				array($sess_obj, 'close'),
-				array($sess_obj, 'read'),
-				array($sess_obj, 'write'),
-				array($sess_obj, 'destroy'),
-				array($sess_obj, 'gc')
-			);
+			session_set_save_handler($sess_obj, true);
 			//--
 		} //end if else
 		//-- start session
@@ -412,7 +410,7 @@ final class SmartSession {
 		$time_now = (int) time();
 		//--
 		if(
-			(Smart::array_size($_SESSION) <= 0)   OR
+			((int)Smart::array_size($_SESSION) <= 0)   OR
 			(!isset($_SESSION['session_ID']))     OR ((int)strlen($_SESSION['session_ID']) < 64)                             OR
 			(!isset($_SESSION['visitor_UUID']))   OR ((string)$_SESSION['visitor_UUID'] != (string)SMART_APP_VISITOR_COOKIE) OR
 			(!isset($_SESSION['uniqbrowser_ID'])) OR ((string)$_SESSION['uniqbrowser_ID'] != (string)$the_sess_client_uuid)  OR
@@ -422,7 +420,7 @@ final class SmartSession {
 			((int)((int)(isset($_SESSION['visit_UPDATE']) ? $_SESSION['visit_UPDATE'] : 0) + (int)$sess_max_expire) < (int)$time_now)
 		) {
 			//--
-			if(Smart::array_size($_SESSION) > 0) {
+			if((int)Smart::array_size($_SESSION) > 0) {
 				//--
 				if((!isset($_SESSION['session_ID'])) OR (strlen($_SESSION['session_ID']) < 64)) {
 					Smart::log_warning('Session Reset: Session ID must be at least 64 characters ...');
@@ -459,7 +457,7 @@ final class SmartSession {
 				//--
 			} //end if
 			//--
-			$_SESSION = array(); // reset it
+			$_SESSION = []; // reset it
 			//--
 			$_SESSION['SoftwareFramework_VERSION'] 		= (string) SMART_FRAMEWORK_VERSION; 							// software version
 			$_SESSION['SoftwareFramework_SessionMode'] 	= (string) $sf_sess_mode.':'.SMART_FRAMEWORK_SESSION_HANDLER; 	// session mode
@@ -473,22 +471,24 @@ final class SmartSession {
 			//--
 		} //end if
 		//--
-		if(!array_key_exists('visit_COUNTER', $_SESSION)) {
-			$_SESSION['visit_COUNTER'] = 0;
+		if(is_array($_SESSION)) {
+			if(!array_key_exists('visit_COUNTER', $_SESSION)) {
+				$_SESSION['visit_COUNTER'] = 0;
+			} //end if
+			$_SESSION['visit_COUNTER'] += 1; // increment visit counter
+			//--
+			$_SESSION['visit_UPDATE'] = (int) $time_now;
+			//--
+			if(!isset($_SESSION['visitor_UUID'])) {
+				$_SESSION['visitor_UUID'] = (string) SMART_APP_VISITOR_COOKIE; // set it only once
+			} //end if
+			//--
+			if(!isset($_SESSION['uniqbrowser_ID'])) {
+				$_SESSION['uniqbrowser_ID'] = (string) $the_sess_client_uuid; // set it only once
+			} //end if
+			//--
+			$_SESSION['SmartFramework__Browser__Identification__Data'] = (array) $browser_os_ip_identification; // rewrite it each time
 		} //end if
-		$_SESSION['visit_COUNTER'] += 1; // increment visit counter
-		//--
-		$_SESSION['visit_UPDATE'] = (int) $time_now;
-		//--
-		if(!isset($_SESSION['visitor_UUID'])) {
-			$_SESSION['visitor_UUID'] = (string) SMART_APP_VISITOR_COOKIE; // set it only once
-		} //end if
-		//--
-		if(!isset($_SESSION['uniqbrowser_ID'])) {
-			$_SESSION['uniqbrowser_ID'] = (string) $the_sess_client_uuid; // set it only once
-		} //end if
-		//--
-		$_SESSION['SmartFramework__Browser__Identification__Data'] = (array) $browser_os_ip_identification; // rewrite it each time
 		//--
 		self::$active = (int) $time_now; // successfuly started
 		//--
@@ -514,10 +514,11 @@ final class SmartSession {
  * Abstract Class Smart Custom Session
  * This is the abstract for extending the class SmartCustomSession
  *
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	development:Application
  */
-abstract class SmartAbstractCustomSession {
+abstract class SmartAbstractCustomSession
+	implements SessionHandlerInterface {
 
 	// -> ABSTRACT
 
@@ -542,7 +543,7 @@ abstract class SmartAbstractCustomSession {
 
 	//==================================================
 	// TO BE EXTENDED
-	public function open() {
+	public function open(string $path, string $name) : bool {
 		//--
 		return true;
 		//--
@@ -552,7 +553,7 @@ abstract class SmartAbstractCustomSession {
 
 	//==================================================
 	// TO BE EXTENDED
-	public function close() {
+	public function close() : bool {
 		//--
 		return true;
 		//--
@@ -562,7 +563,7 @@ abstract class SmartAbstractCustomSession {
 
 	//==================================================
 	// TO BE EXTENDED
-	public function write($id, $data) {
+	public function write(string $id, string $data) : bool {
 		//--
 		return true;
 		//--
@@ -572,9 +573,9 @@ abstract class SmartAbstractCustomSession {
 
 	//==================================================
 	// TO BE EXTENDED
-	public function read($id) {
+	public function read(string $id) : string|false {
 		//--
-		return (string) '';
+		return '';
 		//--
 	} //END FUNCTION
 	//==================================================
@@ -582,7 +583,7 @@ abstract class SmartAbstractCustomSession {
 
 	//==================================================
 	// TO BE EXTENDED
-	public function destroy($id) {
+	public function destroy(string $id) : bool {
 		//--
 		return true;
 		//--
@@ -592,9 +593,9 @@ abstract class SmartAbstractCustomSession {
 
 	//==================================================
 	// TO BE EXTENDED
-	public function gc($lifetime) {
+	public function gc(int $lifetime) : int|false {
 		//--
-		return true;
+		return 1;
 		//--
 	} //END FUNCTION
 	//==================================================

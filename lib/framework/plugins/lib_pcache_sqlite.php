@@ -51,7 +51,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, PHP SQLite3 Extension, SmartSQliteDb
- * @version 	v.20250107
+ * @version 	v.20260128
  * @package 	Application:Plugins:PersistentCache:SQlite
  *
  */
@@ -65,7 +65,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 	private const SQLITE_FOLDER 	= 'tmp/cache/pcache#sqlite/'; 	// base cached folder
 	private const SQLITE_FILE   	= 'p-cache.sqlite';				// base name for sqlite cache file
 
-	private static $is_active 	= null; // Cache Active State ; by default is null ; on 1st check must set to TRUE or FALSE
+	private static $is_active 		= null; 						// Cache Active State ; by default is null ; on 1st check must set to TRUE or FALSE
 
 
 	final public static function getVersionInfo() : string {
@@ -121,9 +121,9 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		return (bool) SmartFileSystem::dir_delete(
+		return (bool) \SmartFileSysUtils::deleteFileOrDir( // recursive delete all p-cache folder
 			(string) SmartFileSysUtils::addPathTrailingSlash((string)self::SQLITE_FOLDER),
-			true // recursive delete all p-cache folder
+			false // no warn for failures, if other processes are writing already to some sub-folders it may log too much as it can't delete the folder completely
 		);
 		//--
 	} //END FUNCTION
@@ -144,7 +144,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		$sqlite_obj = self::initCacheManager($y_realm, $y_key);
+		$sqlite_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($sqlite_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid SQLite Instance: '.$y_realm.':'.$y_key);
 			return false;
@@ -153,7 +153,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		$rd = (array) $sqlite_obj->read_asdata( // OK
 			'SELECT `id`, `key`, `realm`, `expire`, `expire_at` FROM `smart_framework_pcache` WHERE ((`id` = ?) AND ((`expire` <= 0) OR ((`expire` > 0) AND (`expire_at` > 0) AND (`expire_at` >= ?)))) LIMIT 1 OFFSET 0',
 			[
-				(string) sha1((string)$y_realm.':'.$y_key),
+				(string) SmartHashCrypto::sha1((string)$y_realm.':'.$y_key),
 				(int)    time()
 			]
 		);
@@ -185,7 +185,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 			return -3;
 		} //end if
 		//--
-		$sqlite_obj = self::initCacheManager($y_realm, $y_key);
+		$sqlite_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($sqlite_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid SQLite Instance: '.$y_realm.':'.$y_key);
 			return -3;
@@ -194,7 +194,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		$rd = (array) $sqlite_obj->read_asdata( // OK
 			'SELECT `id`, `key`, `realm`, `expire`, `expire_at` FROM `smart_framework_pcache` WHERE ((`id` = ?) AND ((`expire` <= 0) OR ((`expire` > 0) AND (`expire_at` > 0) AND (`expire_at` >= ?)))) LIMIT 1 OFFSET 0',
 			[
-				(string) sha1((string)$y_realm.':'.$y_key),
+				(string) SmartHashCrypto::sha1((string)$y_realm.':'.$y_key),
 				(int)    time()
 			]
 		);
@@ -237,7 +237,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 			return null;
 		} //end if
 		//--
-		$sqlite_obj = self::initCacheManager($y_realm, $y_key);
+		$sqlite_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($sqlite_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid SQLite Instance: '.$y_realm.':'.$y_key);
 			return null;
@@ -246,7 +246,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		$rd = (array) $sqlite_obj->read_asdata( // OK
 			'SELECT * FROM `smart_framework_pcache` WHERE ((`id` = ?) AND ((`expire` <= 0) OR ((`expire` > 0) AND (`expire_at` > 0) AND (`expire_at` >= ?)))) LIMIT 1 OFFSET 0',
 			[
-				(string) sha1((string)$y_realm.':'.$y_key),
+				(string) SmartHashCrypto::sha1((string)$y_realm.':'.$y_key),
 				(int)    time()
 			]
 		);
@@ -285,7 +285,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		$sqlite_obj = self::initCacheManager($y_realm, $y_key);
+		$sqlite_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 		if(!is_object($sqlite_obj)) {
 			Smart::log_warning(__METHOD__.' # Invalid SQLite Instance: '.$y_realm.':'.$y_key);
 			return false;
@@ -308,7 +308,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		} //end if else
 		//--
 		$arr_insert = [
-			'id' 		=> (string) sha1((string)$y_realm.':'.$y_key),
+			'id' 		=> (string) SmartHashCrypto::sha1((string)$y_realm.':'.$y_key),
 			'key' 		=> (string) $y_key,
 			'realm' 	=> (string) $y_realm,
 			'modified' 	=> (int)    $now,
@@ -346,14 +346,14 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		//--
 		if((string)$y_key == '*') { // delete all keys in this realm
 			//--
-			return (bool) SmartFileSystem::dir_delete(
-				(string) self::getSafeStorageNameDir($y_realm),
-				true // recursive delete all p-cache folder
+			return (bool) \SmartFileSysUtils::deleteFileOrDir( // recursive delete all p-cache folder
+				(string) self::getSafeStorageNameDir((string)$y_realm),
+				false // no warn for failures, if other processes are writing already to some sub-folders it may log too much as it can't delete the folder completely
 			);
 			//--
 		} else { // delete just one key
 			//--
-			$sqlite_obj = self::initCacheManager($y_realm, $y_key);
+			$sqlite_obj = self::initCacheManager((string)$y_realm, (string)$y_key);
 			if(!is_object($sqlite_obj)) {
 				Smart::log_warning(__METHOD__.' # Invalid SQLite Instance: '.$y_realm.':'.$y_key);
 				return false;
@@ -362,7 +362,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 			$sqlite_obj->write_data(
 				'DELETE FROM `smart_framework_pcache` WHERE (`id` = ?)',
 				[
-					(string) sha1((string)$y_realm.':'.$y_key)
+					(string) SmartHashCrypto::sha1((string)$y_realm.':'.$y_key)
 				]
 			);
 			//--
@@ -378,7 +378,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 	//##### PRIVATES
 
 
-	private static function getSafeStorageNameDir($y_realm) {
+	private static function getSafeStorageNameDir(?string $y_realm) : string {
 		//--
 		// This will spread the realms in 000..FFF sub-folders ~ 4096 sub-folders
 		//-- {{{SYNC-PREFIXES-FOR-FS-CACHE}}}
@@ -395,7 +395,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 	} //END FUNCTION
 
 
-	private static function getSafeStorageNameFile($y_realm, $y_key) {
+	private static function getSafeStorageNameFile(?string $y_realm, ?string $y_key) : string {
 		//--
 		// This function will spread the cache files in a range of 0-0-0 z-z-z as of ~ 50000 (+50000 lock files) files for each realm but divided in 37 sub-dirs (very reasonable ; ex, for 10 million keys in a realm will store no more than 200 keys in a db file)
 		//--
@@ -416,28 +416,28 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 	} //END FUNCTION
 
 
-	private static function initCacheManager($y_realm, $y_key) {
+	private static function initCacheManager(?string $y_realm, ?string $y_key) : ?SmartSQliteDb {
 		//--
 		if((string)DIRECTORY_SEPARATOR == '\\') { // on Windows this is currently unsupported and will not work because clearData() and unset() with wildcard are failing to delete sqlite files due possible bug on SQLite+Windows
 			Smart::log_warning(__METHOD__.' # This class is currently unsupported on Windows like OSes ...');
-			return '';
+			return null;
 		} //end if
 		//--
 		if(!self::isActive()) {
 			Smart::log_warning(__METHOD__.' # SQLite does not appear to be active in configs');
-			return '';
+			return null;
 		} //end if
 		//--
-		$db_file_path = (string) self::getSafeStorageNameDir($y_realm).self::getSafeStorageNameFile($y_realm, $y_key);
+		$db_file_path = (string) self::getSafeStorageNameDir((string)$y_realm).self::getSafeStorageNameFile((string)$y_realm, (string)$y_key);
 		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$db_file_path);
 		//--
 		$sqlite_cfg = (array) Smart::get_from_config('sqlite');
 		//-- !!! must create each time a new object because reusing a large number of resources / opened files may run out of memory/resources
 		// Ex: inserting in a session ~ 1000 keys in a single realm that spread in ~1000 separate sqlite files will run out of resources ; so this is the only way to create a new object each time ; works well and tested ...
 		$obj = new SmartSQliteDb(
-			(string) $db_file_path, 		// file :: for each realm there is a separate DB file (in a separate sub-folder)
-			(int)    $sqlite_cfg['timeout'],
-			false // do not register extra SQL functions, they are not needed in this context
+			(string) $db_file_path, // file :: for each realm there is a separate DB file (in a separate sub-folder)
+			(int)    intval($sqlite_cfg['timeout'] ?? null),
+			false    // do not register extra SQL functions, they are not needed in this context
 		); // use the rest of values from configs
 		//--
 		$obj->open();

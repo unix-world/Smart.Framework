@@ -74,7 +74,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends     PHP GD extension with support for: imagecreatetruecolor / imagecreatefromstring / getimagesizefromstring ; classes: Smart, SmartFileSysUtils
- * @version 	v.20260118
+ * @version 	v.20260129
  * @package 	Plugins:Image
  *
  */
@@ -190,7 +190,7 @@ final class SmartImageGdProcess {
 	public function __destruct() {
 
 		//--
-		$this->img = null; // imagedestroy is deprecated and has no effect since PHP 8.0
+		$this->img = null; // image destroy is deprecated and has no effect since PHP 8.0
 		//--
 
 	} //END FUNCTION
@@ -599,9 +599,9 @@ final class SmartImageGdProcess {
 		//--
 
 		//-- finalize
-		$this->img = null; // imagedestroy is deprecated and has no effect since PHP 8.0
+		$this->img = null; // image destroy is deprecated and has no effect since PHP 8.0
 		if($this->testIfValidImg($this->img)) {
-			$imgnew = null; // imagedestroy is deprecated and has no effect since PHP 8.0
+			$imgnew = null; // image destroy is deprecated and has no effect since PHP 8.0
 			$this->_debugMsg((string)__METHOD__.' :: '.'Failed to Destroy Original Image Resource for Resampling ...');
 			$this->status = false;
 			return false;
@@ -618,7 +618,7 @@ final class SmartImageGdProcess {
 		//--
 		$this->img = @imagecreatetruecolor($resize_width, $resize_height);
 		if(!$this->testIfValidImg($this->img)) {
-			$imgnew = null; // imagedestroy is deprecated and has no effect since PHP 8.0
+			$imgnew = null; // image destroy is deprecated and has no effect since PHP 8.0
 			$this->img = null; // reset back !
 			$this->_debugMsg((string)__METHOD__.' :: '.'Invalid Image Export Resource');
 			$this->status = false;
@@ -626,7 +626,7 @@ final class SmartImageGdProcess {
 		} //end if
 		@imagefill($this->img, 0, 0, @imagecolorallocate($this->img, (int)$bg_color_rgb[0], (int)$bg_color_rgb[1], (int)$bg_color_rgb[2])); // fill with bg again (needed after resampling)
 		@imagecopy($this->img, $imgnew, $center_w, $center_h, 0, 0, $newImgW, $newImgH); // save back must clone, as it is resource ; not work direct as: $this->img = $imgnew;
-		$imgnew = null; // imagedestroy is deprecated and has no effect since PHP 8.0
+		$imgnew = null; // image destroy is deprecated and has no effect since PHP 8.0
 		if(!$this->testIfValidImg($this->img)) {
 			$this->_debugMsg((string)__METHOD__.' :: '.'Invalid Image Export Data');
 			$this->status = false;
@@ -759,7 +759,7 @@ final class SmartImageGdProcess {
 
 		//--
 		@imagecopy($this->img, $wtm_img, $gvtyX, $gvtyY, 0, 0, $wtm_width, $wtm_height);
-		$wtm_img = null; // imagedestroy is deprecated and has no effect since PHP 8.0
+		$wtm_img = null; // image destroy is deprecated and has no effect since PHP 8.0
 		if(!$this->testIfValidImg($this->img)) {
 			$this->img = null; // reset back !
 			$this->_debugMsg((string)__METHOD__.' :: '.'Invalid Image+Watermark Export Data');
@@ -814,7 +814,7 @@ final class SmartImageGdProcess {
 
 		//--
 		$isttf = false;
-		if(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::staticFileExists((string)$font))) {
+		if(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
 			if(function_exists('imagettfbbox') AND ((string)substr((string)$font, -4, 4) == '.ttf')) {
 				$isttf = true;
 			} //end if
@@ -982,7 +982,7 @@ final class SmartImageGdProcess {
 
 		//--
 		$isttf = false;
-		if(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::staticFileExists((string)$font))) {
+		if(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
 			if(function_exists('imagettfbbox') AND ((string)substr((string)$font, -4, 4) == '.ttf')) {
 				$isttf = true;
 			} //end if
@@ -1101,7 +1101,7 @@ final class SmartImageGdProcess {
 		$isttf = false;
 		if(is_int($font) AND ($font > 0)) {
 			$font = (int) $font;
-		} elseif(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::staticFileExists((string)$font))) {
+		} elseif(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
 			if(function_exists('imagettftext') AND ((string)substr((string)$font, -4, 4) == '.ttf')) {
 				$font = (string) $font;
 				$isttf = true;
@@ -1402,7 +1402,7 @@ final class SmartImageGdProcess {
 	//================================================================
 	private function testIfValidImg($img) {
 		//--
-		if(is_resource($img) OR is_a($img, '\\GdImage')) { // fix to be PHP8 compatible # https://php.watch/versions/8.0/gdimage
+		if(is_a($img, '\\GdImage')) { // fix to be PHP8 compatible # https://php.watch/versions/8.0/gdimage
 			return true;
 		} //end if
 		//--

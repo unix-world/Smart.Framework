@@ -29,8 +29,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
- * @depends 	classes: Smart, SmartUnicode, SmartValidator, SmartHashCrypto, SmartAuth, SmartFileSysUtils, SmartFileSystem, SmartFrameworkSecurity, SmartFrameworkRegistry, SmartValidator, SmartParser ; optional-constants: SMART_FRAMEWORK_SECURITY_CRYPTO, SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME, SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN, SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE, SMART_FRAMEWORK_SRVPROXY_ENABLED, SMART_FRAMEWORK_SRVPROXY_CLIENT_IP, SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_PROTO, SMART_FRAMEWORK_SRVPROXY_SERVER_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN, SMART_FRAMEWORK_SRVPROXY_SERVER_PORT, SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS, SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS, SMART_FRAMEWORK_IDENT_ROBOTS
- * @version 	v.20260116
+ * @depends 	classes: Smart, SmartUnicode, SmartValidator, SmartHashCrypto, SmartAuth, SmartFileSysUtils, SmartFrameworkSecurity, SmartValidator, SmartParser, SmartFrameworkRegistry ; optional constants: SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE, SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME, SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN, SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE, SMART_FRAMEWORK_SRVPROXY_ENABLED, SMART_FRAMEWORK_SRVPROXY_CLIENT_IP, SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_PROTO, SMART_FRAMEWORK_SRVPROXY_SERVER_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN, SMART_FRAMEWORK_SRVPROXY_SERVER_PORT, SMART_FRAMEWORK_IDENT_ROBOTS, SMART_APP_VISITOR_COOKIE
+ * @version 	v.20260128
  * @package 	Application:Utils
  *
  */
@@ -104,7 +104,20 @@ final class SmartUtils {
 	// return the max size of all current used cookies for the current domain
 	public static function cookie_size_max() : int {
 		//--
-		return (int) SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE; // the max cookie size is 4096 includding name, time, domain, ... and the rest of cookie data, thus use max safe is 3072 bytes per cookie, as the rest will be reserved for UID and Session Cookies
+		$sizeMax = 3072; // default, optimal, wide supported ; {{{SYNC-MAX-BROWSER-COOKIE-SIZE-OPTIMAL}}} ; max cookie size is 4096 but includding the name, time, domain, path and the rest ...
+		if(defined('SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE')) {
+			if(is_int(SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE0)) {
+				if(
+					((int)SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE >= 512)
+					AND
+					((int)SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE <= 4096)
+				) {
+					$sizeMax = (int) SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE;
+				} //end if
+			} //end if
+		} //end if
+		//--
+		return (int) $sizeMax; // the max cookie size is 4096 includding name, time, domain, ... and the rest of cookie data, thus use max safe is 3072 bytes per cookie, as the rest will be reserved for UID and Session Cookies
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -941,445 +954,6 @@ final class SmartUtils {
 
 
 	//================================================================
-	/**
-	 * Reads and return one Uploaded File
-	 *
-	 * @param STRING 	$var_name					:: The HTML Variable Name
-	 * @param INTEGER 	$var_index					:: The HTML Variable Index: -1 for single file uploads ; 0..n for multi-file uploads ; DEFAULT is -1
-	 * @param INTEGER 	$max_size					:: The max file size in bytes that would be accepted ; set to zero for allow maximum size supported by PHP via INI settings ; DEFAULT is zero
-	 * @param STRING	$allowed_extensions			:: The list of allowed file extensions ; Default is '' ; Example to restrict to several extensions: '<ext1>,<ext2>,...<ext100>,...' ; set to empty string to allow all extenstions supported via Smart.Framework INI: SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS / SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS
-	 * @return ARRAY								:: array [ status => 'OK' | 'WARN' | 'ERR', 'message' => '' | 'WARN Message' | 'ERR Message', 'msg-code' => 0..n, 'filename' => '' | 'filename.ext', 'filetype' => '' | 'ext', 'filesize' => Bytes, 'filecontent' => '' | 'the Contents of the file ...' ]
-	 */
-	public static function read_uploaded_file(?string $var_name, ?int $var_index=-1, ?int $max_size=0, ?string $allowed_extensions='') : array {
-		//-- {{{SYNC-HANDLE-F-UPLOADS}}} v.20220509
-		$var_name 	= (string) trim((string)$var_name);
-		$var_index 	= (int)    $var_index; // can be negative or 0..n
-		$max_size 	= (int)    Smart::format_number_int($max_size,'+');
-		if($max_size <= 0) {
-			$max_size = (int) SmartFileSysUtils::maxUploadFileSize();
-		} //end if
-		$allowed_extensions = (string) trim((string)$allowed_extensions);
-		//--
-		$out = [
-			'status' 		=> 'ERR', 			// 'OK' | 'WARN' | 'ERR'
-			'message' 		=> '???', 			// '' | 'WARN Message' | 'ERR Message'
-			'msg-code' 		=> -999, 			// Message Code
-			'filename' 		=> '', 				// '' | 'filename.ext'
-			'filetype' 		=> '', 				// '' | 'ext'
-			'filesize' 		=> 0, 				// Bytes
-			'filecontent' 	=> '' 				// '' | 'the Contents of the file ...'
-		];
-		//--
-		if((string)$var_name == '') {
-			$out['status'] = 'ERR';
-			$out['message'] = 'Invalid File VarName for Upload';
-			$out['msg-code'] = 2;
-			return (array) $out;
-		} //end if
-		//--
-		if(Smart::array_size($_FILES) <= 0) {
-			$out['status'] = 'WARN';
-			$out['message'] = 'No files uploads detected ...';
-			$out['msg-code'] = 1;
-			return (array) $out;
-		} //end if
-		if((!isset($_FILES[$var_name])) OR (!is_array($_FILES[$var_name]))) {
-			$out['status'] = 'WARN';
-			$out['message'] = 'No files uploads detected for `'.$var_name.'` ...';
-			$out['msg-code'] = 1;
-			return (array) $out;
-		} //end if
-		//--
-		$the_upld_file_name 	= '';
-		$the_upld_file_tmpname 	= '';
-		$the_upld_file_error 	= -777;
-		//--
-		if($var_index >= 0) {
-			if( // {{{SYNC-CHECK-MULTI-UPLOAD-FILES-ARR}}}
-				(!isset($_FILES[$var_name]['name']))     OR (!is_array($_FILES[$var_name]['name']))     OR (!isset($_FILES[$var_name]['name'][$var_index])) OR
-				(!isset($_FILES[$var_name]['tmp_name'])) OR (!is_array($_FILES[$var_name]['tmp_name'])) OR (!isset($_FILES[$var_name]['tmp_name'][$var_index])) OR
-				(!isset($_FILES[$var_name]['error']))    OR (!is_array($_FILES[$var_name]['error']))    OR (!isset($_FILES[$var_name]['error'][$var_index]))
-			) {
-				$out['status'] = 'WARN';
-				$out['message'] = 'No files uploads detected ...';
-				$out['msg-code'] = 1;
-				return (array) $out;
-			} //end if
-			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'][$var_index];
-			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'][$var_index];
-			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'][$var_index];
-		} else {
-			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'];
-			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'];
-			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'];
-		} //end if else
-		//-- check uploaded tmp name
-		$the_upld_file_tmpname = (string) trim((string)$the_upld_file_tmpname);
-		if((string)$the_upld_file_tmpname == '') {
-			$out['status'] = 'WARN';
-			$out['message'] = 'No File Uploaded (Empty TMP Name) ...';
-			$out['msg-code'] = 3;
-			return (array) $out;
-		} //end if
-		//-- fix file name
-		$the_upld_file_name = (string) SmartUnicode::deaccent_str($the_upld_file_name);
-		$the_upld_file_name = (string) str_replace('#', '-', $the_upld_file_name); // {{{SYNC-WEBDAV-#-ISSUE}}}
-		$the_upld_file_name = (string) Smart::safe_filename($the_upld_file_name, '-'); // {{{SYNC-SAFE-FNAME-REPLACEMENT}}}
-		//-- remove versioning if any
-		$the_upld_file_name = (string) SmartFileSysUtils::fnameVersionClear((string)$the_upld_file_name);
-		//-- remove dangerous characters
-		$the_upld_file_name = (string) trim((string)str_replace(['\\', ' ', '?'], ['-', '-', '-'], (string)$the_upld_file_name));
-		$the_upld_file_name = (string) trim((string)$the_upld_file_name);
-		//-- hard limit for file name length for max 100 characters
-		if((string)$the_upld_file_name == '') {
-			$out['status'] = 'WARN';
-			$out['message'] = 'Uploaded File Name is Invalid (Empty)';
-			$out['msg-code'] = 4;
-			return (array) $out;
-		} //end if
-		if(strlen((string)$the_upld_file_name) > 100) {
-			$out['status'] = 'WARN';
-			$out['message'] = 'Uploaded File Name is too long (oversize 100 characters): '.$the_upld_file_name;
-			$out['msg-code'] = 5;
-			return (array) $out;
-		} //end if
-		if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$the_upld_file_name)) {
-			$out['status'] = 'WARN';
-			$out['message'] = 'Uploaded File Name is Invalid (not Safe): '.$the_upld_file_name;
-			$out['msg-code'] = 6;
-			return (array) $out;
-		} //end if
-		//-- protect against dot files .*
-		if(substr((string)$the_upld_file_name, 0, 1) == '.') {
-			$out['status'] = 'WARN';
-			$out['message'] = 'Uploaded File Name is Invalid (Dot .Files are not allowed for safety): '.$the_upld_file_name;
-			$out['msg-code'] = 7;
-			return (array) $out;
-		} //end if
-		//--
-		$tmp_fext = (string) strtolower((string)SmartFileSysUtils::extractPathFileExtension((string)$the_upld_file_name)); // get the extension
-		//-- {{{SYNC-CHK-ALLOWED-DENIED-EXT}}}
-		if((string)$allowed_extensions != '') {
-			if(stripos((string)$allowed_extensions, '<'.$tmp_fext.'>') === false) {
-				$out['status'] = 'WARN';
-				$out['message'] = 'Upload Failed: The uploaded file extension is not in the current custom allowed extensions list for file: '.$the_upld_file_name;
-				$out['msg-code'] = 8;
-				return (array) $out;
-			} //end if
-		} else {
-			if(defined('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS') AND ((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS != '')) {
-				if(stripos((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') === false) {
-					$out['status'] = 'WARN';
-					$out['message'] = 'Upload Failed: The uploaded file extension is not in the current allowed extensions list configuration for file: '.$the_upld_file_name;
-					$out['msg-code'] = 9;
-					return (array) $out;
-				} //end if
-			} //end if
-			if((!defined('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS')) OR (stripos((string)SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') !== false)) {
-				$out['status'] = 'WARN';
-				$out['message'] = 'Upload Failed: The uploaded file extension is denied by the current configuration for file: '.$the_upld_file_name;
-				$out['msg-code'] = 10;
-				return (array) $out;
-			} //end if
-		} //end if else
-		//-- check for upload errors
-		$up_err = '';
-		$up_code = 0;
-		switch((int)$the_upld_file_error) {
-			case UPLOAD_ERR_OK:
-				// OK, no error
-				break;
-			case UPLOAD_ERR_INI_SIZE:
-				$up_code = 101;
-				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the upload_max_filesize directive in php.ini';
-				break;
-			case UPLOAD_ERR_FORM_SIZE:
-				$up_code = 102;
-				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form';
-				break;
-			case UPLOAD_ERR_PARTIAL:
-				$up_code = 103;
-				$up_err = 'UPLOAD ERROR: The uploaded file was only partially uploaded';
-				break;
-			case UPLOAD_ERR_NO_FILE:
-				$up_code = 104;
-				$up_err = 'UPLOAD ERROR: No file was uploaded';
-				break;
-			case UPLOAD_ERR_NO_TMP_DIR:
-				$up_code = 105;
-				$up_err = 'UPLOAD ERROR: Missing a temporary folder';
-				break;
-			case UPLOAD_ERR_CANT_WRITE:
-				$up_code = 106;
-				$up_err = 'UPLOAD ERROR: Failed to write file to disk';
-				break;
-			case UPLOAD_ERR_EXTENSION:
-				$up_code = 107;
-				$up_err = 'UPLOAD ERROR: File upload stopped by extension';
-				break;
-			default:
-				$up_code = 108;
-				$up_err =  'UPLOAD ERROR: Unknown error ...';
-		} //end switch
-		if((string)$up_err != '') {
-			$out['status'] = 'ERR';
-			$out['message'] = (string) $up_err.' for file: '.$the_upld_file_name;
-			$out['msg-code'] = (int) $up_code;
-			return (array) $out;
-		} //end if
-		//-- do upload
-		if(!is_uploaded_file((string)$the_upld_file_tmpname)) {
-			$out['status'] = 'ERR';
-			$out['message'] = 'UPLOAD ERROR: Cannot find the uploaded data for file: '.$the_upld_file_name.' at: '.$the_upld_file_tmpname;
-			$out['msg-code'] = 11;
-			return (array) $out;
-		} //end if
-		$fsize_upld = (int) SmartFileSystem::get_file_size($the_upld_file_tmpname);
-		if((int)$fsize_upld <= 0) { // dissalow upload empty files, does not make sense or there was an error !!!
-			$out['status'] = 'WARN';
-			$out['message'] = 'Upload Failed: File is empty: '.$the_upld_file_name;
-			$out['msg-code'] = 12;
-			return (array) $out;
-		} elseif((int)$fsize_upld > (int)$max_size) {
-			$out['status'] = 'WARN';
-			$out['message'] = 'Upload Failed: File is oversized: '.$the_upld_file_name;
-			$out['msg-code'] = 13;
-			return (array) $out;
-		} //end if
-		//--
-		$out['status'] = 'OK';
-		$out['message'] = '';
-		$out['msg-code'] = 0;
-		$out['filename'] = (string) $the_upld_file_name;
-		$out['filetype'] = (string) $tmp_fext;
-		$out['filecontent'] = (string) SmartFileSystem::read_uploaded($the_upld_file_tmpname);
-		$out['filesize'] = (int) strlen($out['filecontent']);
-		return (array) $out;
-		//--
-	} //END FUNCTION
-	//================================================================
-
-
-	//================================================================
-	/**
-	 * Store one Uploaded File to a destination directory
-	 *
-	 * @param STRING 	$dest_dir 					:: The destination directory ; Example: 'wpub/my-test/'
-	 * @param STRING 	$var_name					:: The HTML Variable Name
-	 * @param INTEGER 	$var_index					:: The HTML Variable Index: -1 for single file uploads ; 0..n for multi-file uploads
-	 * @param BOOLEAN 	$allow_rewrite 				:: Allow rewrite if already exists that file in the destination directory ; default is TRUE
-	 * @param INTEGER 	$max_size					:: The max file size in bytes that would be accepted ; set to zero for allow maximum size supported by PHP via INI settings
-	 * @param STRING	$allowed_extensions			:: The list of allowed file extensions ; Default is '' ; Example to restrict to several extensions: '<ext1>,<ext2>,...<ext100>,...' ; set to empty string to allow all extenstions supported via Smart.Framework INI: SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS / SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS
-	 * @param STRING 	$new_name 					:: Use a new file name for the uploaded file instead of the original one ; Set to empty string to preserve the uploaded file name ; DEFAULT is ''
-	 * @param BOOLEAN 	$enforce_lowercase 			:: Set to TRUE to enforce lowercase file name ; DEFAULT is FALSE
-	 * @return MIXED								:: '' (empty string) if all OK ; FALSE (bool) if upload failed ; otherwise will return a non-empty string with the ERROR / WARNING message if the file was not successfuly stored in the destination directory
-	 */
-	public static function store_uploaded_file(?string $dest_dir, ?string $var_name, ?int $var_index=-1, bool $allow_rewrite=true, ?int $max_size=0, ?string $allowed_extensions='', ?string $new_name='', bool $enforce_lowercase=false) { // : MIXED return !!
-		//-- {{{SYNC-HANDLE-F-UPLOADS}}} v.20220509
-		$dest_dir = (string) $dest_dir;
-		$var_name = (string) trim((string)$var_name);
-		$var_index = (int) $var_index;
-		if((string)$allow_rewrite === 'versioning') {
-			$allow_rewrite = (string) $allow_rewrite;
-		} else {
-			$allow_rewrite = (bool) $allow_rewrite;
-		} //end if else
-		$max_size = (int) Smart::format_number_int($max_size,'+');
-		if($max_size <= 0) {
-			$max_size = (int) SmartFileSysUtils::maxUploadFileSize();
-		} //end if
-		$allowed_extensions = (string) trim((string)$allowed_extensions);
-		$new_name = (string) $new_name; // an optional override file name (NO extension !!! The extension will be preserved from the uploaded file)
-		//--
-		if((string)$var_name == '') {
-			return 'Invalid File VarName for Upload';
-		} //end if
-		//--
-		if(Smart::array_size($_FILES) <= 0) {
-			return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} no files uploads detected ; should return no error ...
-		} //end if
-		if((!isset($_FILES[$var_name])) OR (!is_array($_FILES[$var_name]))) {
-			return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} no files uploads detected ; should return no error ...
-		} //end if
-		//--
-		if(SmartFileSysUtils::checkIfSafePath((string)$dest_dir) != '1') {
-			return 'Invalid Destination Dir: Unsafe DirName';
-		} //end if
-		$dest_dir = (string) SmartFileSysUtils::addPathTrailingSlash((string)$dest_dir);
-		if(SmartFileSysUtils::checkIfSafePath((string)$dest_dir) != '1') {
-			return 'Invalid Destination Dir: Unsafe Path';
-		} //end if
-		if(SmartFileSystem::is_type_dir((string)$dest_dir) !== true) {
-			return 'Invalid Destination Dir: Path must exist and it must be a directory';
-		} //end if
-		//--
-		if(is_array($_FILES[$var_name]['tmp_name'])) { // if detected multi file uploads sent by client, index must be >= 0 to explicit allow this
-			if($var_index >= 0) {
-				// OK
-			} else {
-				return false;
-			} //end if
-		} else { // client sent a single file upload (if PHP code expects multi, need to fix the var index as 0 = -1 to handle this
-			if($var_index === 0) {
-				$var_index = -1; // fix: support the upload of single file when support many
-			} elseif($var_index > 0) {
-				return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} should return no error because the file may not be uploaded
-			} //end if
-		} //end if
-		//--
-		$the_upld_file_name 	= '';
-		$the_upld_file_tmpname 	= '';
-		$the_upld_file_error 	= -777;
-		//--
-		if($var_index >= 0) {
-			if( // {{{SYNC-CHECK-MULTI-UPLOAD-FILES-ARR}}}
-				(!isset($_FILES[$var_name]['name']))     OR (!is_array($_FILES[$var_name]['name']))     OR (!isset($_FILES[$var_name]['name'][$var_index])) OR
-				(!isset($_FILES[$var_name]['tmp_name'])) OR (!is_array($_FILES[$var_name]['tmp_name'])) OR (!isset($_FILES[$var_name]['tmp_name'][$var_index])) OR
-				(!isset($_FILES[$var_name]['error']))    OR (!is_array($_FILES[$var_name]['error']))    OR (!isset($_FILES[$var_name]['error'][$var_index]))
-			) {
-				return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} should return no error because the file may not be uploaded
-			} //end if
-			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'][$var_index];
-			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'][$var_index];
-			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'][$var_index];
-		} else {
-			$the_upld_file_name 	= (string) $_FILES[$var_name]['name'];
-			$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'];
-			$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'];
-		} //end if else
-		//-- check uploaded tmp name
-		$the_upld_file_tmpname = (string) trim((string)$the_upld_file_tmpname);
-		if((string)$the_upld_file_tmpname == '') {
-			return false; // {{{SYNC-FILE-UPLD-FALSE-RET}}} should return no error because the file may not be uploaded
-		} //end if
-		//-- fix file name
-		$the_upld_file_name = (string) SmartUnicode::deaccent_str($the_upld_file_name);
-		$the_upld_file_name = (string) str_replace('#', '-', $the_upld_file_name); // {{{SYNC-WEBDAV-#-ISSUE}}}
-		$the_upld_file_name = (string) Smart::safe_filename($the_upld_file_name, '-'); // {{{SYNC-SAFE-FNAME-REPLACEMENT}}}
-		//-- remove versioning if any
-		$the_upld_file_name = (string) SmartFileSysUtils::fnameVersionClear((string)$the_upld_file_name);
-		//-- remove dangerous characters
-		$the_upld_file_name = (string) trim((string)str_replace(['\\', ' ', '?'], ['-', '-', '-'], (string)$the_upld_file_name));
-		$the_upld_file_name = (string) trim((string)$the_upld_file_name);
-		//-- hard limit for file name length for max 100 characters
-		if((string)$the_upld_file_name == '') {
-			return 'Uploaded File Name is Invalid (Empty)';
-		} //end if
-		if(strlen((string)$the_upld_file_name) > 100) {
-			return 'Uploaded File Name is too long (oversize 100 characters): '.$the_upld_file_name;
-		} //end if
-		if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$the_upld_file_name)) {
-			return 'Uploaded File Name is Invalid (not Safe): '.$the_upld_file_name;
-		} //end if
-		//-- protect against dot files .*
-		if(substr((string)$the_upld_file_name, 0, 1) == '.') {
-			return 'Uploaded File Name is Invalid (Dot .Files are not allowed for safety): '.$the_upld_file_name;
-		} //end if
-		//--
-		$tmp_fext = (string) strtolower((string)SmartFileSysUtils::extractPathFileExtension((string)$the_upld_file_name)); // get the extension
-		if((string)$new_name != '') {
-			if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$new_name)) {
-				return 'Uploaded File New Name: `'.$new_name.'` is Invalid for file name: '.$the_upld_file_name;
-			} //end if
-			if(substr((string)$new_name, 0, 1) == '.') {
-				return 'Uploaded File New Name: `'.$new_name.'` is Invalid (Dot .Files are not allowed for safety): '.$the_upld_file_name;
-			} //end if
-			$the_upld_file_name = (string) SmartFileSysUtils::fnameVersionClear((string)trim((string)$new_name)); // since the new name is provided programatically we do not check if > 100 chars ...
-			if($var_index >= 0) {
-				$the_upld_file_name .= ''.(int)$var_index;
-			} //end if
-			$the_upld_file_name .= '.'.$tmp_fext;
-			if(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$the_upld_file_name)) {
-				return 'Uploaded New File Name `'.$the_upld_file_name.'` is Invalid (not Safe): '.$the_upld_file_name;
-			} //end if
-		} //end if
-		if($enforce_lowercase === true) {
-			$the_upld_file_name = (string) strtolower((string)$the_upld_file_name);
-		} //end if
-		//-- {{{SYNC-CHK-ALLOWED-DENIED-EXT}}}
-		if((string)$allowed_extensions != '') {
-			if(stripos((string)$allowed_extensions, '<'.$tmp_fext.'>') === false) {
-				return 'Upload Failed: The uploaded file extension is not in the current custom allowed extensions list for file: '.$the_upld_file_name;
-			} //end if
-		} else {
-			if(defined('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS') AND ((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS != '')) {
-				if(stripos((string)SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') === false) {
-					return 'Upload Failed: The uploaded file extension is not in the current allowed extensions list configuration for file: '.$the_upld_file_name;
-				} //end if
-			} //end if
-			if((!defined('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS')) OR (stripos((string)SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS, '<'.$tmp_fext.'>') !== false)) {
-				return 'Upload Failed: The uploaded file extension is denied by the current configuration for file: '.$the_upld_file_name;
-			} //end if
-		} //end if else
-		//-- check for upload errors
-		$up_err = '';
-		switch((int)$the_upld_file_error) {
-			case UPLOAD_ERR_OK:
-				// OK, no error
-				break;
-			case UPLOAD_ERR_INI_SIZE:
-				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the upload_max_filesize directive in php.ini';
-				break;
-			case UPLOAD_ERR_FORM_SIZE:
-				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form';
-				break;
-			case UPLOAD_ERR_PARTIAL:
-				$up_err = 'UPLOAD ERROR: The uploaded file was only partially uploaded';
-				break;
-			case UPLOAD_ERR_NO_FILE:
-				$up_err = 'UPLOAD ERROR: No file was uploaded';
-				break;
-			case UPLOAD_ERR_NO_TMP_DIR:
-				$up_err = 'UPLOAD ERROR: Missing a temporary folder';
-				break;
-			case UPLOAD_ERR_CANT_WRITE:
-				$up_err = 'UPLOAD ERROR: Failed to write file to disk';
-				break;
-			case UPLOAD_ERR_EXTENSION:
-				$up_err = 'UPLOAD ERROR: File upload stopped by extension';
-				break;
-			default:
-				$up_err =  'UPLOAD ERROR: Unknown error ...';
-		} //end switch
-		if((string)$up_err != '') {
-			return (string) $up_err.' for file: '.$the_upld_file_name;
-		} //end if
-		//-- bug-fix: check if uploaded file before re-versioning
-		if(!is_uploaded_file((string)$the_upld_file_tmpname)) {
-			return 'UPLOAD ERROR: Cannot find the uploaded data for file: '.$the_upld_file_name.' at: '.$the_upld_file_tmpname;
-		} //end if
-		//-- if there is an existing file already with the same name
-		if(SmartFileSystem::is_type_file($dest_dir.$the_upld_file_name)) {
-			if((string)$allow_rewrite === 'versioning') {
-				if(!SmartFileSystem::rename($dest_dir.$the_upld_file_name, $dest_dir.SmartFileSysUtils::fnameVersionAdd((string)$the_upld_file_name))) { // use default versioning: stdmtime
-					return 'Upload Failed: Destination File Versioning Failed for file: '.$the_upld_file_name;
-				} //end if
-			} elseif($allow_rewrite === false) {
-				return 'Upload Failed: Destination File Exists and Allow Rewrite is turned off for file: '.$the_upld_file_name;
-			} else { // true
-				if(!SmartFileSystem::delete($dest_dir.$the_upld_file_name)) { // try to remove the destination file (will be replaced with new uploaded version)
-					return 'Upload Failed: Destination File Exists and could not be removed for file: '.$the_upld_file_name;
-				} //end if
-			} //end if else
-		} //end if
-		//-- do upload
-		$fsize_upld = (int) SmartFileSystem::get_file_size($the_upld_file_tmpname);
-		if((int)$fsize_upld <= 0) { // dissalow upload empty files, does not make sense or there was an error !!!
-			return 'Upload Failed: File is empty: '.$the_upld_file_name;
-		} elseif((int)$fsize_upld > (int)$max_size) {
-			return 'Upload Failed: File is oversized: '.$the_upld_file_name;
-		} //end if
-		if(!SmartFileSystem::move_uploaded($the_upld_file_tmpname, $dest_dir.$the_upld_file_name, true)) { // also check sha1-file
-			return 'Failed to Move the Uploaded File: '.$the_upld_file_name.' to the Destination Directory';
-		} //end if
-		//--
-		return ''; // OK
-		//--
-	} //END FUNCTION
-	//================================================================
-
-
-	//================================================================
 	public static function client_ident_private_key() : string {
 		//--
 		return (string) self::get_visitor_signature().' [#] '.SMART_SOFTWARE_NAMESPACE.'*'.SMART_FRAMEWORK_SECURITY_KEY.'.';
@@ -1831,10 +1405,10 @@ final class SmartUtils {
 		//--
 		$sdom = '';
 		//--
-		$the_dom_crr = (string) SmartUtils::get_server_current_domain_name();
+		$the_dom_crr = (string) self::get_server_current_domain_name();
 		if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$the_dom_crr)) == '') { // if not IP address
 			//--
-			$the_dom_base = (string) SmartUtils::get_server_current_basedomain_name();
+			$the_dom_base = (string) self::get_server_current_basedomain_name();
 			if((strpos((string)$the_dom_base, '.') !== false) AND ((string)$the_dom_base != (string)$the_dom_crr)) { // for sub-domain the base domain must contain a dot
 				$sdom = (string) trim((string)substr((string)$the_dom_crr, 0, (int)((int)strlen((string)$the_dom_crr) - (int)strlen((string)$the_dom_base) - 1)));
 			} //end if
@@ -2648,7 +2222,7 @@ final class SmartUtils {
 			return (array) $outarr;
 		} //end if
 		if((string)$cwd != '') {
-			if(!SmartFileSysUtils::checkIfSafePath((string)$cwd, true, true)) { // this is synced with SmartFileSystem::dir_create() ; without this check if non-empty will fail with dir create below
+			if(!SmartFileSysUtils::checkIfSafePath((string)$cwd)) {
 				Smart::log_warning(__METHOD__.' # The CWD Path is not safe: `'.$cwd.'`');
 				$outarr['exitcode'] = -797;
 				return (array) $outarr;
@@ -2658,10 +2232,10 @@ final class SmartUtils {
 
 		//-- exec
 		if((string)$cwd != '') {
-			if(!SmartFileSystem::path_exists((string)$cwd)) {
-				SmartFileSystem::dir_create((string)$cwd, true); // recursive
+			if(!SmartFileSysUtils::pathExists((string)$cwd)) {
+				SmartFileSysUtils::createDir((string)$cwd);
 			} //end if
-			if(!SmartFileSystem::is_type_dir((string)$cwd)) {
+			if(!SmartFileSysUtils::isDir((string)$cwd)) {
 				//--
 				Smart::log_warning(__METHOD__.' # The Proc Open CWD Path: `'.$cwd.'` cannot be created and is not available !');
 				//--

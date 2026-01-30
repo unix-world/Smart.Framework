@@ -10,7 +10,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
-// # r.20260120 # this should be loaded from app web root only
+// # r.20260130 # this should be loaded from app web root only
 
 // ===== IMPORTANT =====
 //	* NO VARIABLES SHOULD BE DEFINED IN THIS FILE BECAUSE IS LOADED BEFORE REGISTERING ANY OF GET/POST VARIABLES (CAN CAUSE SECURITY ISSUES)
@@ -91,7 +91,7 @@ if(defined('SMART_FRAMEWORK_RELEASE_TAGVERSION') || defined('SMART_FRAMEWORK_REL
 } //end if
 //-- {{{SYNC-SF-SIGNATURES-AND-VERSIONS}}}
 define('SMART_FRAMEWORK_RELEASE_TAGVERSION', 'v.8.7'); // tag version
-define('SMART_FRAMEWORK_RELEASE_VERSION', 'r.2026.01.20'); // tag release-date
+define('SMART_FRAMEWORK_RELEASE_VERSION', 'r.2026.01.30'); // tag release-date
 define('SMART_FRAMEWORK_RELEASE_URL', 'http://demo.unix-world.org/smart-framework/');
 define('SMART_FRAMEWORK_RELEASE_NAME', 'Smart.Framework, a PHP / JavaScript Framework for Web featuring Middlewares + MVC, (c) unix-world.org');
 //--
@@ -184,14 +184,11 @@ if((!defined('SMART_FRAMEWORK_ADMIN_AREA')) OR (!is_bool(SMART_FRAMEWORK_ADMIN_A
 if(!defined('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER')) {
 	define('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER', false);
 } //end if
-if(!defined('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS')) {
-	define('SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS', '');
+if(!defined('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS')) {
+	define('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS', '');
 } //end if
 if(!defined('SMART_FRAMEWORK_IDENT_ROBOTS')) {
 	define('SMART_FRAMEWORK_IDENT_ROBOTS', '');
-} //end if
-if(!defined('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS')) {
-	define('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS', '');
 } //end if
 //--
 array_map(function($const){
@@ -208,9 +205,46 @@ array_map(function($const){
 	'SMART_FRAMEWORK_MEMORY_LIMIT', 'SMART_FRAMEWORK_EXECUTION_TIMEOUT', 'SMART_FRAMEWORK_NETSOCKET_TIMEOUT', 'SMART_FRAMEWORK_NETSERVER_ID',
 	'SMART_FRAMEWORK_SSL_MODE', 'SMART_FRAMEWORK_SSL_CIPHERS', 'SMART_FRAMEWORK_SSL_VFY_HOST', 'SMART_FRAMEWORK_SSL_VFY_PEER', 'SMART_FRAMEWORK_SSL_VFY_PEER_NAME', 'SMART_FRAMEWORK_SSL_ALLOW_SELF_SIGNED', 'SMART_FRAMEWORK_SSL_DISABLE_COMPRESS', // 'SMART_FRAMEWORK_SSL_CA_FILE', is optional
 	'SMART_FRAMEWORK_CHMOD_DIRS', 'SMART_FRAMEWORK_CHMOD_FILES',
-	'SMART_FRAMEWORK_HTACCESS_FORBIDDEN', 'SMART_FRAMEWORK_HTACCESS_NOINDEXING',
+	'SMART_FRAMEWORK_HTACCESS_NOEXECUTION', 'SMART_FRAMEWORK_HTACCESS_FORBIDDEN', 'SMART_FRAMEWORK_HTACCESS_NOINDEXING',
 	'SMART_SOFTWARE_MKTPL_DEBUG_LEN',
 ]);
+//
+//--
+if(!defined('SMART_FRAMEWORK_SESSION_HANDLER')) {
+	define('SMART_FRAMEWORK_SESSION_HANDLER', 'files');
+} //end if
+if(!defined('SMART_FRAMEWORK_SESSION_NAME')) {
+	define('SMART_FRAMEWORK_SESSION_NAME', 'Sf_SESS');
+} //end if
+if(!defined('SMART_FRAMEWORK_SESSION_LIFETIME')) {
+	define('SMART_FRAMEWORK_SESSION_LIFETIME', 0);
+} //end if
+if(!defined('SMART_FRAMEWORK_SESSION_DOMAIN')) {
+	define('SMART_FRAMEWORK_SESSION_DOMAIN', '');
+} //end if
+if(!defined('SMART_FRAMEWORK_SESSION_ROBOTS')) {
+	define('SMART_FRAMEWORK_SESSION_ROBOTS', false);
+} //end if
+//--
+if(!preg_match('/^[_a-z0-9A-Z]+$/', (string)SMART_FRAMEWORK_SESSION_NAME)) { // {{{SYNC-REGEX-COOKIE-NAME}}}
+	@http_response_code(500);
+	die('A required INIT constant contains invalid characters: SMART_FRAMEWORK_SESSION_NAME');
+} //end if
+//--
+if(defined('SMART_FRAMEWORK_SESSION_PREFIX')) {
+	@http_response_code(500);
+	die('A Reserved Constant have been already defined: SMART_FRAMEWORK_SESSION_PREFIX');
+} //end if
+//--
+if(defined('SMART_FRAMEWORK_ADMIN_AREA') AND (SMART_FRAMEWORK_ADMIN_AREA === true)) {
+	if(defined('SMART_FRAMEWORK_RUNTIME_MODE') AND ((string)SMART_FRAMEWORK_RUNTIME_MODE == 'web.task')) { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
+		define('SMART_FRAMEWORK_SESSION_PREFIX', 'tsk-sess');
+	} else {
+		define('SMART_FRAMEWORK_SESSION_PREFIX', 'adm-sess');
+	} //end if else
+} else {
+	define('SMART_FRAMEWORK_SESSION_PREFIX', 'idx-sess');
+} //end if else
 //--
 if((string)date_default_timezone_get() != (string)SMART_FRAMEWORK_TIMEZONE) {
 	@http_response_code(500);
@@ -249,11 +283,7 @@ if(!defined('SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN')) {
 } //end if
 //--
 if(!defined('SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE')) {
-	define('SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE', 3072); // max cookie size is 4096 but includding the name, time, domain, path and the rest ...
-} //end if
-//--
-if(!defined('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS')) {
-	define('SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS', '');
+	define('SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE', 3072); // {{{SYNC-MAX-BROWSER-COOKIE-SIZE-OPTIMAL}}} ; max cookie size is 4096 but includding the name, time, domain, path and the rest ...
 } //end if
 //--
 if(!defined('SMART_FRAMEWORK_SRVPROXY_ENABLED')) {
@@ -315,14 +345,14 @@ if(SMART_STANDALONE_APP === true) {
 		@http_response_code(500);
 		die('APP_CUSTOM_LOG_PATH must be defined for STANDALONE APPS');
 	} //end if
-	if((string)SMART_FRAMEWORK_LIB_PATH != '') {
-		@http_response_code(500);
-		die('SMART_FRAMEWORK_LIB_PATH must be empty for STANDALONE APPS');
-	} //end if
 	define('SMART_ERROR_LOGSUFFIXDIR', (string)APP_CUSTOM_LOG_PATH); // must have the trailing slash and must not have a prefix slash
 	define('SMART_ERROR_AREA', 'STD');
 	define('SMART_FRAMEWORK_INFO_DIR_LOG', (string)SMART_ERROR_LOGSUFFIXDIR);
 } else {
+	if((string)trim((string)SMART_FRAMEWORK_LIB_PATH) == '') {
+		@http_response_code(500);
+		die('SMART_FRAMEWORK_LIB_PATH cannot be be empty, except for STANDALONE APPS');
+	} //end if
 	if(defined('APP_CUSTOM_LOG_PATH')) {
 		@http_response_code(500);
 		die('APP_CUSTOM_LOG_PATH must not be defined, except for STANDALONE APPS');
@@ -740,7 +770,7 @@ register_shutdown_function(function(){
  * @access 		private
  * @internal
  */
-function smart__framework__err__handler__get__safe_img_url($img) {
+function smart__framework__err__handler__get__safe_img_url(?string $img) : string {
 	//--
 	if(!is_string($img)) {
 		$img = '';
@@ -756,19 +786,19 @@ function smart__framework__err__handler__get__safe_img_url($img) {
 			$img = '';
 	} //end switch
 	//--
-	$prefix = (string) trim((string)dirname((string)($_SERVER['SCRIPT_NAME'] ?? '')));
-	//--
-	if(((string)$prefix == '') || ((string)$prefix == '/') || ((string)$prefix == '\\') || ((string)$prefix == '.') || ((string)$prefix == '..')) {
-		$prefix = ''; // no prefix
-	} else {
-		$prefix .= '/'; // fix: add a trailing slash
-	} //end if
-	//--
+	$data = '';
 	if(((string)trim((string)$img) != '') AND ((string)trim((string)SMART_FRAMEWORK_LIB_PATH) != '')) {
-		$data = (string) $prefix.SMART_FRAMEWORK_LIB_PATH.'img/'.$img;
-	} else {
+		$file = (string) SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH.SMART_FRAMEWORK_LIB_PATH.'img/'.$img;
+		if(is_file((string)$file)) {
+			$data = (string) file_get_contents((string)$file, false);
+			if((string)$data != '') {
+				$data = 'data:image/svg+xml,'.rawurlencode((string)$data);
+			} //end if
+		} //end if
+	} //end if
+	if((string)$data == '') {
 		$data = 'data:,';
-	} //end if else
+	} //end if
 	//--
 	return (string) htmlspecialchars((string)$data, ENT_HTML401 | ENT_COMPAT | ENT_SUBSTITUTE, (string)SMART_FRAMEWORK_CHARSET, true);
 	//--
@@ -780,7 +810,7 @@ function smart__framework__err__handler__get__safe_img_url($img) {
  * @access 		private
  * @internal
  */
-function smart__framework__err__handler__get__absolute_logpath($suffix_path) {
+function smart__framework__err__handler__get__absolute_logpath(?string $suffix_path) : string {
 	//--
 	// the PHP Bug #31570 (not fixed since a very long time) : cannot access relative paths after destruct of main executors started, ex: handlers registered with register_shutdown_function()
 	//--

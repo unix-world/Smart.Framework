@@ -51,7 +51,7 @@ if(!function_exists('gmp_export')) { // most recent GMP method in PHP used by Sm
  *
  * @depends 	PHP GMP extension, classes: Smart, SmartHashCrypto
  *
- * @version 	v.20250714
+ * @version 	v.20260128
  * @package 	Application
  *
  */
@@ -176,7 +176,7 @@ final class SmartCsrf {
  *
  * @depends 	extensions: PHP LibSodium ; classes: Smart
  *
- * @version 	v.20260116
+ * @version 	v.20260128
  * @package     @Core:Crypto
  *
  */
@@ -536,7 +536,7 @@ final class SmartCryptoEddsaSodium {
  * @access 		private
  * @internal
  *
- * @version 	v.20260116
+ * @version 	v.20260129
  * @package     @Core:Crypto
  *
  */
@@ -592,7 +592,7 @@ interface SmartInterfaceCryptoAsOpenSSL {
  * @access 		private
  * @internal
  *
- * @version 	v.20260116
+ * @version 	v.20260129
  * @package     @Core:Crypto
  *
  */
@@ -735,7 +735,10 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 		//--
 		// IMPORTANT: returned CERTIFICATE, PRIVATE KEY, PUBLIC KEY are plain, not passphrase protected, must be protected if stored as ENCRYPTED !
 		//--
-		$serial = (string) self::newSerialForCertificate(); // hex
+		$serial = (int) self::newIntSerialForCertificate(); // int
+		if(self::supportsHexSerialForCertificate() === true) {
+			$serial = (string) self::newHexSerialForCertificate(); // hex
+		} //end if
 		//--
 		$arr = [
 			'err' 			=> '?',
@@ -748,7 +751,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 			'certificate' 	=> '',
 			'privKey' 		=> '',
 			'pubKey' 		=> '',
-			'serial' 		=> (string) '0x'.$serial,
+			'serial' 		=> (string) (is_string($serial) ? '0x'.$serial : $serial),
 			'dateTime' 		=> (string) date('Y-m-d H:i:s O'),
 		];
 		//--
@@ -1279,11 +1282,29 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 
 
 	//==============================================================
-	final protected static function newSerialForCertificate() : string {
+	final protected static function newIntSerialForCertificate() : int {
+		//--
+		return (int) rand(111111111111111111, 888888888888888888);
+		//--
+	} //END FUNCTION
+	//==============================================================
+
+
+	//==============================================================
+	final protected static function newHexSerialForCertificate() : string {
 		//--
 		$ser = (string) openssl_random_pseudo_bytes(16); // 16 * 8 = 128 bit
 		//--
 		return (string) bin2hex((string)$ser);
+		//--
+	} //END FUNCTION
+	//==============================================================
+
+
+	//==============================================================
+	final protected static function supportsHexSerialForCertificate() : bool {
+		//--
+		return (bool) (PHP_VERSION_ID < 80400 ? false : true); // support for hex serial has been added only in PHP 8.4.0
 		//--
 	} //END FUNCTION
 	//==============================================================
@@ -1330,8 +1351,8 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 			self::$initialized = 'Init: PHP OpenSSL Extension is missing';
 			return (string) self::$initialized;
 		} //end if
-		//--
-		if(SmartFileSysUtils::writeStaticFile((string)self::OPENSSL_CONF_PATH, (string)trim((string)self::OPENSSL_CONF_DATA)."\n"."\n"."\n"."\n") !== true) {
+		//-- skip if content identical, this file will not change between executions ...
+		if(SmartFileSysUtils::writeFile((string)self::OPENSSL_CONF_PATH, (string)trim((string)self::OPENSSL_CONF_DATA)."\n"."\n"."\n"."\n", true) !== true) {
 			self::$initialized = 'Init: Failed to write the OpenSSL config file';
 			return (string) self::$initialized;
 		} //end if
@@ -1366,7 +1387,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
  *
  * @depends 	extensions: PHP OpenSSL ; classes: Smart, SmartFileSysUtils, SmartCryptoEcdsaAsn1Sig
  *
- * @version 	v.20260116
+ * @version 	v.20260129
  * @package     @Core:Crypto
  *
  */
@@ -1666,7 +1687,10 @@ final class SmartCryptoEcdsaOpenSSL
 		//--
 		// IMPORTANT: returned CERTIFICATE, PRIVATE KEY, PUBLIC KEY are plain, not passphrase protected, must be protected if stored as ENCRYPTED !
 		//--
-		$serial = (string) self::newSerialForCertificate(); // hex
+		$serial = (int) self::newIntSerialForCertificate(); // int
+		if(self::supportsHexSerialForCertificate() === true) {
+			$serial = (string) self::newHexSerialForCertificate(); // hex
+		} //end if
 		//--
 		$arr = [
 			'err' 			=> '?',
@@ -1679,7 +1703,7 @@ final class SmartCryptoEcdsaOpenSSL
 			'certificate' 	=> '',
 			'privKey' 		=> '',
 			'pubKey' 		=> '',
-			'serial' 		=> (string) '0x'.$serial,
+			'serial' 		=> (string) (is_string($serial) ? '0x'.$serial : $serial),
 			'dateTime' 		=> (string) date('Y-m-d H:i:s O'),
 		];
 		//--
@@ -1782,7 +1806,12 @@ final class SmartCryptoEcdsaOpenSSL
 		} //end if
 		//--
 		$cacert = null;
-		$x509 = openssl_csr_sign($csr, $cacert, $private_key, (int)$days, (array)$options_csr, 0, (string)$serial); // using hex serial not numeric serial
+		$x509 = null;
+		if(is_string($serial)) { // hex serial, supported only since PHP 8.4.0
+			$x509 = openssl_csr_sign($csr, $cacert, $private_key, (int)$days, (array)$options_csr, 0, (string)$serial); // using hex serial not numeric serial
+		} else { // int serial, fallback
+			$x509 = openssl_csr_sign($csr, $cacert, $private_key, (int)$days, (array)$options_csr, (int)$serial); // using int, numeric serial
+		} //end if else
 		if(!$x509) {
 			$arr['err'] = 'Failed to Sign the Certificate';
 			return (array) $arr;
@@ -1885,7 +1914,7 @@ final class SmartCryptoEcdsaOpenSSL
  *
  * @depends 	extensions: PHP GMP extension, classes: Smart
  *
- * @version 	v.20260116
+ * @version 	v.20260129
  * @package     @Core:Crypto
  *
  */

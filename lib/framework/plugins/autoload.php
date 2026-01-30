@@ -11,7 +11,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //-----------------------------------------------------
 
 
-//-- r.20260118
+//-- r.20260130
 // #PLUGINS# :: they are loaded via Dependency Injection
 //--
 /**
@@ -21,9 +21,9 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
  * @internal
  *
  */
-function autoload__SmartFrameworkPlugins($classname) {
+spl_autoload_register(function(string $classname) : void {
 	//--
-	if((string)substr((string)$classname, 0, 5) !== 'Smart') { // must start with Smart
+	if(str_starts_with((string)$classname, 'Smart') !== true) { // class name must start with Smart
 		return;
 	} //end if
 	//--
@@ -67,6 +67,10 @@ function autoload__SmartFrameworkPlugins($classname) {
 			require_once('lib/framework/plugins/lib_mail_decode.php'); 		// mail message decoder (mime)
 			break;
 		//--
+		case 'SmartDbaUtilDb':
+		case 'SmartDbaDb':
+			require_once('lib/framework/plugins/lib_db_dba.php');			// dba db connector
+			break;
 		case 'SmartSQliteFunctions':
 		case 'SmartSQliteUtilDb':
 		case 'SmartSQliteDb':
@@ -88,6 +92,12 @@ function autoload__SmartFrameworkPlugins($classname) {
 			require_once('lib/framework/plugins/lib_db_mysqli.php'); 		// mysqli db connector
 			break;
 		//--
+		case 'SmartDbaPersistentCache':
+			require_once('lib/framework/plugins/lib_pcache_dba.php'); 		// dba persistent cache
+			break;
+		case 'SmartSQlitePersistentCache':
+			require_once('lib/framework/plugins/lib_pcache_sqlite.php'); 	// sqlite3 persistent cache
+			break;
 		case 'SmartRedisPersistentCache':
 			require_once('lib/framework/plugins/lib_pcache_redis.php');		// redis persistent cache
 			break;
@@ -105,6 +115,9 @@ function autoload__SmartFrameworkPlugins($classname) {
 		case 'SmartAsciiCaptcha':
 			require_once('lib/framework/plugins/lib_captcha_ascii.php'); 	// captcha ascii plugin
 			break;
+		case 'SmartSVGCaptcha':
+			require_once('lib/framework/plugins/lib_captcha_svg.php'); 		// captcha svg plugin
+			break;
 		case 'SmartImageGdProcess':
 			require_once('lib/framework/plugins/lib_imgd.php');				// img (gd) process
 			break;
@@ -114,9 +127,7 @@ function autoload__SmartFrameworkPlugins($classname) {
 		//--
 	} //end switch
 	//--
-} //END FUNCTION
-//--
-spl_autoload_register('autoload__SmartFrameworkPlugins', true, true); 	// throw / prepend
+}, true, true); // throw / prepend
 //--
 
 

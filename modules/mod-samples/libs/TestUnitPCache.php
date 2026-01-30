@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20250214
+ * @version 	v.20260128
  *
  */
 final class TestUnitPCache {
@@ -400,13 +400,13 @@ final class TestUnitPCache {
 		$end_tests = '===== END TESTS ... ====='."\n".'=== '.$time.' sec. ===';
 		//--
 		if(stripos((string)$thePcacheVersionInfo, 'redis:') === 0) {
-			$img_check = 'lib/core/img/db/redis-logo.svg';
+			$img_check = 'lib/framework/img/redis-logo.svg';
 		} elseif(stripos((string)$thePcacheVersionInfo, 'mongodb:') === 0) {
-			$img_check = 'lib/core/img/db/mongodb-logo.svg';
+			$img_check = 'lib/framework/img/mongodb-logo.svg';
 		} elseif(stripos((string)$thePcacheVersionInfo, 'dba:') === 0) {
-			$img_check = 'lib/core/img/db/dba-logo.svg';
+			$img_check = 'lib/framework/img/dba-logo.svg';
 		} elseif(stripos((string)$thePcacheVersionInfo, 'sqlite:') === 0) {
-			$img_check = 'lib/core/img/db/sqlite-logo.svg';
+			$img_check = 'lib/framework/img/sqlite-logo.svg';
 		} else {
 			$img_check = 'lib/core/img/app/server.svg';
 		} //end if else
