@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260221
  *
  */
 final class TestUnitStrings {
@@ -491,6 +491,14 @@ final class TestUnitStrings {
 		$arch_text = (string) str_repeat(self::LOREM_ISO_TEXT."\t".self::UNICODE_TEXT, 1150)."\n".$the_random_unicode_text; // ~ 65KB
 		//--
 		if((string)$err == '') {
+			$the_test = 'ZLib: Compress / Uncompress';
+			$tests[] = $the_test;
+			if(\SmartZLib::uncompress(\SmartZLib::compress((string)$the_random_unicode_text, 9, true)) !== (string)$the_random_unicode_text) {
+				$err = 'ERROR: '.$the_test.' FAILED ...'.' ['.$the_random_unicode_text.']';
+			} //end if
+		} //end if
+		//--
+		if((string)$err == '') {
 			$the_test = 'Data: Archive / Unarchive (v3)';
 			$tests[] = $the_test;
 			$testPhpArchDataV3 = 'HclNDoIwEEDhw3CBoZ3OwFbwJ2lqCBSVJVhKE4kCCxM5vYTdy/vwSZ4FKXICMGVgyXsTkqfdxPYoZdw8JkeKMcp0VRuZ4E1GbTvX5mVHdzcwuUkV37U/Hx76Mlx19wMQufkU4LMmNLYDtZTV/D72QzwGG07o8z8='."\n".'[SFZ.20231031/B64.ZLibRaw.hex]'."\n".'(5uWtdgv2ICZ71xLMEKSYXxPMEL8Yamlx3losdn)';
@@ -517,6 +525,22 @@ final class TestUnitStrings {
 			$testPhpArchDataV1 = 'HclBDkBAEETRw1hLplupZimDSMRKHMD06Psfgdj9/IfM1ZQ9Z00YLVlnfxNc+Zt+j6Phc+HM3tDkbcn7eR3tuU3SDKGhjwrCUaM4i6dbS7r9qRgEdIsq6i8='."\n".'PHP.SF.151129/B64.ZLibRaw.HEX';
 			if((string)\SmartZLib::dataUnarchive((string)$testPhpArchDataV1) !== (string)self::LOREM_ISO_TEXT) {
 				$err = 'ERROR: '.$the_test.' FAILED ...';
+			} //end if
+		} //end if
+		//--
+		if((string)$err == '') {
+			$the_test = 'Snappy: Pak / Unpack';
+			$tests[] = $the_test;
+			if(\SmartSnappy::dataUnpack(\SmartSnappy::dataPack((string)$the_random_unicode_text)) !== (string)$the_random_unicode_text) {
+				$err = 'ERROR: '.$the_test.' FAILED ...'.' ['.$the_random_unicode_text.']';
+			} //end if
+		} //end if
+		//--
+		if((string)$err == '') {
+			$the_test = 'GZip: Pak / Unpack';
+			$tests[] = $the_test;
+			if(\SmartGZip::dataUnpack(\SmartGZip::dataPack((string)$the_random_unicode_text)) !== (string)$the_random_unicode_text) {
+				$err = 'ERROR: '.$the_test.' FAILED ...'.' ['.$the_random_unicode_text.']';
 			} //end if
 		} //end if
 		//--

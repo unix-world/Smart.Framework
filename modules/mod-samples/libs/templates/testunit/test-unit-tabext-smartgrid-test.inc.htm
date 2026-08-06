@@ -28,21 +28,20 @@ var TheGrid;
 
 $(() => {
 
-	var IdOfGrid = 'SmartTestSlickGrid';
+	const IdOfGrid = 'SmartTestSlickGrid';
 
-	TheGrid = new SmartGrid(IdOfGrid, 'infoTotalRows', TESTUNIT_BASE_URL+'&op=testunit.json-sqlite3-smartgrid', TESTUNIT_AREA_PFX+'_smart_test_slickgrid_list', 'iso', 'ASC', '', 'filtering');
+	TheGrid = new SmartGrid(IdOfGrid, 'infoTotalRows', TESTUNIT_BASE_URL+'&op=testunit.json-sqlite3-smartgrid', TESTUNIT_AREA_PFX+'_smart_test_slickgrid_list', 'id', 'ASC', '', 'filtering');
 
 	// Grid Data Defs
-	let columns = [
-		{id:'iso', field:'iso', name:'ISO Code', sortable:true, width:75, cssClass:'smartGrid_Highlight', editor:TextCellSelector},
-		{id:'name', field:'name', name:'Name', sortable:true, defaultSortDir:1, width:110, cssClass:'smartGrid_Important', editor:TextCellSelector},
-		{id:'iso3', field:'iso3', name:'ISO3 Code', sortable:true, width:70, defaultSortDir:0, editor:TextCellSelector},
-		{id:'numcode', field:'numcode', name:'Numeric Code', sortable:true, width:70, editor:TextCellSelector},
-		{id:'uuid', field:'uuid', name:'UUID', toolTip:'UUID - Not Sortable ...', sortable:false, width:100, editor:TextCellSelector, cssClass:'smartGrid_column_UUID', cssHeadClass:'smartGrid_HeadHighlight'}
+	const columns = [
+		{id:'id',   field:'id',   name:'ID',       sortable:true,  defaultSortDir:1, width:75,  editor:TextCellSelector},
+		{id:'iso',  field:'iso',  name:'ISO Code', sortable:true,                    width:75,  editor:TextCellSelector, cssClass:'smartGrid_Highlight'},
+		{id:'name', field:'name', name:'Name',     sortable:true,  defaultSortDir:0, width:175, editor:TextCellSelector, cssClass:'smartGrid_Important'},
+		{id:'uuid', field:'uuid', name:'UUID',     sortable:false,                   width:100, editor:TextCellSelector, cssClass:'smartGrid_column_UUID', cssHeadClass:'smartGrid_HeadHighlight', toolTip:'UUID - Not Sortable ...'}
 	];
 
 	//-- Grid Options
-	let options = {
+	const options = {
 		enableAddRow: false,
 		enableCellNavigation: true,
 		enableColumnReorder: false,
@@ -83,7 +82,7 @@ $(() => {
 	<table class="ux-reflow-table">
 		<tr>
 			<td>
-				<input type="text" id="filter-src" name="src" placeholder="ISO | Name | ISO3 | Numeric Code" value="" class="ux-input-def" style="width:99%;">
+				<input type="text" id="filter-src" name="src" placeholder="ID | ISO | Name | UUID" value="" class="ux-input-def" style="width:99%;">
 			</td>
 			<td>
 				<button type="button" class="ux-button ux-button-details" onClick="TheGrid.loadGridData(0);" title="Filter Table Results">Filter &nbsp; <i class="sfi sfi-search"></i></button>

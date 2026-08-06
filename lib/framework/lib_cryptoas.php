@@ -1398,7 +1398,7 @@ final class SmartCryptoEcdsaOpenSSL
 
 	public const CURVE_P521 = 'secp521r1'; // NIST P-521
 	public const CURVE_P384 = 'secp384r1'; // NIST P-384
-	public const CURVE_P256 = 'secp256k1'; // upgraded NIST P-256
+	public const CURVE_P256 = 'secp256k1'; // upgraded NIST P-256 ; unsupported by golang, it only supports secp256r1 ; ... but PHP does not supports secp256r1 because OpenSSL does no more supports it
 
 	public const ALGOS = [
 		'sha3-512' => self::CURVE_P521,

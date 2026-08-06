@@ -21,6 +21,8 @@ define('SMART_APP_MODULE_AREA', 'SHARED'); // INDEX, ADMIN, TASK, SHARED
  */
 class SmartAppIndexController extends SmartAbstractAppController {
 
+	// r.20260717
+
 	public function Run() {
 
 		//-- dissalow run this sample if not test mode enabled
@@ -36,7 +38,7 @@ class SmartAppIndexController extends SmartAbstractAppController {
 		//--
 
 		//--
-		$fcontent = (string) SmartFileSystem::read('lib/css/toolkit/demo/sample.html');
+		$fcontent = (string) SmartFileSysUtils::readStaticFile('lib/css/toolkit/demo/sample.html');
 		$arr_data = explode('<body>', $fcontent);
 		$fcontent = (string) (isset($arr_data[1]) ? $arr_data[1] : '');
 		$arr_data = explode('</body>', $fcontent);

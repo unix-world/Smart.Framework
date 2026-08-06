@@ -1,4 +1,4 @@
-<!-- View: display-record v.20260128 -->
+<!-- View: display-record v.20260306 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
 #area-token {
@@ -34,6 +34,7 @@ img#logo-openid {
 	}
 }
 </style>
+[%%%IF:DISPLAY-RESTRICT:!=yes;%%%]
 <script>
 const copyElemToClipboard = () => {
 	const img = '<br><i class="sfi sfi-clipboard"></i>';
@@ -46,6 +47,9 @@ const copyElemToClipboard = () => {
 	}
 };
 </script>
+[%%%ELSE:DISPLAY-RESTRICT%%%]
+<!-- display:restricted:js -->
+[%%%/IF:DISPLAY-RESTRICT%%%]
 <img id="logo-oauth" width="128" height="128" src="modules/mod-oauth2/views/img/logo-oauth.svg">
 [%%%IF:JWT:!=;%%%]<img id="logo-openid" height="96" src="modules/mod-oauth2/views/img/logo-openid.svg">[%%%ELSE:JWT%%%]<!-- NOT JWT -->[%%%/IF:JWT%%%]
 <h1 style="color:#666699;!important; display:inline;">[###TITLE|html###]</h1>
@@ -60,7 +64,11 @@ const copyElemToClipboard = () => {
 	<h6 style="color:#888888;">[###TXT-TOKEN|html###]:</h6>
 	<h6 id="area-token" style="background:#F7F7F7; color:#448FCE">[###TOKEN|html###]</h6>
 </div><br>
+[%%%IF:DISPLAY-RESTRICT:!=yes;%%%]
 <button class="ux-button ux-button-details" style="cursor:cell;" onClick="copyElemToClipboard(); return false;">[###TXT-CLIPBOARD|html###] &nbsp; <i class="sfi sfi-lg sfi-stack" style="color:#FFCC00;"></i></button>
+[%%%ELSE:DISPLAY-RESTRICT%%%]
+<!-- display:restricted:btn -->
+[%%%/IF:DISPLAY-RESTRICT%%%]
 <button class="ux-button ux-button-dark" onClick="self.location='[###URL-BACK|js|html###]'; return false;">[###TXT-GO-BACK|html###] &nbsp; <i class="sfi sfi-lg sfi-spinner11"></i></button>
 [%%%IF:JWT:!=;%%%]
 [###HTML-HLJS###]

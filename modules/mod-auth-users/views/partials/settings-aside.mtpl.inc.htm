@@ -47,6 +47,14 @@ const tokenGenerateHandle = () => {
 		evcode();
 	}
 };
+const selectCountry = (id) => {
+	$cflag = jQuery('span#country-flag');
+	$cflag.empty().html('');
+	id = smartJ$Utils.stringPureVal(id, true);
+	if((id != '') && (id.length == 2)) {
+		$cflag.empty().html('<img height="32" src="[###FLAGS-DIR-COUNTRIES|html###]' + smartJ$Utils.escape_html(id.toLowerCase()) + '.svg">');
+	}
+};
 </script>
 <script>
 jQuery(() => {
@@ -63,6 +71,7 @@ jQuery(() => {
 			setTimeout(() => { jQuery('#tab-' + hashFragment).prop('checked', true); }, 25);
 			break;
 	}
+	setTimeout(() => { jQuery('select#country-list').trigger('change'); }, 100);
 	setTimeout(() => { jQuery('#ux-tabs-container').show(); }, 200);
 });
 </script>
@@ -70,9 +79,11 @@ jQuery(() => {
 div#ux-tabs-container {
 	display: none;
 }
+ul.ux-tabs li label i {
+	font-size: 1.5em;
+}
 div.ux-tab-content {
-	min-width: 720px !important;
-	max-width: 786px !important;
+	width: 800px;
 }
 div.ux-tab-subcontainer {
 	width: 100% !important;
@@ -81,6 +92,9 @@ div.uxx-uid,
 div.uxx-uid * {
 	color: #778888 !important;
 	font-size: 0.75rem !important;
+}
+span#country-flag img {
+	margin-top: -5px !important;
 }
 </style>
 <div id="settings-container">
@@ -93,14 +107,32 @@ div.uxx-uid * {
 				<input type="radio" id="tab-security" name="css-tabsd">
 				<input type="radio" id="tab-certs" name="css-tabsd">
 				<ul class="ux-tabs dark">
-					<li class="ux-tab dark"><label for="tab-account"><i class="sfi sfi-fa-cogs"></i> &nbsp; [###TXT-TAB-ACCOUNT|html###]</label></li>
-					<li class="ux-tab dark"><label for="tab-contact"><i class="sfi sfi-user-tie"></i> &nbsp; [###TXT-TAB-CINFO|html###]</label></li>
-					<li class="ux-tab dark"><label for="tab-password"><i class="sfi sfi-key"></i> &nbsp; [###TXT-TAB-PASSWORD|html###]</label></li>
-					<li class="ux-tab dark"><label for="tab-security"><i class="sfi sfi-shield"></i> &nbsp; [###TXT-TAB-SECURITY|html###]</label></li>
-					<li class="ux-tab dark"><label for="tab-certs"><i class="sfi sfi-fa-sun"></i> &nbsp; [###TXT-TAB-CERTIFICATES|html###]</label></li>
+					<li class="ux-tab dark"><label for="tab-account"><i class="sfi sfi-user-gear"></i> [###TXT-TAB-ACCOUNT|html###]</label></li>
+					<li class="ux-tab dark"><label for="tab-contact"><i class="sfi sfi-user-edit"></i> [###TXT-TAB-CINFO|html###]</label></li>
+					<li class="ux-tab dark"><label for="tab-password"><i class="sfi sfi-user-lock"></i> [###TXT-TAB-PASSWORD|html###]</label></li>
+					<li class="ux-tab dark"><label for="tab-security"><i class="sfi sfi-user-shield"></i> [###TXT-TAB-SECURITY|html###]</label></li>
+					<li class="ux-tab dark"><label for="tab-certs"><i class="sfi sfi-user-tag"></i> [###TXT-TAB-CERTIFICATES|html###]</label></li>
 				</ul>
 				<div class="ux-tab-content dark">
 					<div class="ux-tab-subcontainer">
+						<div class="ux-grid-row">
+							<div class="ux-grid-col s12 m3">
+								[###TXT-USER-EMAIL|html###]
+							</div>
+							<div class="ux-grid-col s12 m9">
+								<b>[###AUTH-USERNAME|html###]</b>
+							</div>
+						</div>
+						<br>
+						<div class="ux-grid-row">
+							<div class="ux-grid-col s12 m3">
+								[###TXT-USER-ID|html###]
+							</div>
+							<div class="ux-grid-col s12 m9" title="[###TXT-CLUSTER-ID|html###]: [%%%IF:CLUSTER-ID:!=;%%%][###CLUSTER-ID|html###][%%%ELSE:CLUSTER-ID%%%][default][%%%/IF:CLUSTER-ID%%%]">
+								<b>[###AUTH-ID|html###]</b>
+							</div>
+						</div>
+						<br>
 						<div class="ux-grid-row">
 							<div class="ux-grid-col s12 m3">
 								[###TXT-DATE-REGISTER|html###]
@@ -133,6 +165,63 @@ div.uxx-uid * {
 								</div>
 								<div class="ux-grid-col s12 m9">
 									<input type="text" maxlength="129" autocomplete="off" name="frm[name]" value="[###AUTH-FULL-NAME|html###]" placeholder="[###TXT-FULL-NAME|html###]" class="ux-field ux-field-xl" style="width:280px;" required>
+								</div>
+							</div>
+							<br>
+							<hr>
+							<br>
+							<div class="ux-grid-row">
+								<div class="ux-grid-col s12 m3">
+									<label>[###TXT-DATA-COUNTRY|html###]</label>
+								</div>
+								<div class="ux-grid-col s12 m9">
+									<select onChange="selectCountry(this.value || '')" id="country-list" name="frx[ccountry]" autocomplete="off" class="ux-field ux-field-xl" style="width:280px;">
+										<option></option>
+									[%%%LOOP:ARR-COUNTRIES%%%]
+										<option value="[###ARR-COUNTRIES._-KEY-_|html###]"[%%%IF:ARR-COUNTRIES._-KEY-_:==###AUTH-DATA-CCOUNTRY###;%%%] selected[%%%/IF:ARR-COUNTRIES._-KEY-_%%%]>[###ARR-COUNTRIES._-VAL-_|html###] ([###ARR-COUNTRIES._-KEY-_|html###])</option>
+									[%%%/LOOP:ARR-COUNTRIES%%%]
+									</select> <span id="country-flag" title="[###AUTH-DATA-COUNTRY|html###] ([###AUTH-DATA-CCOUNTRY|html###])"></span>
+								</div>
+							</div>
+							<div class="ux-grid-row">
+								<div class="ux-grid-col s12 m3">
+									<label>[###TXT-DATA-REGION|html###]</label>
+								</div>
+								<div class="ux-grid-col s12 m9">
+									<input type="text" maxlength="64" autocomplete="off" name="frx[region]" value="[###AUTH-DATA-REGION|html###]" placeholder="[###TXT-DATA-REGION|html###]" class="ux-field ux-field-xl" style="width:280px;">
+								</div>
+							</div>
+							<div class="ux-grid-row">
+								<div class="ux-grid-col s12 m3">
+									<label>[###TXT-DATA-CITY|html###]</label>
+								</div>
+								<div class="ux-grid-col s12 m9">
+									<input type="text" maxlength="64" autocomplete="off" name="frx[city]" value="[###AUTH-DATA-CITY|html###]" placeholder="[###TXT-DATA-CITY|html###]" class="ux-field ux-field-xl" style="width:280px;">
+								</div>
+							</div>
+							<div class="ux-grid-row">
+								<div class="ux-grid-col s12 m3">
+									<label>[###TXT-DATA-ADDRESS|html###]</label>
+								</div>
+								<div class="ux-grid-col s12 m9">
+									<input type="text" maxlength="128" autocomplete="off" name="frx[address]" value="[###AUTH-DATA-ADDRESS|html###]" placeholder="[###TXT-DATA-ADDRESS|html###]" class="ux-field ux-field-xl" style="width:280px;">
+								</div>
+							</div>
+							<div class="ux-grid-row">
+								<div class="ux-grid-col s12 m3">
+									<label>[###TXT-DATA-ZIPCODE|html###]</label>
+								</div>
+								<div class="ux-grid-col s12 m9">
+									<input type="text" maxlength="12" autocomplete="off" name="frx[zipcode]" value="[###AUTH-DATA-ZIPCODE|html###]" placeholder="[###TXT-DATA-ZIPCODE|html###]" class="ux-field ux-field-xl" style="width:280px;">
+								</div>
+							</div>
+							<br>
+							<div class="ux-grid-row">
+								<div class="ux-grid-col s12 m3">
+									<label>[###TXT-DATA-PHONE|html###]</label>
+								</div>
+								<div class="ux-grid-col s12 m9">
+									<input type="text" maxlength="16" autocomplete="off" name="frx[phone]" value="[###AUTH-DATA-PHONE|html###]" placeholder="[###TXT-DATA-PHONE|html###]" class="ux-field ux-field-xl" style="width:280px;">
 								</div>
 							</div>
 							<div class="ux-grid-row">
@@ -202,12 +291,12 @@ div.uxx-uid * {
 									<b><span title="ON">[###AUTH-MULTISESSIONS-ON|html###]</span></b>
 									<br>
 									<br>
-									<button type="button" class="ux-button" onclick="accountMultiSessionsHandle(2); return false;"><i class="sfi sfi-price-tags"></i> &nbsp; [###TXT-BTN-ACC-MSESS-DISABLE|html###]</button>
+									<button type="button" class="ux-button" onclick="accountMultiSessionsHandle(2); return false;"><i class="sfi sfi-bezier2"></i> &nbsp; [###TXT-BTN-ACC-MSESS-DISABLE|html###]</button>
 									[%%%ELSE:AUTH-ALLOW-MULTISESSIONS%%%]
 									<b><span title="OFF">[###AUTH-MULTISESSIONS-OFF|html###]</span></b>
 									<br>
 									<br>
-									<button type="button" class="ux-button ux-button-alt" onclick="accountMultiSessionsHandle(1); return false;"><i class="sfi sfi-price-tag"></i> &nbsp; [###TXT-BTN-ACC-MSESS-ENABLE|html###]</button>
+									<button type="button" class="ux-button ux-button-alt" onclick="accountMultiSessionsHandle(1); return false;"><i class="sfi sfi-bezier"></i> &nbsp; [###TXT-BTN-ACC-MSESS-ENABLE|html###]</button>
 									[%%%/IF:AUTH-ALLOW-MULTISESSIONS%%%]
 								</div>
 							</div>
@@ -312,7 +401,7 @@ div.uxx-uid * {
 							<input type="hidden" name="action" value="certs:generate">
 							<div class="ux-grid-row">
 								<div class="ux-grid-col s12 m12">
-									<h5 style="display:inline-block;">[###TXT-DIGICERT-TITLE|html###]: [###DAT-DIGICERT-TYPE|html###]</h5>&nbsp;&nbsp;<i class="sfi sfi-fa-certificate sfi-xl" style="cursor:help; color:[%%%IF:DAT-DIGICERT-INFOCERT:==;%%%]#778888[%%%ELSE:DAT-DIGICERT-INFOCERT%%%][%%%IF:DAT-DIGICERT-EXPIRED:==yes;%%%]#C42C53[%%%ELSE:DAT-DIGICERT-EXPIRED%%%]#82A411[%%%/IF:DAT-DIGICERT-EXPIRED%%%];[%%%/IF:DAT-DIGICERT-INFOCERT%%%]" title="[###DAT-DIGICERT-INFOCERT|html###]"></i>
+									<h5 style="display:inline-block;">[###TXT-DIGICERT-TITLE|html###]: [###DAT-DIGICERT-TYPE|html###]</h5>&nbsp;&nbsp;<i class="sfi sfi-certificate sfi-xl" style="cursor:help; color:[%%%IF:DAT-DIGICERT-INFOCERT:==;%%%]#778888[%%%ELSE:DAT-DIGICERT-INFOCERT%%%][%%%IF:DAT-DIGICERT-EXPIRED:==yes;%%%]#C42C53[%%%ELSE:DAT-DIGICERT-EXPIRED%%%]#82A411[%%%/IF:DAT-DIGICERT-EXPIRED%%%];[%%%/IF:DAT-DIGICERT-INFOCERT%%%]" title="[###DAT-DIGICERT-INFOCERT|html###]"></i>
 									[%%%IF:DAT-DIGICERT-HASH:!=;%%%]<div class="uxx-uid">UID:`<b>[###DAT-DIGICERT-HASH|html###]</b>`</div>[%%%ELSE:DAT-DIGICERT-HASH%%%]<!-- UID: N/A -->[%%%/IF:DAT-DIGICERT-HASH%%%]
 								</div>
 							</div>
@@ -322,7 +411,7 @@ div.uxx-uid * {
 								</div>
 								<div class="ux-grid-col s12 m8">
 									[%%%IF:DAT-DIGICERT-CERTIFICATE:!=;%%%]
-									<i class="sfi sfi-eye" title="[###DAT-DIGICERT-CERTIFICATE|html###]" style="cursor:pointer;" onclick="copyCertsHandlerCertificate();"></i>
+									<i class="sfi sfi-eye2-fill" title="[###DAT-DIGICERT-CERTIFICATE|html###]" style="cursor:pointer;" onclick="copyCertsHandlerCertificate();"></i>
 									[%%%ELSE:DAT-DIGICERT-CERTIFICATE%%%]
 									<i class="sfi sfi-cross"></i>
 									[%%%/IF:DAT-DIGICERT-CERTIFICATE%%%]
@@ -334,7 +423,7 @@ div.uxx-uid * {
 								</div>
 								<div class="ux-grid-col s12 m8">
 									[%%%IF:DAT-DIGICERT-PRIVKEY-LEN:>0;%%%]
-									<i class="sfi sfi-eye-blocked" [%%%IF:DAT-DIGICERT-PRIVKEY-ENC:!=yes;%%%]style="cursor:help; color:#ED2559;"[%%%ELSE:DAT-DIGICERT-PRIVKEY-ENC%%%]style="cursor:help;"[%%%/IF:DAT-DIGICERT-PRIVKEY-ENC%%%] title="PRIVATE KEY [[###DAT-DIGICERT-PRIVKEY-TYP|html###]]: [###DAT-DIGICERT-PRIVKEY-LEN|int###] bytes"></i>
+									<i class="sfi sfi-eye2-slash-fill" [%%%IF:DAT-DIGICERT-PRIVKEY-ENC:!=yes;%%%]style="cursor:help; color:#ED2559;"[%%%ELSE:DAT-DIGICERT-PRIVKEY-ENC%%%]style="cursor:help;"[%%%/IF:DAT-DIGICERT-PRIVKEY-ENC%%%] title="PRIVATE KEY [[###DAT-DIGICERT-PRIVKEY-TYP|html###]]: [###DAT-DIGICERT-PRIVKEY-LEN|int###] bytes"></i>
 									[%%%ELSE:DAT-DIGICERT-PRIVKEY-LEN%%%]
 									<i class="sfi sfi-cross"></i>
 									[%%%/IF:DAT-DIGICERT-PRIVKEY-LEN%%%]
@@ -346,7 +435,7 @@ div.uxx-uid * {
 								</div>
 								<div class="ux-grid-col s12 m8">
 									[%%%IF:DAT-DIGICERT-PUBKEY:!=;%%%]
-									<i class="sfi sfi-eye" title="[###DAT-DIGICERT-PUBKEY|html###]" style="cursor:pointer;" onclick="copyCertsHandlerPubKey();"></i>
+									<i class="sfi sfi-eye2-fill" title="[###DAT-DIGICERT-PUBKEY|html###]" style="cursor:pointer;" onclick="copyCertsHandlerPubKey();"></i>
 									[%%%ELSE:DAT-DIGICERT-PUBKEY%%%]
 									<i class="sfi sfi-cross"></i>
 									[%%%/IF:DAT-DIGICERT-PUBKEY%%%]
@@ -380,7 +469,7 @@ div.uxx-uid * {
 										smartJ$Browser.ConfirmDialog('<h5>[###TXT-BTN-CERT-ECDSA|html|js###] ?</h5><br>[###TXT-DIGICERT-NEW|html###]', evcode, '[###TXT-CONFIRM-ACTION|js###]', null, 250, 'alertable', false);
 									};
 									</script>
-									<button type="button" class="ux-button ux-button-alt" onclick="certsGenerateHandle(); return false;"><i class="sfi sfi-fa-certificate"></i> &nbsp; [###TXT-BTN-CERT-ECDSA|html###]</button>
+									<button type="button" class="ux-button ux-button-alt" onclick="certsGenerateHandle(); return false;"><i class="sfi sfi-certificate"></i> &nbsp; [###TXT-BTN-CERT-ECDSA|html###]</button>
 									[%%%/IF:NOT-AVAILABLE-DIGICERT%%%]
 								[%%%ELSE:BTN-DIGICERT-SHOW%%%]
 									<!-- btn cert none -->

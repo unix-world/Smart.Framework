@@ -33,7 +33,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access      PUBLIC
  * @depends     classes: Smart, SmartUnicode
- * @version     v.20260128
+ * @version     v.20260804
  * @package     @Core:Extra
  *
  */
@@ -47,21 +47,26 @@ final class SmartValidator {
 	 * Regex Expressions for Text Parsing of: Numbers, IP addresses, Valid eMail Address with TLD domain, Phone (US), Unicode Text (UTF-8)
 	 *
 	 * @param 	ENUM 	$y_mode 			:: The Regex mode to be returned ; valid modes:
+	 * 											date 					:: yyyy-mm-dd
+	 * 											date-time 				:: yyyy-mm-dd hh:ii:ss
+	 * 											date-time-tzofs 		:: yyyy-mm-dd hh:ii:ss +0000
 	 * 											number-integer			:: number integer: as -10 or 10
 	 * 											number-decimal			:: number decimal: as -0.05 or 0.05
 	 * 											number-list-integer 	:: number, list integer: as 1;2;30 (numbers separed by semicolon=;)
 	 * 											number-list-decimal 	:: number, list decimal: as 1.0;2;30.44 (numbers separed by semicolon=;)
 	 *											ipv4 					:: IP (v4): 0.0.0.0 .. 255.255.255.255
 	 *											ipv6 					:: IP (v4): ::1 .. 2a00:1450:400c:c01::68 ...
+	 * 											macaddr 				:: 00:1A:2B:3C:4D:5E
+	 * 											url 					:: http(s)://some-url/area/
+	 * 											domain 					:: www.mydom.ext
 	 * 											email					:: eMail@address.tld ; MUST contain a TLD ; TLD can be 2 letters long as well as 3 or more
-	 * 											phone-us 				:: US phone numbers
-	 * 											utf8-text 				:: Unicode (UTF-8) Text
+	 * 											phone 					:: phone numbers +00 (0)700-000.999
 	 *
 	 * @param 	ENUM 	$y_match 			:: Match Type: full / partial
 	 *
 	 * @return 	STRING						:: The Regex expression or empty if invalid mode is provided
 	 */
-	public static function regex_stringvalidation_expression($y_mode, $y_match='full') {
+	public static function regex_stringvalidation_expression(?string $y_mode, ?string $y_match='full') : string {
 		//--
 		switch((string)strtolower((string)$y_match)) {
 			case 'full':
@@ -129,6 +134,12 @@ final class SmartValidator {
 				$regex = '/'.$rxs.'([_a-z0-9\-\.]){1,63}@'.'[a-z0-9\-\.]{3,63}'.$rxe.'/'; // internet email@(subdomain.)domain.name :: [_a-z0-9\-\.]*+@+[_a-z0-9\-\.]*
 				break;
 			//--
+			case 'phone':
+				$regex = '/'.$rxs.'[0-9\-\(\)\.\+]+'.$rxe.'/'; // phone number recognition
+				break;
+			case 'phone-plus-spaces':
+				$regex = '/'.$rxs.'[0-9\-\(\)\.\+\s]+'.$rxe.'/'; // phone number recognition
+				break;
 			case 'fax':
 				$regex = '/'.$rxs.'(~)([0-9\-\+\.\(\)][^~]*)(~)'.$rxe.'/'; // fax number recognition in a text / html code (must stay between ~)
 				break;
@@ -164,7 +175,7 @@ final class SmartValidator {
 	 *
 	 * @return 	STRING						:: The Regex expression or empty if invalid mode is provided
 	 */
-	public static function regex_stringvalidation_segment($y_mode) {
+	public static function regex_stringvalidation_segment(?string $y_mode) : string {
 		//--
 		switch((string)strtolower((string)$y_mode)) { // WARNING: Never use class modifiers like [:print:] with /u modifier as it fails with some versions of PHP / Regex / PCRE
 			//--
@@ -216,15 +227,15 @@ final class SmartValidator {
 	 *
 	 * @return 	BOOLEAN							:: TRUE if validated by regex ; FALSE if not validated
 	 */
-	public static function validate_string($y_string, $y_mode) {
+	public static function validate_string(?string $y_string, ?string $y_mode) : bool {
 		//--
 		$regex = self::regex_stringvalidation_expression((string)$y_mode, 'full');
 		//--
 		if(preg_match((string)$regex, (string)$y_string)) {
 			return true;
-		} else {
-			return false;
-		} //end if else
+		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//=================================================================
@@ -238,17 +249,17 @@ final class SmartValidator {
 	 * @param 	STRING		$val				:: The string or number to be validated
 	 * @return 	BOOL							:: TRUE if Integer or Decimal (positive / negative) ; FALSE if not
 	 */
-	public static function validate_numeric_integer_or_decimal_values($val) { // {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
+	public static function validate_numeric_integer_or_decimal_values(?string $val) : bool { // {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
 		//--
 		$val = (string) $val; // do not use TRIM as it may strip out null or weird characters that may inject security issues if not trimmed outside (MUST VALIDATE THE REAL STRING !!!)
 		//--
 		$regex_decimal = (string) self::regex_stringvalidation_expression('number-decimal', 'full');
 		//--
-		if(((string)$val != '') AND (is_numeric($val)) AND (preg_match((string)$regex_decimal, (string)$val))) { // detect numbers: 0..9 - .
+		if(((string)$val != '') AND (is_numeric((string)$val)) AND (preg_match((string)$regex_decimal, (string)$val))) { // detect numbers: 0..9 - .
 			return true; // VALID
-		} else {
-			return false; // NOT VALID
-		} //end if else
+		} //end if
+		//--
+		return false; // NOT VALID
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -261,13 +272,13 @@ final class SmartValidator {
 	 * @param 	STRING		$val				:: The string or number to be validated
 	 * @return 	BOOL							:: TRUE if match condition ; FALSE if not
 	 */
-	public static function validate_numeric_pure_valid_values($val) {
+	public static function validate_numeric_pure_valid_values(?string $val) : bool {
 		//--
-		if((self::validate_numeric_integer_or_decimal_values($val)) AND (!is_nan($val)) AND (!is_infinite($val)) AND ((string)$val == (string)(float)$val)) {
+		if((self::validate_numeric_integer_or_decimal_values((string)$val)) AND (!is_nan(floatval((string)$val))) AND (!is_infinite(floatval((string)$val))) AND ((string)$val == (string)(float)$val)) {
 			return true;
-		} else {
-			return false;
 		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -280,13 +291,13 @@ final class SmartValidator {
 	 * @param 	STRING		$val				:: The string or number to be validated
 	 * @return 	BOOL							:: TRUE if match condition ; FALSE if not
 	 */
-	public static function validate_integer_pure_valid_values($val) {
+	public static function validate_integer_pure_valid_values(?string $val) : bool {
 		//--
-		if((self::validate_numeric_pure_valid_values($val)) AND ($val >= PHP_INT_MIN) AND ($val <= PHP_INT_MAX)) {
+		if((self::validate_numeric_pure_valid_values((string)$val)) AND (intval((string)$val) >= PHP_INT_MIN) AND (intval((string)$val) <= PHP_INT_MAX)) {
 			return true;
-		} else {
-			return false;
 		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -300,7 +311,7 @@ final class SmartValidator {
 	 *
 	 * @return BOOLEAN 							:: TRUE (if XML or HTML tags are detected) or FALSE if not
 	 */
-	public static function validate_html_or_xml_code($y_html_or_xml_code) {
+	public static function validate_html_or_xml_code(?string $y_html_or_xml_code) : bool {
 		//-- enforce string
 		$y_html_or_xml_code = (string) trim((string)$y_html_or_xml_code);
 		//-- regex expr
@@ -316,12 +327,10 @@ final class SmartValidator {
 		//-- evaluate
 		//if(((string)$y_html_or_xml_code != '') AND (strpos((string)$y_html_or_xml_code, '<') !== false) AND (strpos((string)$y_html_or_xml_code, '>') !== false) AND ((string)$y_html_or_xml_code != (string)strip_tags((string)$y_html_or_xml_code))) {
 		if(((string)$y_html_or_xml_code != '') AND (strpos((string)$y_html_or_xml_code, '<') !== false) AND (strpos((string)$y_html_or_xml_code, '>') !== false) AND (preg_match((string)$regex_match_tag, (string)$y_html_or_xml_code))) {
-			$out = true;
-		} else {
-			$out = false;
-		} //end if else
-		//-- return
-		return (bool) $out;
+			return true;
+		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -335,7 +344,7 @@ final class SmartValidator {
 	 *
 	 * @return 	STRING							:: The IP address if valid (as string) or an empty string if Invalid
 	 */
-	public static function validate_filter_ip_address($ip) {
+	public static function validate_filter_ip_address(?string $ip) : string {
 		//-- {{{SYNC-IP-VALIDATE}}}
 		$ip = filter_var((string)$ip, FILTER_VALIDATE_IP); // if fail will return FALSE
 		if($ip === false) {
@@ -355,18 +364,16 @@ final class SmartValidator {
 	 * @param 	STRING		$y_disp				:: The Mime Disposition ; can be: inline / attachment / attachment; filename="somefile.pdf"
 	 * @return 	STRING							:: The validated Mime Disposition
 	 */
-	public static function validate_mime_disposition($y_disp) {
+	public static function validate_mime_disposition(?string $y_disp) : string {
 		//--
 		$y_disp = (string) trim((string)$y_disp);
-		//--
 		if((string)$y_disp == '') {
 			return '';
 		} //end if
 		//--
+		$disp = '';
 		if(preg_match((string)Smart::REGEX_ASCII_PRINTABLE_CHARACTERS, (string)$y_disp)) { // mime types are only ISO-8859-1
-			$disp = $y_disp;
-		} else {
-			$disp = '';
+			$disp = (string) $y_disp;
 		} //end if
 		//--
 		return (string) $disp;
@@ -382,18 +389,16 @@ final class SmartValidator {
 	 * @param 	STRING		$y_type				:: The Mime Type ; Ex: image/png
 	 * @return 	STRING							:: The validated Mime Type
 	 */
-	public static function validate_mime_type($y_type) {
+	public static function validate_mime_type(?string $y_type) : string {
 		//--
 		$y_type = (string) strtolower((string)trim((string)$y_type));
-		//--
 		if((string)$y_type == '') {
 			return '';
 		} //end if
 		//--
+		$type = '';
 		if(preg_match((string)Smart::REGEX_ASCII_NOSPACE_CHARACTERS, (string)$y_type)) { // mime types are only ISO-8859-1
-			$type = $y_type;
-		} else {
-			$type = '';
+			$type = (string) $y_type;
 		} //end if
 		//--
 		return (string) $type;
@@ -428,7 +433,7 @@ final class SmartValidator {
  *
  * @access      PUBLIC
  * @depends     classes: Smart, SmartUnicode, SmartValidator ; constants: SMART_FRAMEWORK_ERR_PCRE_SETTINGS
- * @version     v.20260128
+ * @version     v.20260804
  * @package     @Core:Extra
  *
  */
@@ -572,62 +577,6 @@ final class SmartParser {
 			(string) $regex,
 			function($matches) use ($yaction, $ytarget, $y_lentrim) {
 				return '<a title="eMail" data-parse-type="email" href="'.Smart::escape_html((string)$yaction.Smart::escape_url((string)trim((string)$matches[0]))).'" target="'.Smart::escape_html((string)$ytarget).'">'.Smart::escape_html((string)Smart::text_cut_by_limit((string)$matches[0], (int)$y_lentrim)).'</a>';
-			},
-			(string) $string
-		);
-		//--
-		return (string) $string;
-		//--
-	} //END FUNCTION
-	//================================================================
-
-
-	//================================================================
-	/**
-	 * Detect FAX numbers in a text string
-	 *
-	 * @param 	STRING 	$string 			:: The text string to be processed
-	 *
-	 * @return 	ARRAY						:: A non-associative array with the FAX numbers detected in the string
-	 */
-	public static function get_arr_faxnums(?string $string) : array {
-		//--
-		$string = (string) $string;
-		$expr = SmartValidator::regex_stringvalidation_expression('fax', 'partial');
-		$regex = $expr.'iu'; //insensitive, with /u modifier for unicode strings
-		$arr = array();
-		$pcre = preg_match_all($regex, $string, $arr);
-		if($pcre === false) {
-			Smart::log_warning(__METHOD__.'() # ERROR: '.SMART_FRAMEWORK_ERR_PCRE_SETTINGS);
-			return array();
-		} //end if
-		//--
-		return (array) (is_array($arr[0]) ? $arr[0] : []);
-		//--
-	} //END FUNCTION
-	//================================================================
-
-
-	//================================================================
-	/**
-	 * Replace FAX numbers in a text string with HTML links <a href="(faxNum)" target="{target}">[faxNum]</a>
-	 *
-	 * @param 	STRING 	$string 			:: The text string to be processed
-	 * @param 	STRING 	$yaction			:: Action to append the fax-num link to ; Default is: 'efax:' but can be for example: 'script.php?action=fax&number='
-	 * @param 	STRING	$ytarget			:: URL target ; default is '_blank' ; can be: '_self' or a specific window name: 'myWindow' ...
-	 * @param	INTEGER $y_lentrim			:: The length of the URL to be displayed into [DetectedURL] (used only if no image has been provided)
-	 *
-	 * @return 	STRING						:: The HTML processed text with FAX numbers replaced with real tags as links
-	 */
-	public static function text_faxnums(?string $string, ?string $yaction='efax:', ?string $ytarget='_blank', ?int $y_lentrim=100) : string {
-		//--
-		$string = (string) $string;
-		$expr = (string) SmartValidator::regex_stringvalidation_expression('fax', 'partial');
-		$regex = (string) $expr.'iu'; //insensitive, with /u modifier for unicode strings
-		$string = (string) preg_replace_callback(
-			(string) $regex,
-			function($matches) use ($yaction, $ytarget, $y_lentrim) {
-				return '<a title="eFax" data-parse-type="faxnum" href="'.Smart::escape_html((string)$yaction.Smart::escape_url((string)trim((string)$matches[2]))).'" target="'.Smart::escape_html((string)$ytarget).'">'.Smart::escape_html((string)Smart::text_cut_by_limit((string)$matches[2], (int)$y_lentrim)).'</a>';
 			},
 			(string) $string
 		);

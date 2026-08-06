@@ -31,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @ignore
  *
- * @version 	v.20260128
+ * @version 	v.20260716
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -242,7 +242,7 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 				OR
 				((int)\strlen((string)$credentials['auth-user']) > 64)
 				OR
-				(!\preg_match((string)self::REGEX_VALID_USERNAME_OR_TOKEN_BEARER, (string)(string)$credentials['auth-user']))
+				(!\preg_match((string)self::REGEX_VALID_USERNAME_OR_TOKEN_BEARER, (string)$credentials['auth-user']))
 			)
 		) {
 			//--
@@ -264,7 +264,7 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 				OR
 				((int)\strlen((string)$credentials['auth-bearer']) > 4096) // {{{SYNC-BEARER-JWT-ALLOW-MAX-LEN}}} ; limit of HTTP header is 8k ; but the remaining part is reserved for other headers inc. cookies
 				OR
-				(!\preg_match((string)self::REGEX_VALID_USERNAME_OR_TOKEN_BEARER, (string)(string)$credentials['auth-bearer']))
+				(!\preg_match((string)self::REGEX_VALID_USERNAME_OR_TOKEN_BEARER, (string)$credentials['auth-bearer']))
 			)
 		) {
 			//--
@@ -286,7 +286,7 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 				OR
 				((int)\strlen((string)$credentials['auth-token']) > 72) // (user:max=25) + # + (token:min=46)
 				OR
-				(!\preg_match((string)self::REGEX_VALID_USERNAME_OR_TOKEN_BEARER, (string)(string)$credentials['auth-token']))
+				(!\preg_match((string)self::REGEX_VALID_USERNAME_OR_TOKEN_BEARER, (string)$credentials['auth-token']))
 			)
 		) {
 			//--

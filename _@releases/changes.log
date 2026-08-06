@@ -2,6 +2,36 @@
 # CHANGELOG / MIGRATION NOTES :: SMART.FRAMEWORK #
 ## This apply only for for Milestone Releases
 
+August 06, 2026
+	* bug fix release
+	* lib detect images bug fix
+	* mod countries optimizations
+
+July 31, 2026
+	* new module: Countries
+	* new: Lib Zip Archive + Unarchive
+	* Lib FileSys fixes and refactoring
+	* Mod Auth Users, Auth Admins fixes
+	* SQL libs fixes
+	* CSS UX Toolkit fixes
+
+February 20, 2026
+	* added CRC64E (CRC64 ECMA)
+
+February 18, 2026
+	* Add new optional setting in etc/init.php: SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS ; by default is * wildcard ; to restrict Frontend area (index.php) to certain IP addresses only use a value like: `<127.0.0.1>,<::1>`
+	* Add new optional setting in etc/init.php: SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS  ; by default is * wildcard ; to restrict Backend area (admin.php) to certain IP addresses use a value like: `<127.0.0.1>,<::1>`
+
+February 08, 2026
+	* SfIcons fix: font metrics
+	* SfIcons add more icons, now there are 1000 icons instead of 377
+	* UX Toolkit + Sfi minor fixes to accomodate with new font metrics in SfIcons
+	* Mod Auth Users fixes
+	* CSS Style Fixes
+
+February 03, 2026
+	* QRCode export to SVG fixes
+
 January 30, 2026
 	* PHP 8.5 compatibility fixes
 	* optimize autoloaders

@@ -67,7 +67,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @hints		This class have no catcheable exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just exception, so will raise a fatal error !
  *
  * @depends 	extensions: PHP PostgreSQL ; classes: Smart, SmartEnvironment, SmartHashCrypto, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260129
+ * @version 	v.20260728
  * @package 	Plugins:Database:PostgreSQL
  *
  */
@@ -1997,11 +1997,12 @@ final class SmartPgsqlDb {
 	 * @param STRING 	$y_field_name 				:: the field name
 	 * @param STRING 	$y_table_name 				:: the table name
 	 * @param STRING 	$y_schema 					:: the schema
+	 * @param BOOL 		$y_raise_err 				:: OPTIONAL, default is TRUE ; if set to TRUE will raise error if fails to return a valid ID, otherwise if set to FALSE will just return an empty ID
 	 * @param RESOURCE 	$y_connection 				:: pgsql connection
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public static function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, ?string $y_schema='public', $y_connection=self::CONNECTION_DEFAULT) : string {
+	public static function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, ?string $y_schema='public', bool $y_raise_err=true, $y_connection=self::CONNECTION_DEFAULT) : string {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'NEW-SAFE-ID');
@@ -2054,7 +2055,9 @@ final class SmartPgsqlDb {
 			$counter += 1;
 			//--
 			if((int)$counter > 10000) { // loop to max 10000
-				self::error($y_connection, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 10000 cycles) ... try again !');
+				if($y_raise_err !== false) {
+					self::error($y_connection, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 10000 cycles) ... try again !');
+				} //end if
 				return '';
 			} //end if
 			//--
@@ -2691,7 +2694,7 @@ SQL;
  * @hints		This class have no catcheable exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just exception, so will raise a fatal error !
  *
  * @depends 	extensions: PHP PostgreSQL ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260129
+ * @version 	v.20260728
  * @package 	Plugins:Database:PostgreSQL
  *
  */
@@ -3044,12 +3047,13 @@ final class SmartPgsqlExtDb {
 	 * @param STRING 	$y_field_name 				:: the field name
 	 * @param STRING 	$y_table_name 				:: the table name
 	 * @param STRING 	$y_schema 					:: the schema (default is: public)
+	 * @param BOOL 		$y_raise_err 				:: OPTIONAL, default is TRUE ; if set to TRUE will raise error if fails to return a valid ID, otherwise if set to FALSE will just return an empty ID
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, ?string $y_schema='public') : string {
+	public function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, ?string $y_schema='public', bool $y_raise_err=true) : string {
 		//--
-		return (string) SmartPgsqlDb::new_safe_id((string)$y_mode, (string)$y_id_field, (string)$y_table_name, (string)$y_schema, $this->connection);
+		return (string) SmartPgsqlDb::new_safe_id((string)$y_mode, (string)$y_id_field, (string)$y_table_name, (string)$y_schema, (bool)$y_raise_err, $this->connection);
 		//--
 	} //END FUNCTION
 

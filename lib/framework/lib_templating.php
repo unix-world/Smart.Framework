@@ -51,7 +51,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartEnvironment, SmartUnicode, SmartFileSysUtils ; constants: SMART_FRAMEWORK_ERR_PCRE_SETTINGS, SMART_SOFTWARE_MKTPL_DEBUG_LEN (optional)
- * @version 	v.20260129
+ * @version 	v.20260805
  * @package 	@Core:TemplatingEngine
  *
  */
@@ -59,7 +59,7 @@ final class SmartMarkersTemplating {
 
 	// ::
 
-	// syntax: r.20250126
+	// syntax: r.20260805
 
 	private static $MkTplAnalyzeLdDbg 		= false; 	// flag for template analysis
 	private static $MkTplAnalyzeLdRegDbg 	= []; 		// registry of template analysis
@@ -1562,14 +1562,17 @@ final class SmartMarkersTemplating {
 					//--
 					$escexpr = (string) '|'.$escapes[$i];
 					//--
-					if((string)$escexpr == '|bool') { // Boolean
+					if((string)$escexpr == '|len') { // Byte Length
+						$val = (string) (int) strlen((string)$val);
+					} elseif((string)$escexpr == '|ulen') { // Unicode Length
+						$val = (string) (int) SmartUnicode::str_len((string)$val);
+					//--
+					} elseif((string)$escexpr == '|bool') { // Boolean
 						if($val) {
 							$val = 'true';
 						} else {
 							$val = 'false';
 						} //end if else
-					} elseif((string)$escexpr == '|len') { // Length
-						$val = (string) (int) strlen((string)$val);
 					} elseif((string)$escexpr == '|int') { // Integer
 						$val = (string) (int) $val;
 					} elseif((string)substr((string)$escexpr, 0, 4) == '|dec') {
@@ -1588,10 +1591,7 @@ final class SmartMarkersTemplating {
 						} elseif($xnum > 4) {
 							$xnum = 4;
 						} //end if
-						$val = (string) (float) Smart::format_number_dec((string)$val, (int)$xnum, '.', '');
-						if(strpos($val, '.') !== false) { // if there are decimals, make sure there are at least xnum
-							$val = (string) Smart::format_number_dec((string)$val, (int)$xnum, '.', '');
-						} //end if
+						$val = (string) Smart::format_number_dex((string)$val, (int)$xnum, '.', '');
 						$xnum = null; // free mem
 					} elseif((string)$escexpr == '|num') { // Number (Float / Decimal / Integer)
 						$val = (string) (float) $val;
@@ -1658,13 +1658,17 @@ final class SmartMarkersTemplating {
 							'_' => '',
 						]);
 					} elseif((string)$escexpr == '|slug') { // Slug: a-zA-Z0-9_- / - / -- : -
-						$val = (string) Smart::create_slug((string)$val, false); // do not apply strtolower as it can be later combined with |lower flag
+						$val = (string) Smart::create_slug((string)$val); // do not apply strtolower as it can be later combined with |lower flag
 					} elseif((string)$escexpr == '|htmid') { // HTML-ID: a-zA-Z0-9_-
 						$val = (string) Smart::create_htmid((string)$val);
 					} elseif((string)$escexpr == '|jsvar') { // JS-Variable: a-zA-Z0-9_$
 						$val = (string) Smart::create_jsvar((string)$val);
 					} elseif((string)$escexpr == '|stdvar') { // Standard Variable: a-zA-Z0-9_
-						$val = (string) Smart::safe_varname((string)$val, true);
+						$val = (string) Smart::safe_varname((string)$val);
+					} elseif((string)$escexpr == '|nmspace') { // normalize spaces from a string
+						$val = (string) Smart::normalize_spaces((string)$val);
+					} elseif((string)$escexpr == '|nospace') { // remove spaces from a string
+						$val = (string) strtr((string)$val, [ ' ' => '' ]);
 					} elseif((string)$escexpr == '|nobackslash') { // remove backslashes from a string
 						$val = (string) strtr((string)$val, [ '\\' => '' ]);
 					} elseif((string)$escexpr == '|rxpattern') { // prepare a regex escaped pattern for a browser input
@@ -1707,6 +1711,10 @@ final class SmartMarkersTemplating {
 						$val = (string) SmartUnicode::uc_words((string)$val);
 					} elseif((string)$escexpr == '|trim') { // apply trim
 						$val = (string) trim((string)$val);
+					} elseif((string)$escexpr == '|ltrim') { // apply ltrim
+						$val = (string) ltrim((string)$val);
+					} elseif((string)$escexpr == '|rtrim') { // apply rtrim
+						$val = (string) rtrim((string)$val);
 					} elseif((string)$escexpr == '|rev') { // reverse string
 						$val = (string) strrev((string)$val);
 					//--
@@ -1797,7 +1805,7 @@ final class SmartMarkersTemplating {
 					} elseif((string)$escexpr == '|sh3a512b64') {
 						$val = (string) SmartHashCrypto::sh3a512((string)$val, true); // Apply SHA3-512B64 Hashing
 					//--
-					// prettybytes ; skip, depends on Lib Utils
+					// |prettybytes ; skip, depends on Lib Utils
 					//--
 					} elseif((string)$escexpr == '|translate') { // only for PHP
 						if((string)trim((string)$tval) != '') {

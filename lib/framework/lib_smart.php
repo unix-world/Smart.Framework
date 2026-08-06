@@ -117,7 +117,7 @@ if((string)$var == 'some-string') {
  *
  * @access      PUBLIC
  * @depends     extensions: PHP JSON ; classes: SmartUnicode, SmartFrameworkSecurity, SmartEnvironment ; constants: SMART_FRAMEWORK_CHARSET ; optional-constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE, SMART_FRAMEWORK_NETSERVER_ID, SMART_FRAMEWORK_INFO_LOG
- * @version     v.20260128
+ * @version     v.20260804
  * @package     @Core
  *
  */
@@ -156,7 +156,8 @@ final class Smart {
 
 	public const UNDEF_VAR_NAME = 'Undef____V_a_r';
 
-	public const SIZE_BYTES_16M = 16777216; // Reference Unit
+	public const SIZE_BYTES_1M  =  1048576; // Reference Unit  1MB
+	public const SIZE_BYTES_16M = 16777216; // Reference Unit 16MB
 
 	//--
 
@@ -1612,6 +1613,34 @@ final class Smart {
 
 	//================================================================
 	/**
+	 * Format a number as DECIMALX (NOTICE: The maximum PHP.INI precision is 14, includding decimals).
+	 * DECIMALX is a standard to present number as DECIMAL with fixed decimals length or INTEGER if all decimals are zero
+	 * Because of the precision, it supports values between -999999999999.9900 and 999999999999.9900 ; If a value overflows limits will return -limit / +limit depends if value is negative or positive
+	 * This is a better replacement for the PHP's number_format() which throws a warning if first argument passed is a string since PHP 5.3
+	 *
+	 * @param 	NUMERIC 			$y_number			:: A numeric value
+	 * @param 	INTEGER+			$y_decimals			:: The number of decimal to use (safe value is between 1..13, keeping in mind the 14 max precision) ; Default is 2
+	 * @param 	STRING				$y_sep_decimals 	:: The decimal separator symbol as: 	. or , (default is .)
+	 * @param 	STRING 				$y_sep_thousands	:: The thousand separator symbol as: 	, or . (default is [none])
+	 *
+	 * @return 	DECIMAL 								:: A decimal number as string
+	 */
+	public static function format_number_dex($y_number, $y_decimals=2, ?string $y_sep_decimals='.', ?string $y_sep_thousands='') : string { // do not make strongtype on number or decimals, it may come as string
+		//--
+		$number = (string) self::format_number_dec($y_number, $y_decimals, $y_sep_decimals, $y_sep_thousands);
+		$y_number = (float) $number;
+		if(strpos((string)$y_number, '.') !== false) { // if there are decimals, make sure there are at least xnum
+			$y_number = (string) $number;
+		} //end if
+		//--
+		return (string) $y_number;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
 	 * Safe array count(), for safety, with array type check ; this should be used instead of count() because count(string) returns a non-zero value and can confuse if a string is passed to count instead of an array
 	 *
 	 * @param ARRAY/MIXED 		$y_arr			:: The array to count elements on ; can be a mixed variable ; if non-array will return zero
@@ -2283,14 +2312,21 @@ final class Smart {
 	 *
 	 * @param STRING 		$y_path			:: Path to be processed
 	 * @param STRING 		$ysupresschar	:: The suppression character to replace weird characters ; optional ; default is ''
+	 * @param BOOL 			$limit_size 	:: default is FALSE ; if set to TRUE will disallow oversized > 4096
 	 *
 	 * @return STRING 						:: The safe path ; if invalid will return empty value
 	 */
-	public static function safe_pathname(?string $y_path, ?string $ysupresschar='') : string {
-		//-- v.20231119
+	public static function safe_pathname(?string $y_path, ?string $ysupresschar='', bool $limit_size=false) : string {
+		//-- v.20260804
 		$y_path = (string) trim((string)$y_path); // force string and trim
 		if((string)$y_path == '') {
 			return '';
+		} //end if
+		//--
+		if($limit_size === true) {
+			if((int)strlen((string)$y_path) > 4096) {
+				return '';
+			} //end if
 		} //end if
 		//--
 		if(preg_match((string)self::REGEX_SAFE_PATH_NAME, (string)$y_path)) { // {{{SYNC-CHK-SAFE-PATH}}}
@@ -2333,14 +2369,21 @@ final class Smart {
 	 *
 	 * @param STRING 		$y_fname		:: File Name or Dir Name to be processed
 	 * @param STRING 		$ysupresschar	:: The suppression character to replace weird characters ; optional ; default is ''
+	 * @param BOOL 			$limit_size 	:: default is FALSE ; if set to TRUE will disallow oversized > 255
 	 *
 	 * @return STRING 						:: The safe file or dir name ; if invalid will return empty value
 	 */
-	public static function safe_filename(?string $y_fname, ?string $ysupresschar='') : string {
-		//-- v.20231119
+	public static function safe_filename(?string $y_fname, ?string $ysupresschar='', bool $limit_size=false) : string {
+		//-- v.20260804
 		$y_fname = (string) trim((string)$y_fname); // force string and trim
 		if((string)$y_fname == '') {
 			return '';
+		} //end if
+		//--
+		if($limit_size === true) {
+			if((int)strlen((string)$y_fname) > 255) {
+				return '';
+			} //end if
 		} //end if
 		//--
 		if(preg_match((string)self::REGEX_SAFE_FILE_NAME, (string)$y_fname)) { // {{{SYNC-CHK-SAFE-FILENAME}}}
@@ -2356,7 +2399,7 @@ final class Smart {
 				$ysupresschar = '';
 		} //end if
 		//--
-		$y_fname = (string) self::safe_pathname((string)$y_fname, (string)$ysupresschar);
+		$y_fname = (string) self::safe_pathname((string)$y_fname, (string)$ysupresschar, (bool)$limit_size);
 		$y_fname = (string) str_replace('/', '-', (string)$y_fname); // replace the path character with a fixed character (do not suppress to avoid create security breaches)
 		$y_fname = (string) trim((string)$y_fname); // finally trim it
 		//--
@@ -2371,6 +2414,7 @@ final class Smart {
 	 * Create a (RFC, ISO) Safe compliant User Name, Domain Name or Email Address
 	 * NOTICE: It may return an empty string if all characters in the given name are invalid or invalid path sequences detected, so if empty name must be tested later
 	 * ALLOWED CHARS: [a-z0-9] _ - . @
+	 * IF ALLOW UPPERCASE, ALSO ALLOW: [A-Z]
 	 *
 	 * @param STRING 		$y_name			:: Name to be processed
 	 * @param STRING 		$ysupresschar	:: The suppression character to replace weird characters ; optional ; default is ''
@@ -2459,25 +2503,32 @@ final class Smart {
 	 * Creates a Safe Valid Variable Name
 	 * NOTICE: this have a special usage and must allow also 0..9 as prefix because is can be used for other purposes not just for real safe variable names, thus if real safe valid variable name must be tested later (real safe variable names cannot start with numbers ...)
 	 * NOTICE: In case of empty string will return Undef____V_a_r
-	 * ALLOWED CHARS: [a-zA-Z0-9] _
+	 * ALLOWED CHARS: [a-z0-9] _
+	 * IF ALLOW UPPERCASE, ALSO ALLOW: [A-Z]
 	 *
 	 * @param STRING 		$y_name				:: Variable Name to be processed
 	 * @param BOOL 			$y_allow_upper 		:: Allow UpperCase ; *Optional* ; Default is TRUE
+	 * @param BOOL 			$y_allow_empty 		:: Allow Empty ; *Optional* ; Default is TRUE ; if FALSE will allow return an empty value
 	 *
 	 * @return STRING 							:: The safe variable name ; if invalid instead of returning an empty value, will return an undef var name
 	 */
-	public static function safe_varname(?string $y_name, bool $y_allow_upper=true) : string {
-		//-- v.20231119
+	public static function safe_varname(?string $y_name, bool $y_allow_upper=true, bool $y_allow_empty=false) : string {
+		//-- v.20260728
 		$y_name = (string) trim((string)$y_name); // force string and trim
 		if((string)$y_name == '') {
-			return (string) self::UNDEF_VAR_NAME;
-		} //end if
-		//--
-		if($y_allow_upper === false) {
-			$y_name = (string) strtolower((string)$y_name);
+			if($y_allow_empty !== true) {
+				$y_name = (string) self::UNDEF_VAR_NAME;
+				if($y_allow_upper === false) {
+					$y_name = (string) strtolower((string)$y_name); // must be at the end
+				} //end if
+			} //end if
+			return (string) $y_name;
 		} //end if
 		//--
 		if(preg_match((string)self::REGEX_SAFE_VAR_NAME, (string)$y_name)) {
+			if($y_allow_upper === false) {
+				$y_name = (string) strtolower((string)$y_name); // must be at the end
+			} //end if
 			return (string) self::safe_fix_invalid_filesys_names((string)$y_name);
 		} //end if
 		//--
@@ -2485,8 +2536,14 @@ final class Smart {
 		$y_name = (string) str_replace([ '-', '.', '@', '#' ], '', (string)$y_name); // replace the invalid - . @ #
 		$y_name = (string) trim((string)$y_name);
 		$y_name = (string) self::safe_fix_invalid_filesys_names((string)$y_name);
+		//--
 		if((string)$y_name == '') {
-			return (string) self::UNDEF_VAR_NAME;
+			if($y_allow_empty !== true) {
+				$y_name = (string) self::UNDEF_VAR_NAME;
+			} //end if
+		} //end if
+		if($y_allow_upper === false) {
+			$y_name = (string) strtolower((string)$y_name); // must be at the end
 		} //end if
 		//--
 		return (string) $y_name; // this may not be empty, mandatory at least: UNDEF_VAR_NAME
@@ -4054,7 +4111,7 @@ final class Smart {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_CHMOD_DIRS, SMART_FRAMEWORK_CHMOD_FILES, SMART_FRAMEWORK_HTACCESS_FORBIDDEN, SMART_FRAMEWORK_HTACCESS_NOINDEXING
- * @version 	v.20260128
+ * @version 	v.20260804
  * @package 	@Core:FileSystem
  *
  */
@@ -4101,7 +4158,7 @@ final class SmartFileSysUtils {
 
 	//================================================================
 	/**
-	 * Return the MAXIMUM allowed Upload Size
+	 * Return the MAX allowed Upload Size
 	 *
 	 * @return INTEGER								:: the Max Upload Size in Bytes
 	 */
@@ -5211,7 +5268,7 @@ final class SmartFileSysUtils {
 		if((string)substr((string)$dir_relative_path, -1, 1) != '/') {
 			return 'ERR: Folder Mising Slash Suffix !';
 		} //end if
-		if((string)(string)$dir_relative_path == '/') {
+		if((string)$dir_relative_path == '/') {
 			return 'ERR: Folder is Absolute Root !';
 		} //end if
 		//--
@@ -5391,7 +5448,7 @@ final class SmartFileSysUtils {
 		if((string)substr((string)$dir_relative_path, -1, 1) != '/') {
 			return 'Folder Mising Slash Suffix !';
 		} //end if
-		if((string)(string)$dir_relative_path == '/') {
+		if((string)$dir_relative_path == '/') {
 			return 'Folder is Absolute Root !';
 		} //end if
 		//--
@@ -5933,15 +5990,19 @@ final class SmartFileSysUtils {
 	 */
 	public static function extractPathDir(?string $y_path) : string {
 		//--
-		$y_path = (string) Smart::safe_pathname((string)$y_path);
+		$y_path = (string) trim((string)$y_path);
+		if((string)$y_path == '') {
+			return '';
+		} //end if
 		//--
+		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
 		if((string)$y_path == '') {
 			return '';
 		} //end if
 		//--
 		$arr = (array) Smart::path_info((string)$y_path);
 		//--
-		return (string) trim((string)Smart::safe_pathname((string)$arr['dirname'])); // this may contain /
+		return (string) trim((string)Smart::safe_pathname((string)$arr['dirname'], '', true)); // limit ; this may contain /
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -5956,15 +6017,19 @@ final class SmartFileSysUtils {
 	 */
 	public static function extractPathFileName(?string $y_path) : string {
 		//--
-		$y_path = (string) Smart::safe_pathname((string)$y_path);
+		$y_path = (string) trim((string)$y_path);
+		if((string)$y_path == '') {
+			return '';
+		} //end if
 		//--
+		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
 		if((string)$y_path == '') {
 			return '';
 		} //end if
 		//--
 		$arr = (array) Smart::path_info((string)$y_path);
 		//--
-		return (string) trim((string)Smart::safe_filename((string)$arr['basename']));
+		return (string) trim((string)Smart::safe_filename((string)$arr['basename'], '', true)); // limit
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -5979,8 +6044,12 @@ final class SmartFileSysUtils {
 	 */
 	public static function extractPathFileNoExtName(?string $y_path) : string {
 		//--
-		$y_path = (string) Smart::safe_pathname((string)$y_path);
+		$y_path = (string) trim((string)$y_path);
+		if((string)$y_path == '') {
+			return '';
+		} //end if
 		//--
+		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
 		if((string)$y_path == '') {
 			return '';
 		} //end if
@@ -6000,7 +6069,7 @@ final class SmartFileSysUtils {
 			$tmp_xfile = (string) $tmp_file;
 		} //end if else
 		//--
-		return (string) trim((string)Smart::safe_filename((string)$tmp_xfile));
+		return (string) trim((string)Smart::safe_filename((string)$tmp_xfile, '', true)); // limit
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -6015,15 +6084,23 @@ final class SmartFileSysUtils {
 	 */
 	public static function extractPathFileExtension(?string $y_path) : string {
 		//--
-		$y_path = (string) Smart::safe_pathname((string)$y_path);
-		//--
+		$y_path = (string) trim((string)$y_path);
 		if((string)$y_path == '') {
+			return '';
+		} //end if
+		//--
+		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
+		if((string)$y_path == '') {
+			return '';
+		} //end if
+		//--
+		if(strpos((string)$y_path, '.') === false) {
 			return '';
 		} //end if
 		//--
 		$arr = (array) Smart::path_info((string)$y_path);
 		//--
-		return (string) trim((string)strtolower((string)Smart::safe_filename((string)$arr['extension'])));
+		return (string) trim((string)strtolower((string)Smart::safe_filename((string)$arr['extension'], '', true))); // limit
 		//--
 	} //END FUNCTION
 	//================================================================

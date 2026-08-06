@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class AuthUsersFrontend {
 
 	// ::
-	// v.20260129
+	// v.20260629
 
 
 	private static $db = null;
@@ -572,15 +572,18 @@ final class AuthUsersFrontend {
 			return -11;
 		} //end if
 		//--
-		if((int)\Smart::array_size($data) > 0) {
-			$keys = [ 'country' => [ 0, 64 ], 'region' => [ 0, 64 ], 'city' => [ 0, 64 ], 'address' => [ 0, 64 ], 'zip' => [ 0, 64 ], 'phone' => [ 0, 64 ] ]; // {{{SYNC-AUTH-USERS-DB-KEYS-MAX-LEN}}}
+		$data['#updated'] = (string) \date('Y-m-d H:i:s O');
+		//--
+		if((int)\Smart::array_size($data) > 0) { // {{{SYNC-MAX-COUNTRY-NAME}}}
+			$keys = [ '#updated' => [ 22, 28 ], 'ccountry' => [ 0, 2 ], 'country' => [ 0, 64 ], 'region' => [ 0, 64 ], 'city' => [ 0, 64 ], 'address' => [ 0, 128 ], 'zipcode' => [ 0, 12 ], 'phone' => [ 0, 16 ] ]; // {{{SYNC-AUTH-USERS-DB-KEYS-MAX-LEN}}}
 			$validate = (int) self::validateDataByKeys((array)$keys, (array)$data);
 			if($validate !== 0) {
 				return (int) $validate;
 			} //end if
-		} //end if
-		//--
-		$jsonData = (string) \Smart::json_encode((array)$data, false, true, false, 1);
+			$jsonData = (string) \Smart::json_encode((array)$data, false, true, false, 1); // {{{SYNC-USER-DATA-LEVELS}}}
+		} else {
+			$jsonData = '{}'; // must be object
+		} //end if else
 		//--
 		$data = [
 			'name' 	=> (string) $name,

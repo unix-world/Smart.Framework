@@ -33,7 +33,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20221220
+ * @version 	v.20260717
  *
  */
 abstract class ErrorXxx extends \SmartAbstractAppController {
@@ -97,7 +97,7 @@ abstract class ErrorXxx extends \SmartAbstractAppController {
 				$this->PageViewSetCfg('rawpage', true);
 				$this->PageViewSetCfg('rawmime', 'image/'.$lext);
 				$this->PageViewSetCfg('rawdisp', 'inline; filename="'.(int)$this->errcode.'.'.$lext.'"');
-				$this->PageViewSetVar('main', (string)\SmartFileSystem::read($this->tpldir.'img/error-xxx.'.$lext));
+				$this->PageViewSetVar('main', (string)\SmartFileSysUtils::readStaticFile((string)$this->tpldir.'img/error-xxx.'.$lext));
 				return;
 				break;
 			case 'svg':
@@ -105,7 +105,7 @@ abstract class ErrorXxx extends \SmartAbstractAppController {
 				$this->PageViewSetCfg('rawpage', true);
 				$this->PageViewSetCfg('rawmime', 'image/svg+xml');
 				$this->PageViewSetCfg('rawdisp', 'inline; filename="'.(int)$this->errcode.'.'.$lext.'"');
-				$this->PageViewSetVar('main', (string)\SmartFileSystem::read($this->tpldir.'img/error-xxx.'.$lext));
+				$this->PageViewSetVar('main', (string)\SmartFileSysUtils::readStaticFile((string)$this->tpldir.'img/error-xxx.'.$lext));
 				return;
 				break;
 			case 'json':

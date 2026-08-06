@@ -41,7 +41,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access      PUBLIC
  * @depends     extensions: PHP XML ; classes: Smart
- * @version     v.20260128
+ * @version     v.20260803
  * @package     Plugins:ConvertersAndParsers
  *
  */
@@ -181,7 +181,11 @@ final class SmartXmlParser {
 			$dom = null; // free mem
 		} else { // simpleXML
 			if(is_object($sxml)) {
-				$xml_str = (string) @$sxml->asXML();
+				try {
+					$xml_str = (string) @$sxml->asXML();
+				} catch(Error $e) { // if xml is malformed, catch the fatal error: `SimpleXMLElement is not properly initialized`
+					$xml_str = '';
+				} //end try catch
 				$xml_str = (string) trim((string)$xml_str);
 				if((string)$xml_str != '') {
 					$xml_str .= "\n".'<!-- SafeFilter: SmartFramework.XML.Format(Validate:SimpleXML) -->';

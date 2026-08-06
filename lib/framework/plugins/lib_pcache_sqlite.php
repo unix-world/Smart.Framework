@@ -51,7 +51,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, PHP SQLite3 Extension, SmartSQliteDb
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Application:Plugins:PersistentCache:SQlite
  *
  */
@@ -450,13 +450,13 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 				'smart_framework_pcache',
 				'`id` CHARACTER VARYING(256) PRIMARY KEY NOT NULL, `key` CHARACTER VARYING(256) NOT NULL, `realm` CHARACTER VARYING(256) NOT NULL, `created` DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, `modified` BIGINT NOT NULL, `expire` BIGINT NOT NULL, `expire_at` BIGINT NOT NULL, `data` TEXT NOT NULL',
 				[ // indexes
-				//	'id' 		=> 'id', // not necessary, it is the primary key
-				//	'key' 		=> 'key ASC',
-				//	'realm' 	=> 'realm ASC',
-				//	'created' 	=> 'created',
-					'modified' 	=> 'modified',
-					'expire' 	=> 'expire',
-					'expire_at' => 'expire_at'
+				//	id is not necessary, it is the primary key
+				//	'smart_framework_pcache_key' 		=> 'key ASC',
+				//	'smart_framework_pcache_realm' 		=> 'realm ASC',
+				//	'smart_framework_pcache_created' 	=> 'created',
+					'smart_framework_pcache_modified' 	=> 'modified',
+					'smart_framework_pcache_expire' 	=> 'expire',
+					'smart_framework_pcache_expire_at' 	=> 'expire_at'
 				]
 			);
 			$obj->write_data('COMMIT'); // commit transaction

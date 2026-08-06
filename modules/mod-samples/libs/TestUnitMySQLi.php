@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260728
  *
  */
 final class TestUnitMySQLi {
@@ -128,7 +128,12 @@ final class TestUnitMySQLi {
 		//--
 
 		//--
-		$variable = '"'.'Ș'."'".\substr(\SmartMysqliDb::new_safe_id('uid10seq', 'variable', '_test_unit_db_server_tests'), 3, 7);
+		$newSafeIdTest = (string) \SmartMysqliDb::new_safe_id('uid12seq', 'variable', '_test_unit_db_server_tests', false); // no raise, return empty instead
+		if((string)\trim((string)$newSafeIdTest) == '') {
+			$err = 'New Safe ID is Empty ...';
+		} //end if
+		//--
+		$variable = '"'.'Ș'."'".\substr((string)\SmartMysqliDb::new_safe_id('uid10seq', 'variable', '_test_unit_db_server_tests'), 3, 7);
 		//--
 
 		//--

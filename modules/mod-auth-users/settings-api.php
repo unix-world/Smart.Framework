@@ -17,7 +17,7 @@ define('SMART_APP_MODULE_AUTH', true);
 
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// r.20260128
+	// r.20260629
 
 	// it runs just on auth master server
 	// this is the auth users public authorize (api) used for: signin, register, recovery
@@ -35,6 +35,11 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 		} //end if
 		//--
 
+		//--
+		if(!SmartAppInfo::TestIfModuleExists('mod-countries')) {
+			$this->PageViewSetErrorStatus(500, 'Mod Countries is missing !');
+			return false;
+		} //end if
 		//--
 		if(!SmartAppInfo::TestIfModuleExists('mod-auth-admins')) {
 			$this->PageViewSetErrorStatus(500, 'Mod AuthAdmins is missing !');
@@ -237,8 +242,15 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					break;
 				case 'update:contact-info':
 					//--
+					$countries = (array) \SmartModExtLib\Countries\Countries::getList(); // false (to use in default language: EN)
+					//--
 					$frm 			= (array)  $this->RequestVarGet('frm', array(), 'array');
 					$frm['name'] 	= (string) trim((string)($frm['name'] ?? null));
+					//--
+					$frx 			= (array)  $this->RequestVarGet('frx', array(), 'array');
+					$frx['country'] = (string) ($countries[(string)($frx['ccountry'] ?? null)] ?? null);
+					$frx 			= (array)  \SmartModExtLib\AuthUsers\AuthUserAccount::safeFormatData((array)$frx); // data: country, address, ...
+					// TODO: validate data
 					//--
 					$message = '';
 					if((string)trim((string)$frm['name']) == '') {
@@ -246,11 +258,18 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					} //end if else
 					//--
 					if((string)$message == '') {
+						$validateData = (string) \SmartModExtLib\AuthUsers\AuthUserAccount::validateData((array)$frx);
+						if((string)$validateData != '') {
+							$message = (string) $this->translator->text('api-sett-invalid-data').': `'.$this->translator->text('sett-data-'.$validateData).'`';
+						} //end if
+					} //end if
+					//--
+					if((string)$message == '') {
 						//--
 						$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::updateAccountContactInfo(
 							(string) SmartAuth::get_auth_id(),
 							(string) $frm['name'],
-							[] // to be done: country, address, ...
+							(array)  $frx
 						);
 						if((int)$result != 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';

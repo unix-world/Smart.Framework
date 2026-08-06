@@ -11,10 +11,10 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //-----------------------------------------------------
 
 
-//-- r.20260130
+//-- r.20260723
 // #EXTRAS# :: they can be loaded always (require) or as dependency injection (require_once)
 //--
-require_once('lib/framework/extras/lib_utils.php');				// utils
+require_once('lib/framework/extras/lib_utils.php');					// utils
 require_once('lib/framework/extras/lib_session.php');				// session
 //--
 

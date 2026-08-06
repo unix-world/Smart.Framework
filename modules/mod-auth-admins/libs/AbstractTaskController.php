@@ -24,7 +24,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260208
  *
  */
 abstract class AbstractTaskController extends \SmartAbstractAppController {
@@ -246,12 +246,12 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 			foreach($this->sficon as $key => $val) {
 				if(\Smart::is_nscalar($val)) {
 					if((string)\trim((string)$val) != '') {
-						$icon .= ' &nbsp;&nbsp; <i class="sfi sfi-2x sfi-'.\Smart::escape_html((string)$val).'"></i>';
+						$icon .= ' &nbsp;&nbsp; <i class="sfi sfi-xl sfi-'.\Smart::escape_html((string)$val).'"></i>';
 					} //end if
 				} //end if
 			} //end foreach
 		} elseif((string)trim((string)$this->sficon) != '') {
-			$icon = ' &nbsp;&nbsp; <i class="sfi sfi-2x sfi-'.\Smart::escape_html((string)$this->sficon).'"></i>';
+			$icon = ' &nbsp;&nbsp; <i class="sfi sfi-xl sfi-'.\Smart::escape_html((string)$this->sficon).'"></i>';
 		} //end if
 		//--
 		if((string)$err != '') { // error

@@ -36,7 +36,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access      PUBLIC
  * @depends     optional-constants: SMART_FRAMEWORK_DEBUG_MODE, SMART_FRAMEWORK_INTERNAL_DEBUG, SMART_FRAMEWORK_ENV, SMART_FRAMEWORK_ADMIN_AREA, SMART_FRAMEWORK_RUNTIME_MODE
- * @version     v.20260128
+ * @version     v.20260218
  * @package     @Core
  *
  */
@@ -207,7 +207,24 @@ final class SmartEnvironment { //  This class have to be able to run before load
 
 	//======================================================================
 	/**
+	 * Test if Index (service) Area
+	 * Index area can be restricted by IP or allow all (wildcard *) ; it is designed to be used as a public area in development or production ; to restrict the access to this area using the init setting: SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS
+	 * For services running over index.php will return TRUE ; for services running over admin.php / task.php will return FALSE
+	 *
+	 * @return 	BOOLEAN			:: if is INDEX area will return TRUE else will return FALSE
+	 */
+	public static function isIndexArea() : bool {
+		//--
+		return (bool) (self::isAdminArea() === false);
+		//--
+	} //END FUNCTION
+	//======================================================================
+
+
+	//======================================================================
+	/**
 	 * Test if Admin (service) Area
+	 * Admin area can be restricted by IP to avoid security issues or allow all (wildcard *) ; it is designed to be used in development or production ; to restrict the access to this area using the init setting: SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS
 	 * For services running over admin.php / task.php will return TRUE ; for services running over index.php will return FALSE
 	 *
 	 * @return 	BOOLEAN			:: if is ADMIN area will return TRUE else will return FALSE

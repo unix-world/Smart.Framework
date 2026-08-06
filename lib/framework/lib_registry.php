@@ -29,9 +29,9 @@ array_map(function($const){ if(!defined((string)$const)) { @http_response_code(5
  * Class Smart.Framework Registry
  * It may be used anywhere inside Smart.Framework or by Plugins and Application Modules.
  *
- * @depends 	classes: SmartFrameworkSecurity, SmartEnvironment
+ * @depends 	classes: SmartFrameworkSecurity, SmartEnvironment, Smart
  *
- * @version 	v.20260128
+ * @version 	v.20260228
  * @package 	Application
  *
  */
@@ -554,10 +554,12 @@ final class SmartFrameworkRegistry {
 				//--
 				if((string)trim((string)$key) != '') { // {{{SYNC-REQVARS-VALIDATION}}}
 					//--
-					self::setServerVar(
-						(string) $key,
-						(string) $val
-					) OR trigger_error(__METHOD__.'() :: '.'Failed to register a server variable: `'.$key.'` @ `'.$info.'`', E_USER_WARNING);
+					if(Smart::is_nscalar($val)) { // this is a fix for caddy/franken: some values are array, ex: argv
+						self::setServerVar(
+							(string) $key,
+							(string) $val
+						) OR trigger_error(__METHOD__.'() :: '.'Failed to register a server variable: `'.$key.'` @ `'.$info.'`', E_USER_WARNING);
+					} //end if
 					//--
 				} //end if
 				//--

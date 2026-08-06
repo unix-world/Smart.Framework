@@ -1,7 +1,7 @@
 
 // oauth2 :: formRecord Handler
 // (c) 2023-present unix-world.org
-// v.20260128
+// v.20260306
 
 const oauth2FormHandler = new class{constructor(){ // STATIC CLASS
 	'use strict';
@@ -319,7 +319,12 @@ const oauth2FormHandler = new class{constructor(){ // STATIC CLASS
 			});
 			submitStep--;
 		} else {
-			_BwUtils$.CloseDelayedModalPopUp();
+			const isModalOrPopUp = !! (_BwUtils$.WindowIsiFrame() || _BwUtils$.WindowIsPopup());
+			if(isModalOrPopUp) {
+				_BwUtils$.CloseDelayedModalPopUp();
+			} else {
+				try { history.back(); } catch(err){}
+			}
 		}
 		return false;
 	};

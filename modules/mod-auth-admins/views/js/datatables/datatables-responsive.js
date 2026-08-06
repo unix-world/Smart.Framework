@@ -3,18 +3,19 @@
  *   DataTables 1.10.21, Responsive 2.2.3
  */
 
-/* Responsive-DataTables v.1.10.21.r.2.2.3.uxm20230505 (modified by unixman)
+/* Responsive-DataTables v.1.10.21.r.2.2.3.uxm20260716 (modified by unixman)
  * (c) 2009-2020 SpryMedia Ltd - MIT License # https://github.com/DataTables
- * (c) 2018-2023 unix-world.org
+ * (c) 2018-present unix-world.org
  */
 
-// Fixes by unixman: #r.20200501
+// Fixes by unixman:
 //		* replaced: 'Hungarian' with 'LatinExtended'
 //		* replaced: 'hungarian' with 'latinextended'
 // 		* replaced: '_fnSearchToHung' with '_fnSearchToLExt'
 //		* add options: uxmHidePagingIfNoMultiPages, uxmCssClassFilterField, uxmCssClassLengthField
 //		* replaced jQuery deprecated $.isArray() with Array.isArray()
 //		* jQuery 3.5.0 ready (fixed XHTML Tags)
+//		* fixed text for: sInfo, sInfoEmpty
 
 /**
  * @summary     DataTables
@@ -11405,7 +11406,8 @@
 				 *      } );
 				 *    } );
 				 */
-				"sFirst": "First",
+			//	"sFirst": "First",
+				"sFirst": "&laquo;", // unixman
 
 
 				/**
@@ -11428,7 +11430,8 @@
 				 *      } );
 				 *    } );
 				 */
-				"sLast": "Last",
+			//	"sLast": "Last",
+				"sLast": "&raquo;", // unixman
 
 
 				/**
@@ -11497,7 +11500,8 @@
 			 *      } );
 			 *    } );
 			 */
-			"sEmptyTable": "No data available in table",
+		//	"sEmptyTable": "No data available in table",
+			"sEmptyTable": "Data: N/A",
 
 
 			/**
@@ -11529,7 +11533,8 @@
 			 *      } );
 			 *    } );
 			 */
-			"sInfo": "Showing _START_ to _END_ of _TOTAL_ entries",
+		//	"sInfo": "Showing _START_ to _END_ of _TOTAL_ entries",
+			"sInfo": "# _START_ - _END_ / _TOTAL_", // unixman
 
 
 			/**
@@ -11550,7 +11555,8 @@
 			 *      } );
 			 *    } );
 			 */
-			"sInfoEmpty": "Showing 0 to 0 of 0 entries",
+		//	"sInfoEmpty": "Showing 0 to 0 of 0 entries",
+			"sInfoEmpty": "# 0 - 0 / 0",
 
 
 			/**
@@ -11572,7 +11578,8 @@
 			 *      } );
 			 *    } );
 			 */
-			"sInfoFiltered": "(filtered from _MAX_ total entries)",
+		//	"sInfoFiltered": "(filtered from _MAX_ total entries)",
+			"sInfoFiltered": "(_MAX_)", // unixman
 
 
 			/**
@@ -11690,7 +11697,8 @@
 			 *      } );
 			 *    } );
 			 */
-			"sLengthMenu": "Show _MENU_ entries",
+		//	"sLengthMenu": "Show _MENU_ entries",
+			"sLengthMenu": "_MENU_", // unixman
 
 
 			/**
@@ -11770,7 +11778,8 @@
 			 *      } );
 			 *    } );
 			 */
-			"sSearch": "Find:",
+		//	"sSearch": "Find:",
+			"sSearch": "&#x1F50E;",
 
 
 			/**
@@ -11828,7 +11837,8 @@
 			 *      } );
 			 *    } );
 			 */
-			"sZeroRecords": "No matching records found"
+		//	"sZeroRecords": "No matching records found"
+			"sZeroRecords": "Matching Records: N/A"
 		},
 
 

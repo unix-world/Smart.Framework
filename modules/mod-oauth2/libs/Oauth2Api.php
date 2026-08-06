@@ -25,11 +25,13 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * Class: \SmartModExtLib\Oauth2\Oauth2Api
  * Manages the OAuth2 API Requests
  *
- * @version 	v.20260128
+ * @version 	v.20260719
  * @package 	modules:Oauth2
  *
  */
 final class Oauth2Api {
+
+	// ::
 
 
 	public const OAUTH2_AUTHORIZE_URL_CHPART 	= '&code_challenge=[###CODE-CHALLENGE|trim|url###]&code_challenge_method=[###METHOD-CHALLENGE|trim|url###]'; // ex: code_challenge_method=S256 as 'sha256' which is currently wide supported ; github does not support others
@@ -669,6 +671,40 @@ final class Oauth2Api {
 		} //end if
 		//--
 		return (bool) $out;
+		//--
+	} //END FUNCTION
+
+
+	public static function displayProtectedToken(?string $token, bool $prefix_protected) : string {
+		//-- {{{SYNC-OAUTH2-JWT-PROTECTED}}}
+		$token = (string) \trim((string)$token);
+		if((string)$token == '') {
+			return '';
+		} //end if
+		//--
+		$len_token = (int) \strlen((string)$token);
+		//--
+		$chars = 0;
+		if((int)$len_token > 20) {
+			$chars = 8;
+		} elseif((int)$len_token > 15) {
+			$chars = 6;
+		} elseif((int)$len_token > 10) {
+			$chars = 4;
+		} elseif((int)$len_token > 5) {
+			$chars = 2;
+		} //end if
+		//--
+		$safe_token = '';
+		if((int)$chars > 0) {
+			$safe_token = (string) \substr((string)$token, -1 * (int)$chars, (int)$chars);
+		} //end if
+		//--
+		if($prefix_protected === true) {
+			return (string) '('.\SmartAuth::SENSITIVE_PROTECTED.')...'.$safe_token;
+		} //end if
+		//--
+		return (string) '...'.$safe_token;
 		//--
 	} //END FUNCTION
 

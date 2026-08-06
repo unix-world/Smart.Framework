@@ -30,7 +30,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartUnicode, SmartValidator, SmartHashCrypto, SmartAuth, SmartFileSysUtils, SmartFrameworkSecurity, SmartValidator, SmartParser, SmartFrameworkRegistry ; optional constants: SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE, SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME, SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN, SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE, SMART_FRAMEWORK_SRVPROXY_ENABLED, SMART_FRAMEWORK_SRVPROXY_CLIENT_IP, SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_PROTO, SMART_FRAMEWORK_SRVPROXY_SERVER_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN, SMART_FRAMEWORK_SRVPROXY_SERVER_PORT, SMART_FRAMEWORK_IDENT_ROBOTS, SMART_APP_VISITOR_COOKIE
- * @version 	v.20260128
+ * @version 	v.20260228
  * @package 	Application:Utils
  *
  */
@@ -1281,12 +1281,14 @@ final class SmartUtils {
 		if((string)$ip == '') {
 			if((string)SmartFrameworkRegistry::getServerVar('SERVER_ADDR') != '') {
 				$ip = (string) SmartFrameworkRegistry::getServerVar('SERVER_ADDR');
+			} elseif((string)SmartFrameworkRegistry::getServerVar('REMOTE_HOST') != '') { // this is a fix for caddy/frankenphp: does not provide SERVER_ADDR but REMOTE_HOST
+				$ip = (string) trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SmartFrameworkRegistry::getServerVar('REMOTE_HOST'))));
 			} else { // this is a fix for the PHP built-in web server which does not provide the SERVER_ADDR but only the SERVER_NAME ; if the SERVER_NAME is an IP address use that, otherwise cannot detect it !
 				$ip = (string) trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SmartFrameworkRegistry::getServerVar('SERVER_NAME'))));
-				if((string)$ip == '') {
-					$ip = (string) self::FAKE_IP_SERVER; // return a fake IP, that does not exists {{{SYNC-SRV-DETECTION-FAKE-IP}}}
-					Smart::log_warning(__METHOD__.' # ERR: Failed to get current server IP address. Fallback to: `'.$ip.'`');
-				} //end if
+			} //end if
+			if((string)$ip == '') {
+				$ip = (string) self::FAKE_IP_SERVER; // return a fake IP, that does not exists {{{SYNC-SRV-DETECTION-FAKE-IP}}}
+				Smart::log_warning(__METHOD__.' # ERR: Failed to get current server IP address. Fallback to: `'.$ip.'`');
 			} //end if
 		} //end if
 		//--

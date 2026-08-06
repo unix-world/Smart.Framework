@@ -29,7 +29,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @ignore
  *
- * @version 	v.20260128
+ * @version 	v.20260709
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -38,7 +38,7 @@ final class AuthNameSpaces {
 	// ::
 
 	//================================================================
-	public static function GetNameSpaces() {
+	public static function GetNameSpaces() : array {
 		//--
 		$areas = [];
 		//--

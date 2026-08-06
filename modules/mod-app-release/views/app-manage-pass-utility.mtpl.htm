@@ -1,4 +1,4 @@
-<!-- v.20260128 -->
+<!-- v.20260208 -->
 [@@@SUB-TEMPLATE:partials/app-release-styles.inc.htm@@@]
 <script>
 const passphraseComplexityCheck = (pass) => { // {{{SYNC-AUTH-VALIDATE-PASSWORD}}}
@@ -19,7 +19,7 @@ const generateEncryptedPass = () => {
 		smartJ$Browser.AlertDialog(
 			'<div class="operation_notice">App Deploy Secret must be at leat 28 characters and must contain at least a lower-case letter, an upper-case letter, a number and a special character ...</div>',
 			null,
-			'App Deploy Secret Notice &nbsp; <i class="sfi sfi-lock sfi-xl"></i>',
+			'App Deploy Secret Notice &nbsp; <i class="sfi sfi-lock-alt"></i>',
 			700,
 			255,
 			'alertable',
@@ -30,7 +30,7 @@ const generateEncryptedPass = () => {
 			smartJ$Browser.AlertDialog(
 				'<div class="operation_notice">Password must be between 8 and 30 characters and must contain at least a lower-case letter, an upper-case letter, a number and a special character ...</div>',
 				null,
-				'Password Notice &nbsp; <i class="sfi sfi-key sfi-xl"></i>',
+				'Password Notice &nbsp; <i class="sfi sfi-key"></i>',
 				700,
 				255,
 				'alertable',
@@ -41,7 +41,7 @@ const generateEncryptedPass = () => {
 			smartJ$Browser.AlertDialog(
 				'<div class="operation_important">The encrypted password is below:</div><textarea spellcheck="false" style="width:100%; height:100px;" onClick="$(this).focus().select();">' + smartJ$Utils.escape_html(theEncPass) + '</textarea>',
 				null,
-				'Encrypted Password &nbsp; <i class="sfi sfi-key sfi-xl"></i>',
+				'Encrypted Password &nbsp; <i class="sfi sfi-key"></i>',
 				700,
 				300,
 				'alertable',
@@ -74,7 +74,7 @@ const togglePassFieldView = (fieldId) => {
 <br>
 <input type="password" name="password" style="background:#FF3300; display:none;"><!-- fake field to avoid autocomplete -->
 <div><center>
-<i style="color:#ECECEC;" class="sfi sfi-eye sfi-2x" title="Toggle View" onclick="togglePassFieldView('secret');"></i>&nbsp;&nbsp;<input type="password" id="secret" size="40" maxlength="255" autocomplete="off" class="ux-field ux-field-xl customInput" placeholder="Enter the App Deploy Secret here ..." title="Secret"><br>
-<i style="color:#ECECEC;" class="sfi sfi-eye sfi-2x" title="Toggle View" onclick="togglePassFieldView('pass');"></i>&nbsp;&nbsp;<input type="password" id="pass" size="32" maxlength="32" autocomplete="off" class="ux-field ux-field-xl customInput" placeholder="Enter a complex password between 7 and 30 characters" title="Password"><br>
+<i style="color:#ECECEC;" class="sfi sfi-eye sfi-xl" title="Toggle View" onclick="togglePassFieldView('secret');"></i>&nbsp;&nbsp;<input type="password" id="secret" size="40" maxlength="255" autocomplete="off" class="ux-field ux-field-xl customInput" placeholder="Enter the App Deploy Secret here ..." title="Secret"><br>
+<i style="color:#ECECEC;" class="sfi sfi-eye sfi-xl" title="Toggle View" onclick="togglePassFieldView('pass');"></i>&nbsp;&nbsp;<input type="password" id="pass" size="32" maxlength="32" autocomplete="off" class="ux-field ux-field-xl customInput" placeholder="Enter a complex password between 7 and 30 characters" title="Password"><br>
 <button id="bttn-url-sel" class="ux-button ux-button-alt" onClick="generateEncryptedPass(); return false;" title="Click this button to generate an encrypted password to be used with AppCodeUnPack Manager"><i class="sfi sfi-key"></i> &nbsp; Generate an encrypted password for AppCodeUnPack Manager</button>
 </center></div>

@@ -23,7 +23,7 @@ final class SmartAppAdminController extends AbstractController {}
 
 abstract class AbstractController extends SmartAbstractAppController {
 
-	// v.20260128
+	// v.20260306
 
 	public function Initialize() {
 		//--
@@ -47,16 +47,22 @@ abstract class AbstractController extends SmartAbstractAppController {
 		//--
 
 		//--
+		if(SmartAuth::test_login_restriction('readonly') === true) { // RESTRICTIONS
+			$this->PageViewSetCfg('error', 'OAuth2 Get.Token is unavailable for the following restriction: `readonly` ...');
+			return 403;
+		} //end if
+		//--
+		// the `virtual` restriction is allowed to operate in this area
+		//--
 		if(SmartAuth::test_login_privilege('oauth2') !== true) { // PRIVILEGES
 			$this->PageViewSetCfg('error', 'OAuth2 Get.Token requires the following privilege: `oauth2`');
 			return 403;
 		} //end if
 		//--
-		if(SmartAuth::test_login_restriction('readonly') === true) { // RESTRICTIONS
-			$this->PageViewSetCfg('error', 'OAuth2 Get.Token is unavailable for the following restriction: `readonly` ...');
+		if(SmartAuth::test_login_restriction('oauth2:token') === true) { // RESTRICTIONS
+			$this->PageViewSetCfg('error', 'OAuth2 Get.Token is unavailable for the following restriction: `oauth2:token` ...');
 			return 403;
 		} //end if
-		// the `virtual` restriction is allowed to operate in this area
 		//--
 
 		//--

@@ -127,7 +127,7 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 			} //end if
 			$this->sficon = [
 				'bin2',
-				'codepen',
+				'container',
 			];
 			$this->msg = 'AppCodeUnPack Manager Standalone Script Cleanup DONE: `appcodeunpack.php`';
 			return;
@@ -147,7 +147,7 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 
 		//--
 		if(SmartFileSystem::path_exists((string)TASK_APP_RELEASE_CODEPACK_APP_DIR.'appcodeunpack.php')) {
-			$this->sficon = 'codepen';
+			$this->sficon = 'container';
 			$this->notice = 'The AppCodeUnPack Manager Standalone Script already generated: `appcodeunpack.php`';
 			return;
 		} //end if
@@ -643,7 +643,7 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 		} //end if
 
 		//--
-		$this->sficon = 'codepen';
+		$this->sficon = 'container';
 		$this->msg = 'AppCodeUnPack Manager Standalone Script generated OK: `appcodeunpack.php`';
 		//--
 

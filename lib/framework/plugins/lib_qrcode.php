@@ -41,7 +41,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart
- * @version 	v.20260128
+ * @version 	v.20260203
  * @package 	Plugins:Barcodes
  */
 final class SmartQR2DBarcode {
@@ -121,19 +121,20 @@ final class SmartQR2DBarcode {
 		$svg = '';
 	//	$svg .= '<'.'?xml version="1.0"?'.'>';
 		$svg .= '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="'.(int)$width.'" height="'.(int)$height.'" viewBox="0 0 '.(int)$width.' '.(int)$height.'">'."\n";
-		$svg .= '<g>';
-		$bgcolor = (isset($options['bc']) ? $options['bc'] : '#FFFFFF');
+	//	$svg .= "\t".'<desc>'.\Smart::escape_xml($data).'</desc>'."\n"; // skip description, this is used also for captcha
+		$svg .= "\t".'<g>'."\n";
+		$bgcolor = (string) (isset($options['bc']) ? $options['bc'] : '#FFFFFF');
 		if($bgcolor) {
-			$svg .= '<rect x="0" y="0"';
+			$svg .= "\t"."\t".'<rect x="0" y="0"';
 			$svg .= ' width="'.(int)$width.'" height="'.(int)$height.'"';
-			$svg .= ' fill="'.Smart::escape_html($bgcolor).'"/>';
+			$svg .= ' fill="'.Smart::escape_xml($bgcolor).'"/>'."\n";
 		} //end if
 		$colors = [
 			(string) ($options['cs'] ? $options['cs'] : '#FFFFFF'),
 			(string) ($options['cm'] ? $options['cm'] : '#000000')
 		];
 		$svg .= (string) $this->dispatch_render_svg($code, $x, $y, $w, $h, $colors, $widths, $options);
-		$svg .= '</g>'."\n".'</svg>';
+		$svg .= "\t".'</g>'."\n".'</svg>';
 		//--
 		return (string) $svg;
 		//--
@@ -276,7 +277,7 @@ final class SmartQR2DBarcode {
 		if($scale > 1) {
 			$tx .= ' scale('.(int)$scale.' '.(int)$scale.')';
 		} //end if
-		$svg = '<g transform="'.Smart::escape_html($tx).'">';
+		$svg = "\t"."\t"."\t".'<g transform="'.Smart::escape_xml($tx).'">'."\n";
 		$x = $code['q'][3] * $widths[0];
 		$y = $code['q'][0] * $widths[0];
 		$wh = $widths[1];
@@ -286,12 +287,12 @@ final class SmartQR2DBarcode {
 				$x1 = $x + $bx * $wh;
 				$mc = $colors[$color];
 				if($mc) {
-					$svg .= (string) $this->matrix_dot_svg($x1, $y1, $wh, $wh, $mc, $shape, $density);
+					$svg .= (string) "\t"."\t"."\t"."\t".$this->matrix_dot_svg($x1, $y1, $wh, $wh, $mc, $shape, $density)."\n";
 				} //end if
 			} //end foreach
 		} //end foreach
 		//--
-		$svg .= '</g>';
+		$svg .= "\t"."\t"."\t".'</g>'."\n";
 		//--
 		return (string) $svg;
 		//--
@@ -301,19 +302,6 @@ final class SmartQR2DBarcode {
 	private function matrix_dot_svg($x, $y, $w, $h, $mc, $ms, $md) {
 		//--
 		switch((string)$ms) {
-			case 'r':
-				//--
-				$cx = $x + $w / 2;
-				$cy = $y + $h / 2;
-				$rx = $w * $md / 2;
-				$ry = $h * $md / 2;
-				//--
-				$svg  = '<ellipse cx="'.(float)$cx.'" cy="'.(float)$cy.'"';
-				$svg .= ' rx="'.(float)$rx.'" ry="'.(float)$ry.'"';
-				$svg .= ' fill="'.Smart::escape_html($mc).'"/>';
-				//--
-				break;
-				//--
 			case 'x':
 				//--
 				$x1 = $x + (1 - $md) * $w / 2;
@@ -323,17 +311,32 @@ final class SmartQR2DBarcode {
 				//--
 				$svg  = '<line x1="'.(float)$x1.'" y1="'.(float)$y1.'"';
 				$svg .= ' x2="'.(float)$x2.'" y2="'.(float)$y2.'"';
-				$svg .= ' stroke="'.Smart::escape_html($mc).'"';
+				$svg .= ' stroke="'.Smart::escape_xml($mc).'"';
 				$svg .= ' stroke-width="'.(float)((float)$md / 5).'"/>';
 				$svg .= '<line x1="'.(float)$x1.'" y1="'.(float)$y2.'"';
 				$svg .= ' x2="'.(float)$x2.'" y2="'.(float)$y1.'"';
-				$svg .= ' stroke="'.Smart::escape_html($mc).'"';
+				$svg .= ' stroke="'.Smart::escape_xml($mc).'"';
 				$svg .= ' stroke-width="'.(float)((float)$md / 5).'"/>';
+				//--
 				$svg = '<g>'.$svg.'</g>';
 				//--
 				break;
 				//--
-			default: // s
+			case 'r':
+				//--
+				$cx = $x + $w / 2;
+				$cy = $y + $h / 2;
+				$rx = $w * $md / 2;
+				$ry = $h * $md / 2;
+				//--
+				$svg  = '<ellipse cx="'.(float)$cx.'" cy="'.(float)$cy.'"';
+				$svg .= ' rx="'.(float)$rx.'" ry="'.(float)$ry.'"';
+				$svg .= ' fill="'.Smart::escape_xml($mc).'"/>';
+				//--
+				break;
+				//--
+			case 's':
+			default:
 				//--
 				$x += (1 - $md) * $w / 2;
 				$y += (1 - $md) * $h / 2;
@@ -342,7 +345,7 @@ final class SmartQR2DBarcode {
 				//--
 				$svg  = '<rect x="'.(float)$x.'" y="'.(float)$y.'"';
 				$svg .= ' width="'.(float)$w.'" height="'.(float)$h.'"';
-				$svg .= ' fill="'.Smart::escape_html($mc).'"/>';
+				$svg .= ' fill="'.Smart::escape_xml($mc).'"/>';
 				//--
 		} //end switch
 		//--

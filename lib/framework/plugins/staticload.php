@@ -11,7 +11,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //-----------------------------------------------------
 
 
-//-- r.20260130
+//-- r.20260723
 // #PLUGINS# :: they can be loaded always (require) or as dependency injection (require_once)
 //--
 require_once('lib/framework/plugins/lib_yaml.php');				// yaml converter
@@ -44,6 +44,8 @@ require_once('lib/framework/plugins/lib_qrcode.php'); 			// qrcode integration f
 require_once('lib/framework/plugins/lib_captcha_ascii.php'); 	// captcha ascii plugin
 require_once('lib/framework/plugins/lib_captcha_svg.php'); 		// captcha svg plugin
 require_once('lib/framework/plugins/lib_imgd.php');				// img (gd) process
+//--
+require_once('lib/framework/plugins/lib_zip.php');				// zip archive / unarchive
 //--
 
 

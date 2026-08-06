@@ -1,8 +1,8 @@
 
 // jQuery Smart DataTables
-// (c) 2006-2023 unix-world.org
+// (c) 2018-present unix-world.org
 // License: BSD
-// v.20231012
+// v.20260716
 
 // DEPENDS: jQuery, smartJ$Utils, DataTable (datatables-responsive.js)
 // REQUIRES-CSS: datatables-responsive.css
@@ -211,6 +211,10 @@ const SmartDataTables = new class{constructor(){ // STATIC CLASS
 			options['coldefs'] = defCols;
 		} //end if else
 		//--
+		if(!options.hasOwnProperty('pagination')) {
+			options['pagination'] = 'simple_numbers'; // or 'full_numbers' ...
+		} //end if
+		//--
 		const opts = {
 			columns: 						null,
 			data: 							null,
@@ -231,9 +235,10 @@ const SmartDataTables = new class{constructor(){ // STATIC CLASS
 			uxmCssClassFilterField: 		String(options.classField),
 			classes: {
 				sPageButton: 				String(options.classButton),
-				sPageButtonActive: 			String(options.classActiveButton)
+				sPageButtonActive: 			String(options.classActiveButton),
 			},
-			columnDefs: 					Array.from(options.coldefs)
+			columnDefs: 					Array.from(options.coldefs),
+			sPaginationType: 				String(options.pagination),
 		};
 		if(options.hasOwnProperty('columns') && options.hasOwnProperty('data')) { // columns
 			if(Array.isArray(options['columns']) && Array.isArray(options['data'])) {

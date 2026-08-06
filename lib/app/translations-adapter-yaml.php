@@ -32,8 +32,8 @@ define('SMART_FRAMEWORK__INFO__TEXT_TRANSLATIONS_ADAPTER', 'YAML: File based');
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @access 		PUBLIC
- * @depends 	classes: Smart, SmartFileSystem, SmartFileSysUtils, SmartYamlConverter, SmartTextTranslations ; constants: SMART_FRAMEWORK_RELEASE_VERSION, SMART_FRAMEWORK_RELEASE_TAGVERSION, SMART_APP_MODULES_RELEASE, SMART_FRAMEWORK__INFO__TEXT_TRANSLATIONS_ADAPTER
- * @version 	v.20260128
+ * @depends 	classes: Smart, SmartFileSysUtils, SmartYamlConverter, SmartTextTranslations ; constants: SMART_FRAMEWORK_RELEASE_VERSION, SMART_FRAMEWORK_RELEASE_TAGVERSION, SMART_APP_MODULES_RELEASE, SMART_FRAMEWORK__INFO__TEXT_TRANSLATIONS_ADAPTER
+ * @version 	v.20260717
  * @package 	Application:Translations:Adapters:Yaml
  *
  */
@@ -90,6 +90,7 @@ final class SmartAdapterTextTranslations implements SmartInterfaceAdapterTextTra
 			} //end if
 		} //end if
 		//--
+		$fdb_dir = 'translations/';
 		if((string)substr((string)$y_area, 0, 1) == '@') {
 			if(((string)$the_lang == 'en') AND ($is_custom_core_en !== true)) {
 				$fdb_dir = 'lib/app/translations/'; // @core translations for EN language
@@ -98,7 +99,11 @@ final class SmartAdapterTextTranslations implements SmartInterfaceAdapterTextTra
 			} //end if else
 			$fdb_template = (string) strtolower($y_area.'/'.$y_subarea.'-'.$the_lang);
 		} else { // translations for other modules in: modules/{$y_area}/translations/ ; where {$y_area} can be: 'app', 'mod-something-else', ...
-			$fdb_dir = (string) Smart::safe_pathname('modules/'.Smart::safe_filename((string)$y_area).'/translations/');
+			if(((string)$the_lang == 'en') OR ((string)$the_lang == 'ro')) { // built-in languages: EN (default), RO (alternate)
+				$fdb_dir = (string) Smart::safe_pathname('modules/'.Smart::safe_filename((string)$y_area).'/translations/');
+			} else { // other languages, ex: DE
+				$fdb_dir = (string) Smart::safe_pathname('modules/app/translations/'.Smart::safe_filename((string)$y_area).'/');
+			} //end if else
 			$fdb_template = (string) strtolower((string)$y_subarea.'-'.$the_lang);
 		} //end if else
 		//--
@@ -132,7 +137,7 @@ final class SmartAdapterTextTranslations implements SmartInterfaceAdapterTextTra
 			//--
 		} //end if
 		//--
-		$fcontent = (string) SmartFileSystem::read($fdb_file);
+		$fcontent = (string) SmartFileSysUtils::readStaticFile((string)$fdb_file);
 		$arr = (new SmartYamlConverter())->parse((string)$fcontent);
 		$fcontent = '';
 		//--

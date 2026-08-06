@@ -1,4 +1,4 @@
-<!-- Partial Template: TestUnit.Partials.CryptoTest r.20250214 -->
+<!-- Partial Template: TestUnit.Partials.CryptoTest r.20260221 -->
 <style>
 div.crypto-test-results {
 	white-space: nowrap !important;
@@ -35,6 +35,8 @@ MD5&nbsp;(hex):&nbsp;<span id="md5-hash-hex" style="color:#AAAAAA;">[###HASH-MD5
 MD5&nbsp;(b64):&nbsp;<span id="md5-hash-b64" style="color:#AAAAAA;">[###HASH-MD5-B64|html###]</span><br>
 CRC32B&nbsp;(hex):&nbsp;<span id="crc32b-hash-hex" style="color:#AAAAAA;">[###HASH-CRC32B-HEX|html###]</span><br>
 CRC32B&nbsp;(b36):&nbsp;<span id="crc32b-hash-b36" style="color:#AAAAAA;">[###HASH-CRC32B-B36|html###]</span><br>
+CRC64E&nbsp;(hex):&nbsp;<span id="crc64e-hash-hex" style="color:#AAAAAA;">[###HASH-CRC64E-HEX|html###]</span><br>
+CRC64E&nbsp;(b36):&nbsp;<span id="crc64e-hash-b36" style="color:#AAAAAA;">[###HASH-CRC64E-B36|html###]</span><br>
 [%%%LOOP:BASE-CONV-TESTS%%%]
 Base[###BASE-CONV-TESTS._-KEY-_|int###][%%%IF:BASE-CONV-TESTS._-KEY-_:==64;%%%]s[%%%/IF:BASE-CONV-TESTS._-KEY-_%%%]@Encoded:&nbsp;<span id="baseBase[%%%IF:BASE-CONV-TESTS._-KEY-_:==64;%%%]s[%%%/IF:BASE-CONV-TESTS._-KEY-_%%%][###BASE-CONV-TESTS._-KEY-_|int###]enc-string" style="color:#666699;">[###BASE-CONV-TESTS._-VAL-_|html###]</span><br>
 [%%%/LOOP:BASE-CONV-TESTS%%%]
@@ -46,7 +48,7 @@ Base64@Decoded:&nbsp;<span id="base64dec-string" style="color:#FF5500;">[###BASE
 Bin2Hex@Encoded:&nbsp;<span id="bin2hex-encoded" style="color:#444477;">[###BIN2HEX-ENCODED|html###]</span><br>
 Hex2Bin@Decoded:&nbsp;<span id="hex2bin-decoded" style="color:#FF5500;">[###HEX2BIN-DECODED|html###]</span><br>
 SnapTxt:&nbsp;<span id="snap-txt" style="color:#778888">[###SNAP-TXT|html###]</span><br>
-SnapArchB64:&nbsp;<span id="snap-b64" style="color:#778888">[###SNAP-B64|html###]</span><br>
+SnapArchB64:&nbsp;<span id="snap-pak" style="color:#778888">[###SNAP-PAK|html###]</span><br>
 <input type="hidden" id="threefish_tf_bf-key" value="[###THREEFISH_TF_BF-KEY|html###]">
 Threefish+Twofish+Blowfish@Encrypted:&nbsp;<span id="threefish_tf_bf-random-encrypted" style="color:#66AA00;">[###THREEFISH_TF_BF-ENCRYPTED|html###]</span><br>
 Threefish+Twofish+Blowfish@Decrypted:&nbsp;<span id="threefish_tf_bf-random-decrypted" style="color:#FF5500;">[###THREEFISH_TF_BF-DECRYPTED|html###]</span><br>
@@ -132,18 +134,18 @@ DynamicCipher@Algo:&nbsp;<span style="color:#CCCCCC;">PHP:[###CUSTOMCRYPT-ALGO|h
 	} //end if
 	//--
 	const snapTxt = '[###SNAP-TXT|js###]';
-	const snapB64 = smartJ$ArchSnappy.compress(snapTxt);
-	const snapDec = smartJ$ArchSnappy.uncompress(snapB64);
+	const snapPak = smartJ$ArchSnappy.dataPack(snapTxt);
+	const snapDec = smartJ$ArchSnappy.dataUnpack(snapPak);
 	if(snapDec !== snapTxt) {
 		msgAlert('ERROR: Snap Unarchive Failed ...');
 		the_error++;
 	} //end if
 	if(snapDec !== $('#snap-txt').text()) {
-		msgAlert('ERROR: Snap Unarchive JS is Differen than PHP ...');
+		msgAlert('ERROR: Snap Unarchive JS is Different than PHP ...');
 		the_error++;
 	} //end if
-	if(snapB64 !== $('#snap-b64').text()) {
-		msgAlert('ERROR: Snap Archive JS is Differen than PHP ...');
+	if(snapPak !== $('#snap-pak').text()) {
+		msgAlert('ERROR: Snap Archive JS is Different than PHP ...');
 		the_error++;
 	} //end if
 	//--

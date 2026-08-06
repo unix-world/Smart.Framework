@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260130
+ * @version 	v.20260203
  *
  */
 final class TestUnitBarcodes {
@@ -37,9 +37,9 @@ final class TestUnitBarcodes {
 
 
 	//============================================================
-	public static function test2dBarcodeQRMiniCode() {
+	public static function test2dBarcodeQRMiniCode() : string {
 		//--
-		$str = (string) self::generateCodeForBarcode1D();
+		$str = (string) \date('Y-m-d H:i:s');
 		//--
 		return (string) '<span title="'.\Smart::escape_html((string)$str).'">'.(new \SmartQR2DBarcode('M'))->renderAsSVG((string)$str, ['cm'=>'#555555','wq'=>0]).'</span>';
 		//--
@@ -48,69 +48,150 @@ final class TestUnitBarcodes {
 
 
 	//============================================================
-	public static function test2dBarcodeQRCode() {
+	public static function test2dBarcodeQRCode() : string {
 		//--
 		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes2D')) {
 			return 'Barcode Module is missing';
 		} //end if
 		//--
+		$date = (string) \date('Y-m-d H:i:s');
+		//--
 		$str = 'Smart スマート // Cloud Application Platform クラウドアプリケーションプラットフォーム áâãäåāăąÁÂÃÄÅĀĂĄćĉčçĆĈČÇďĎèéêëēĕėěęÈÉÊËĒĔĖĚĘĝģĜĢĥħĤĦìíîïĩīĭȉȋįÌÍÎÏĨĪĬȈȊĮĳĵĲĴķĶĺļľłĹĻĽŁñńņňÑŃŅŇòóôõöōŏőøœÒÓÔÕÖŌŎŐØŒŕŗřŔŖŘșşšśŝßȘŞŠŚŜțţťȚŢŤùúûüũūŭůűųÙÚÛÜŨŪŬŮŰŲŵŴẏỳŷÿýẎỲŶŸÝźżžŹŻŽ " <p></p> ? & * ^ $ @ ! ` ~ % () [] {} | \ / + - _ : ; , . #0.97900300';
 		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode($str, 'qrcode', 'html-svg', 2, '#333333', 'M');
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode((string)$str."\n".$date, 'qrcode', (string)self::getBarCodeOutputFormat(), 2, '#333333', 'M');
 		//--
 	} //END FUNCTION
 	//============================================================
 
 
 	//============================================================
-	public static function test2dBarcodeAztec() {
+	public static function test2dBarcodeAztec() : string {
 		//--
 		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes2D')) {
 			return 'Barcode Module is missing';
 		} //end if
-		//--
-		$str = 'Smart スマート // Cloud Application Platform クラウドアプリケーションプラットフォーム áâãäåāăąÁÂÃÄÅĀĂĄćĉčçĆĈČÇďĎèéêëēĕėěęÈÉÊËĒĔĖĚĘĝģĜĢĥħĤĦìíîïĩīĭȉȋįÌÍÎÏĨĪĬȈȊĮĳĵĲĴķĶĺļľłĹĻĽŁñńņňÑŃŅŇòóôõöōŏőøœÒÓÔÕÖŌŎŐØŒŕŗřŔŖŘșşšśŝßȘŞŠŚŜțţťȚŢŤùúûüũūŭůűųÙÚÛÜŨŪŬŮŰŲŵŴẏỳŷÿýẎỲŶŸÝźżžŹŻŽ " <p></p> ? & * ^ $ @ ! ` ~ % () [] {} | \ / + - _ : ; , . #0.97900300';
-		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode($str, 'aztec', 'html-svg', 2, '#333333');
-		//--
-	} //END FUNCTION
-	//============================================================
-
-
-	//============================================================
-	public static function test2dBarcodeDataMatrix() {
-		//--
-		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes2D')) {
-			return 'Barcode Module is missing';
-		} //end if
-		//--
-		$str = 'áâãäåāăąÁÂÃÄÅĀĂĄćĉčçĆĈČÇďĎèéêëēĕėěęÈÉÊËĒĔĖĚĘĝģĜĢĥħĤĦìíîïĩīĭȉȋįÌÍÎÏĨĪĬȈȊĮĳĵĲĴķĶĺļľłĹĻĽŁñńņňÑŃŅŇòóôõöōŏőøœÒÓÔÕÖŌŎŐØŒŕŗřŔŖŘșşšśŝßȘŞŠŚŜțţťȚŢŤùúûüũūŭůűųÙÚÛÜŨŪŬŮŰŲŵŴẏỳŷÿýẎỲŶŸÝźżžŹŻŽ " <p></p> ? & * ^ $ @ ! ` ~ % () [] {} | \ / + - _ : ; , . #0.97900300';
 		//--
 		$use_cache = 60; // cache for 60 seconds
 		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode($str, 'semacode', 'html-svg', 2, '#333333', '', (int)$use_cache);
+		$str = 'Smart スマート // Cloud Application Platform クラウドアプリケーションプラットフォーム áâãäåāăąÁÂÃÄÅĀĂĄćĉčçĆĈČÇďĎèéêëēĕėěęÈÉÊËĒĔĖĚĘĝģĜĢĥħĤĦìíîïĩīĭȉȋįÌÍÎÏĨĪĬȈȊĮĳĵĲĴķĶĺļľłĹĻĽŁñńņňÑŃŅŇòóôõöōŏőøœÒÓÔÕÖŌŎŐØŒŕŗřŔŖŘșşšśŝßȘŞŠŚŜțţťȚŢŤùúûüũūŭůűųÙÚÛÜŨŪŬŮŰŲŵŴẏỳŷÿýẎỲŶŸÝźżžŹŻŽ " <p></p> ? & * ^ $ @ ! ` ~ % () [] {} | \ / + - _ : ; , . #0.97900300';
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode((string)$str, 'aztec', (string)self::getBarCodeOutputFormat(), 2, '#333333', null, (int)$use_cache);
 		//--
 	} //END FUNCTION
 	//============================================================
 
 
 	//============================================================
-	public static function test2dBarcodePdf417() {
+	public static function test2dBarcodeDataMatrix() : string {
 		//--
 		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes2D')) {
 			return 'Barcode Module is missing';
 		} //end if
 		//--
-		$str = '1234567890 abcdefghij klmnopqrst uvwxzy 234DSKJFH23YDFKJHaS AbcdeFghij KlmnopQrsT uvWxZy 234D-SKJFH23YDFKJHaS '.time();
+		$date = (string) \date('Y-m-d H:i:s');
 		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode($str, 'pdf417', 'html-png', 1, '#333333', '1');
+		$str = 'áâãäåāăąÁÂÃÄÅĀĂĄćĉčçĆĈČÇďĎèéêëēĕėěęÈÉÊËĒĔĖĚĘĝģĜĢĥħĤĦìíîïĩīĭȉȋįÌÍÎÏĨĪĬȈȊĮĳĵĲĴķĶĺļľłĹĻĽŁñńņňÑŃŅŇòóôõöōŏőøœÒÓÔÕÖŌŎŐØŒŕŗřŔŖŘșşšśŝßȘŞŠŚŜțţťȚŢŤùúûüũūŭůűųÙÚÛÜŨŪŬŮŰŲŵŴẏỳŷÿýẎỲŶŸÝźżžŹŻŽ " <p></p> ? & * ^ $ @ ! ` ~ % () [] {} | \ / + - _ : ; , . #0.97900300';
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode((string)$str.' '.$date, 'semacode', (string)self::getBarCodeOutputFormat(), 2, '#333333', '');
 		//--
 	} //END FUNCTION
 	//============================================================
 
 
 	//============================================================
-	public static function test1dBarcodeEanUpc() {
+	public static function test2dBarcodePdf417() : string {
+		//--
+		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes2D')) {
+			return 'Barcode Module is missing';
+		} //end if
+		//--
+		$date = (string) \date('Y-m-d H:i:s');
+		//--
+		$str = '1234567890 abcdefghij klmnopqrst uvwxzy 234DSKJFH23YDFKJHaS AbcdeFghij KlmnopQrsT uvWxZy 234D-SKJFH23YDFKJHaS';
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes2D::getBarcode((string)$str.' '.$date, 'pdf417', (string)self::getBarCodeOutputFormat(), 1, '#333333', 2);
+		//--
+	} //END FUNCTION
+	//============================================================
+
+
+	//============================================================
+	public static function test1dBarcode128B() : string {
+		//--
+		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
+			return 'Barcode Module is missing';
+		} //end if
+		//--
+		$str = (string) self::generateCodeForBarcode1D();
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode((string)$str, '128', (string)self::getBarCodeOutputFormat(), 1, 20, '#333333', true);
+		//--
+	} //END FUNCTION
+	//============================================================
+
+
+	//============================================================
+	public static function test1dBarcode93() : string {
+		//--
+		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
+			return 'Barcode Module is missing';
+		} //end if
+		//--
+		$str = (string) self::generateCodeForBarcode1D();
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode((string)$str, '93', (string)self::getBarCodeOutputFormat(), 1, 20, '#333333', true);
+		//--
+	} //END FUNCTION
+	//============================================================
+
+
+	//============================================================
+	public static function test1dBarcode39() : string {
+		//--
+		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
+			return 'Barcode Module is missing';
+		} //end if
+		//--
+		$str = (string) self::generateCodeForBarcode1D();
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode((string)$str, '39', (string)self::getBarCodeOutputFormat(), 1, 20, '#333333', true);
+		//--
+	} //END FUNCTION
+	//============================================================
+
+
+	//============================================================
+	public static function test1dBarcodeRms() : string {
+		//--
+		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
+			return 'Barcode Module is missing';
+		} //end if
+		//--
+		$str = (string) self::generateCodeForBarcode1D();
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode((string)$str, 'RMS', (string)self::getBarCodeOutputFormat(), 2, 20, '#333333', true);
+		//--
+	} //END FUNCTION
+	//============================================================
+
+
+	//============================================================
+	public static function test1dBarcodeMsi() : string {
+		//--
+		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
+			return 'Barcode Module is missing';
+		} //end if
+		//--
+		$str = (string) \Smart::uuid_10_num();
+		//--
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode((string)$str, 'MSI', (string)self::getBarCodeOutputFormat(), 1, 20, '#333333', true);
+		//--
+	} //END FUNCTION
+	//============================================================
+
+
+	//============================================================
+	public static function test1dBarcodeEanUpc() : string {
 		//--
 		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
 			return 'Barcode Module is missing';
@@ -120,82 +201,7 @@ final class TestUnitBarcodes {
 		//--
 		$use_cache = 60; // cache for 60 seconds
 		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, 'EANUPC', 'html-png', 1, 20, '#333333', true, (int)$use_cache);
-		//--
-	} //END FUNCTION
-	//============================================================
-
-
-	//============================================================
-	public static function test1dBarcode128B() {
-		//--
-		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
-			return 'Barcode Module is missing';
-		} //end if
-		//--
-		$str = (string) self::generateCodeForBarcode1D();
-		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, '128', 'html-svg', 1, 20, '#333333', true);
-		//--
-	} //END FUNCTION
-	//============================================================
-
-
-	//============================================================
-	public static function test1dBarcode93() {
-		//--
-		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
-			return 'Barcode Module is missing';
-		} //end if
-		//--
-		$str = (string) self::generateCodeForBarcode1D();
-		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, '93', 'html-svg', 1, 20, '#333333', true);
-		//--
-	} //END FUNCTION
-	//============================================================
-
-
-	//============================================================
-	public static function test1dBarcode39() {
-		//--
-		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
-			return 'Barcode Module is missing';
-		} //end if
-		//--
-		$str = (string) self::generateCodeForBarcode1D();
-		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, '39', 'html-svg', 1, 20, '#333333', true);
-		//--
-	} //END FUNCTION
-	//============================================================
-
-
-	//============================================================
-	public static function test1dBarcodeRms() {
-		//--
-		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
-			return 'Barcode Module is missing';
-		} //end if
-		//--
-		$str = (string) self::generateCodeForBarcode1D();
-		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, 'RMS', 'html-svg', 2, 20, '#333333', true);
-		//--
-	} //END FUNCTION
-	//============================================================
-
-
-	//============================================================
-	public static function test1dBarcodeKix() {
-		//--
-		if(!\class_exists('\\SmartModExtLib\\Barcodes\\SmartBarcodes1D')) {
-			return 'Barcode Module is missing';
-		} //end if
-		//--
-		$str = (string) self::generateCodeForBarcode1D();
-		//--
-		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode($str, 'KIX', 'html-svg', 2, 20, '#333333', true);
+		return (string) \SmartModExtLib\Barcodes\SmartBarcodes1D::getBarcode((string)$str, 'EANUPC', (string)self::getBarCodeOutputFormat(), 1, 20, '#333333', true, (int)$use_cache);
 		//--
 	} //END FUNCTION
 	//============================================================
@@ -205,9 +211,23 @@ final class TestUnitBarcodes {
 
 
 	//============================================================
-	private static function generateCodeForBarcode1D() {
+	private static function generateCodeForBarcode1D() : string {
 		//--
 		return (string) \Smart::uuid_10_str();
+		//--
+	} //END FUNCTION
+	//============================================================
+
+
+	//============================================================
+	private static function getBarCodeOutputFormat() : string {
+		//--
+		$format = 'html-svg';
+		if(\SmartEnvironment::isAdminArea() === true) {
+			$format = 'html-png';
+		} //end if
+		//--
+		return (string) $format;
 		//--
 	} //END FUNCTION
 	//============================================================

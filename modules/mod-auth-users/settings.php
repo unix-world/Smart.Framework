@@ -17,7 +17,7 @@ define('SMART_APP_MODULE_AUTH', true);
 
 final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAccountController {
 
-	// r.20260128
+	// r.20260629
 
 	// SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS 	is verified by Initialize() in AbstractAccountController
 	// Custom request URI Restriction 			is verified by Initialize() in AbstractAccountController
@@ -59,6 +59,12 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 			$this->PageViewSetErrorStatus(500, 'Account UserName Mismatch');
 			return;
 		} //end if
+		//--
+		$record['data'] = Smart::json_decode((string)$record['data'], true, 1); // {{{SYNC-USER-DATA-LEVELS}}}
+		if(!is_array($record['data'])) {
+			$record['data'] = [];
+		} //end if
+		$record['data'] = (array) \SmartModExtLib\AuthUsers\AuthUserAccount::safeFormatData((array)$record['data']);
 		//--
 
 		//--
@@ -153,6 +159,8 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 			$hashSignKeys = (string) SmartHashCrypto::crc32b((string)$hashSignKeys, false);
 		} //end if
 		//--
+		$countries = (array) \SmartModExtLib\Countries\Countries::getList();
+		//--
 		$title = (string) $this->translator->text('sett-welcome');
 		$this->PageViewSetVars([
 			'title' 	=> (string) $title,
@@ -179,19 +187,37 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 					//--
 					'REDIR-TAB' 				=> (string) $tab,
 					//--
-					'AUTH-USERNAME' 			=> (string) SmartAuth::get_auth_username(),
 					'TXT-ACC-TITLE' 			=> (string) $title,
+					//--
+					'AUTH-USERNAME' 			=> (string) SmartAuth::get_auth_username(),
+					'TXT-USER-EMAIL' 			=> (string) $this->translator->text('email-user'),
 					'AUTH-ID' 					=> (string) SmartAuth::get_auth_id(),
 					'TXT-USER-ID' 				=> (string) $this->translator->text('id-user'),
 					'CLUSTER-ID' 				=> (string) SmartAuth::get_auth_cluster_id(),
 					'TXT-CLUSTER-ID' 			=> (string) $this->translator->text('id-cluster'),
+					//-- {{{SYNC-AUTH-USERS-DB-KEYS-MAX-LEN}}}
+					'TXT-FULL-NAME' 			=> (string) $this->translator->text('sett-full-name'),
+					'AUTH-FULL-NAME' 			=> (string) ($record['name'] ?? null),
+					'TXT-DATA-COUNTRY' 			=> (string) $this->translator->text('sett-data-country'),
+					'AUTH-DATA-CCOUNTRY' 		=> (string) ($record['data']['ccountry'] ?? null),
+					'AUTH-DATA-COUNTRY' 		=> (string) ($record['data']['country'] ?? null),
+					'ARR-COUNTRIES' 			=> (array)  $countries,
+					'FLAGS-DIR-COUNTRIES' 		=> (string) \SmartModExtLib\Countries\Countries::FLAG_DIR,
+					'TXT-DATA-REGION' 			=> (string) $this->translator->text('sett-data-region'),
+					'AUTH-DATA-REGION' 			=> (string) ($record['data']['region'] ?? null),
+					'TXT-DATA-CITY' 			=> (string) $this->translator->text('sett-data-city'),
+					'AUTH-DATA-CITY' 			=> (string) ($record['data']['city'] ?? null),
+					'TXT-DATA-ADDRESS' 			=> (string) $this->translator->text('sett-data-address'),
+					'AUTH-DATA-ADDRESS' 		=> (string) ($record['data']['address'] ?? null),
+					'TXT-DATA-ZIPCODE' 			=> (string) $this->translator->text('sett-data-zipcode'),
+					'AUTH-DATA-ZIPCODE' 		=> (string) ($record['data']['zipcode'] ?? null),
+					'TXT-DATA-PHONE' 			=> (string) $this->translator->text('sett-data-phone'),
+					'AUTH-DATA-PHONE' 			=> (string) ($record['data']['phone'] ?? null),
 					//--
 					'TXT-GDPR-COMPLIANT' 		=> (string) $this->translator->text('gdpr-compliant'),
 					'TXT-CONFIRM-ACTION' 		=> (string) $this->translator->text('sett-confirm-action'),
 					'TXT-NAV-ACCOUNT' 			=> (string) $this->translator->text('nav-account'),
 					'TXT-NAV-SETTINGS' 			=> (string) $this->translator->text('nav-settings'),
-					'TXT-FULL-NAME' 			=> (string) $this->translator->text('sett-full-name'),
-					'AUTH-FULL-NAME' 			=> (string) ($record['name'] ?? null),
 					'TXT-2FA' 					=> (string) $this->translator->text('sett-auth-2fa'),
 					'TXT-2FA-ENABLED' 			=> (string) $this->translator->text('sett-auth-2fa-enabled'),
 					'TXT-2FA-DISABLED' 			=> (string) $this->translator->text('sett-auth-2fa-disabled'),

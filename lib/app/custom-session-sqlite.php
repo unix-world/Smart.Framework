@@ -29,7 +29,7 @@ define('SMART_FRAMEWORK__INFO__CUSTOM_SESSION_ADAPTER', 'SQLite: DB file based')
  *
  * @access 		PUBLIC
  * @depends 	PHP extensions: SQLite3 ; classes: Smart, SmartPersistentCache, SmartSQliteDb
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Application:Session
  *
  */
@@ -85,13 +85,13 @@ final class SmartCustomSession extends SmartAbstractCustomSession {
 				'smart_framework_sessions',
 				'`id` CHARACTER VARYING(256) PRIMARY KEY NOT NULL, `area` CHARACTER VARYING(64) NOT NULL, `ns` CHARACTER VARYING(512) NOT NULL, `created` DATETIME DEFAULT CURRENT_TIMESTAMP NOT NULL, `modified` BIGINT NOT NULL, `expire` BIGINT NOT NULL, `expire_at` BIGINT NOT NULL, `data` TEXT NOT NULL',
 				[ // indexes
-				//	'id' 		=> 'id', // not necessary, it is the primary key
-					'area' 		=> 'area ASC',
-					'ns' 		=> 'ns ASC',
-				//	'created' 	=> 'created',
-					'modified' 	=> 'modified',
-				//	'expire' 	=> 'expire',
-					'expire_at' => 'expire_at'
+				//	'id' is not necessary, it is the primary key
+					'smart_framework_sessions_area' 		=> 'area ASC',
+					'smart_framework_sessions_ns' 			=> 'ns ASC',
+				//	'smart_framework_sessions_created' 		=> 'created',
+					'smart_framework_sessions_modified' 	=> 'modified',
+				//	'smart_framework_sessions_expire' 		=> 'expire',
+					'smart_framework_sessions_expire_at' 	=> 'expire_at'
 				]
 			);
 			$this->sqlite->write_data('COMMIT'); // commit transaction

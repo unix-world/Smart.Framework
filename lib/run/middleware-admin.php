@@ -41,7 +41,7 @@ define('SMART_FRAMEWORK_RELEASE_MIDDLEWARE', '[A][T]@v.8.7');
  * @internal
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
  *
- * @version		20260128
+ * @version		20260218
  * @package 	Application
  *
  */
@@ -70,30 +70,49 @@ final class SmartAppAdminMiddleware extends SmartAbstractAppMiddleware { // retu
 			return;
 		} //end if
 		//--
-		// ### TASKS are behaving like admin area but with some extra special privileges but having some extra restrictions
-		// Tasks:
+		// ### TASK area is behaving like admin area but with some extra special privileges but having some extra restrictions
+		// Task area:
+		// 	* it is restricted via the admin authentication system
 		// 	* must be restricted by a specific list of IP addresses
-		// 	* must be restricted via the admin authentication system
 		// 	* must run in a separate area than admin, but using the admin middleware
 		// 	* will not be allowed to run in shared controller mode or inherit from 3rd party controllers except the abstract controller
 		// 	* will have certain unrestricted privileges that are not applicable for admin or index
-		// ###
+		// ### ADMIN (BACKEND) area is behaving like task area but with fewer extra special privileges but having some fewer restrictions
+		// Admin area:
+		// 	* it is restricted via the admin authentication system
+		// 	* can be restricted by a specific list of IP addresses or can use wildcard * to allow access from any IP
+		// 	* must run in a separate area than task, but using the admin middleware
+		// 	* will be allowed to run in shared controller mode or inherit from 3rd party controllers
+		// 	* will have certain privileges that are not applicable for task or index
 		//--
 		if(SmartEnvironment::isTaskArea() === true) {
 			$the_midmark = '[T]';
 			$the_area = 'task';
 			if(defined('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS') AND ((string)trim((string)SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS) != '')) {
 				if(stripos((string)SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS, '<'.SmartUtils::get_ip_client().'>') === false) {
-					SmartFrameworkRuntime::Raise403Error('Tasks: The access to this service is restricted by an IP Address list. The IP: `'.SmartUtils::get_ip_client().'` is not in that list ...');
+					SmartFrameworkRuntime::Raise403Error('Task: The access to this service is restricted by an IP Address list. The IP: `'.SmartUtils::get_ip_client().'` is not in that list ...');
 					return;
 				} //end if
 			} else {
-				SmartFrameworkRuntime::Raise503Error('Tasks: The access to this service is disabled. The IP: `'.SmartUtils::get_ip_client().'` is not allowed by current IP Address list ...'.(SmartEnvironment::ifDevMode() ? "\n".'Review the settings for SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS in: etc/init.php' : ''));
+				SmartFrameworkRuntime::Raise503Error('Task: The access to this service is disabled. The IP: `'.SmartUtils::get_ip_client().'` is not allowed by current IP Address list ...'.(SmartEnvironment::ifDevMode() ? "\n".'Review the settings for SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS in: etc/init.php' : ''));
 				return;
 			} //end if else
 		} else {
 			$the_midmark = '[A]';
 			$the_area = 'admin';
+			if(defined('SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS') AND ((string)trim((string)SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS) != '')) {
+				if(
+					((string)SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS != '*')
+					AND
+					(stripos((string)SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS, '<'.SmartUtils::get_ip_client().'>') === false)
+				) {
+					SmartFrameworkRuntime::Raise403Error('Admin: The access to this service is restricted by an IP Address list. The IP: `'.SmartUtils::get_ip_client().'` is not in that list ...');
+					return;
+				} //end if
+			} else {
+				SmartFrameworkRuntime::Raise503Error('Admin: The access to this service is disabled. The IP: `'.SmartUtils::get_ip_client().'` is not allowed by current IP Address list ...'.(SmartEnvironment::ifDevMode() ? "\n".'Review the settings for SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS in: etc/init.php' : ''));
+				return;
+			} //end if else
 		} //end if else
 		//--
 		if(!defined('SMART_APP_TEMPLATES_DIR')) {
@@ -159,7 +178,7 @@ final class SmartAppAdminMiddleware extends SmartAbstractAppMiddleware { // retu
 		//--
 		//== OVERALL AUTHENTICATION BREAKPOINT
 		//--
-		SmartAppBootstrap::Authenticate('admin'); // if the auth uses session it may start now ; tasks should authenticate also on 'admin' area realm
+		SmartAppBootstrap::Authenticate('admin'); // if the auth uses session it may start now ; task should authenticate also on 'admin' area realm
 		//--
 		//== RAW OUTPUT FOR DEBUG
 		//--

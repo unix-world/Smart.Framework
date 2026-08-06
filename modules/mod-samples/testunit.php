@@ -29,7 +29,6 @@ if((SmartEnvironment::isAdminArea() === true) OR (SmartEnvironment::isTaskArea()
 	define('SMART_FRAMEWORK_TESTUNIT_CAPTCHA_MODE', 'cookie');
 } //end if else
 
-// r.20260128
 
 /**
  * Admin Controller
@@ -38,6 +37,8 @@ if((SmartEnvironment::isAdminArea() === true) OR (SmartEnvironment::isTaskArea()
  *
  */
 class SmartAppAdminController extends SmartAbstractAppController {
+
+	// r.20260717
 
 
 	public function Initialize() {
@@ -246,12 +247,6 @@ class SmartAppAdminController extends SmartAbstractAppController {
 				$main = \SmartModExtLib\Samples\TestUnitBarcodes::test2dBarcodePdf417();
 				//--
 				break;
-			case 'testunit.barcodes-eanupc':
-				//--
-				$this->PageViewSetCfg('rawpage', true);
-				$main = \SmartModExtLib\Samples\TestUnitBarcodes::test1dBarcodeEanUpc();
-				//--
-				break;
 			case 'testunit.barcodes-code128':
 				//--
 				$this->PageViewSetCfg('rawpage', true);
@@ -276,10 +271,16 @@ class SmartAppAdminController extends SmartAbstractAppController {
 				$main = \SmartModExtLib\Samples\TestUnitBarcodes::test1dBarcodeRms();
 				//--
 				break;
-			case 'testunit.barcodes-rm4kix':
+			case 'testunit.barcodes-msi':
 				//--
 				$this->PageViewSetCfg('rawpage', true);
-				$main = \SmartModExtLib\Samples\TestUnitBarcodes::test1dBarcodeKix();
+				$main = \SmartModExtLib\Samples\TestUnitBarcodes::test1dBarcodeMsi();
+				//--
+				break;
+			case 'testunit.barcodes-eanupc':
+				//--
+				$this->PageViewSetCfg('rawpage', true);
+				$main = \SmartModExtLib\Samples\TestUnitBarcodes::test1dBarcodeEanUpc();
 				//--
 				break;
 			case 'testunit.interractions':
@@ -371,7 +372,7 @@ class SmartAppAdminController extends SmartAbstractAppController {
 				$mkdw_options = '<allow:marker-tpl>,<use:js-unveil>'; //,<validate:html>';
 				$main .= '<h1 style="background: #2F3448; color: #FFFFFF; padding: 8px;">Markdown Syntax Render Test</h1><hr>';
 				$main .= (string) SmartMarkersTemplating::render_template(
-					(string) (new SmartMarkdownToHTML(true, true, false, (string)$mkdw_options, null, true, null, true))->parse((string)SmartFileSystem::read($this->ControllerGetParam('module-view-path').'markdown-test.md')), // C:1
+					(string) (new SmartMarkdownToHTML(true, true, false, (string)$mkdw_options, null, true, null, true))->parse((string)SmartFileSysUtils::readStaticFile((string)$this->ControllerGetParam('module-view-path').'markdown-test.md')), // C:1
 					[
 						'semaphore' => (string) $this->PageViewCreateSemaphores((array)$semaphores),
 						'TITLE' 	=> 'Markdown <tpl> demo',

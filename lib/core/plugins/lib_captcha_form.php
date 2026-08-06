@@ -60,7 +60,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	constants: SMART_FRAMEWORK_SECURITY_KEY ; classes: Smart, SmartUtils, SmartTextTranslations, SmartSVGCaptcha, SmartQR2DBarcode ; javascript: jquery.js, smart-framework.pak.js
- * @version 	v.20260128
+ * @version 	v.20260221
  * @package 	Application:Plugins:Captcha
  *
  */
@@ -259,12 +259,20 @@ final class SmartCaptcha {
 			if(!self::initCaptcha((string)$y_form_name, (string)$captcha_code, (string)$y_mode, (string)$ds)) {
 				Smart::log_warning(__METHOD__.' # Failed to INIT SVG Captcha Plugin');
 			} //end if
-			$captcha_url = (string) SmartSnappy::compress((string)$captcha_url);
+			$pak_url = (string) SmartSnappy::dataPack((string)$captcha_url);
+			if((string)SmartSnappy::dataUnpack((string)$pak_url) != (string)$captcha_url) {
+				Smart::log_warning(__METHOD__.' # Invalid Snappy Package, Captcha URL');
+			} //end if
+			$captcha_url = (string) $pak_url;
 			$js_interractive_solver = (string) 'covariancePointer(crrPointerPos.x, crrPointerPos.y); $entropy = h$.crc32b($form + \'#\' + data$Handler(JSON.stringify(b$.parseCurrentUrlGetParams()), d$.getIsoDate(new Date(), true))); $dhkx = \''.Smart::b64_enc((string)$dhks).'\';';
 			$captcha_url = (string) substr((string)SmartCipherCrypto::tf_encrypt('(() => { mFx = () => { if((typeof(jQuery) == \'undefined\') || (typeof(smartJ$Utils) == \'undefined\') || (typeof(u$) == \'undefined\') || (typeof(b$) == \'undefined\') || (typeof(c$e) == \'undefined\') || (typeof(mFy) == \'undefined\') || (typeof(sq) == \'undefined\') || (typeof(mTan) == \'undefined\') || (typeof(zSVG) == \'undefined\') || (typeof(event$Observer) != \'function\')) { console.warn(\'Captcha context is missing !\'); return; } if(!!event$Observer(mFy)) { let mX = 0, mY = 0; try { mX = u$.format_number_float(event.clientX); mY = u$.format_number_float(event.clientY); } catch(fail){} mTan = u$.format_number_float(Math.abs(Math.atan(Math.PI + Math.E + Math.sin(Math.abs(sq)) * (Math.pow(Math.tan(mX), 2) * Math.pow(Math.tan(mY), 2)))), false) + 1/100; let fldVal = \''.Smart::escape_js((string)SmartCipherCrypto::tf_encrypt((string)$captcha_code, (string)strtoupper((string)$uuid))).'\'; let kZ = String(jQuery(\'#Smart-Captcha-Container-'.Smart::escape_js((string)Smart::create_htmid((string)$uuid)).'\').find(\'input\').data(\'id\')).toUpperCase(); '.$js_solver.' } else { zSVG = \''.Smart::escape_js((string)$captcha_url).'\'; } }; })();', 'setInterval(() => { '.$js_exports.' '.$js_interractive_solver.' }, 700);'), 9); // without prefix: 2f256.v1!
 			//-- perfect scores are not for humans, but neither too low scores ...
 			$captcha_qurl = (string) (new SmartQR2DBarcode('L'))->renderAsSVG((string)$captcha_code, ['cm'=>'#888888','wq'=>0]);
-			$captcha_qurl = (string) SmartSnappy::compress((string)$captcha_qurl);
+			$pak_qurl = (string) SmartSnappy::dataPack((string)$captcha_qurl);
+			if((string)SmartSnappy::dataUnpack((string)$pak_qurl) != (string)$captcha_qurl) {
+				Smart::log_warning(__METHOD__.' # Invalid Snappy Package, Captcha Q-URL');
+			} //end if
+			$captcha_qurl = (string) $pak_qurl;
 			$captcha_qurl = (string) substr((string)SmartCipherCrypto::tf_encrypt('(() => { if((typeof(qSVG) == \'undefined\') || qSVG) { return; } qSVG = \''.Smart::escape_js((string)$captcha_qurl).'\'; })();', 'setInterval(() => { '.$js_exports.' '.$js_interractive_solver.' }, 800);'), 9); // without prefix: 2f256.v1!
 			//--
 			$input_style = 'display:none;';

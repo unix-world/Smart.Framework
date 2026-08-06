@@ -123,7 +123,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	-
- * @version 	v.20260128
+ * @version 	v.20260709
  * @package 	development:Application
  *
  */
@@ -507,6 +507,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 * 		url-port 					:: 		ex: 80 | 443 | 8080 ... (the current server port)
 	 * 		url-port-addr 				:: 		ex: '' | ''  | ':8080' ... (the current server port address ; empty for port 80 and 443 ; for the rest of ports will be :portnumber)
 	 * 		url-script 					:: 		ex: index.php | admin.php | task.php
+	 * 		url-sscript 				:: 		ex: '' for index.php | admin.php | task.php
 	 * 		url-path 					:: 		ex: /sites/smart-framework/
 	 * 		url-addr 					:: 		ex: http(s)://127.0.0.1|localhost/sites/smart-framework/
 	 * 		url-page 					:: 		ex: samples.test | test  (if samples is the default module) ; this is returning the URL page variable as is in the URL (it can be the same as 'controller' or if rewrite is used inside framework can vary
@@ -597,6 +598,9 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 				break;
 			case 'url-script':
 				$out = $this->urlscript;
+				break;
+			case 'url-sscript':
+				$out = (($this->urlscript === 'index.php') ? '' : $this->urlscript);
 				break;
 			case 'url-path':
 				$out = $this->urlpath;

@@ -16,6 +16,16 @@ button#btn-cancel {
 	}
 }
 </style>
+<script>
+const btnCustomHandlerCancel = () => {
+	const isModalOrPopUp = !! (smartJ$Browser.WindowIsiFrame() || smartJ$Browser.WindowIsPopup());
+	if(isModalOrPopUp) {
+		smartJ$Browser.CloseDelayedModalPopUp();
+	} else {
+		try { history.back(); } catch(err){}
+	}
+};
+</script>
 <div style="text-align:center; max-width:90vw;">
 	<div style="text-align:left;">
 		<div><img id="logo-oauth" width="48" height="48" src="modules/mod-oauth2/views/img/logo-oauth.svg" style="vertical-align:middle; margin-top:-24px; margin-right:10px;"> &nbsp; <h1 style="display:inline!important;">[###THE-TITLE|html###] &nbsp;&nbsp;&nbsp;&nbsp;</h1> <h5 style="display:inline-block!important;">[###DATE-NOW|html###]</h5></div>
@@ -102,7 +112,7 @@ button#btn-cancel {
 		[%%%/LOOP:DATA-ARR%%%]
 		<div style="text-align:center; border-top: 1px solid #FAFAFA;">
 			<br>
-			<button id="btn-cancel" type="button" class="ux-button ux-button-dark" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.CloseDelayedModalPopUp();"> [###BTN-GO-BACK|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
+			<button id="btn-cancel" type="button" class="ux-button ux-button-dark" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-GO-BACK|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
 			<button id="btn-token-refresh" type="button" class="ux-button ux-button-primary" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h1>[###TXT-REFRESH-QUESTION|html###]</h1><span style=&quot;color:#003366;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-REFRESH-HINT|html###]</span>', function(){ self.location='[###ACTION-REFRESH-TOKEN|js|html###]'; }, '[###TXT-REFRESH-TITLE|js|html###]', 700, 300); return false;"[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] title="[###TXT-REFRESH-CANNOT|html###]" disabled[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:!=yes;%%%] title="[###TXT-REFRESH-CANNOT-HINT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-REFRESH-EXPLAIN|html###]"[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%]> [###TXT-REFRESH-BTN|html###] &nbsp; <i class="sfi sfi-loop"></i></button>
 			<button id="btn-token-del" type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h1>[###TXT-DELETE-QUESTION|html###]</h1><span style=&quot;color:#FF3300;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-DELETE-HINT|html###]</span>', function(){ self.location='[###ACTION-DELETE-TOKEN|js|html###]'; }, '[###TXT-DELETE-TITLE|js|html###]', 700, 300); return false;"[%%%IF:IS-ACTIVE:==yes;%%%] title="[###TXT-DELETE-CANNOT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-DELETE-CANNOT-HINT|html###]"[%%%/IF:IS-ACTIVE%%%]> [###TXT-DELETE-BTN|html###] &nbsp; <i class="sfi sfi-bin"></i></button>
 		</div>

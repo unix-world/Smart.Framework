@@ -1,4 +1,4 @@
-<!-- v.20260128 -->
+<!-- v.20260208 -->
 [@@@SUB-TEMPLATE:partials/app-release-styles.inc.htm@@@]
 <script>
 const dateTime = '[###DATE-TIME|js###]';
@@ -44,7 +44,7 @@ const runTask = () => {
 						}
 					}, 250);
 				},
-				'Confirm: Create Release Package &nbsp; <i class="sfi sfi-box-add sfi-xl"></i>',
+				'Confirm: Create Release Package &nbsp; <i class="sfi sfi-package-export"></i>',
 				700,
 				355,
 				'alertable',
@@ -64,7 +64,7 @@ const runTask = () => {
 						self.location = smartJ$Utils.url_add_suffix('[###MOD-SELF-URL|js###]' + smartJ$Utils.escape_url(selTask), '&appid=' + smartJ$Utils.escape_url(AppID)) + urlSuffix;
 					} //end if else
 				},
-				'Confirm: Run Task &nbsp; <i class="sfi sfi-cogs sfi-xl"></i>',
+				'Confirm: Run Task &nbsp; <i class="sfi sfi-cogs"></i>',
 				700,
 				250,
 				'alertable',
@@ -75,7 +75,7 @@ const runTask = () => {
 		smartJ$Browser.AlertDialog(
 			'<div class="operation_notice">No Task Selected ...</div>',
 			null,
-			'Notice &nbsp; <i class="sfi sfi-wrench sfi-xl"></i>',
+			'Notice &nbsp; <i class="sfi sfi-wrench"></i>',
 			null,
 			200,
 			'alertable',
@@ -102,7 +102,7 @@ const selectApp = () => {
 		smartJ$Browser.AlertDialog(
 			'<div class="operation_info">No Application Selected ...</div>',
 			null,
-			'Notice &nbsp; <i class="sfi sfi-wrench sfi-xl"></i>',
+			'Notice &nbsp; <i class="sfi sfi-wrench"></i>',
 			null,
 			200,
 			'alertable',
@@ -148,10 +148,10 @@ const manageButtonSelApp = () => {
 </div>
 <hr>
 [%%%IF:LAST-PACKAGE:!=;%%%]
-<div class="operation_notice"><center><i>Latest Release Package</i>: `[%%%IF:LAST-PKG-DWN-URL:!=;%%%]<a class="underlink" href="[###LAST-PKG-DWN-URL|html###]">[%%%/IF:LAST-PKG-DWN-URL%%%][###LAST-PACKAGE|html###][%%%IF:LAST-PKG-DWN-URL:!=;%%%]</a>[%%%/IF:LAST-PKG-DWN-URL%%%]` &nbsp;<i class="sfi sfi-box-add sfi-2x" style="color:#555555 !important;"></i></center></div>
+<div class="operation_notice"><center><i>Latest Release Package</i>: `[%%%IF:LAST-PKG-DWN-URL:!=;%%%]<a class="underlink" href="[###LAST-PKG-DWN-URL|html###]">[%%%/IF:LAST-PKG-DWN-URL%%%][###LAST-PACKAGE|html###][%%%IF:LAST-PKG-DWN-URL:!=;%%%]</a>[%%%/IF:LAST-PKG-DWN-URL%%%]` &nbsp;<i class="sfi sfi-package-export sfi-xl" style="color:#555555 !important;"></i></center></div>
 [%%%/IF:LAST-PACKAGE%%%]
 [%%%IF:APP-UNPACK-STD:!=;%%%]
-<div class="operation_notice"><center><i>AppCodeUnPack Manager Standalone Script</i>: `[%%%IF:APP-UNPACK-DWN-URL:!=;%%%]<a class="underlink" href="[###APP-UNPACK-DWN-URL|html###]">[%%%/IF:APP-UNPACK-DWN-URL%%%][###APP-UNPACK-STD|html###][%%%IF:APP-UNPACK-DWN-URL:!=;%%%]</a>[%%%/IF:APP-UNPACK-DWN-URL%%%]` &nbsp;<i class="sfi sfi-codepen sfi-2x" style="color:#555555 !important;"></i></center></div>
+<div class="operation_notice"><center><i>AppCodeUnPack Manager Standalone Script</i>: `[%%%IF:APP-UNPACK-DWN-URL:!=;%%%]<a class="underlink" href="[###APP-UNPACK-DWN-URL|html###]">[%%%/IF:APP-UNPACK-DWN-URL%%%][###APP-UNPACK-STD|html###][%%%IF:APP-UNPACK-DWN-URL:!=;%%%]</a>[%%%/IF:APP-UNPACK-DWN-URL%%%]` &nbsp;<i class="sfi sfi-container sfi-xl" style="color:#555555 !important;"></i></center></div>
 [%%%/IF:APP-UNPACK-STD%%%]
 <br>
 <center>[###HTML-POWERED-INFO###]</center>

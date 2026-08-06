@@ -2,11 +2,11 @@
 TRANSLATIONS:
   @language: RO
   @area: mod-oauth2
-  @version: 2026-01-28
+  @version: 2026-03-06
   oauth2:
     yes: 'Da'
     no: 'Nu'
-    btn-cancel: 'Anulare'
+    btn-cancel: 'Renunţă'
     btn-go-back: 'Pagina Anterioară'
     ttl-list: 'Manager OAuth2'
     ttl-list-table: 'Management Client OAuth2'
@@ -126,4 +126,8 @@ TRANSLATIONS:
     code-exch-code-oauth2: 'Cod OAuth2'
     code-exch-code-copy-btn: 'Copiază Codul'
     code-exch-go-back-btn: 'Pagina Anterioară'
+    tpl-title: 'Template-uri OAuth2'
+    tpl-hint: 'Aplicații OAuth2 Pre-Definite'
+    tpl-free-entry: 'Definire Manuală'
+    tpl-button: 'Continuă - Pasul Următor'
 #END

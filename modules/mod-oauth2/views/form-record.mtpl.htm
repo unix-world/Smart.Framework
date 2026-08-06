@@ -1,4 +1,4 @@
-<!-- View: form-record v.20260128 -->
+<!-- View: form-record v.20260306 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
 label {
@@ -40,14 +40,19 @@ jQuery(() => {
 		'[###ACTIONS-URL|js###]'
 	);
 	const templateId = '[###FORM-TEMPLATE|trim|js###]';
-	const templateName = '[###FORM-NAME|trim|js###]';
-	if(!!templateId) {
-		let templateLogo = '[###FORM-IMG|trim|js###]';
-		if(!templateLogo) {
-			templateLogo = 'modules/mod-oauth2/views/img/logo-oauth.svg';
-		}
+	const templateDesc = '[###FORM-DESC|trim|js###]';
+	const templateLogo = '[###FORM-IMG|trim|js###]';
+	const templateScope = '[###FORM-SCOPE|trim|js###]';
+	if(templateId != '') {
+		$('div.form-step1').each((index, element) => {
+			$(element).find('input[type=text],textarea').prop('readonly', true);
+		});
 		jQuery('div.form-step1').hide();
-		jQuery('div#template-title').empty().html('<h2>' + smartJ$Utils.nl2br(smartJ$Utils.escape_html(templateName)) + '</h2>' + '<img height="256" src="' + smartJ$Utils.escape_html(templateLogo) + '">');
+		jQuery('div.form-step1#oauth2-area-scope').show();
+		if(templateScope == '') {
+			jQuery('div.form-step1#oauth2-area-scope').find('input[type=text]').prop('readonly', false);
+		} //end if
+		jQuery('div#template-title').empty().html('<h5>' + smartJ$Utils.nl2br(smartJ$Utils.escape_html(templateDesc)) + '</h5>' + ((templateLogo != '') ? '<img height="256" title="[###FORM-URL-REDIR|js|html###]" src="' + smartJ$Utils.escape_html(templateLogo) + '">' : ''));
 	}
 });
 </script>

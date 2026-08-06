@@ -41,7 +41,7 @@ define('SMART_FRAMEWORK_RELEASE_MIDDLEWARE', '[I]@v.8.7');
  * @internal
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
  *
- * @version		20260128
+ * @version		20260218
  * @package 	Application
  *
  */
@@ -71,6 +71,19 @@ final class SmartAppIndexMiddleware extends SmartAbstractAppMiddleware {
 		} //end if
 		//--
 		$the_midmark = '[I]';
+		if(defined('SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS') AND ((string)trim((string)SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS) != '')) {
+			if(
+				((string)SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS != '*')
+				AND
+				(stripos((string)SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS, '<'.SmartUtils::get_ip_client().'>') === false)
+			) {
+				SmartFrameworkRuntime::Raise403Error('Index: The access to this service is restricted by an IP Address list. The IP: `'.SmartUtils::get_ip_client().'` is not in that list ...');
+				return;
+			} //end if
+		} else {
+			SmartFrameworkRuntime::Raise503Error('Index: The access to this service is disabled. The IP: `'.SmartUtils::get_ip_client().'` is not allowed by current IP Address list ...'.(SmartEnvironment::ifDevMode() ? "\n".'Review the settings for SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS in: etc/init.php' : ''));
+			return;
+		} //end if else
 		//--
 		if(!defined('SMART_APP_TEMPLATES_DIR')) {
 			SmartFrameworkRuntime::Raise500Error('The SMART_APP_TEMPLATES_DIR not defined ...');

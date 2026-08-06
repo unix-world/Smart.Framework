@@ -1,0 +1,48 @@
+<!-- View: form-templates v.20260306 -->
+[@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
+<style>
+input[type=radio] {
+	transform: scale(1.5);
+	margin-right: 20px;
+}
+</style>
+<script>
+const btnCustomHandlerCancel = () => {
+	const frmCancelUrl = '[###FORM-URL-CANCEL|js###]';
+	if(frmCancelUrl) {
+		self.location = frmCancelUrl;
+	} else {
+		const isModalOrPopUp = !! (smartJ$Browser.WindowIsiFrame() || smartJ$Browser.WindowIsPopup());
+		if(isModalOrPopUp) {
+			smartJ$Browser.CloseDelayedModalPopUp();
+		} else {
+			try { history.back(); } catch(err){}
+		}
+	}
+};
+</script>
+<form method="post" action="[###ACTIONS-URL|html###]new-form">
+<center>
+<table style="max-width:720px;">
+	<tr><td colspan="3" style="text-align:center;"><h1>[###TXT-TITLE|html###]</h1></td></tr>
+	<tr><td colspan="3" style="text-align:center;">[###TXT-HINT|html###]</td></tr>
+	<tr><td colspan="3" style="text-align:center;">&nbsp;</td></tr>
+[%%%LOOP:ARR-TEMPLATES%%%]
+	<tr>
+		<td><input type="radio" name="template" value="[###ARR-TEMPLATES.ID|html###]" id="[###ARR-TEMPLATES.ID|html###]"></td>
+		<td><h6>[###ARR-TEMPLATES.ID|html###]</h6></td>
+		<td>[###ARR-TEMPLATES.DESCRIPTION|html###]</td>
+		<td><img width="32" height="32" src="[%%%IF:ARR-TEMPLATES.LOGO:!=;%%%][###ARR-TEMPLATES.LOGO|html###][%%%ELSE:ARR-TEMPLATES.LOGO%%%]modules/mod-oauth2/views/img/logo-oauth.svg[%%%/IF:ARR-TEMPLATES.LOGO%%%]"></td>
+	</tr>
+[%%%/LOOP:ARR-TEMPLATES%%%]
+	<tr><td colspan="3" style="text-align:center;">&nbsp;</td></tr>
+	<tr><td colspan="3" style="text-align:center;">
+				<button type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-LBL-CANCEL|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
+		<button type="submit" class="ux-button ux-button-details">[###BTN-LBL-NEXT|html###] &nbsp; <i class="sfi sfi-checkmark"></i></button>
+	</td></tr>
+</table>
+</center>
+<form>
+<br>
+<br>
+<!-- View: #end -->

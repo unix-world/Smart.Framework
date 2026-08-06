@@ -42,7 +42,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260212
  * @package 	modules:AuthUsers
  *
  */
@@ -1309,8 +1309,8 @@ final class Utils {
 		if(\SmartAuth::validate_auth_username((string)$id) !== true) {
 			return '';
 		} //end if
-		//--
-		return (string) \trim((string)\SmartHashCrypto::sh3a512((string)$id."\r".\SMART_FRAMEWORK_SECURITY_KEY, true)); // B64
+		//-- this acts as the user's security key, used also for encryption
+		return (string) \trim((string)\SmartHashCrypto::sh3a512((string)$id."\r".\SMART_FRAMEWORK_SECURITY_KEY, true)); // B64 ; {{{SYNC-PHP-GO-AUTH-USERS-SECURITY-KEY}}}
 		//--
 	} //END FUNCTION
 

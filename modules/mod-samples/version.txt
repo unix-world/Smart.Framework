@@ -1,5 +1,5 @@
 
-# Smart.Framework.Modules: Samples r.20260130 #
+# Smart.Framework.Modules: Samples r.20260804 #
 
 // r.8.7 / smart.framework.v.8.7
 

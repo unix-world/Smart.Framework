@@ -1,4 +1,4 @@
-<!-- v.20260128 -->
+<!-- v.20260208 -->
 <script>
 const AppID = '[###APP-ID|js###]';
 const ReleasePackage = '[###RELEASE-PACKAGE|js###]';
@@ -17,7 +17,7 @@ const runDeployPackage = () => {
 		smartJ$Browser.AlertDialog(
 			'<div class="operation_notice">No URL Selected to Deploy this Release Package ...</div>',
 			null,
-			'Notice &nbsp; <i class="sfi sfi-box-remove sfi-xl"></i>',
+			'Notice &nbsp; <i class="sfi sfi-package-import"></i>',
 			700,
 			200,
 			'alertable',
@@ -29,7 +29,7 @@ const runDeployPackage = () => {
 	smartJ$Browser.ConfirmDialog(
 		'<div class="operation_important">AppID: `' + smartJ$Utils.escape_html(AppID) + '`</div>' + '<span style="color:#778888"><b>Package: `' + smartJ$Utils.escape_html(ReleasePackage) + '`</b></span>' + '<div class="operation_question">Deploy this package on the selected URL ?</div>' + '<span style="color:#ED2839;"><b>Release&nbsp;URL: `' + smartJ$Utils.escape_html(sUrl) + '`</b></span>',
 		() => { self.location = String(url); },
-		'Confirm Deploy the Release Package &nbsp; <i class="sfi sfi-box-remove sfi-xl"></i>',
+		'Confirm Deploy the Release Package &nbsp; <i class="sfi sfi-package-import"></i>',
 		700,
 		320,
 		'alertable',
@@ -40,14 +40,14 @@ const runDeployPackage = () => {
 <br>
 <div><center>
 [###HTML-LIST-SEL###] &nbsp;
-<button id="bttn-url-sel" class="ux-button ux-button-super ux-button-highlight" onClick="runDeployPackage(); return false;" title="Click this button to deploy the selected package to on the selected AppCodeUnpack Server URL"><i class="sfi sfi-box-remove"></i> &nbsp; DEPLOY the Release Package on selected URL</button>
+<button id="bttn-url-sel" class="ux-button ux-button-super ux-button-highlight" onClick="runDeployPackage(); return false;" title="Click this button to deploy the selected package to on the selected AppCodeUnpack Server URL"><i class="sfi sfi-package-import"></i> &nbsp; DEPLOY the Release Package on selected URL</button>
 [%%%IF:ARR-COMPLETED:@>0;%%%]
 <hr>
 <table>
 [%%%LOOP:ARR-COMPLETED%%%]
 <tr>
 	<td width="28" align="left" title="AppCodeUnpack NetArchive"><img src="lib/framework/img/netarch-logo.svg" width="24" height="24"></td>
-	<td width="28" align="left" title="Deploy Archive"><div style="margin-top:-3px;"><i class="sfi sfi-box-remove" style="font-size:22px !important; color:#555555 !important;"></i></div></td>
+	<td width="28" align="left" title="Deploy Archive"><div style="margin-top:-3px;"><i class="sfi sfi-package-import" style="font-size:22px !important; color:#555555 !important;"></i></div></td>
 	<td width="100" align="center" style="color:#777777"><b>[ Completed ]</b></td>
 	<td width="38" align="left" title="Deploy Completed Successfuly"><img src="lib/framework/img/sign-ok.svg" width="24" height="24"></td>
 	<td align="left"><a title="Click to display the deploy saved log" href="[###CTRL-URL|html###]&url=[###ARR-COMPLETED._-VAL-_|url|html###]"><b>[###ARR-COMPLETED._-VAL-_|html###]</b></a></td>

@@ -3,9 +3,9 @@
  *   DataTables 1.10.19, Responsive 2.2.3
  */
 
-/* Responsive-DataTables v.1.10.19.v.2.2.3.uxm20190107 (modified by unixman)
+/* Responsive-DataTables v.1.10.21.r.2.2.3.uxm20260716 (modified by unixman)
  * (c) 2009-2018 SpryMedia Ltd - MIT License # https://github.com/DataTables
- * (c) 2018-2019 unix-world.org
+ * (c) 2018-present unix-world.org
  */
 
 /*
@@ -331,6 +331,9 @@ table.dataTable td {
 	border: 1px solid #ECECEC;
 	border-radius: 3px;
 }
+.dataTables_wrapper {
+	background: #FFFFFF;
+}
 .dataTables_wrapper .dataTables_length {
 /*	float: left; */
 	display: inline-block;
@@ -348,6 +351,7 @@ table.dataTable td {
 	clear: both;
 	float: right;
 	padding-top: 0.755em;
+	font-weight: bold;
 }
 .dataTables_wrapper .dataTables_paginate {
 	float: left;

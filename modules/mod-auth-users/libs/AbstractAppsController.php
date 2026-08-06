@@ -15,7 +15,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 
 abstract class AbstractAppsController extends \SmartModExtLib\AuthUsers\AbstractAccountController {
 
-	// r.20260128
+	// r.20260716
 
 	// this controller can operate ONLY on current user's workspace (server)
 
@@ -66,9 +66,9 @@ abstract class AbstractAppsController extends \SmartModExtLib\AuthUsers\Abstract
 					'AUTH-USERNAME' 			=> (string) \SmartAuth::get_auth_username(),
 					'CURRENT-ACTION' 			=> (string) $this->ControllerGetParam('action'),
 					//--
-					'APP-TITLE' 				=> (string) (string) $title,
-					'APP-LOGO' 					=> (string) (string) $this->logo,
-					'APP-MENU-HTML' 			=> (string) (string) $this->setAppMenuHtml(),
+					'APP-TITLE' 				=> (string) $title,
+					'APP-LOGO' 					=> (string) $this->logo,
+					'APP-MENU-HTML' 			=> (string) $this->setAppMenuHtml(),
 					//--
 				]
 			),

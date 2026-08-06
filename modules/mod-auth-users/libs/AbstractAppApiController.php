@@ -15,7 +15,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 
 abstract class AbstractAppApiController extends \SmartAbstractAppController {
 
-	// r.20260128
+	// r.20260629
 
 	// this controller can operate ONLY on current user's workspace (server)
 
@@ -30,6 +30,11 @@ abstract class AbstractAppApiController extends \SmartAbstractAppController {
 		} //end if
 		//--
 
+		//--
+		if(!\SmartAppInfo::TestIfModuleExists('mod-countries')) {
+			$this->PageViewSetErrorStatus(500, 'Mod Countries is missing !');
+			return false;
+		} //end if
 		//--
 		if(!\SmartAppInfo::TestIfModuleExists('mod-auth-admins')) {
 			$this->PageViewSetErrorStatus(500, 'Mod AuthAdmins is missing !');

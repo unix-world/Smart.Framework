@@ -45,7 +45,7 @@ if((!function_exists('hash_algos')) OR (!function_exists('hash_hmac_algos'))) {
  *
  * @access      PUBLIC
  * @depends     PHP hash_algos() / hash() ; classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE
- * @version     v.20260128
+ * @version     v.20260221
  * @package     @Core:Crypto
  *
  */
@@ -70,8 +70,7 @@ final class SmartHashCrypto {
 	public const SALT_SEPARATOR = '#';
 	public const SALT_SUFFIX = 'スマート フレームワーク';
 
-	private static $cache = [];
-
+	private static array $cache = [];
 
 
 	//==============================================================
@@ -878,14 +877,47 @@ final class SmartHashCrypto {
 		//--
 		$hash = (string) hash('crc32b', (string)$str, false);
 		//--
+		$hash = (string) str_pad((string)$hash, 8, '0', STR_PAD_LEFT); // ensure length: hex, 8 characters, fixed
+		if($b36 === true) { // using base_convert() can be 10x faster but is unsafe on 32-bit or arm cpu platforms ...
+			$hash = (string) str_pad((string)Smart::base_from_hex_convert((string)$hash, 36), 7, '0', STR_PAD_LEFT); // ensure length: b36, 7 characters, fixed ; max hex FFFFFFFF is b36 1Z141Z3 (7 chars)
+		} //end if
+		//--
+		return (string) $hash;
+		//--
+	} //END FUNCTION
+	//==============================================================
+
+
+	//==============================================================
+	/**
+	 * Returns the CRC64E (ECMA) polynomial sum of a string ; can use base16/hex (default) or base36 optional
+	 * CRC64E (ECMA) is better than CRC64I (ISO), being more common is use
+	 *
+	 * @param STRING $str 				The data
+	 * @param BOOLEAN $b36 				If set to TRUE will use Base36 Encoding (0-9,A-Z) instead of default Hex (Base16) Encoding
+	 * @return STRING 					The hash: 16 chars length (hex, max is FFFFFFFFFFFFFFFF) or 13 chars length (b36, max is 3W5E11264SGSF, based on max hex)
+	 */
+	public static function crc64e(?string $str, bool $b36=false) : string { // execution cost: 0.21
+		//--
+		if((!array_key_exists('crc64-table-ECMA', (array)self::$cache)) OR (!is_array(self::$cache['crc64-table-ECMA']))) {
+			self::$cache['crc64-table-ECMA'] = (array) self::crc64_table_ECMA(); // ECMA Mode
+		} //end if
+		if((int)Smart::array_size(self::$cache['crc64-table-ECMA']) <= 0) {
+			Smart::raise_error(__METHOD__.' # ERROR: Smart.Framework Crypto Hash CRC64E Failed to Init the ECMA Table');
+			return '';
+		} //end if
+		//--
+		$crcVal = 0;
+		for($i=0; $i<(int)strlen((string)$str); $i++) {
+			$crcVal =~ $crcVal;
+			$crcVal = self::$cache['crc64-table-ECMA'][($crcVal ^ (int)ord((string)$str[$i])) & 0xFF] ^ (($crcVal >> 8) & ~(0xFF << 56));
+			$crcVal =~ $crcVal;
+		} //end for
+		$hash = (string) sprintf('%x', (int)$crcVal); // this is unpadded, will be padded below ...
+		//--
+		$hash = (string) str_pad((string)$hash, 16, '0', STR_PAD_LEFT); // ensure length: hex 16 characters, fixed
 		if($b36 === true) {
-			//-- $hash = (string) str_pad((string)base_convert((string)$hash, 16, 36), 7, '0', STR_PAD_LEFT); // 10x faster but unsafe on 32-bit platforms ...
-			$hash = (string) str_pad((string)Smart::base_from_hex_convert((string)$hash, 36), 7, '0', STR_PAD_LEFT); // ensure fixed length: 7
-			//--
-		} else {
-			//--
-			$hash = (string) str_pad((string)$hash, 8, '0', STR_PAD_LEFT); // ensure fixed length: 8
-			//--
+			$hash = (string) str_pad((string)Smart::base_from_hex_convert((string)$hash, 36), 13, '0', STR_PAD_LEFT); // ensure length: b36, 13 characters, fixed ; max hex FFFFFFFFFFFFFFFF is b36 3W5E11264SGSF (13 chars)
 		} //end if
 		//--
 		return (string) $hash;
@@ -944,7 +976,7 @@ final class SmartHashCrypto {
 		//--
 		if((!array_key_exists('algos', (array)self::$cache)) OR (!is_array(self::$cache['algos']))) {
 			self::$cache['algos'] = (array) hash_algos();
-		} //end if else
+		} //end if
 		//--
 		return (array) self::$cache['algos'];
 		//--
@@ -970,9 +1002,34 @@ final class SmartHashCrypto {
 		//--
 		if((!array_key_exists('algos-hmac', (array)self::$cache)) OR (!is_array(self::$cache['algos-hmac']))) {
 			self::$cache['algos-hmac'] = (array) hash_hmac_algos();
-		} //end if else
+		} //end if
 		//--
 		return (array) self::$cache['algos-hmac'];
+		//--
+	} //END FUNCTION
+	//==============================================================
+
+
+	//==============================================================
+	private static function crc64_table_ECMA() {
+		//--
+	//	$poly64rev = (0xD8 << 56); // ISO polynomial
+		$poly64rev = (0xC96C5795 << 32) | 0xD7870F42; // ECMA polynomial ; 0xC96C5795D7870F42
+		//--
+		$crc64tab = [];
+		for($n=0; $n<256; $n++) {
+			$crc = $n;
+			for($k=0; $k<8; $k++) {
+				if($crc & 1) {
+					$crc = ($crc >> 1) & ~(0x8 << 60) ^ $poly64rev;
+				} else {
+					$crc = ($crc >> 1) & ~(0x8 << 60);
+				} //end if
+			} //end for
+			$crc64tab[$n] = $crc;
+		} //end for
+		//--
+		return (array) $crc64tab;
 		//--
 	} //END FUNCTION
 	//==============================================================

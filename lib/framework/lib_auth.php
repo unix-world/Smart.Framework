@@ -52,7 +52,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartEnvironment, SmartCipherCrypto
- * @version 	v.20260128
+ * @version 	v.20260804
  * @package 	@Core:Authentication
  *
  */
@@ -86,6 +86,8 @@ final class SmartAuth {
 	public const SWT_VERSION_SUFFIX 				= 'v1.3';
 	public const SWT_VERSION_SIGNATURE 				= 'swt:1.3';
 	public const SWT_MAX_LIFETIME 					= 3600 * 24; 	// max 24 hours
+
+	public const SENSITIVE_PROTECTED 				= '........[Sensitive:Protected]........';
 
 
 	private static bool    $AuthCompleted 	= false;	// prevent re-authentication, ... the results may be unpredictable !!
@@ -751,6 +753,13 @@ final class SmartAuth {
 	 */
 	public static function get_auth_data(bool $y_skip_sensitive=false) : array {
 		//--
+		$arrWorkSpaces = (array) self::get_user_workspaces();
+		if($y_skip_sensitive) {
+			if(isset($arrWorkSpaces['db'])) {
+				$arrWorkSpaces['db'] = (string) strtr((string)self::SENSITIVE_PROTECTED, [ '.' => '=' ]);
+			} //end if
+		} //end if
+		//--
 		return [
 			'status:auth:ok' 		=> (bool)   self::is_authenticated(),
 			'auth:area' 			=> (string) self::get_auth_area(),
@@ -759,7 +768,7 @@ final class SmartAuth {
 			'auth:cluster:id' 		=> (string) self::get_auth_cluster_id(),
 			'auth:id' 				=> (string) self::get_auth_id(),
 			'auth:username' 		=> (string) self::get_auth_username(),
-			'auth:passhash' 		=> (string) ((self::$AuthData['AUTH-PASSHASH'] ?? null) ? ($y_skip_sensitive ? '********[Sensitive:Protected]********' : self::get_auth_passhash()) : ''),
+			'auth:passhash' 		=> (string) ((self::$AuthData['AUTH-PASSHASH'] ?? null) ? ($y_skip_sensitive ? strtr((string)self::SENSITIVE_PROTECTED, [ '.' => '*' ]) : self::get_auth_passhash()) : ''),
 			'auth:passalgo' 		=> (int)    self::get_auth_passalgo(),
 			'auth:passalgo:name' 	=> (string) self::get_auth_passalgo_name(),
 			'user:email' 			=> (string) self::get_user_email(),
@@ -768,16 +777,16 @@ final class SmartAuth {
 			'user:arr-privileges' 	=> (array)  self::get_user_arr_privileges(),
 			'user:restrictions' 	=> (string) self::get_user_restrictions(),
 			'user:arr-restrictions' => (array)  self::get_user_arr_restrictions(),
-			'user:fa2secret' 		=> (string) ((self::$AuthData['USER-2FA-SECRET'] ?? null)  ? ($y_skip_sensitive ? '........[Sensitive:Protected]........' : self::get_user_fa2secret()) : ''),
-			'user:seckey' 			=> (string) ((self::$AuthData['USER-SECKEY'] ?? null)      ? ($y_skip_sensitive ? '........[Sensitive:Protected]........' : self::get_user_seckey()) : ''),
-			'user:ssekey' 			=> (string) ((self::$AuthData['USER-SSEKEY'] ?? null)      ? ($y_skip_sensitive ? '........[Sensitive:Protected]........' : self::get_user_ssekey()) : ''),
-			'user:privkey' 			=> (string) ((self::$AuthData['USER-PRIVKEY'] ?? null)     ? ($y_skip_sensitive ? '........[Sensitive:Protected]........' : self::get_user_privkey()) : ''),
+			'user:fa2secret' 		=> (string) ((self::$AuthData['USER-2FA-SECRET'] ?? null)  ? ($y_skip_sensitive ? self::SENSITIVE_PROTECTED : self::get_user_fa2secret()) : ''),
+			'user:seckey' 			=> (string) ((self::$AuthData['USER-SECKEY'] ?? null)      ? ($y_skip_sensitive ? self::SENSITIVE_PROTECTED : self::get_user_seckey()) : ''),
+			'user:ssekey' 			=> (string) ((self::$AuthData['USER-SSEKEY'] ?? null)      ? ($y_skip_sensitive ? self::SENSITIVE_PROTECTED : self::get_user_ssekey()) : ''),
+			'user:privkey' 			=> (string) ((self::$AuthData['USER-PRIVKEY'] ?? null)     ? ($y_skip_sensitive ? self::SENSITIVE_PROTECTED : self::get_user_privkey()) : ''),
 			'user:pubkey' 			=> (string) self::get_user_pubkey(),
 			'user:cert' 			=> (string) self::get_user_cert(),
 			'user:info-cert' 		=> (string) self::get_user_infocert(),
 			'user:quota' 			=> (int)    self::get_user_quota(),
 			'user:metadata' 		=> (array)  self::get_user_metadata(),
-			'user:workspaces' 		=> (array)  self::get_user_workspaces(),
+			'user:workspaces' 		=> (array)  $arrWorkSpaces,
 			'user:path:prefix' 		=> (string) self::get_user_prefixed_path_by_area_and_auth_id(),
 		];
 		//--
@@ -1542,7 +1551,7 @@ final class SmartAuth {
 	 *
 	 * @return 	ARRAY				:: array of strings as: [ 'error' => 'error if any or empty', 'user-name' => '...', 'pass-hash' => '...', 'restr-ip' => [], 'restr-priv' => [], 'json-arr' => [...] ]
 	 */
-	public static function swt_token_validate(?string $token, ?string $client_ip) : array {
+	public static function swt_token_validate(?string $token, ?string $client_ip, ?string $realm='') : array {
 		//--
 		$valid = [
 			'error' 		=> '?', 	// error or empty
@@ -1562,10 +1571,21 @@ final class SmartAuth {
 			return (array) $valid;
 		} //end if
 		//--
-		$realm = 'I';
-		if(SmartEnvironment::isAdminArea()) {
-			$realm = 'A'; // {{{SYNC-SWT-REALMS}}}
-		} //end if
+		$realm = (string) trim((string)$realm);
+		switch((string)$realm) {
+			case 'I':
+			case 'A':
+				break;
+			case '': // auto
+				if(SmartEnvironment::isAdminArea()) {
+					$realm = 'A'; // {{{SYNC-SWT-REALMS}}}
+				} else {
+					$realm = 'I';
+				} //end if else
+			default:
+				$valid['error'] = 'Auth Validation Realm is Invalid: `'.$realm.'`';
+				return (array) $valid;
+		} //end switch
 		//--
 		$client_ip = (string) trim((string)Smart::ip_addr_compress((string)$client_ip)); // {{{SYNC-IPV6-STORE-SHORTEST-POSSIBLE}}} ; IPV6 addresses may vary .. find a standard form, ex: shortest
 		if((string)$client_ip == '') { // the above method outputs an empty string on error
@@ -1756,7 +1776,7 @@ final class SmartAuth {
 			$valid['error'] = 'Password Hash is Empty';
 			return (array) $valid;
 		} //end if else
-		if(SmartEnvironment::isAdminArea()) { // [A] ; expects a password hash provided by SmartHashCrypto::password()
+		if((string)$realm == 'A') { // [A] ; expects a password hash provided by SmartHashCrypto::password()
 			if(
 				((int)strlen((string)$hashpass) != (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 				OR
@@ -1765,7 +1785,7 @@ final class SmartAuth {
 				$valid['error'] = 'Invalid Password Hash Length or Format [A]';
 				return (array) $valid;
 			} //end if else
-		} else { // [I] ; expects a password hash provided by SmartAuth::password_hash_create()
+		} elseif((string)$realm == 'I') { // [I] ; expects a password hash provided by SmartAuth::password_hash_create()
 			if(
 				(
 					((int)strlen((string)$hashpass) != (int)self::PASSWORD_BHASH_LENGTH) // {{{SYNC-PASS-HASH-AUTH-LEN}}}
@@ -1782,6 +1802,9 @@ final class SmartAuth {
 				$valid['error'] = 'Invalid Password Hash Length or Format [I]';
 				return (array) $valid;
 			} //end if
+		} else {
+			$valid['error'] = 'Invalid Password Hash Length or Format / Realm ['.$realm.']';
+			return (array) $valid;
 		} //end if else
 		//--
 		if(self::validate_auth_username((string)$username, false) !== true) {
@@ -2283,7 +2306,7 @@ final class SmartAuth {
 			$restr = '@';
 		} //end if else
 		//--
-		$usrKey = (string) SMART_FRAMEWORK_SECURITY_KEY.chr(0).SmartHashCrypto::crc32b((string)$user."\f".SMART_FRAMEWORK_SECURITY_KEY, false); // make a personalized secret key for the user
+		$usrKey = (string) trim((string)SmartHashCrypto::sh3a512((string)$user."\r".SMART_FRAMEWORK_SECURITY_KEY, true)); // B64 ; {{{SYNC-PHP-GO-AUTH-USERS-SECURITY-KEY}}}
 		//--
 		$safeKey = (string) SmartHashCrypto::pbkdf2DerivedB92Key((string)$usrKey, $user.'#'.$issuer, (int)$dKeyLen, (int)SmartHashCrypto::DERIVE_CENTITER_TK, 'sha3-512'); // b92
 		if((int)strlen((string)$safeKey) != (int)$dKeyLen) {
@@ -2882,7 +2905,8 @@ final class SmartAuth {
 			return (array) $valid;
 		} //end if
 		//--
-		$usrKey = (string) SMART_FRAMEWORK_SECURITY_KEY.chr(0).SmartHashCrypto::crc32b((string)$user."\f".SMART_FRAMEWORK_SECURITY_KEY, false); // make a personalized secret key for the user
+		$usrKey = (string) trim((string)SmartHashCrypto::sh3a512((string)$user."\r".SMART_FRAMEWORK_SECURITY_KEY, true)); // B64 ; {{{SYNC-PHP-GO-AUTH-USERS-SECURITY-KEY}}}
+		//--
 		$safeKey = (string) SmartHashCrypto::pbkdf2DerivedB92Key((string)$usrKey, $user.'#'.$issuer, (int)$dKeyLen, (int)SmartHashCrypto::DERIVE_CENTITER_TK, 'sha3-512'); // b92
 		if((int)strlen((string)$safeKey) != (int)$dKeyLen) {
 			$valid['error'] = 'Invalid Derived Key Length';

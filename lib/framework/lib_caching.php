@@ -38,7 +38,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartEnvironment
- * @version 	v.20260128
+ * @version 	v.20260221
  * @package 	@Core
  *
  */
@@ -219,7 +219,7 @@ final class SmartCache {
  * @internal
  *
  * @depends 	classes: Smart
- * @version 	v.20260128
+ * @version 	v.20260221
  * @package 	development:Application
  *
  */
@@ -598,7 +598,7 @@ abstract class SmartAbstractPersistentCache {
 		//--
 		// $y_var is MIXED TYPE, DO NOT CAST !!
 		//--
-		return (string) SmartGZip::compress((string)Smart::seryalize($data));
+		return (string) SmartGZip::dataPack((string)Smart::seryalize($data), false, false); // no safe re-encode (input data is already json) ; skip data verification on compress
 		//--
 	} //END FUNCTION
 
@@ -615,7 +615,7 @@ abstract class SmartAbstractPersistentCache {
 	 */
 	final public static function varUncompress(?string $data) { // : MIXED OUTPUT, DO NOT CAST !
 		//--
-		$data = SmartGZip::uncompress((string)$data);
+		$data = SmartGZip::dataUnpack((string)$data, false); // no safe re-decode (output data is already json)
 		if($data === null) {
 			return null;
 		} //end if

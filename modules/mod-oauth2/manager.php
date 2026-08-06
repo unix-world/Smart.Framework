@@ -23,7 +23,7 @@ final class SmartAppAdminController extends AbstractController {}
 
 abstract class AbstractController extends SmartAbstractAppController {
 
-	// v.20260128
+	// v.20260719
 
 	private ?object $translator = null;
 
@@ -51,17 +51,17 @@ abstract class AbstractController extends SmartAbstractAppController {
 		//--
 
 		//--
-		if(SmartAuth::test_login_privilege('oauth2') !== true) { // PRIVILEGES
-			$this->PageViewSetCfg('error', 'OAuth2 Manager requires the following privilege: `oauth2` ...');
-			return 403;
-		} //end if
-		//--
 		if(SmartAuth::test_login_restriction('readonly') === true) { // RESTRICTIONS
 			$this->PageViewSetCfg('error', 'OAuth2 Manager is unavailable for the following restriction: `readonly` ...');
 			return 403;
 		} //end if
 		if(SmartAuth::test_login_restriction('virtual') === true) { // RESTRICTIONS
 			$this->PageViewSetCfg('error', 'OAuth2 Manager is unavailable for the following restriction: `virtual` ...');
+			return 403;
+		} //end if
+		//--
+		if(SmartAuth::test_login_privilege('oauth2') !== true) { // PRIVILEGES
+			$this->PageViewSetCfg('error', 'OAuth2 Manager requires the following privilege: `oauth2` ...');
 			return 403;
 		} //end if
 		//--
@@ -93,6 +93,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 			$arrNameSpaces = (array) \SmartModExtLib\AuthAdmins\AuthNameSpaces::GetNameSpaces();
 			//--
 		} else { // idx
+			//--
 			if(SmartAppInfo::TestIfModuleExists('mod-auth-users')) {
 				//--
 				if(class_exists('\\SmartModExtLib\\AuthUsers\\Utils')) {
@@ -104,6 +105,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 				} //end if
 				//--
 			} //end if
+			//--
 		} //end if else
 		//--
 
@@ -117,11 +119,16 @@ abstract class AbstractController extends SmartAbstractAppController {
 				//--
 				$this->PageViewSetCfg('template-file', 'template-modal.htm');
 				//--
+				$redir = (string) trim((string)$this->RequestVarGet('redir', '', 'string'));
+				//--
 				$this->PageViewSetVars([
-					'title' => 'Wait ...',
-					'main' => '<br><div><center><img src="lib/framework/img/loading-bars.svg" width="64" height="64"></center></div>'.
-					'<script>smartJ$Browser.RefreshParent();</script>'.
-					'<script>smartJ$Browser.CloseDelayedModalPopUp();</script>'
+					'title' => (string) 'Wait ...',
+					'main' 	=> (string) SmartMarkersTemplating::render_file_template(
+						(string) $this->ControllerGetParam('module-view-path').'close-modal.mtpl.htm',
+						[
+							'URL-REDIR' => (string) $redir,
+						]
+					)
 				]);
 				//--
 				break;
@@ -130,10 +137,46 @@ abstract class AbstractController extends SmartAbstractAppController {
 				//--
 				$template = (string) trim((string)$this->RequestVarGet('template', '', 'string'));
 				//--
+				$url_cancel = '';
+				//--
+				$arrTpls = (array) $this->getYamlTemplates();
+				if((string)$template == '') {
+					if((int)Smart::array_size($arrTpls) > 0) {
+						if(SmartAuth::test_login_restriction('oauth2:template') !== true) {
+							$arrTpls[] = [ // {{{SYNC-YAML-TEMPLATE-LIST-ENTRY}}}
+								'id' 			=> '+',
+								'description' 	=> '[ * '. $this->translator->text('tpl-free-entry').' * ]',
+								'scope' 		=> '',
+								'logo' 			=> '',
+							];
+						} //end if
+						$this->PageViewSetVars([
+							'title' => (string) $this->translator->text('ttl-new'),
+							'main' 	=> (string) SmartMarkersTemplating::render_file_template(
+								(string) $this->ControllerGetParam('module-view-path').'form-templates.mtpl.htm',
+								[
+									'ACTIONS-URL' 		=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=',
+									'TXT-TITLE' 		=> (string) $this->translator->text('tpl-title'),
+									'TXT-HINT' 			=> (string) $this->translator->text('tpl-hint'),
+									'BTN-LBL-NEXT' 		=> (string) $this->translator->text('tpl-button'),
+									'BTN-LBL-CANCEL' 	=> (string) $this->translator->text('btn-cancel'),
+									'FORM-URL-CANCEL' 	=> (string) $url_cancel,
+									'ARR-TEMPLATES' 	=> (array)  $arrTpls,
+								]
+							)
+						]);
+						return;
+					} //end if
+				} //end if
+				if((string)$template == '+') { // + is the free entry, required to step over previous templates selection if enabled
+					$template = '';
+				} //end if
+				//--
 				$data = [];
 				if((string)$template != '') {
 					$data = (array) $this->readYamlTemplate((string)$template);
 				} //end if
+				//--
 				if(SmartAuth::test_login_restriction('oauth2:template') === true) { // with this restriction, allow use just from templates
 					if(((string)$template == '') OR ((int)Smart::array_size($data) <= 0)) {
 						$this->PageViewSetCfg('error', 'OAuth2 Manager is unavailable outside of pre-defined templates ...');
@@ -142,12 +185,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 				} //end if
 				//--
 				if(!isset($data['url_redirect']) OR empty($data['url_redirect'])) { // {{{SYNC-OAUTH-API-EMPTY-REDIR-URL}}}
-					$data['url_redirect'] = (string) $this->ControllerGetParam('url-addr').'index.php/page/oauth2.get-code/';
-				} //end if
-				//--
-				$url_cancel = '';
-				if(isset($data['template_redir']) && !empty($data['template_redir'])) {
-					$url_cancel = (string) ($data['template_redir'] ?? null);
+					$data['url_redirect'] = (string) $this->oauth2DefaultRedirectUrl(); // {{{SYNC-DEFAULT-URL-REDIR}}}
 				} //end if
 				//--
 				$csrfPrivKey = (string) \SmartModExtLib\Oauth2\Oauth2Api::csrfNewPrivateKey().'#OAuth2/AppID:'.'[NEW]';
@@ -159,7 +197,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 					'title' => (string) $this->translator->text('ttl-new'),
 					'main' 	=> (string) SmartMarkersTemplating::render_file_template(
 						(string) $this->ControllerGetParam('module-view-path').'form-record.mtpl.htm',
-						[ // this will need an intermediary step, because App-Id is unknown at this step
+						[
 							//--
 							'PATTERN-VALID-ID' 		=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_PATTERN_VALID_ID,
 							'REGEX-VALID-ID' 		=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_REGEX_VALID_ID,
@@ -169,7 +207,6 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'TPL-AUTH-URL-CHPART' 	=> (string) SmartMarkersTemplating::escape_template((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_AUTHORIZE_URL_CHPART),
 							'IS-EDIT-FORM' 			=> (string) 'no',
 							'FORM-TEMPLATE' 		=> (string) $template,
-							'FORM-NAME' 			=> (string) ($data['description'] ?? null),
 							'FORM-IMG' 				=> (string) ($data['logo'] ?? null),
 							'FORM-URL-CANCEL' 		=> (string) $url_cancel,
 							'FORM-ID' 				=> (string) ($data['id'] ?? null),
@@ -237,19 +274,27 @@ abstract class AbstractController extends SmartAbstractAppController {
 				if(SmartAuth::test_login_restriction('oauth2:template') === true) { // with this restriction, allow use just from templates
 					$data = [];
 				} //end if
+				$scope = (string) trim((string)($data['scope'] ?? null));
 				if((string)$template != '') {
 					$data = (array) $this->readYamlTemplate((string)$template);
 					$data['url_redirect'] = (string) $rdr;
 					$data['code'] = (string) $code;
+					if((string)($data['scope'] ?? null) == '') {
+						if((string)$scope != '') {
+							$data['scope'] = (string) $scope;
+						} //end if
+					} //end if
 				} //end if
 				//--
 				$test = \SmartModExtLib\Oauth2\Oauth2Api::initApiData((array)$data); // mixed
 				if(is_array($test)) {
 					$status = 'OK';
 					$message = (string) Smart::escape_html((string)$this->translator->text('api-init-ok'));
-					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal';
+					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal&redir=';
 					if(isset($data['template_redir']) && !empty($data['template_redir'])) {
-						$redirect = (string) $data['template_redir'];
+						$redirect .= (string) Smart::escape_url((string)$data['template_redir']);
+					} else {
+						$redirect .= '?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'.stml'; // {{{SYNC-DEFAULT-REDIRECT}}}
 					} //end if
 				} else {
 					$status = 'ERROR';
@@ -275,11 +320,15 @@ abstract class AbstractController extends SmartAbstractAppController {
 				//--
 				$this->PageViewSetCfg('rawpage', true);
 				//--
-				$template = (string) trim((string)$this->RequestVarGet('template', '', 'string'));
 				$data = $this->RequestVarGet('frm', [], 'array');
 				//--
 				$id   = (string) trim((string)($data['id'] ?? null));
 				$code = (string) trim((string)($data['code'] ?? null));
+				//--
+				$template = '';
+				if(SmartAuth::test_login_restriction('oauth2:template') === true) {
+					$template = (string) $id;
+				} //end if
 				//--
 				$data = [];
 				if((string)$template != '') {
@@ -292,7 +341,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 							$data = [];
 						} else {
 							if(!isset($data['url_redirect']) OR empty($data['url_redirect'])) { // {{{SYNC-OAUTH-API-EMPTY-REDIR-URL}}}
-								$data['url_redirect'] = (string) $this->ControllerGetParam('url-addr').'index.php/page/oauth2.get-code/';
+								$data['url_redirect'] = (string) $this->oauth2DefaultRedirectUrl(); // {{{SYNC-DEFAULT-URL-REDIR}}}
 							} //end if
 						} //end if
 					} //end if
@@ -310,9 +359,11 @@ abstract class AbstractController extends SmartAbstractAppController {
 				if(is_array($test)) {
 					$status = 'OK';
 					$message = (string) Smart::escape_html((string)$this->translator->text('api-reinit-ok'));
-					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal';
+					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal&redir=';
 					if(isset($data['template_redir']) && !empty($data['template_redir'])) {
-						$redirect = (string) $data['template_redir'];
+						$redirect .= (string) Smart::escape_url((string)$data['template_redir']);
+					} else {
+						$redirect .= '?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'.stml'; // {{{SYNC-DEFAULT-REDIRECT}}}
 					} //end if
 				} else {
 					$status = 'ERROR';
@@ -336,8 +387,6 @@ abstract class AbstractController extends SmartAbstractAppController {
 
 			case 'reinit-token-form': // Form for Re-Authorize Record, when expired (OUTPUTS: HTML)
 				//--
-				$template = (string) trim((string)$this->RequestVarGet('template', '', 'string'));
-				//--
 				$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
 				if((string)$id == '') {
 					$this->PageViewSetCfg('error', 'ID is Empty');
@@ -350,13 +399,12 @@ abstract class AbstractController extends SmartAbstractAppController {
 					return 400;
 				} //end if
 				//--
-				if(SmartAuth::test_login_restriction('oauth2:template') === true) { // with this restriction, allow use just from templates
-					if(((string)$template == '') OR ((int)Smart::array_size($data) <= 0)) {
-						$this->PageViewSetCfg('error', 'OAuth2 Manager is unavailable outside of pre-defined templates ...');
-						return 403;
-					} //end if
+				$template = '';
+				if(SmartAuth::test_login_restriction('oauth2:template') === true) {
+					$template = (string) $id;
 				} //end if
-				$url_cancel = 'admin.php?page=oauth2.manager&action=view-data&id='.Smart::escape_url((string)($data['id'] ?? null));
+				//--
+				$url_cancel = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=view-data&id='.Smart::escape_url((string)($data['id'] ?? null));
 				if((string)$template != '') {
 					$tmpData = (array) $this->readYamlTemplate((string)$template);
 					if(((int)Smart::array_size($tmpData) <= 0) OR ((string)($tmpData['id'] ?? null) !== (string)$id)) {
@@ -364,9 +412,12 @@ abstract class AbstractController extends SmartAbstractAppController {
 						return 400;
 					} //end if
 					$data['logo'] = (string) ($tmpData['logo'] ?? null);
-					if(isset($tmpData['template_redir']) && !empty($tmpData['template_redir'])) {
-						$url_cancel = (string) ($tmpData['template_redir'] ?? null);
-					} //end if
+					$data['url_redirect'] = (string) $this->oauth2DefaultRedirectUrl(); // {{{SYNC-DEFAULT-URL-REDIR}}} ; rewrite it with the default value
+				} //end if
+				//--
+				if(SmartAuth::test_login_restriction('oauth2:template') === true) { // encrypt to prevent display ; no need to decrypt in 'reinit-update' because is readed from DB and rewritten with that value
+					$url_cancel = ''; // reset, don't want to return to record display
+					$data['client_secret'] = (string) SmartAuth::SENSITIVE_PROTECTED; // {{{SYNC-OAUTH2-BY-TEMPLATE-HIDE-CLIENT-SECRET}}}
 				} //end if
 				//--
 				$csrfPrivKey = (string) \SmartModExtLib\Oauth2\Oauth2Api::csrfNewPrivateKey().'#OAuth2/AppID:'.($data['id'] ?? null);
@@ -388,7 +439,6 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'TPL-AUTH-URL-CHPART' 	=> (string) SmartMarkersTemplating::escape_template((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_AUTHORIZE_URL_CHPART),
 							'IS-EDIT-FORM' 			=> (string) 'yes',
 							'FORM-TEMPLATE' 		=> (string) $template,
-							'FORM-NAME' 			=> (string) ($data['description'] ?? null),
 							'FORM-IMG' 				=> (string) ($data['logo'] ?? null),
 							'FORM-URL-CANCEL' 		=> (string) $url_cancel,
 							'FORM-ID' 				=> (string) ($data['id'] ?? null),
@@ -454,11 +504,6 @@ abstract class AbstractController extends SmartAbstractAppController {
 				if((int)Smart::array_size($data) <= 0) {
 					$this->PageViewSetCfg('error', 'ID Not Found');
 					return 400;
-				} //end if
-				//--
-				if(SmartAuth::test_login_restriction('oauth2:template') === true) {
-					$this->PageViewSetCfg('error', 'OAuth2 Manager is available only with pre-defined templates ...');
-					return 403;
 				} //end if
 				//--
 				$haveRefreshToken = true;
@@ -636,10 +681,13 @@ abstract class AbstractController extends SmartAbstractAppController {
 				//--
 				$jwtPretty = '';
 				if(SmartAuth::jwt_valid_format((string)$token) === true) {
-					$jwtPretty = (string) SmartAuth::jwt_token_display((string)$token, true);
-					if((string)trim((string)$jwtPretty) == '') {
-						$jwtPretty = '';
-					} //end if
+					$jwtPretty = (string) trim((string)SmartAuth::jwt_token_display((string)$token, true));
+				} //end if
+				//--
+				$isDisplayRestricted = false;
+				if(SmartAuth::test_login_restriction('oauth2:token') === true) { // RESTRICTIONS
+					$isDisplayRestricted = true;
+					$token = (string) \SmartModExtLib\Oauth2\Oauth2Api::displayProtectedToken((string)$token, true); // {{{SYNC-OAUTH2-JWT-PROTECTED}}}
 				} //end if
 				//--
 				$title = (string) $this->translator->text('token-display-ttl');
@@ -657,6 +705,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'STATUS' 			=> (string) $result,
 							'IMG' 				=> (string) $img,
 							'TOKEN' 			=> (string) $token,
+							'DISPLAY-RESTRICT' 	=> (string) ($isDisplayRestricted ? 'yes' : 'no'),
 							'JWT' 				=> (string) $jwtPretty,
 							//--
 							'TXT-STATUS' 		=> (string) $this->translator->text('token-status'),
@@ -790,11 +839,6 @@ abstract class AbstractController extends SmartAbstractAppController {
 
 			case '': // list: display the grid (OUTPUTS: HTML)
 				//--
-				if(SmartAuth::test_login_restriction('oauth2:template') === true) {
-					$this->PageViewSetCfg('error', 'OAuth2 Manager is available only with pre-defined templates ...');
-					return 403;
-				} //end if
-				//--
 				$this->PageViewSetVars([
 					'title' => (string) $this->translator->text('ttl-list'),
 					'main' 	=> (string) SmartMarkersTemplating::render_file_template(
@@ -861,6 +905,46 @@ abstract class AbstractController extends SmartAbstractAppController {
 	} //END FUNCTION
 
 
+	private function getYamlTemplates() : array {
+		//--
+		$files_n_dirs = (array) (new \SmartGetFileSystem(true))->get_storage('etc/oauth2/', false, false, '.yaml'); // non-recuring, no dot files, only YAML
+		//--
+		if((int)Smart::array_size($files_n_dirs) <= 0) {
+			return [];
+		} //end if
+		if((int)Smart::array_size($files_n_dirs['list-files']) <= 0) {
+			return [];
+		} //end if
+		//--
+		$arr = [];
+		//--
+		for($i=0; $i<Smart::array_size($files_n_dirs['list-files']); $i++) {
+			//--
+			$name = (string) $files_n_dirs['list-files'][$i];
+			if((string)substr((string)$name, -5, 5) == '.yaml') {
+				$id = (string) trim((string)substr((string)$name, 0, -5));
+				if((string)$id != '') {
+					$data = (array) $this->readYamlTemplate((string)$id);
+					if((int)Smart::array_size($data) > 0) {
+						if((string)$id == (string)($data['id'] ?? null)) {
+							$arr[] = [ // {{{SYNC-YAML-TEMPLATE-LIST-ENTRY}}}
+								'id' 			=> (string) ($data['id'] ?? null),
+								'description' 	=> (string) ($data['description'] ?? null),
+								'scope' 		=> (string) ($data['scope'] ?? null),
+								'logo' 			=> (string) ($data['logo'] ?? null),
+							];
+						} //end if
+					} //end if
+				} //end if
+			} //end if
+			//--
+		} //end for
+		//--
+		return (array) $arr;
+		//--
+	} //END FUNCTION
+
+
 	private function readYamlTemplate(string $template) : array {
 		//--
 		$template = (string) trim((string)$template);
@@ -882,7 +966,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 						$yaml = (string) SmartFileSysUtils::readStaticFile((string)$template);
 						$yaml = (string) trim((string)$yaml);
 						if((string)$yaml != '') {
-							$yaml = (array) (new SmartYamlConverter())->parse($yaml);
+							$yaml = (array) (new SmartYamlConverter())->parse((string)$yaml);
 							if((int)Smart::array_size($yaml) > 0) {
 								$yaml['oauth2'] = $yaml['oauth2'] ?? null;
 								if((int)Smart::array_size($yaml['oauth2']) > 0) {
@@ -896,15 +980,20 @@ abstract class AbstractController extends SmartAbstractAppController {
 										$data[(string)$key] = (string) trim((string)$val);
 									} //end foreach
 									if($isDataOk === true) {
+										if(!isset($data['url_redirect']) OR empty($data['url_redirect'])) { // {{{SYNC-OAUTH-API-EMPTY-REDIR-URL}}}
+											$data['url_redirect'] = (string) $this->oauth2DefaultRedirectUrl(); // {{{SYNC-DEFAULT-URL-REDIR}}}
+										} //end if
 										if(SmartFileSysUtils::isFile((string)$logo, true) === true) { // use cache
 											$data['logo'] = (string) SmartFileSysUtils::readStaticFile((string)$logo);
-											$data['logo'] = (string) trim((string)$data['logo']);
-											if((string)$data['logo'] != '') {
-												if(strpos($data['logo'], '<svg ') === 0) {
-													$data['logo'] = 'data:image/svg+xml,'.Smart::escape_url((string)$data['logo']);
-												} else {
-													$data['logo'] = '';
-												} //end if
+										} else {
+											$data['logo'] = (string) SmartFileSysUtils::readStaticFile('modules/mod-oauth2/views/img/logo-oauth.svg');
+										} //end if else
+										$data['logo'] = (string) trim((string)$data['logo']);
+										if((string)$data['logo'] != '') {
+											if(strpos($data['logo'], '<svg ') === 0) {
+												$data['logo'] = 'data:image/svg+xml,'.Smart::escape_url((string)$data['logo']);
+											} else {
+												$data['logo'] = '';
 											} //end if
 										} //end if
 									} else {
@@ -922,6 +1011,20 @@ abstract class AbstractController extends SmartAbstractAppController {
 		} //end if
 		//--
 		return (array) $data;
+		//--
+	} //END FUNCTION
+
+
+	private function oauth2DefaultRedirectUrl() : string {
+		//--
+		$urlAddr = (string) $this->ControllerGetParam('url-addr');
+		if(SmartEnvironment::isIndexArea() === true) {
+			if(defined('SMART_AUTH_USERS_CLUSTER_MASTER')) {
+				$urlAddr = (string) SMART_AUTH_USERS_CLUSTER_MASTER;
+			} //end if
+		} //end if
+		//--
+		return (string) $urlAddr.'index.php/page/oauth2.get-code/'; // {{{SYNC-DEFAULT-URL-REDIR}}}
 		//--
 	} //END FUNCTION
 

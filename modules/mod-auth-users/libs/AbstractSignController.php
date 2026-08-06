@@ -15,7 +15,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 
 abstract class AbstractSignController extends \SmartAbstractAppController {
 
-	// r.20260128
+	// r.20260629
 
 	protected const URL_ACCOUNT_HREF = '?page=auth-users.account';
 	protected const URL_ACCOUNT_TIME = 150;
@@ -50,6 +50,11 @@ abstract class AbstractSignController extends \SmartAbstractAppController {
 		} //end if
 		//--
 
+		//--
+		if(!\SmartAppInfo::TestIfModuleExists('mod-countries')) {
+			$this->PageViewSetErrorStatus(500, 'Mod Countries is missing !');
+			return false;
+		} //end if
 		//--
 		if(!\SmartAppInfo::TestIfModuleExists('mod-auth-admins')) {
 			$this->PageViewSetErrorStatus(500, 'Mod AuthAdmins is missing !');

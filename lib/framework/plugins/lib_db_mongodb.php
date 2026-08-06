@@ -54,7 +54,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	extensions: PHP MongoDB ; classes: Smart, SmartEnvironment, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260128
+ * @version 	v.20260228
  * @package 	Plugins:Database:MongoDB
  *
  * @throws 		Exception : Depending how this class it is constructed it may throw Exception or Raise Fatal Error
@@ -1410,6 +1410,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 
 		//-- disableClientPersistence
 		$options = [
+			'appname' 					=> (string) SMART_SOFTWARE_NAMESPACE.' # '.__CLASS__, // MongoDB 3.4+
 			'connect' 					=> false, // lazy
 			'connectTimeoutMS' 			=> (int) ($this->timeout * 1000),
 			'socketTimeoutMS' 			=> (int) (SMART_FRAMEWORK_NETSOCKET_TIMEOUT * 1000),
@@ -1470,6 +1471,16 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			} //end if
 			//--
 			$this->get_server_version(); // this will register the $this->srvver if req.
+			//--
+			// because it does lazy connect we can get the connected servers only after executing the 1st command, get server version
+			// thus if no connection the getServers() will return an empty array
+			// this is a bug fix for the situation (no connection, but misleading error: server version is 0.0)
+			//--
+			if((int)Smart::array_size($this->mongodbclient->getServers()) <= 0) { // check if connected, can do this only after get_server_version() on lazy connect
+				$this->mongodbclient = null;
+				$this->error((string)$this->connex_key, 'MongoDB Manager', 'Connection Failed on '.$this->server, 'ERROR: Could not connect ...');
+				return false;
+			} //end if
 			//--
 			if(((string)$this->srvver == '') OR (version_compare((string)self::minVersionServer, (string)$this->srvver) > 0)) {
 				$this->mongodbclient = null;

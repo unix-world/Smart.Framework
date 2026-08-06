@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: EN
   @area: mod-auth-users
-  @version: 2026-01-28
+  @version: 2026-06-25
   auth-users:
     homepage: 'Home Page'
     auth-required: 'Sign-In is Required'
@@ -106,7 +106,7 @@ TRANSLATIONS:
         You need to activate your account before your first login (click on the activation link you will get by email).
         Be sure to check your Spam, if the email does not get in few minutes into your Inbox.
     sign-up-reg-step2: 'Sign-Up using SSO (Single-Sign-On)'
-    sign-up-reg-step2-1: 'Quick. No activation is required. No password. Based on single use tokens.'
+    sign-up-reg-step2-1: 'Fast. No activation is required. No password. Based on single use tokens.'
     sign-up-reg-step2-1-desc: |
         SSO Sign-Up is using some well-known federated identity service provider services that will secure exchange your verified identity with this platform.
         Choose with one click one of SSO Identity Providers:
@@ -140,12 +140,13 @@ TRANSLATIONS:
     recovery-title: 'Password Recovery'
     recovery-title-alt: 'Forgot your password - Get a One Time Pass Code'
     recovery-captcha-hint: 'Security step, Required: solve the Captcha before.'
-    recovery-head: 'Info'
-    recovery-head-desc: 'You will get a One Time Pass Code that you can use as password to Sign-In to your account and reset your password.'
-    recovery-step1: 'Steps to Reset your Password'
+    recovery-head: 'Important'
+    recovery-head-desc: 'Get a One Time Pass Code that you can use as password to Sign-In to your account and reset your password.'
+    recovery-step1: 'To Reset your Password you need to get a One Time Pass Code'
     recovery-step1-desc: |
         Provide your email address or the username and click the `Get a One Time Pass Code` button.
-        Use the One Time Pass Code that you will get by email, as the login password, to Sign-In into your account where you can can reset your account password.
+        Use the One Time Pass Code that you will get by email, as the login password, to Sign-In into your account.
+        After you Sign-In to your account by using the One Time Pass Code you can Reset your account Password from the Account Settings area.
     recovery-step2: 'The One Time Pass Code will be sent by email to you.'
     recovery-step2-desc: 'Be sure to check your Spam, if the email does not get in few minutes into your Inbox.'
     sign-out: 'Sign-Out of Your Account'
@@ -178,10 +179,17 @@ TRANSLATIONS:
     nav-settings: 'Settings'
     id-cluster: 'ClusterID'
     id-user: 'UserID'
+    email-user: 'Email Address'
     registration-date: 'Registration Date'
     sett-confirm-action: 'Please confirm this action'
     sett-welcome: 'Modify Your Account Settings'
     sett-full-name: 'Full Name'
+    sett-data-country: 'Country'
+    sett-data-region: 'Region'
+    sett-data-city: 'City'
+    sett-data-address: 'Address'
+    sett-data-zipcode: 'PostCode'
+    sett-data-phone: 'Phone'
     sett-tab-cinfo: 'Contact Info'
     sett-tab-pass: 'Password and API Keys'
     sett-tab-security: 'Authentication'
@@ -228,6 +236,7 @@ TRANSLATIONS:
     api-sett-op-success: 'Success'
     api-sett-empty-id: 'UserID is Empty'
     api-sett-empty-name: 'Name is Empty'
+    api-sett-invalid-data: 'Some Data fields are Invalid'
     api-sett-empty-email: 'Email Address is Empty'
     api-sett-invalid-email: 'Email Address is Invalid'
     api-sett-ok-contact-info: 'Contact Info Updated...'

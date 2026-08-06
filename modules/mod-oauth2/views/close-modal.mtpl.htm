@@ -1,0 +1,19 @@
+<!-- View: close-modal v.20260306 -->
+<br>
+<div><center><img src="lib/framework/img/loading-bars.svg" width="64" height="64"></center></div>
+<script>
+const handleCloseModal = () => {
+	const rdrUrl = '[###URL-REDIR|js###]';
+	const isModalOrPopUp = !! (smartJ$Browser.WindowIsiFrame() || smartJ$Browser.WindowIsPopup());
+	if(isModalOrPopUp) {
+		smartJ$Browser.RefreshParent(rdrUrl);
+		smartJ$Browser.CloseDelayedModalPopUp();
+	} else if(rdrUrl) {
+		setTimeout(() => { self.location = rdrUrl; }, 1500);
+	}
+};
+</script>
+<script>
+handleCloseModal();
+</script>
+<!-- View: #end -->

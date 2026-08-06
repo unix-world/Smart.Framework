@@ -37,7 +37,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @internal
  *
  * @depends 	classes: SmartUnicode, Smart, SmartHashCrypto, SmartCipherCrypto, SmartAuth
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Plugins:Mailer
  *
  */
@@ -47,7 +47,7 @@ final class SmartMailerNotes {
 
 
 	//==================================================================
-	public static function encrypted_eml_message_as_apple_notes_signature() {
+	public static function encrypted_eml_message_as_apple_notes_signature() : string {
 		//--
 		return 'X-SF-AppleNotes-MimeMessage: Apple/Notes';
 		//--
@@ -56,7 +56,7 @@ final class SmartMailerNotes {
 
 
 	//==================================================================
-	public static function decrypt_apple_notes_as_eml_message($y_eml) {
+	public static function decrypt_apple_notes_as_eml_message(?string $y_eml) : string {
 		//--
 		if((string)trim((string)$y_eml) == '') {
 			return '';
@@ -102,7 +102,7 @@ final class SmartMailerNotes {
 
 
 	//==================================================================
-	public static function encrypt_eml_message_as_apple_notes($y_uuid, $y_date, $y_from, $y_subj, $y_eml) {
+	public static function encrypt_eml_message_as_apple_notes(?string $y_uuid, ?string $y_date, ?string $y_from, ?string $y_subj, ?string $y_eml) : string {
 		//--
 		$auth_id = (string) SmartAuth::get_auth_id();
 		$auth_privkeys = (string) SmartAuth::get_user_seckey();
@@ -166,7 +166,7 @@ final class SmartMailerNotes {
 
 
 	//==================================================================
-	public static function mime_fix_apple_notes_objects_in_html($y_mime_part) {
+	public static function mime_fix_apple_notes_objects_in_html(?string $y_mime_part) : string {
 		//-- Apple Notes Objects may be converted to CID images (at least most of them)
 		if((stripos((string)$y_mime_part, '<object ') === false) OR (stripos((string)$y_mime_part, 'application/x-apple-msg-attachment') === false)) {
 			return (string) $y_mime_part;
@@ -177,8 +177,8 @@ final class SmartMailerNotes {
 		$arr_obj_tags = (array) $htmlparser->get_tags('object');
 		$have_apple_notes_obj_cid = false;
 		for($i=0; $i<Smart::array_size($arr_obj_tags); $i++) {
-			if((string)trim((string)strtolower((string)$arr_obj_tags[$i]['type'])) == 'application/x-apple-msg-attachment') {
-				if(stripos((string)trim((string)$arr_obj_tags[$i]['data']), 'cid:') === 0) {
+			if((string)trim((string)strtolower((string)($arr_obj_tags[$i]['type'] ?? null))) == 'application/x-apple-msg-attachment') {
+				if(stripos((string)trim((string)($arr_obj_tags[$i]['data'] ?? null)), 'cid:') === 0) {
 					$have_apple_notes_obj_cid = true;
 					break;
 				} //end if

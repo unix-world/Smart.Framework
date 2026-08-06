@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [Smart.Framework / INIT] v.20260128
+// [Smart.Framework / INIT] v.20260228
 // (c) 2006-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 // {{{SYNC-SMART-APP-INI-SETTINGS}}}
@@ -26,8 +26,10 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //============================================================ ALWAYS CHANGE !
 //--------------------------------------- TIMEZONE
 const SMART_FRAMEWORK_TIMEZONE =  						'UTC'; 										// The timezone for PHP application (Example: Europe/London) ; default is: UTC
-//--------------------------------------- TASK RUNTIME ALLOWED IP LIST
-const SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS = 		'<127.0.0.1>'; 								// APP Task service area allowed IPs ; ex: '<127.0.0.1>,<::1>' ; can not be empty ; Tasks area is like Admin area but with some unrestricted features ; it is intended to be used mostly for development tasks ... ; the task.php can be excluded from a release or simply set below: const SMART_SOFTWARE_TASK_DISABLED = true;
+//--------------------------------------- ADMIN and TASK RUNTIME ALLOWED IP LIST
+//const SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS = 	'<127.0.0.1>'; // if not set is: '*'		// APP Index (Frontend) service area allowed IPs ; can contain * wildcard ; ex: '<127.0.0.1>,<::1>' or '*' ; can not be empty ; Index area is intended to be the public area, but may be restricted by IP ... ; the index.php can be excluded from a release or simply set below: const SMART_SOFTWARE_FRONTEND_DISABLED = true;
+//const SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS = 	'<127.0.0.1>'; // if not set is: '*'		// APP Admin (Backend) service area allowed IPs ; can contain * wildcard ; ex: '<127.0.0.1>,<::1>' or '*' ; can not be empty ; Admin area is like Task area but with some restricted features ; it is intended to be used mostly for administration (backend) tasks ... ; the admin.php can be excluded from a release or simply set below: const SMART_SOFTWARE_BACKEND_DISABLED = true;
+const SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS  = 		'<127.0.0.1>'; 								// APP Task  service area allowed IPs ; can not contain * wildcard ; ex: '<127.0.0.1>,<::1>' ; can not be empty ; Tasks area is like Admin area but with some unrestricted features ; it is intended to be used mostly for development tasks ... ; the task.php can be excluded from a release or simply set below: const SMART_SOFTWARE_TASK_DISABLED = true;
 //--------------------------------------- SECURITY
 const SMART_FRAMEWORK_SECURITY_KEY =  					'private-key#0987654321'; 					// *** YOU HAVE TO CHANGE IT *** ; Must be between 16..256 characters ; This is the Security Key that will be used to generate secure hashes
 //const SMART_FRAMEWORK_SECURITY_CRYPTO = 	 			'openssl/aes256/CBC'; 						// *Optional: the crypto algo for general purpose encryption to be used ; default is hash/sha3-384 ; other modes: hash/sha3-512, hash/sha3-256, hash/sha3-224, hash/sha384, hash/sha224 ; openssl/{algo}/{mode} where mode can be: CBC, CFB, OFB ; algo can be: aes256, camellia256, idea ; can also be blowfish (CBC only)
@@ -264,10 +266,10 @@ if((int)ini_get('max_input_nesting_level') < 5) { // it should be at least 5 ; t
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI MaxInputNestingLevel must be set to a higher value than 5 ...');
 } //end if
-if((int)ini_get('max_input_time') < 60) { // it should be at least 60 ; the max_input_time cannot be set to zero as it will have no time for parsing input vars
-	@http_response_code(500);
-	die('Smart.Framework INI // The PHP.INI MaxInputTime must be set to a higher value than 60 ...');
-} //end if
+//if((int)ini_get('max_input_time') < 60) { // it should be at least 60 ; if set to 0 will be unlimited, if set to -1, the  max_execution_time will be used instead
+//	@http_response_code(500);
+//	die('Smart.Framework INI // The PHP.INI MaxInputTime must be set to a higher value than 60 ...');
+//} //end if
 //-- misc settings and limits
 if(defined('SMART_FRAMEWORK_MEMORY_LIMIT')) {
 	ini_set('memory_limit', (string)SMART_FRAMEWORK_MEMORY_LIMIT); // set the memory limit

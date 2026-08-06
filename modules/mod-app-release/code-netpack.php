@@ -25,7 +25,7 @@ define('SMART_APP_MODULE_AUTOLOAD', true);
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260208
  *
  */
 final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTaskController {
@@ -173,7 +173,7 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 		//--
 
 		//--
-		$this->sficon = 'box-add';
+		$this->sficon = 'package-export';
 		$this->msg = 'Package archiving and check is SUCCESSFUL: `'.$the_archname.'`';
 		//--
 

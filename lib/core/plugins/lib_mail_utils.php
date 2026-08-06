@@ -41,8 +41,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
- * @depends 	classes: Smart, SmartUtils, SmartFileSysUtils, SmartFileSystem, SmartMailerSend
- * @version 	v.20260128
+ * @depends 	classes: Smart, SmartFileSysUtils, SmartFileSystem, SmartUtils, SmartMailerSend, SmartRobot
+ * @version 	v.20260728
  * @package 	Application:Plugins:Mailer
  *
  */
@@ -734,7 +734,7 @@ final class SmartMailerUtils {
 			//--
 			for($i=0; $i<Smart::array_size($arr_links); $i++) {
 				//--
-				$tmp_original_img_link = (string) trim((string)$arr_links[$i]['src']); // trim any possible spaces
+				$tmp_original_img_link = (string) trim((string)($arr_links[$i]['src'] ?? null)); // trim any possible spaces
 				//-- reverse the &amp; back to & (generated from JavaScript) ...
 				$tmp_imglink = (string) str_replace('&amp;', '&', (string)$tmp_original_img_link);
 				//--
@@ -991,7 +991,7 @@ final class SmartMailerUtils {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartUtils, SmartFileSysUtils, SmartFileSystem, SmartMailerMimeDecode, SmartMailerNotes
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Application:Plugins:Mailer
  *
  */
@@ -1758,7 +1758,7 @@ final class SmartMailerMimeParser {
 		//--
 		for($i=0; $i<Smart::array_size($arr_links); $i++) {
 			//--
-			$tmp_link = (string) trim((string)$arr_links[$i]['src']); // trim any possible spaces
+			$tmp_link = (string) trim((string)($arr_links[$i]['src'] ?? null)); // trim any possible spaces
 			//--
 			if((stripos((string)$tmp_link, 'data:') === 0) OR (stripos((string)$tmp_link, 'cid:') === 0)) {
 				//--
@@ -1934,7 +1934,7 @@ final class SmartMailerMimeParser {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartCipherCrypto, SmartHttpUtils, SmartHttpClient, SmartAuth, SmartUtils
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Application:Plugins:Mailer
  *
  */

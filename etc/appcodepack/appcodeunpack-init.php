@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [AppCodeUnpack / INIT] v.20260129 s.20260129.2358
+// [AppCodeUnpack / INIT] v.20260228 s.20260228.2358
 // (c) 2013-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 // {{{SYNC-SMART-APP-INI-SETTINGS}}}
@@ -224,10 +224,10 @@ if((int)ini_get('max_input_nesting_level') < 5) { // it should be at least 5 ; t
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI MaxInputNestingLevel must be set to a higher value than 5 ...');
 } //end if
-if((int)ini_get('max_input_time') < 60) { // it should be at least 60 ; the max_input_time cannot be set to zero as it will have no time for parsing input vars
-	@http_response_code(500);
-	die('Smart.Framework INI // The PHP.INI MaxInputTime must be set to a higher value than 60 ...');
-} //end if
+//if((int)ini_get('max_input_time') < 60) { // it should be at least 60 ; if set to 0 will be unlimited, if set to -1, the  max_execution_time will be used instead
+//	@http_response_code(500);
+//	die('Smart.Framework INI // The PHP.INI MaxInputTime must be set to a higher value than 60 ...');
+//} //end if
 //-- misc settings and limits
 if(defined('SMART_FRAMEWORK_MEMORY_LIMIT')) {
 	ini_set('memory_limit', (string)SMART_FRAMEWORK_MEMORY_LIMIT); // set the memory limit

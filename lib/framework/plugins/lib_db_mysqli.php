@@ -71,7 +71,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	extensions: PHP MySQLi ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Plugins:Database:MySQL
  *
  */
@@ -1468,11 +1468,12 @@ final class SmartMysqliDb {
 	 * @param ENUM $y_mode 							:: mode: uid10str | uid10num | uid10seq | uid12seq | uid32 | uid34 | uid36 | uid45
 	 * @param STRING $y_field_name 					:: the field name
 	 * @param STRING $y_table_name 					:: the table name
+	 * @param BOOL $y_raise_err 					:: OPTIONAL, default is TRUE ; if set to TRUE will raise error if fails to return a valid ID, otherwise if set to FALSE will just return an empty ID
 	 * @param RESOURCE $y_connection 				:: the connection to Server
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public static function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, $y_connection='DEFAULT') : string {
+	public static function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, bool $y_raise_err=true, $y_connection='DEFAULT') : string {
 
 		//==
 		$y_connection = self::check_connection($y_connection, 'NEW-SAFE-ID');
@@ -1497,12 +1498,14 @@ final class SmartMysqliDb {
 			//--
 			$counter += 1;
 			//--
-			if($counter > 10000) { // loop to max 10000
-				self::error($y_connection, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 10000 cycles) ... try again !');
+			if((int)$counter > 10000) { // loop to max 10000
+				if($y_raise_err !== false) {
+					self::error($y_connection, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 10000 cycles) ... try again !');
+				} //end if
 				return '';
 			} //end if
 			//--
-			if(($counter % 500) == 0) {
+			if(((int)((int)$counter % 500)) == 0) {
 				sleep(1);
 			} //end if
 			//--
@@ -1964,7 +1967,7 @@ final class SmartMysqliDb {
  * @hints		This class have no catcheable Exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just Exception, so will raise a fatal error !
  *
  * @depends 	extensions: PHP MySQLi ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Plugins:Database:MySQL
  *
  */
@@ -2209,12 +2212,13 @@ final class SmartMysqliExtDb {
 	 * @param ENUM $y_mode 							:: mode: uid10str | uid10num | uid10seq | uid12seq | uid32 | uid34 | uid36 | uid45
 	 * @param STRING $y_field_name 					:: the field name
 	 * @param STRING $y_table_name 					:: the table name
+	 * @param BOOL $y_raise_err 					:: OPTIONAL, default is TRUE ; if set to TRUE will raise error if fails to return a valid ID, otherwise if set to FALSE will just return an empty ID
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name) : string {
+	public function new_safe_id(?string $y_mode, ?string $y_id_field, ?string $y_table_name, bool $y_raise_err=true) : string {
 		//--
-		return (string) SmartMysqliDb::new_safe_id((string)$y_mode, (string)$y_id_field, (string)$y_table_name, $this->connection);
+		return (string) SmartMysqliDb::new_safe_id((string)$y_mode, (string)$y_id_field, (string)$y_table_name, (bool)$y_raise_err, $this->connection);
 		//--
 	} //END FUNCTION
 

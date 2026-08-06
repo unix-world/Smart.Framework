@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260728
  *
  */
 final class TestUnitPgSQL {
@@ -108,7 +108,13 @@ final class TestUnitPgSQL {
 		//--
 
 		//--
-		$variable = '"'.'Ș'."'".\substr(\SmartPgsqlDb::new_safe_id('uid15seq', 'variable', '_test_unit_db_server_tests', 'public'), 3, 5).\substr(\SmartPgsqlDb::new_safe_id('uid12seq', 'variable', '_test_unit_db_server_tests', 'public'), 3, 2);
+		$newSafeId1 = (string) \SmartPgsqlDb::new_safe_id('uid15seq', 'variable', '_test_unit_db_server_tests', 'public', false); // no raise, return empty instead
+		if((string)\trim((string)$newSafeId1) == '') {
+			$err = 'New Safe ID is Empty ...';
+		} //end if
+		$newSafeId2 = (string) \SmartPgsqlDb::new_safe_id('uid12seq', 'variable', '_test_unit_db_server_tests', 'public'); // no need to test, will raise error if empty
+		//--
+		$variable = '"'.'Ș'."'".\substr((string)$newSafeId1, 3, 5).\substr((string)$newSafeId2, 3, 2);
 		//--
 
 		//--

@@ -27,8 +27,8 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
- * @depends 	css: notifications.css ; classes: Smart, SmartUtils, SmartFileSystem, SmartTextTranslations, SmartMarkersTemplating
- * @version 	v.20260128
+ * @depends 	css: notifications.css ; classes: Smart, SmartUtils, SmartFileSysUtils, SmartTextTranslations, SmartMarkersTemplating
+ * @version 	v.20260806
  * @package 	Application:ViewComponents
  *
  */
@@ -75,7 +75,7 @@ final class SmartComponents {
 			return (string) self::$default_css;
 		} //end if
 		//--
-		self::$default_css = (string) trim((string)SmartFileSystem::read('lib/css/default.css'));
+		self::$default_css = (string) trim((string)SmartFileSysUtils::readStaticFile('lib/css/default.css'));
 		if((string)self::$default_css == '') {
 			Smart::log_warning(__METHOD__.' # The Default CSS `default.css` is not accessible or empty !');
 		} //end if
@@ -749,12 +749,16 @@ final class SmartComponents {
 	 */
 	private static function fix_css_elem_dim(?string $css_w_or_h) : string {
 		//--
+		if((string)$css_w_or_h == '') {
+			return '';
+		} //end if
+		//--
 		$css_w_or_h = (string) Smart::normalize_spaces((string)$css_w_or_h); // $css_w_or_h = str_replace([' ', "\t", "\n", "\r"], '', (string)$css_w_or_h);
 		$css_w_or_h = (string) trim((string)$css_w_or_h);
 		//--
 		$css_w_or_h = (array) explode(';', (string)$css_w_or_h);
 		$css_w_or_h = (string) trim((string)($css_w_or_h[0] ?? ''));
-		$matches = array();
+		$matches = [];
 		$found = preg_match('/^([0-9]+)(%|[a-z]{1,2})?$/', (string)$css_w_or_h, $matches);
 		if($found === false) {
 			Smart::log_warning(__METHOD__.'() # ERROR: '.SMART_FRAMEWORK_ERR_PCRE_SETTINGS);
@@ -797,6 +801,60 @@ final class SmartComponents {
 		$css_w_or_h = (string) $css_num.$css_unit;
 		//--
 		return (string) $css_w_or_h;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Function: Draw PDF View/Download
+	 *
+	 * @access 		private
+	 * @internal
+	 *
+	 */
+	public static function pdf_view_download(?string $pdf, ?string $docName='', bool $closeModalOrPopup=false, ?string $ifrmId='', ?string $width='98vw', ?string $height='98vh', ?string $spaceV='75px', ?string $spaceH='75px') {
+		//--
+		if((string)$pdf == '') {
+			return (string) self::operation_warn('PDF is Empty');
+		} //end if
+		if(strpos((string)$pdf, '%PDF-') !== 0) { // {{{SYNC-PDF-FILE-TEST}}}
+			return (string) self::operation_error('PDF is Invalid');
+		} //end if
+		//--
+		$docName = (string) trim((string)$docName);
+		if((string)$docName != '') {
+			$docName = (string) Smart::safe_validname((string)strtr((string)$docName, [ '.' => '_' ]), '', true); // allow uppercase
+		} //end if
+		if((int)strlen((string)$docName) > 128) {
+			$docName = ''; // invalid
+		} //end if
+		//--
+		$ifrmId = (string) trim((string)$ifrmId);
+		if((string)$ifrmId == '') {
+			$ifrmId = 'smart-pdf-view';
+		} //end if
+		//--
+		return (string) SmartMarkersTemplating::render_file_template(
+			'lib/core/templates/pdf-view-download.inc.htm',
+			[
+				//--
+				'CLOSE-MP' 	=> (int)    (($closeModalOrPopup === true) ? 1 : 0),
+				'IFRM-ID' 	=> (string) $ifrmId,
+				//--
+				'WIDTH' 	=> (string) self::fix_css_elem_dim((string)$width),
+				'HEIGHT' 	=> (string) self::fix_css_elem_dim((string)$height),
+				//--
+				'TOP' 		=> (string) self::fix_css_elem_dim((string)$spaceV),
+				'RIGHT' 	=> (string) self::fix_css_elem_dim((string)$spaceH),
+				//--
+				'DOC-NAME' 	=> (string) $docName,
+				'PDF-B64' 	=> (string) Smart::b64_enc((string)$pdf),
+				//--
+			]
+			// use caching, as default
+		);
 		//--
 	} //END FUNCTION
 	//================================================================

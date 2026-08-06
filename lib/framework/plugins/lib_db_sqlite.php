@@ -68,7 +68,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage 		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	extensions: PHP SQLite (3) ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFileSysUtils, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Application:Plugins:Database:SQLite
  *
  */
@@ -140,6 +140,17 @@ final class SmartSQliteDb {
 	 */
 	public function __destruct() {
 		$this->close();
+	} //END FUNCTION
+	//--
+
+
+	//--
+	/**
+	 * Returns the SQLite DB version string.
+	 * It can be called prior to open/connect ...
+	 */
+	public function version() : string {
+		return (string) SmartSQliteUtilDb::version();
 	} //END FUNCTION
 	//--
 
@@ -394,12 +405,13 @@ final class SmartSQliteDb {
 	 * @param ENUM $mode 							:: mode: uid10str | uid10num | uid10seq | uid12seq | uid32 | uid34
 	 * @param STRING $id_field 						:: the field name
 	 * @param STRING $table_name 					:: the table name
+	 * @param BOOL $raise_err 						:: OPTIONAL, default is TRUE ; if set to TRUE will raise error if fails to return a valid ID, otherwise if set to FALSE will just return an empty ID
 	 * @return STRING 								:: the generated Unique ID
 	 *
 	 */
-	public function new_safe_id(?string $mode, ?string $id_field, ?string $table_name) : string {
+	public function new_safe_id(?string $mode, ?string $id_field, ?string $table_name, bool $raise_err=true) : string {
 		$this->check_opened();
-		return (string) SmartSQliteUtilDb::new_safe_id($this->db, (string)$mode, (string)$id_field, (string)$table_name);
+		return (string) SmartSQliteUtilDb::new_safe_id($this->db, (string)$mode, (string)$id_field, (string)$table_name, (bool)$raise_err);
 	} //END FUNCTION
 	//--
 
@@ -410,7 +422,7 @@ final class SmartSQliteDb {
 	 *
 	 * @param STRING $table_name		:: The Table Name
 	 * @param STRING $table_schema		:: The Table SQL Schema for create the table ; Example: 'id varchar(100), name text'
-	 * @param ARRAY $table_arr_indexes 	:: The Table indexes (Array) ; Example: array('id' => 'ASC', 'name' => 'DESC')
+	 * @param ARRAY $table_arr_indexes 	:: The Table indexes (Array) ; Example: [ 'my_table_col1_idx' => 'col1', 'my_table_idx_uidls' => 'date_time ASC, status_delete, status_read', 'my_table_unq_idx' => [ 'mode' => 'unique', 'index' => 'id DESC' ] ]
 	 * @return BOOLEAN 					:: TRUE if exists, FALSE if not
 	 *
 	 * @access 		private
@@ -495,7 +507,7 @@ final class SmartSQliteDb {
  * @usage 		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	extensions: PHP SQLite (3) ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFileSysUtils, SmartFileSysUtils, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Application:Plugins:Database:SQLite
  *
  */
@@ -503,9 +515,38 @@ final class SmartSQliteUtilDb {
 
 	// ::
 
-	private static $slow_time = 0.0025;
+	public const INVALID_CONN = '[?+SQLITE-FILE+?]'; // DO NOT CHANGE THIS !!!
 
-	private static $invalid_conn = '[?+SQLITE-FILE+?]'; // DO NOT CHANGE THIS !!!
+	private static float $slow_time = 0.0025;
+
+	// min SQLite3 version for json  support is 3.38.0
+	// min SQLite3 version for jsonb support is 3.45.0
+	private static ?string $version = null;
+
+
+	//======================================================
+	public static function version() : string {
+		//--
+		if(self::$version !== null) {
+			return (string) self::$version;
+		} //end if
+		//--
+		if(!class_exists('SQLite3')) {
+			self::$version = '';
+			return (string) self::$version;
+		} //end if
+		//--
+		$version = SQLite3::version();
+		if(!is_array($version)) {
+			self::$version = '0.0';
+			return (string) self::$version;
+		} //end if
+		//--
+		self::$version = (string) trim((string)strval($version['versionString'] ?? null));
+		return (string) self::$version;
+		//--
+	} //END FUNCTION
+	//======================================================
 
 
 	//======================================================
@@ -575,15 +616,9 @@ final class SmartSQliteUtilDb {
 			//--
 			if(SmartEnvironment::ifDebug()) {
 				//--
-				$arr_version = @$db->version(); // mixed
-				//--
-				if(!is_array($arr_version)) {
-					$arr_version = array();
-				} //end if
-				//--
 				SmartEnvironment::setDebugMsg('db', 'sqlite|log', [
 					'type' => 'metainfo',
-					'data' => 'SQLite Library Version: '.$arr_version['versionString'].' / '.$arr_version['versionNumber']
+					'data' => 'SQLite Library Version: '.self::version()
 				]);
 				//--
 				$cfg = (array) Smart::get_from_config('sqlite', 'array');
@@ -722,7 +757,7 @@ final class SmartSQliteUtilDb {
 			if($db instanceof SQLite3) {
 				//--
 				$conn = (string) self::get_connection_id($db);
-				if((string)$conn != (string)self::$invalid_conn) { // does not make sense to unset default INVALID connection !
+				if((string)$conn != (string)self::INVALID_CONN) { // does not make sense to unset default INVALID connection !
 					if((string)$conn != '') {
 						//Smart::log_notice('Unsetting SQLite connection from Registry: '.$conn.' @ '.__METHOD__);
 						unset(SmartEnvironment::$Connections['sqlite'][(string)$conn]);
@@ -1624,15 +1659,15 @@ final class SmartSQliteUtilDb {
 
 
 	//======================================================
-	public static function new_safe_id($db, ?string $y_mode, ?string $y_id_field, ?string $y_table_name) : string {
+	public static function new_safe_id($db, ?string $y_mode, ?string $y_id_field, ?string $y_table_name, bool $y_raise_err=true) : string {
 		//--
 		if(!self::validate_table_and_fields_names((string)$y_table_name)) {
-			self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Table Name', $y_table_name);
+			self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Table Name', (string)$y_table_name);
 			return '';
 		} //end if
 		//--
 		if(!self::validate_table_and_fields_names((string)$y_id_field)) {
-			self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Field Name', $y_id_field.' / [Table='.$y_table_name.']');
+			self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Invalid Field Name', (string)$y_id_field.' / [Table='.$y_table_name.']');
 			return '';
 		} //end if
 		//--
@@ -1644,7 +1679,9 @@ final class SmartSQliteUtilDb {
 			$counter += 1;
 			//--
 			if((int)$counter > 5000) { // loop to max 5000
-				self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 5000 cycles) ... try again !');
+				if($y_raise_err !== false) {
+					self::error($db, 'NEW-SAFE-ID', 'Get New Safe ID', 'Could Not Assign a Unique ID', '(timeout / 5000 cycles) ... try again !');
+				} //end if
 				return '';
 			} //end if
 			//--
@@ -1698,7 +1735,7 @@ final class SmartSQliteUtilDb {
 		//-- samples
 		// $table_indexes = '';
 		// $table_indexes = 'date_time ASC, status_delete, status_read';
-		// $table_indexes = [ 'idx_uidls' => 'date_time ASC, status_delete, status_read', 'unq_idx' => [ 'mode' => 'unique', 'index' => 'id DESC' ] ];
+		// $table_indexes = [ 'my_table_col1_idx' => 'col1', 'my_table_idx_uidls' => 'date_time ASC, status_delete, status_read', 'my_table_unq_idx' => [ 'mode' => 'unique', 'index' => 'id DESC' ] ];
 		//--
 		self::check_connection($db);
 		//-- check names
@@ -1727,9 +1764,24 @@ final class SmartSQliteUtilDb {
 					return false;
 				} //end if
 				if(is_array($val)) {
-					$idx_query .= ' CREATE '.strtoupper((string)$val['mode']).' INDEX IF NOT EXISTS \''.(string)$key.'\' ON `'.(string)$table_name.'` ('.$val['index'].');';
+					$iMode = (string) strtoupper((string)trim((string)strval($val['mode']  ?? null))); // can be empty or `UNIQUE`
+					$iIdx  = (string) trim((string)strval($val['index'] ?? null)); // cannot be empty !
+					if(
+						(
+							((string)$iMode == '')
+							OR
+							((string)$iMode == 'UNIQUE')
+						)
+						AND
+						((string)$iIdx != '') // can be: 'column1' | | '`column3` ASC' | '`column3` ASC, `column4` DESC'
+					) {
+						$idx_query .= ' CREATE '.$iMode.' INDEX IF NOT EXISTS \''.(string)$key.'\' ON `'.(string)$table_name.'` ('.$iIdx.');';
+					} else {
+						self::error($db, 'CREATE TABLE', 'Create Table: '.$table_name, 'Invalid Index Definition', (string)$key);
+						return false;
+					} //end if
 				} else {
-					$idx_query .= ' CREATE INDEX IF NOT EXISTS \''.(string)$key.'\' ON `'.(string)$table_name.'` ('.$val.');';
+					$idx_query .= ' CREATE INDEX IF NOT EXISTS \''.(string)$key.'\' ON `'.(string)$table_name.'` ('.strval($val).');';
 				} //end if else
 			} //end foreach
 		} //end if
@@ -1762,7 +1814,7 @@ final class SmartSQliteUtilDb {
 	//======================================================
 	private static function get_connection_id($db) : string {
 		//--
-		$out = (string) self::$invalid_conn;
+		$out = (string) self::INVALID_CONN;
 		//--
 		self::check_connection($db);
 		//--
@@ -1885,7 +1937,7 @@ final class SmartSQliteUtilDb {
  * @usage 		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartUnicode
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Application:Plugins:Database:SQLite
  *
  */

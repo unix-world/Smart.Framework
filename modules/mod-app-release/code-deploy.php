@@ -25,7 +25,7 @@ define('SMART_APP_MODULE_AUTOLOAD', true);
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260208
  *
  */
 final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTaskController {
@@ -205,11 +205,11 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 			if(SmartFileSystem::is_type_file((string)TASK_APP_RELEASE_CODEPACK_APP_DIR.'appcodeunpack.php')) {
 				$this->notice .= "\n".'The AppCodeUnpack Manager Standalone Script will be updated with the current generated version ...';
 				$this->sficon = [
-					'codepen',
-					'box-remove',
+					'container',
+					'package-import',
 				];
 			} else {
-				$this->sficon = 'box-remove';
+				$this->sficon = 'package-import';
 			} //end if else
 			$this->notehtml = (string) SmartMarkersTemplating::render_file_template(
 				(string) $this->ControllerGetParam('module-view-path').'app-deploy.mtpl.htm',
@@ -263,7 +263,7 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 		//--
 		$json_log_fpath = (string) TASK_APP_RELEASE_CODEPACK_APP_DIR.Smart::safe_filename('deploy-'.$signature.'.json');
 		if(SmartFileSystem::path_exists((string)$json_log_fpath)) {
-			$this->sficon = 'box-remove';
+			$this->sficon = 'package-import';
 			$this->notice = 'The selected package was already successfuly deployed on the selected URL ...';
 			$this->notehtml = (string) SmartComponents::operation_ok('<h1>AppCodeUnpack Package Deploy :: Saved Response Log</h1>'.'<pre>'.Smart::escape_html(SmartUtils::pretty_print_var(Smart::json_decode(SmartFileSystem::read((string)$json_log_fpath)))).'</pre>');
 			return;
@@ -467,11 +467,11 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 		//--
 		if($icon_appcodeunpack_upd === true) {
 			$this->sficon = [
-				'box-remove',
-				'codepen',
+				'package-import',
+				'container',
 			];
 		} else {
-			$this->sficon = 'box-remove';
+			$this->sficon = 'package-import';
 		} //end if else
 		$this->msg = 'Package Deploy SUCCESSFUL: '.$display_msg;
 		//--

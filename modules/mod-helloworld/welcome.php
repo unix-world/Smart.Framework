@@ -1,7 +1,7 @@
 <?php
 // Controller: Helloworld/Welcome
 // Route: ?/page/helloworld.welcome (?page=helloworld.welcome)
-// (c) 2006-present unix-world.org - all rights reserved
+// (c) 2006-present, unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT EXECUTION BEFORE RUNTIME READY
@@ -21,7 +21,7 @@ define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX
  */
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// r.20260128
+	// r.20260218
 
 	public function Initialize() {
 
@@ -34,6 +34,13 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 
 
 	public function Run() {
+
+		//--
+		if(SmartEnvironment::isIndexArea() !== true) {
+			$this->PageViewSetErrorStatus(500, 'ERROR: Internal Failure, this should be running under the Index area but a software issue detected ...');
+			return;
+		} //end if
+		//--
 
 		//--
 		$this->PageViewSetVars([

@@ -11,7 +11,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 //-----------------------------------------------------
 
 
-//-- r.20260130
+//-- r.20260723
 // #PLUGINS# :: they are loaded via Dependency Injection
 //--
 /**
@@ -120,6 +120,11 @@ spl_autoload_register(function(string $classname) : void {
 			break;
 		case 'SmartImageGdProcess':
 			require_once('lib/framework/plugins/lib_imgd.php');				// img (gd) process
+			break;
+		//-- zip
+		case 'SmartZipArchive':
+		case 'SmartZipUnArchive':
+			require_once('lib/framework/plugins/lib_zip.php');				// zip archive / unarchive
 			break;
 		//--
 		default:

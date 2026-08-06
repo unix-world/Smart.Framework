@@ -46,8 +46,8 @@ if((!function_exists('gzencode')) OR (!function_exists('gzdecode'))) {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @access 		PUBLIC
- * @depends 	classes: Smart
- * @version 	v.20260128
+ * @depends 	PHP extensions: ZLIB ; classes: Smart
+ * @version 	v.20260221
  * @package 	@Core
  *
  */
@@ -57,48 +57,33 @@ final class SmartZLib {
 
 
 	//================================================================
-	// Archive data (string) to B64/Zlib-Raw/Hex (v3 only)
-	public static function dataArchive(?string $data) : string {
-		//-- if empty data, return empty string
+	// Long-Time Storage Safe Archive Format :: Archive (string) to B64/Zlib-Raw/Hex (v3 only)
+	public static function dataArchive(?string $data) : string { // compress smart data archive (v3 only) ; file extension: .smart-arch
+		//--
+		// compatible with Go
+		//--
 		if((string)$data == '') {
-			return '';
+			return ''; // should be no error
+		} //end if
+		if((int)strlen((string)$data) > (int)((int)Smart::SIZE_BYTES_16M * 4)) { // max 64MB ; sync with Go
+			Smart::log_warning(__METHOD__.' # Data is too large to be Archived by this method');
+			return null;
 		} //end if
 		//-- checksum of original data
 		$chksum = (string) SmartHashCrypto::sh3a384((string)$data, true); // B64
 		//-- prepare data and add checksum
 		$data = (string) trim((string)bin2hex((string)$data)).'#CKSUM384V3#'.$chksum; // use lower hex for data and for checksum ; compression will be better using a more restricted charset and not upper letters combined with lower letters
-		$out = gzdeflate((string)$data, -1, ZLIB_ENCODING_RAW); // don't make it string, may return false ; -1 = default compression of the zlib library is used which is 6
-		//-- check for possible deflate errors
-		if(($out === false) OR ((string)$out == '')) {
-			Smart::log_warning(__METHOD__.' # ZLib Deflate ERROR');
-			return '';
-		} //end if
-		$len_data = (int) strlen((string)$data);
-		$len_arch = (int) strlen((string)$out);
-		if(((int)$len_data > 0) AND ((int)$len_arch > 0)) {
-			$ratio = (float) ((int)$len_data / (int)$len_arch); // division by zero is checked above as $out not to be empty!
-		} else {
-			$ratio = 0;
-		} //end if
-		if((float)$ratio <= 0) { // check for empty input / output !
-			Smart::log_warning(__METHOD__.' #  ZLib Data Ratio is zero');
-			return '';
-		} //end if
-		if((float)$ratio > 32768) { // check for this bug in ZLib {{{SYNC-GZ-ARCHIVE-ERR-CHECK}}}
-			Smart::log_warning(__METHOD__.' # ZLib Data Ratio is higher than 32768');
+		//--
+		$out = (string) self::compress((string)$data, -1, true); // verify, zlib default compression
+		if((string)$out == '') {
+			Smart::log_warning(__METHOD__.' # Empty Data after Compress');
 			return '';
 		} //end if
 		//--
 		$data = null; // free mem
 		//-- add signature
 		$out = (string) trim((string)Smart::b64_enc((string)$out))."\n".'[SFZ.20231031/B64.ZLibRaw.hex]'; // v3
-		$out .= "\n".'('.self::data_cksgn_archive((string)$out).')'; // v3+ signature
-		//-- test unarchive
-		$unarch_checksum = (string) SmartHashCrypto::sh3a384((string)self::dataUnarchive((string)$out), true); // B64
-		if((string)$chksum !== (string)$unarch_checksum) { // check: if there is a serious bug with ZLib or PHP we can't tolerate, so test decompress here !!
-			Smart::log_warning(__METHOD__.' # Data Encode Check Failed');
-			return '';
-		} //end if
+		$out .= "\n".'('.self::dataArchCheckSign((string)$out).')'; // v3+ signature
 		//-- if all test pass, return archived data
 		return (string) $out;
 		//--
@@ -107,13 +92,19 @@ final class SmartZLib {
 
 
 	//================================================================
-	// Unarchive data (string) from B64/Zlib-Raw/Hex (v2 and v1)
-	public static function dataUnarchive(?string $data) : string {
+	// Long-Time Storage Safe Archive Format :: Unarchive data (string) from B64/Zlib-Raw/Hex (v3, v2 and v1)
+	public static function dataUnarchive(?string $data) : string { // uncompress smart data archive (v3, v2, v1) ; file extension: .smart-arch
+		//--
+		// compatible with Go
 		//--
 		$data = (string) trim((string)$data);
-		//--
 		if((string)$data == '') {
-			return '';
+			return ''; // should be no error
+		} //end if
+		//--
+		if((int)strlen((string)$data) > (int)((int)Smart::SIZE_BYTES_16M * 4)) { // max 64MB ; sync with Go
+			Smart::log_warning(__METHOD__.' # Data is too large to be UnArchived by this method');
+			return null;
 		} //end if
 		//--
 		$out = ''; // initialize output
@@ -155,7 +146,7 @@ final class SmartZLib {
 				return '';
 			} //end if
 			//--
-			$cksgn = (string) '('.self::data_cksgn_archive((string)$arr[0]."\n".$arr[1]).')';
+			$cksgn = (string) '('.self::dataArchCheckSign((string)$arr[0]."\n".$arr[1]).')';
 			if((string)$cksgn !== (string)$arr[2]) {
 				Smart::log_warning(__METHOD__.' # Invalid Package CheckSign, signature does not match, archived data is unsafe !');
 				return '';
@@ -172,9 +163,10 @@ final class SmartZLib {
 			Smart::log_warning(__METHOD__.' # Invalid B64 Data @ v.'.$versionDetected);
 			return '';
 		} //end if
-		$out = gzinflate((string)$out);
-		if(($out === false) OR ((string)trim((string)$out) == '')) {
-			Smart::log_warning(__METHOD__.' # Invalid Zlib GzInflate Data @ v.'.$versionDetected);
+		//--
+		$out = (string) self::uncompress((string)$out);
+		if((string)trim((string)$out) === '') {
+			Smart::log_warning(__METHOD__.' # Empty Data after Uncompress @ v.'.$versionDetected);
 			return '';
 		} //end if
 		//-- post-process
@@ -237,7 +229,9 @@ final class SmartZLib {
 
 
 	//================================================================
-	private static function data_cksgn_archive(string $pak) : string {
+	private static function dataArchCheckSign(string $pak) : string { // checksum derivation for Data Archive v3 Package
+		//--
+		// compatible with Go
 		//--
 		$len = (string) (int) strlen((string)$pak);
 		//--
@@ -250,6 +244,92 @@ final class SmartZLib {
 		$hmacSh3a224 = (string) SmartHashCrypto::hmac('SHA3-224', (string)$len."\v".$pak, (string)$sh3a224); // hex
 		//--
 		return (string) Smart::base_from_hex_convert((string)$hmacSh3a224, 62); // b62
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	final public static function compress(?string $data, int $level=-1, bool $verifyCompressed=true) : ?string { // compress zlib ; file extension: .zl (zlib/deflate)
+		//--
+		// compatible with Go
+		//--
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Input Data is Empty');
+			return null;
+		} //end if
+		//--
+		if(($level < 1) || ($level > 9)) {
+			$level = -1; // zlib default compression
+		} //end if
+		//--
+		$arch_data = gzdeflate((string)$data, (int)$level, ZLIB_ENCODING_RAW); // don't make it string, may return false ; -1 = default compression of the zlib library is used which is 6
+		//-- check for possible zlib-pack errors
+		if(($arch_data === false) OR ((string)$arch_data == '')) {
+			Smart::log_warning(__METHOD__.' # ZLib Deflate ERROR');
+			return null;
+		} //end if
+		$len_data = (int) strlen((string)$data);
+		$len_arch = (int) strlen((string)$arch_data);
+		if(((int)$len_data > 0) AND ((int)$len_arch > 0)) {
+			$ratio = (float) ((int)$len_data / (int)$len_arch); // division by zero is checked above as $out not to be empty!
+		} else {
+			$ratio = 0;
+		} //end if
+		if((float)$ratio <= 0) { // check for empty input / output !
+			Smart::log_warning(__METHOD__.' # ZLib Data Ratio is zero');
+			return null;
+		} //end if
+		if((float)$ratio > 32768) { // check for this bug in ZLib {{{SYNC-ZLIB-ARCHIVE-ERR-CHECK}}}
+			Smart::log_warning(__METHOD__.' # ZLib Data Ratio is higher than 32768');
+			return null;
+		} //end if
+		//--
+		if($verifyCompressed === true) {
+			//--
+			$unarch_data = (string) self::uncompress((string)$arch_data);
+			if((string)$unarch_data == '') {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Empty');
+				return null;
+			} //end if
+			if((int)strlen((string)$unarch_data) != (int)strlen((string)$data)) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Length');
+				return null;
+			} //end if
+			if((string)SmartHashCrypto::sh3a512((string)$unarch_data, true) != (string)SmartHashCrypto::sh3a512((string)$data, true)) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Checksum');
+				return null;
+			} //end if
+			if((string)$unarch_data != (string)$data) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Data');
+				return null;
+			} //end if
+			//--
+		} //end if
+		//--
+		return (string) $arch_data;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	final public static function uncompress(?string $data) : ?string { // uncompress zlib ; file extension: .zl (zlib/deflate)
+		//--
+		// compatible with Go
+		//--
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Input Data is Empty');
+			return null; // no data to unarchive, return null
+		} //end if
+		//--
+		$data = gzinflate((string)$data); // don't make it string, may return false
+		if(($data === false) OR ((string)$data == '')) { // do not trim
+			Smart::log_warning(__METHOD__.' # ZLib Inflate ERROR');
+			return null;
+		} //end if
+		//--
+		return (string) $data;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -268,13 +348,13 @@ final class SmartZLib {
 //=====================================================================================
 
 /**
- * Class: SmartGZip - Provides GZip compatible Compress/Uncompress methods with extra checksum.
+ * Class: SmartGZip - Provides GZip compatible Compress/Uncompress methods and also extra methods like dataArchive/dataUnarchive with checksum.
  *
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @access 		PUBLIC
- * @depends 	classes: Smart
- * @version 	v.20260128
+ * @depends 	PHP extensions: ZLIB ; classes: Smart
+ * @version 	v.20260221
  * @package 	@Core
  *
  */
@@ -283,81 +363,182 @@ final class SmartGZip {
 	// ::
 
 
-	final public static function compress(?string $raw_data) : string {
+	final public static function compress(?string $data, int $level=-1, bool $verifyCompressed=true) : ?string { // compress gzip compatible ; file extension: .gz (gunzip)
 		//--
-		if((string)$raw_data == '') {
-			return '';
+		// compatible with Go
+		//--
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Input Data is Empty');
+			return null;
 		} //end if
-		//-- crc
-		$crc32b = (string) SmartHashCrypto::crc32b((string)$raw_data, true); // b36
-		//-- compress
-		$data = gzencode((string)$raw_data, -1, FORCE_GZIP); // don't make it string, may return false ; -1 = default compression of the zlib library is used which is 6
+		//--
+		if(($level < 1) || ($level > 9)) {
+			$level = -1; // zlib default compression
+		} //end if
+		//--
+		$arch_data = gzencode((string)$data, (int)$level, FORCE_GZIP); // don't make it string, may return false ; -1 = default compression of the zlib library is used which is 6
 		//-- check for possible zlib-pack errors
-		if(($data === false) OR ((string)$data == '')) {
+		if(($arch_data === false) OR ((string)$arch_data == '')) {
 			Smart::log_warning(__METHOD__.' # GZ-Encode ERROR');
-			return '';
+			return null;
 		} //end if
-		$len_data = (int) strlen((string)$raw_data);
-		$raw_data = null; // free mem
-		$len_arch = (int) strlen((string)$data);
+		$len_data = (int) strlen((string)$data);
+		$len_arch = (int) strlen((string)$arch_data);
 		if(((int)$len_data > 0) AND ((int)$len_arch > 0)) {
 			$ratio = (float) ((int)$len_data / (int)$len_arch); // division by zero is checked above as $out not to be empty!
 		} else {
 			$ratio = 0;
 		} //end if
 		if((float)$ratio <= 0) { // check for empty input / output !
-			Smart::log_warning(__METHOD__.' # Data Ratio is zero');
-			return '';
+			Smart::log_warning(__METHOD__.' # ZLib Data Ratio is zero');
+			return null;
 		} //end if
-		if((float)$ratio > 32768) { // check for this bug in ZLib {{{SYNC-GZ-ARCHIVE-ERR-CHECK}}}
-			Smart::log_warning(__METHOD__.' # Data Ratio is higher than 32768');
-			return '';
+		if((float)$ratio > 32768) { // check for this bug in ZLib {{{SYNC-ZLIB-ARCHIVE-ERR-CHECK}}}
+			Smart::log_warning(__METHOD__.' # ZLib Data Ratio is higher than 32768');
+			return null;
 		} //end if
 		//--
-		return (string) Smart::b64_enc((string)$data).'#'.$crc32b;
+		if($verifyCompressed === true) {
+			//--
+			$unarch_data = (string) self::uncompress((string)$arch_data);
+			if((string)$unarch_data == '') {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Empty');
+				return null;
+			} //end if
+			if((int)strlen((string)$unarch_data) != (int)strlen((string)$data)) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Length');
+				return null;
+			} //end if
+			if((string)SmartHashCrypto::sh3a512((string)$unarch_data, true) != (string)SmartHashCrypto::sh3a512((string)$data, true)) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Checksum');
+				return null;
+			} //end if
+			if((string)$unarch_data != (string)$data) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Data');
+				return null;
+			} //end if
+			//--
+		} //end if
+		//--
+		return (string) $arch_data;
 		//--
 	} //END FUNCTION
 
 
-	final public static function uncompress(?string $y_arch) : ?string {
+	final public static function uncompress(?string $data) : ?string { // uncompress gzip compatible ; file extension: .gz (gunzip)
 		//--
-		$y_arch = (string) trim((string)$y_arch);
-		if((string)$y_arch == '') {
-			return null; // no data to unarchive, return empty string
-		} //end if
+		// compatible with Go
 		//--
-		$arr = (array) explode('#', (string)$y_arch, 2);
-		$y_arch = null; // free mem
-		$data = (string) trim((string)($arr[0] ?? null));
-		$crc32b = (string) trim((string)($arr[1] ?? null));
-		//--
-		if(
-			((string)$data == '') // empty arch
-			OR
-			((string)$crc32b == '') // no crc32b
-		) {
-			return null; // no data to unarchive or no checksum
-		} //end if
-		//--
-		$data = Smart::b64_dec((string)$data, true); // STRICT ! don't make it string, may return null
-		if(($data === null) OR ((string)trim((string)$data) == '')) { // use trim, the deflated string can't contain only spaces
-			Smart::log_warning('SmartPersistentCache / Cache Variable Decompress :: Empty Data after B64-Decode ! ...');
-			return null; // something went wrong after b64 decoding ...
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Input Data is Empty');
+			return null; // no data to unarchive, return null
 		} //end if
 		//--
 		$data = gzdecode((string)$data); // don't make it string, may return false
-		if(($data === false) OR ((string)trim((string)$data) == '')) { // use trim, the string before unseryalize can't contain only spaces
-			Smart::log_warning('SmartPersistentCache / Cache Variable Decompress :: Empty Data after Zlib GZ-Decode ! ...');
+		if(($data === false) OR ((string)$data == '')) { // do not trim
+			Smart::log_warning(__METHOD__.' # GZ-Decode ERROR');
 			return null;
-		} //end if
-		//--
-		if((string)$crc32b !== (string)SmartHashCrypto::crc32b((string)$data, true)) { // b36
-			return null; // crc32b does not match
 		} //end if
 		//--
 		return (string) $data;
 		//--
 	} //END FUNCTION
+
+
+	final public static function dataPack(?string $data, bool $verifyCompressed=true) : ?string { // compress gzip style smart archive ; file extension: .smart-gz
+		//--
+		// compatible with Go
+		//--
+		if((string)$data == '') {
+			return null; // should be no error
+		} //end if
+		//--
+		if((int)strlen((string)$data) > (int)Smart::SIZE_BYTES_16M) { // max 16MB
+			Smart::log_warning(__METHOD__.' # Data is too large to be Archived by this method');
+			return null;
+		} //end if
+		//-- crc
+		$crc = (string) self::dataCheckSum((string)$data);
+		//-- compress
+		$data = (string) self::compress((string)$data, -1, (bool)$verifyCompressed); // zlib default compression
+		if($data == '') {
+			Smart::log_warning(__METHOD__.' # Empty Data after Compress');
+			return null;
+		} //end if
+		//--
+		return (string) 'gz1!'.'#'.Smart::b64_enc((string)$data).'#'.$crc; // this have to be fast, use B64, intended for Cache
+		//--
+	} //END FUNCTION
+
+
+	final public static function dataUnpack(?string $arch_data) : ?string { // uncompress gzip style smart archive ; file extension: .smart-gz
+		//--
+		// compatible with Go
+		//--
+		$arch_data = (string) trim((string)$arch_data);
+		if((string)$arch_data == '') {
+			return null; // should be no error
+		} //end if
+		//--
+		if((int)strlen((string)$arch_data) > (int)Smart::SIZE_BYTES_16M) { // max 16MB
+			Smart::log_warning(__METHOD__.' # Data is too large to be UnArchived by this method');
+			return null;
+		} //end if
+		//--
+		if(Smart::str_startswith((string)$arch_data, 'gz1!#') !== true) {
+			Smart::log_notice(__METHOD__.' # Package: Invalid Prefix'); // must be notice, in production environments can come from untrusted web ...
+			return null; // invalid prefix
+		} //end if
+		//--
+		$arr = (array) explode('#', (string)$arch_data, 3);
+		$arch_data = null; // free mem
+		if((string)trim((string)($arr[0] ?? null)) !== 'gz1!') {
+			Smart::log_warning(__METHOD__.' # Invalid Package Signature');
+			return null; // invalid prefix
+		} //end if
+		$data = (string) trim((string)($arr[1] ?? null));
+		$crc = (string) trim((string)($arr[2] ?? null));
+		//--
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Empty Package B64 Data');
+			return null;
+		} //end if
+		if((string)$crc == '') {
+			Smart::log_warning(__METHOD__.' # Empty Package Checksum');
+			return null;
+		} //end if
+		//-- this have to be fast, use B64, intended for Cache
+		$data = Smart::b64_dec((string)$data, true); // STRICT ! don't make it string, may return null
+		if(($data === null) OR ((string)trim((string)$data) == '')) { // use trim, the deflated string can't contain only spaces
+			Smart::log_warning(__METHOD__.' # Empty Data after B64-Decode');
+			return null; // something went wrong after b64 decoding
+		} //end if
+		//--
+		$data = (string) self::uncompress((string)$data);
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Empty Data after UnCompress');
+			return null; // uncompress failed
+		} //end if
+		//--
+		if((string)self::dataCheckSum((string)$data) != (string)$crc) {
+			Smart::log_warning(__METHOD__.' # Data Checksum does Not Match');
+			return null; // checksum does not match
+		} //end if
+		//--
+		return (string) $data;
+		//--
+	} //END FUNCTION
+
+
+	//================================================================
+	private static function dataCheckSum(string $data) : string { // checksum derivation
+		//--
+		// compatible with Go
+		//--
+		return (string) SmartHashCrypto::crc64e((string)$data.chr(0).strlen((string)$data)."\v".SmartHashCrypto::sh3a512((string)$data,true),true);
+		//--
+	} //END FUNCTION
+	//================================================================
 
 
 } //END CLASS
@@ -385,8 +566,8 @@ final class SmartGZip {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @access 		PUBLIC
- * @depends 	classes: Smart
- * @version 	v.20260128
+ * @depends 	classes: Smart, SnappyCompressor, SnappyDecompressor
+ * @version 	v.20260221
  * @package 	@Core
  *
  */
@@ -394,72 +575,176 @@ final class SmartSnappy {
 
 	// ::
 
-	public static function compress(string $plainText) : string {
+
+	//================================================================
+	public static function compress(string $data, bool $verifyCompressed=true) : ?string { // compress snappy compatible ; file extension: .sz (snappy)
 		//--
-		if((string)$plainText == '') {
-			return '';
+		// compatible with Js and Go
+		//--
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Input Data is Empty');
+			return null;
 		} //end if
 		//--
-		$snappy = new SnappyCompressor((string)$plainText);
-		//-- b64u
-		return (string) 'sy1!'.';'.Smart::b64s_enc((string)pack('C*', ...(array)$snappy->compressToBuffer()), false).';'.SmartHashCrypto::crc32b((string)$plainText, true); // b64
+		$snappy = new SnappyCompressor((string)$data);
+		//--
+		$arch_data = (string) pack('C*', ...(array)$snappy->compressToBuffer());
+		if((string)$arch_data == '') {
+			Smart::log_warning(__METHOD__.' # Archive ERROR');
+			return null;
+		} //end if
+		//--
+		if($verifyCompressed === true) {
+			//--
+			$unarch_data = (string) self::uncompress((string)$arch_data);
+			if((string)$unarch_data == '') {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Empty');
+				return null;
+			} //end if
+			if((int)strlen((string)$unarch_data) != (int)strlen((string)$data)) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Length');
+				return null;
+			} //end if
+			if((string)SmartHashCrypto::sh3a512((string)$unarch_data, true) != (string)SmartHashCrypto::sh3a512((string)$data, true)) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Checksum');
+				return null;
+			} //end if
+			if((string)$unarch_data != (string)$data) {
+				Smart::log_warning(__METHOD__.' # Compressed Data Verification Failed, Data');
+				return null;
+			} //end if
+			//--
+		} //end if
+		//--
+		return (string) $arch_data;
 		//--
 	} //END FUNCTION
+	//================================================================
 
 
-	public static function uncompress(string $b64Arch) : string {
+	//================================================================
+	public static function uncompress(string $data) : ?string { // uncompress snappy compatible ; file extension: .sz (snappy)
 		//--
-		if((string)$b64Arch == '') {
-			return '';
+		// compatible with Js and Go
+		//--
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Input Data is Empty');
+			return null;
 		} //end if
 		//--
-		$b64Arch = (string) trim((string)$b64Arch);
-		if((string)$b64Arch == '') {
-			return '';
+		$snappy = new SnappyDecompressor((string)$data);
+		//--
+		$data = (string) pack('C*', ...(array)$snappy->uncompressToBuffer());
+		if((string)$data == '') { // do not trim
+			Smart::log_warning(__METHOD__.' # UnArchive ERROR');
+			return null;
 		} //end if
 		//--
-		$arr = (array) explode(';', (string)$b64Arch, 3);
-		$b64Arch = null; // free mem
-		if((string)trim((string)($arr[0] ?? null)) !== 'sy1!') {
-			Smart::log_warning(__METHOD__.' # Snappy Package: Invalid Signature');
-			return ''; // invalid prefix
+		return (string) $data;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	public static function dataPack(string $data, bool $verifyCompressed=true) : ?string { // compress snappy style smart archive ; file extension: .smart-sz
+		//--
+		// compatible with Js and Go
+		//--
+		if((string)$data == '') {
+			return null; // should be no error
 		} //end if
-		$arr[1] = (string) \trim((string)($arr[1] ?? null));
+		//--
+		if((int)strlen((string)$data) > (int)Smart::SIZE_BYTES_1M) { // max 1MB, sync with Js and Go ; must preserve compatibility with Js
+			Smart::log_warning(__METHOD__.' # Data is too large to be Archived by this method');
+			return null;
+		} //end if
+		//--
+		$snap = (string) self::compress((string)$data, (bool)$verifyCompressed);
+		if((string)$snap == '') {
+			Smart::log_warning(__METHOD__.' # Empty Data after Compress');
+			return null;
+		} //end if
+		//-- b64u
+		return (string) 'sz1!'.';'.Smart::b64s_enc((string)$snap, false).';'.self::dataCheckSum((string)$data); // this have to be fast and url safe, use B64s, intended for Web
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	public static function dataUnpack(string $pkData) : ?string { // uncompress snappy style smart archive ; file extension: .smart-sz
+		//--
+		// compatible with Js and Go
+		//--
+		$pkData = (string) trim((string)$pkData);
+		if((string)$pkData == '') {
+			return null; // should be no error
+		} //end if
+		//--
+		if((int)strlen((string)$pkData) > (int)Smart::SIZE_BYTES_1M) { // max 1MB, sync with Js and Go ; must preserve compatibility with Js
+			Smart::log_warning(__METHOD__.' # Data is too large to be UnArchived by this method');
+			return null;
+		} //end if
+		//--
+		if(Smart::str_startswith((string)$pkData, 'sz1!;') !== true) {
+			Smart::log_notice(__METHOD__.' # Package: Invalid Prefix'); // must be notice, in production environments can come from untrusted web ...
+			return null; // invalid prefix
+		} //end if
+		//--
+		$arr = (array) explode(';', (string)$pkData, 3);
+		$pkData = null; // free mem
+		if((string)trim((string)($arr[0] ?? null)) !== 'sz1!') {
+			Smart::log_warning(__METHOD__.' # Package: Invalid Signature');
+			return null; // invalid prefix
+		} //end if
+		$arr[1] = (string) trim((string)($arr[1] ?? null));
 		if((string)$arr[1] == '') {
-			Smart::log_warning(__METHOD__.' # Snappy Package: Empty B64 Data');
-			return ''; // invalid core
+			Smart::log_warning(__METHOD__.' # Package: Empty B64 Data');
+			return null; // invalid core
 		} //end if
-		$arr[2] = (string) \trim((string)($arr[2] ?? null));
+		$arr[2] = (string) trim((string)($arr[2] ?? null));
 		if(((string)$arr[2] == '') || ((int)strlen((string)$arr[2]) < 6) || ((int)strlen((string)$arr[2]) > 10)) {
-			Smart::log_warning(__METHOD__.' # Snappy Package: Empty CRC');
-			return ''; // invalid crc
+			Smart::log_warning(__METHOD__.' # Package: Empty Checksum');
+			return null; // invalid crc
 		} //end if
 		//--
 		$data = (string) $arr[1];
 		$crc = (string) $arr[2];
 		$arr = null; // free mem
 		//--
-		$data = (string) Smart::b64s_dec((string)$data, true); // strict
+		$data = (string) Smart::b64s_dec((string)$data, true); // strict ; this have to be fast and url safe, use B64s, intended for Web
 		if((string)$data == '') {
-			Smart::log_warning(__METHOD__.' # Snappy Package: Empty Arch Data');
-			return ''; // invalid core
-		} //end if
-		$snappy = new SnappyDecompressor((string)$data);
-		$data = (string) pack('C*', ...(array)$snappy->uncompressToBuffer());
-		$snappy = null; // free mem
-		if((string)$data == '') {
-			Smart::log_warning(__METHOD__.' # Snappy Package: Empty Data');
-			return ''; // invalid core
+			Smart::log_warning(__METHOD__.' # Empty Arch Data');
+			return null; // invalid core
 		} //end if
 		//--
-		if((string)SmartHashCrypto::crc32b((string)$data, true) !== (string)$crc) {
-			Smart::log_warning(__METHOD__.' # Snappy Package: Data CRC Failed');
-			return '';
+		$data = (string) self::uncompress((string)$data);
+		if((string)$data == '') {
+			Smart::log_warning(__METHOD__.' # Empty Data after UnCompress');
+			return null; // invalid uncompressed
+		} //end if
+		//--
+		if((string)self::dataCheckSum((string)$data) != (string)$crc) {
+			Smart::log_warning(__METHOD__.' # Data Checksum does Not Match');
+			return null;
 		} //end if
 		//--
 		return (string) $data;
 		//--
 	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	private static function dataCheckSum(string $data) : string { // checksum derivation
+		//--
+		// compatible with Js and Go
+		//--
+		return (string) SmartHashCrypto::crc32b((string)$data.chr(0).strlen((string)$data)."\v".SmartHashCrypto::sh3a512((string)$data,true),true);
+		//--
+	} //END FUNCTION
+	//================================================================
 
 
 } //END CLASS
@@ -483,7 +768,7 @@ final class SmartSnappy {
  * @internal
  *
  * @depends 	classes: -
- * @version 	v.20260128
+ * @version 	v.20260221
  * @package 	@Core
  *
  */
@@ -520,8 +805,8 @@ final class SnappyUtils {
  * @access 		private
  * @internal
  *
- * @depends 	classes: Smart
- * @version 	v.20260128
+ * @depends 	classes: Smart, SnappyUtils
+ * @version 	v.20260221
  * @package 	@Core
  *
  */
@@ -754,7 +1039,7 @@ final class SnappyCompressor {
 		//--
 		$multiplied = (int) ((int)$key * 0x1E35A7BD);
 		//--
-		return ((int)$multiplied >> (int)$hashFuncShift) & ((1 << (32 - (int)$hashFuncShift)) - 1); // emulate unsigned right shift in PHP
+		return (int) (((int)$multiplied >> (int)$hashFuncShift) & ((1 << (32 - (int)$hashFuncShift)) - 1)); // emulate unsigned right shift in PHP
 		//--
 	} //END FUNCTION
 
@@ -819,8 +1104,8 @@ final class SnappyCompressor {
  * @access 		private
  * @internal
  *
- * @depends 	classes: Smart
- * @version 	v.20260128
+ * @depends 	classes: Smart, SnappyUtils
+ * @version 	v.20260221
  * @package 	@Core
  *
  */

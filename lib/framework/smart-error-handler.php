@@ -10,7 +10,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
-// # r.20260130 # this should be loaded from app web root only
+// # r.20260806 # this should be loaded from app web root only
 
 // ===== IMPORTANT =====
 //	* NO VARIABLES SHOULD BE DEFINED IN THIS FILE BECAUSE IS LOADED BEFORE REGISTERING ANY OF GET/POST VARIABLES (CAN CAUSE SECURITY ISSUES)
@@ -91,7 +91,7 @@ if(defined('SMART_FRAMEWORK_RELEASE_TAGVERSION') || defined('SMART_FRAMEWORK_REL
 } //end if
 //-- {{{SYNC-SF-SIGNATURES-AND-VERSIONS}}}
 define('SMART_FRAMEWORK_RELEASE_TAGVERSION', 'v.8.7'); // tag version
-define('SMART_FRAMEWORK_RELEASE_VERSION', 'r.2026.01.30'); // tag release-date
+define('SMART_FRAMEWORK_RELEASE_VERSION', 'r.2026.08.06'); // tag release-date
 define('SMART_FRAMEWORK_RELEASE_URL', 'http://demo.unix-world.org/smart-framework/');
 define('SMART_FRAMEWORK_RELEASE_NAME', 'Smart.Framework, a PHP / JavaScript Framework for Web featuring Middlewares + MVC, (c) unix-world.org');
 //--
@@ -184,8 +184,14 @@ if((!defined('SMART_FRAMEWORK_ADMIN_AREA')) OR (!is_bool(SMART_FRAMEWORK_ADMIN_A
 if(!defined('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER')) {
 	define('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER', false);
 } //end if
+if(!defined('SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS')) {
+	define('SMART_FRAMEWORK_RUNTIME_FRONTEND_ALLOWED_IPS', '*'); // unrestricted by default (* wildcard) ; can be wildcard `*` or can be list `<127.0.0.1>,<::1>` ; if empty is all restricted
+} //end if
+if(!defined('SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS')) {
+	define('SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS', '*'); // unrestricted by default (* wildcard) ; can be wildcard `*` or can be list `<127.0.0.1>,<::1>` ; if empty is all restricted
+} //end if
 if(!defined('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS')) {
-	define('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS', '');
+	define('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS', ''); // restricted by default (empty) ; can not be wildcard, must be list `<127.0.0.1>,<::1>` ; if empty is all restricted
 } //end if
 if(!defined('SMART_FRAMEWORK_IDENT_ROBOTS')) {
 	define('SMART_FRAMEWORK_IDENT_ROBOTS', '');

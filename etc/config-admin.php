@@ -9,7 +9,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 	@http_response_code(500);
 	die('Invalid Runtime Status in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
-//----------------------------------------------------- r.20260128
+//----------------------------------------------------- r.20260218
 
 //--------------------------------------- Templates and Home Page (admin)
 $configs['app']['admin-domain'] 					= 'localhost.local'; 					// admin domain as yourdomain.ext
@@ -28,7 +28,8 @@ $configs['app']['task-template-file'] 				= 'template-simple.htm';				// default
 //--
 // HINTS:
 // * to initialize the Smart Auth (multi account for the backend: admin/task areas) see the: modules/mod-auth-admins/doc/README.md
-// * to enable the task area (works with IP bind only), also set your IP address(es) (etc/init.php) ; ex: SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS = '<127.0.0.1>' ; if need multiple, use: '<127.0.0.1>,<127.0.0.2>,<127.0.0.3>' ...
+// * to restrict the admin area (works with wildcard * or IP bind) set a value other than (default = '*' wildcard) in (etc/init.php) ; ex: SMART_FRAMEWORK_RUNTIME_BACKEND_ALLOWED_IPS = '<127.0.0.1>' ; if need multiple, use: '<127.0.0.1>,<127.0.0.2>,<127.0.0.3>' ...
+// * to enable the task area (works with IP bind only) set your IP address(es) (etc/init.php) ; ex: SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS = '<127.0.0.1>' ; if need multiple, use: '<127.0.0.1>,<127.0.0.2>,<127.0.0.3>' ...
 //--
 
 //-- *optional* flag to enable passwords safety check for complexity ; default is enabled

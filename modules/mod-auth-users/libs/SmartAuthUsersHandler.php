@@ -29,7 +29,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260716
  * @package 	modules:AuthUsers
  *
  */
@@ -295,7 +295,7 @@ final class SmartAuthUsersHandler
 			'is:local' => (bool) ($userData['#workspace:is:local'] ?? null),
 		];
 		if(($userData['#workspace:is:local'] ?? null) === true) {
-			$arrWorkspaces['db'] = (string) (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAccountWorkspacePath((string)$userID);
+			$arrWorkspaces['db'] = (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAccountWorkspacePath((string)$userID);
 		} //end if
 		//--
 		\SmartAuth::set_auth_data( // v.20260108

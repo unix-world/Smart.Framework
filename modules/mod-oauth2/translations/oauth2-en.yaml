@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: EN
   @area: mod-oauth2
-  @version: 2026-01-28
+  @version: 2026-03-06
   oauth2:
     yes: 'Yes'
     no: 'No'
@@ -126,4 +126,8 @@ TRANSLATIONS:
     code-exch-code-oauth2: 'OAuth2 Code'
     code-exch-code-copy-btn: 'Copy Code'
     code-exch-go-back-btn: 'Go Back'
+    tpl-title: 'OAuth2 Templates'
+    tpl-hint: 'Pre-Defined OAuth2 Applications'
+    tpl-free-entry: 'Free Definition'
+    tpl-button: 'Continue to Next Step'
 #END

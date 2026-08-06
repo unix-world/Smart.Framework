@@ -28,7 +28,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment, SmartUnicode, SmartValidator ; optional-constant: SMART_FRAMEWORK_SQL_CHARSET
- * @version 	v.20260128
+ * @version 	v.20260728
  * @package 	Plugins:ConvertersAndParsers
  *
  */
@@ -203,7 +203,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	public function get_comments() {
+	public function get_comments() : array {
 		//--
 		$this->standardize_html();
 		$this->parse_comments();
@@ -215,7 +215,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	public function get_all_tags() {
+	public function get_all_tags() : array {
 		//--
 		$this->standardize_html();
 		$this->parse_elements();
@@ -228,23 +228,27 @@ final class SmartHtmlParser {
 
 	//=========================================================================
 	// use no SmartUnicode, tag names are always non-unicode
-	public function get_tags(string $tag) {
+	public function get_tags(string $tag) : array {
+		//--
+		// will only return tag parsed attributes, not the inner content
 		//--
 		$this->standardize_html();
 		$this->parse_elements();
 		//--
 		if((string)trim((string)$tag) == '') {
-			return array();
+			return [];
 		} //end if
 		//--
 		$tag = (string) strtolower('<'.$tag);
-		$len = (int) (strlen((string)$tag) + 1); // will add ' ' or \t or or / '>' at the end for testing
-		$attrib_arr = array();
+		$len = (int) ((int)strlen((string)$tag) + 1); // will add ' ' or \t or or / '>' at the end for testing
+		$attrib_arr = [];
 		if(is_array($this->elements)) {
 			foreach($this->elements as $key => $code) {
-				if((strpos($code, '<') !== false) OR (strpos($code, '>') !== false)) { // if valid tag
-					$code = (string) trim((string)str_replace(array("\t", "\n", "\r"), array(' ', ' ', ' '), (string)$code)); // make tabs and new lines as simple space
-					$tmp_test = (string) strtolower((string)substr((string)$code, 0, $len));
+				$code = (string) strval($code);
+				if((strpos((string)$code, '<') !== false) OR (strpos((string)$code, '>') !== false)) { // if valid tag
+				//	$code = (string) trim((string)str_replace(array("\t", "\n", "\r"), array(' ', ' ', ' '), (string)$code)); // make tabs and new lines as simple space
+					$code = (string) trim((string)Smart::normalize_spaces((string)$code)); // make tabs and new lines as simple space
+					$tmp_test = (string) strtolower((string)substr((string)$code, 0, (int)$len));
 					if(((string)$tmp_test == (string)$tag.' ') OR ((string)$tmp_test == (string)$tag.'/') OR ((string)$tmp_test == (string)$tag.'>')) {
 						$attrib_arr[] = (array) $this->get_attributes((string)$code);
 					} //end if
@@ -259,7 +263,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	public function get_std_html() {
+	public function get_std_html() : string {
 
 		//--
 		$this->standardize_html();
@@ -275,7 +279,7 @@ final class SmartHtmlParser {
 
 	//=========================================================================
 	// TODO: add allowed tags attributes
-	public function get_clean_html(bool $y_comments=true, ?array $y_extra_tags_remove=array(), ?array $y_extra_tags_clean=array(), ?array $y_allowed_tags=array(), bool $y_allow_media_tags=false, bool $y_allow_iframes=false) {
+	public function get_clean_html(bool $y_comments=true, ?array $y_extra_tags_remove=array(), ?array $y_extra_tags_clean=array(), ?array $y_allowed_tags=array(), bool $y_allow_media_tags=false, bool $y_allow_iframes=false) : string {
 
 		//--
 		if(!SmartValidator::validate_html_or_xml_code((string)$this->html)) {
@@ -311,7 +315,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	public function getValidationErrors() {
+	public function getValidationErrors() : string {
 		//--
 		return (string) $this->validation_errors;
 		//--
@@ -323,7 +327,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function standardize_html() {
+	private function standardize_html() : void {
 
 		//-- STANDARDIZE THE HTML CODE
 		// * protect against client-side scripting and html denied tags ::  the < ? ? > or < % % > tag(s) will be detected and if present, will be replaced with dummy tags to prevent code injection
@@ -356,18 +360,18 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function regex_tag(string $tag) {
+	private function regex_tag(string $tag) : array {
 
 		//--
 		$tag = (string) trim((string)$tag);
 		//--
 
 		//-- {{{SYNC-HTML-TAGS-REGEX}}}
-		return array(
+		return [
 			'delimiter' => '#', // these regex must be used with # delimiter
 			'tag-start' => $this->expr_tag_start.preg_quote((string)$tag, '#').$this->expr_tag_simple_end.'|'.$this->expr_tag_start.preg_quote((string)$tag, '#').$this->expr_tag_complex_end,
 			'tag-end' 	=> $this->expr_tag_end_start.preg_quote((string)$tag, '#').$this->expr_tag_simple_end.'|'.$this->expr_tag_end_start.preg_quote((string)$tag, '#').$this->expr_tag_complex_end
-		);
+		];
 		//--
 
 	} //END FUNCTION
@@ -375,7 +379,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function remove_comments(string $html) {
+	private function remove_comments(string $html) : string {
 
 		//--
 		if((string)$html == '') {
@@ -396,7 +400,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function extract_body_contents_from_html(?string $html) {
+	private function extract_body_contents_from_html(?string $html) : string {
 
 		//--
 		// THIS IS A FIX for Tidy and DomDocument as some version of these parsers may fail to return just the body ...
@@ -445,7 +449,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function compose_html_document(?string $body, ?string $mode='') {
+	private function compose_html_document(?string $body, ?string $mode='') : string {
 
 		//-- {{{SYNC-SMART-HTML-DOM-VALIDATE-UNICODE-FIX}}} ; this is a fix for DomDocument to prefix a HTML document ; without this fix DomDocument will corrupt the unicode characters in document !
 	//	$fix_unicode_prefix = '';
@@ -471,7 +475,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function clean_html(string $y_comments, array $y_extra_tags_remove, array $y_extra_tags_clean, array $y_allowed_tags, bool $y_allow_media_tags, bool $y_allow_iframes) {
+	private function clean_html(string $y_comments, array $y_extra_tags_remove, array $y_extra_tags_clean, array $y_allowed_tags, bool $y_allow_media_tags, bool $y_allow_iframes) : void {
 
 		//-- CLEANUP DISSALOWED AND FIX INVALID HTML TAGS
 		// * it will use code standardize before to fix active PHP tags and weird characters
@@ -916,7 +920,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function parse_comments() {
+	private function parse_comments() : void {
 
 		//--
 		if($this->cm_parsed != false) {
@@ -952,7 +956,7 @@ final class SmartHtmlParser {
 
 	//=========================================================================
 	// use no SmartUnicode, tag names are always non-unicode
-	private function parse_elements() {
+	private function parse_elements() : void {
 
 		//--
 		if($this->el_parsed != false) {
@@ -1036,7 +1040,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function get_attributes(?string $html) {
+	private function get_attributes(?string $html) : array {
 
 		//--
 		$attr_with_dbl_quote = '((['.$this->expr_tag_name.']+)\s*=\s*"([^"]*)")*';
@@ -1045,11 +1049,11 @@ final class SmartHtmlParser {
 		//--
 
 		//--
-		$attr = array();
+		$attr = [];
 		$pcre = preg_match_all('/'.$attr_with_dbl_quote.'|'.$attr_with_quote.'|'.$attr_without_quote.'/si', (string)$html, $attr);
 		if($pcre === false) {
 			Smart::log_warning(__METHOD__.'() # ERROR: '.SMART_FRAMEWORK_ERR_PCRE_SETTINGS);
-			return array();
+			return [];
 		} //end if
 		//--
 		$res = array();
@@ -1082,7 +1086,7 @@ final class SmartHtmlParser {
 
 
 	//=========================================================================
-	private function getOverrideValidatorLogLevel(int $max_err_level) {
+	private function getOverrideValidatorLogLevel(int $max_err_level) : int {
 		//--
 		if(defined('SMART_HTML_CLEANER_USE_VALIDATOR')) {
 			return 1; // for custom validator set always to 1 because this is done per controller only and the global SMART_HTML_CLEANER_VALIDATOR_LOG_LEVEL may be unapropriate as log too much (ex: w3s.docs)

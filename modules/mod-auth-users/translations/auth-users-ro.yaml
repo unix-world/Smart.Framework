@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: RO
   @area: mod-auth-users
-  @version: 2026-01-28
+  @version: 2026-06-25
   auth-users:
     homepage: 'Pagina Principală'
     auth-required: 'Este necesară Autentificarea'
@@ -140,12 +140,13 @@ TRANSLATIONS:
     recovery-title: 'Recuperare Parolă'
     recovery-title-alt: 'Ai uitat Parola ? - Obține un Cod Unic de Acces'
     recovery-captcha-hint: 'Pas Necesar, Securitate: rezolvă Captcha înainte.'
-    recovery-head: 'Info'
-    recovery-head-desc: 'Vei obține un Cod Unic de Acces pe care îl poți folosi în loc de parolă pentru a accesa contul tău de unde poți să-ți resetezi parola.'
-    recovery-step1: 'Pași pentru a-ți Reseta Parola'
+    recovery-head: 'Important'
+    recovery-head-desc: 'Obține un Cod Unic de Acces pe care îl poți folosi în loc de parolă pentru a accesa contul tău de unde poți să-ți resetezi parola.'
+    recovery-step1: 'Pentru a Reseta Parola trebuie să obții un Cod Unic de Acces'
     recovery-step1-desc: |
         Furnizează adresa ta de email sau numele de utilizator și apasă butonul `Obține un Cod Unic de Acces`.
-        Folosește Codul Unic de Acces pe care îl vei primi pe adresa ta de email, în loc de parolă, pentru a te autentifica în contul tău de unde îți poți reseta parola contului.
+        Folosește Codul Unic de Acces pe care îl vei primi pe adresa ta de email, în loc de parolă, pentru a te autentifica în contul tău.
+        După ce te-ai Autentificat în contul tău de utilizator, pe baza Codului Unic de Access, îți vei putea Reseta Parola contului din secțiunea Setări Cont.
     recovery-step2: 'Codul Unic de Acces va fi trimis pe adresa ta de email.'
     recovery-step2-desc: 'Verifică și în Spam în cazul în care mesajul de email nu a ajuns în câteva minute în Inbox.'
     sign-out: 'Deconectare de la contul tău'
@@ -178,10 +179,17 @@ TRANSLATIONS:
     nav-settings: 'Setări'
     id-cluster: 'ID-Cluster'
     id-user: 'ID-Utilizator'
+    email-user: 'Adresa de Email'
     registration-date: 'Data Înregistrării'
     sett-confirm-action: 'Confirmă această acțiune'
     sett-welcome: 'Modificare Setări Cont'
     sett-full-name: 'Nume și Prenume'
+    sett-data-country: 'Țară'
+    sett-data-region: 'Regiune'
+    sett-data-city: 'Localitate'
+    sett-data-address: 'Adresă'
+    sett-data-zipcode: 'Cod Poștal'
+    sett-data-phone: 'Telefon'
     sett-tab-cinfo: 'Informații de Contact'
     sett-tab-pass: 'Parolă și Chei API'
     sett-tab-security: 'Autentificare'
@@ -228,6 +236,7 @@ TRANSLATIONS:
     api-sett-op-success: 'Succes'
     api-sett-empty-id: 'UserID este Nul'
     api-sett-empty-name: 'Numele este Nul'
+    api-sett-invalid-data: 'Anumite Date sunt invalide'
     api-sett-empty-email: 'Adresa de Email Address este Nulă'
     api-sett-invalid-email: 'Adresa de Email Address este Invalidă'
     api-sett-ok-contact-info: 'Informațiile de Contact au fost modificate...'
