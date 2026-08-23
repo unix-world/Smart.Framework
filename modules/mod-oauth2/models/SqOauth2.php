@@ -11,6 +11,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //=====================================================================================
 //===================================================================================== CLASS START [OK: NAMESPACE]
@@ -24,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class SqOauth2 {
 
 	// ->
-	// v.20260128
+	// v.20260814
 
 	private $db;
 	private $userId;
@@ -35,7 +36,7 @@ final class SqOauth2 {
 		if(
 			(!\defined('\\SMART_FRAMEWORK_SECURITY_KEY'))
 			OR
-			((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) == '')
+			((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) === '')
 		) {
 			\Smart::raise_error(__METHOD__.' # requires the following constant to be Set and Non-Empty: SMART_FRAMEWORK_SECURITY_KEY');
 			return;
@@ -47,13 +48,13 @@ final class SqOauth2 {
 		} //end if
 		//--
 		$this->userId = (string) \trim((string)\SmartAuth::get_auth_id());
-		if((string)$this->userId == '') {
+		if((string)$this->userId === '') {
 			\Smart::raise_error(__METHOD__.' # requires an Authenticated User !');
 			return;
 		} //end if
 		//--
 		$db_pfx = (string) \SmartAuth::get_user_prefixed_path_by_area_and_auth_id();
-		if((string)\trim((string)$db_pfx) == '') {
+		if((string)\trim((string)$db_pfx) === '') {
 			\Smart::raise_error(__METHOD__.' # Failed to get a valid Authenticated UserName Valid Path !');
 			return;
 		} //end if
@@ -111,7 +112,7 @@ final class SqOauth2 {
 		$params = '';
 		//--
 		$id = (string) \trim((string)$id);
-		if((string)$id != '') {
+		if((string)$id !== '') {
 			$where = ' WHERE (`id` LIKE ?)';
 			$params = [ '%'.$this->db->quote_likes((string)$id).'%' ];
 		} //end if else
@@ -155,7 +156,7 @@ final class SqOauth2 {
 		$params = '';
 		//--
 		$id = (string) \trim((string)$id);
-		if((string)$id != '') {
+		if((string)$id !== '') {
 			$where = ' WHERE (`id` LIKE ?)';
 			$params = [ '%'.$this->db->quote_likes((string)$id).'%' ];
 		} //end if else
@@ -177,7 +178,7 @@ final class SqOauth2 {
 		} //end switch
 		//--
 		$sortdir = (string) \strtoupper((string)$sortdir);
-		if((string)$sortdir != 'DESC') {
+		if((string)$sortdir !== 'DESC') {
 			$sortdir = 'ASC';
 		} //end if
 		//--
@@ -206,7 +207,7 @@ final class SqOauth2 {
 			} //end if
 		} //end if
 		//--
-		if((string)\trim((string)$id) == '') {
+		if((string)\trim((string)$id) === '') {
 			return [];
 		} //end if
 		//--
@@ -226,36 +227,36 @@ final class SqOauth2 {
 			//--
 			if($decrypt === true) {
 				//--
-				if((string)\trim((string)$arr['client_secret']) != '') {
+				if((string)\trim((string)$arr['client_secret']) !== '') {
 					$arr['client_secret'] = (string) \SmartCipherCrypto::tf_decrypt((string)$arr['client_secret'], (string)$arr['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY); // no fallback
 				} //end if
 				//--
-				if((string)\trim((string)$arr['code']) != '') {
+				if((string)\trim((string)$arr['code']) !== '') {
 					$arr['code'] = (string) \SmartCipherCrypto::tf_decrypt((string)$arr['code'], (string)$arr['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY); // no fallback
 				} //end if
 				//--
-				if((string)\trim((string)$arr['access_token']) != '') {
+				if((string)\trim((string)$arr['access_token']) !== '') {
 					$arr['access_token'] = (string) \SmartCipherCrypto::tf_decrypt((string)$arr['access_token'], (string)$arr['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY); // no fallback
 					if($displayOnlyFormat === true) {
 						$arr['access_token'] = (string) \SmartAuth::jwt_token_display((string)$arr['access_token']);
 					} //end if
 				} //end if
 				//--
-				if((string)\trim((string)$arr['refresh_token']) != '') {
+				if((string)\trim((string)$arr['refresh_token']) !== '') {
 					$arr['refresh_token'] = (string) \SmartCipherCrypto::tf_decrypt((string)$arr['refresh_token'], (string)$arr['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY); // no fallback
 					if($displayOnlyFormat === true) {
 						$arr['refresh_token'] = (string) \SmartAuth::jwt_token_display((string)$arr['refresh_token']);
 					} //end if
 				} //end if
 				//--
-				if((string)\trim((string)$arr['id_token']) != '') {
+				if((string)\trim((string)$arr['id_token']) !== '') {
 					$arr['id_token'] = (string) \SmartCipherCrypto::tf_decrypt((string)$arr['id_token'], (string)$arr['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY); // no fallback
 					if($displayOnlyFormat === true) {
 						$arr['id_token'] = (string) \SmartAuth::jwt_token_display((string)$arr['id_token']);
 					} //end if
 				} //end if
 				//--
-				if((string)\trim((string)$arr['logs']) != '') {
+				if((string)\trim((string)$arr['logs']) !== '') {
 					$arr['logs'] = (string) \SmartCipherCrypto::bf_decrypt((string)$arr['logs'], (string)$arr['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY);
 				} //end if
 				//--
@@ -301,7 +302,7 @@ final class SqOauth2 {
 		} //end if
 		//--
 		$data['scope'] = (string) \trim((string)$arr_data['scope']);
-	//	if((string)$data['scope'] == '') {
+	//	if((string)$data['scope'] === '') {
 	//		return -12; // empty scope
 	//	} //end if
 		if(strlen((string)$data['scope']) > 255) {
@@ -319,35 +320,35 @@ final class SqOauth2 {
 		} //end if
 		//--
 		$data['url_redirect'] = (string) \trim((string)$redirect_url);
-		if((string)$data['url_redirect'] == '') {
+		if((string)$data['url_redirect'] === '') {
 			return -16; // empty url redirect
 		} //end if
 		//--
 		$data['client_id'] = (string) \trim((string)$arr_data['client_id']);
-		if((string)$data['client_id'] == '') {
+		if((string)$data['client_id'] === '') {
 			return -17; // empty client ID
 		} //end if
 		//--
 		$data['client_secret'] = (string) \trim((string)$arr_data['client_secret']);
-		if((string)$data['client_secret'] == '') {
+		if((string)$data['client_secret'] === '') {
 			return -18; // empty client Secret
 		} //end if
 		$data['client_secret'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['client_secret'], (string)$data['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY, true); // TF+BF
 		//--
 		$data['code'] = (string) \trim((string)$arr_data['code']);
-		if((string)$data['code'] == '') {
+		if((string)$data['code'] === '') {
 			return -19; // empty code
 		} //end if
 		$data['code'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['code'], (string)$data['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY, true); // TF+BF
 		//--
 		$data['access_token'] = (string) \trim((string)$arr_data['access_token']);
-		if((string)$data['access_token'] == '') { // {{{SYNC-OAUTH2-CONDITION-ACCESS-TOKEN}}}
+		if((string)$data['access_token'] === '') { // {{{SYNC-OAUTH2-CONDITION-ACCESS-TOKEN}}}
 			return -20; // empty access token
 		} //end if
 		$data['access_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['access_token'], (string)$data['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY);
 		//--
 		$data['refresh_token'] = (string) \trim((string)$arr_data['refresh_token']);
-		if((string)$data['refresh_token'] == '') { // OK: some providers do not use this (ex: github)
+		if((string)$data['refresh_token'] === '') { // OK: some providers do not use this (ex: github)
 			//-- #fix: start
 			/* wrong, it may expire but not support refresh token (ex: facebook) ; fixed below
 			$data['access_expire_seconds'] = 0; // wrong, it may expire but not support refresh token (ex: facebook)
@@ -387,7 +388,7 @@ final class SqOauth2 {
 		$data['id_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$arr_data['id_token'], (string)$data['id'].':'.\SMART_FRAMEWORK_SECURITY_KEY, true); // TF+BF
 		//--
 		$data['description'] = (string) \trim((string)$arr_data['description']);
-		if((string)$data['description'] == '') {
+		if((string)$data['description'] === '') {
 			return -23; // empty description
 		} //end if
 		//--
@@ -429,11 +430,11 @@ final class SqOauth2 {
 			return -100;
 		} //end if
 		//--
-		if(\Smart::random_number(0, 1000) == 500) {
+		if((int)\Smart::random_number(0, 1000) === 500) {
 			$this->db->write_data('VACUUM');
 		} //end if
 		//--
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return -10; // invalid ID
 		} //end if
 		//--
@@ -441,7 +442,7 @@ final class SqOauth2 {
 		if((int)\Smart::array_size($rdarr) <= 0) {
 			return -11; // record not found, Invalid ID
 		} //end if
-		if((string)$rdarr['refresh_token'] == '') {
+		if((string)$rdarr['refresh_token'] === '') {
 			return -12; // records without a refresh token must not update the access token
 		} //end if
 		$rdarr = null;
@@ -451,13 +452,13 @@ final class SqOauth2 {
 		$data['logs'] = (string) \SmartCipherCrypto::bf_encrypt((string)'# '.\date('Y-m-d H:i:s O')."\n".'# '.'Tokens Update', (string)$id.':'.\SMART_FRAMEWORK_SECURITY_KEY);
 		//--
 		$data['access_token'] = (string) \trim((string)$access_token);
-		if((string)$data['access_token'] == '') { // {{{SYNC-OAUTH2-CONDITION-ACCESS-TOKEN}}}
+		if((string)$data['access_token'] === '') { // {{{SYNC-OAUTH2-CONDITION-ACCESS-TOKEN}}}
 			return -13; // empty access token
 		} //end if
 		$data['access_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['access_token'], (string)$id.':'.\SMART_FRAMEWORK_SECURITY_KEY);
 		//--
 		$data['refresh_token'] = (string) \trim((string)$refresh_token);
-		if((string)$data['refresh_token'] == '') {
+		if((string)$data['refresh_token'] === '') {
 			return -14; // empty refresh token ; on update, a new refresh token must be provided, it is chained
 		} //end if
 		$data['refresh_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['refresh_token'], (string)$id.':'.\SMART_FRAMEWORK_SECURITY_KEY);
@@ -512,7 +513,7 @@ final class SqOauth2 {
 		} //end if
 		//--
 		$logs = (string) \trim((string)$logs);
-		if((string)$logs == '') {
+		if((string)$logs === '') {
 			return -10;
 		} //end if
 		//--
@@ -555,16 +556,15 @@ final class SqOauth2 {
 			return -100;
 		} //end if
 		//--
-		if(\Smart::random_number(0, 1000) == 500) {
+		if((int)\Smart::random_number(0, 1000) === 500) {
 			$this->db->write_data('VACUUM');
 		} //end if
 		//--
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return -10; // invalid ID
 		} //end if
 		//--
-		$status = (int) $status;
-		if($status != 1) {
+		if((int)$status !== 1) {
 			$status = 0;
 		} //end if
 		//--
@@ -603,11 +603,11 @@ final class SqOauth2 {
 			return -100;
 		} //end if
 		//--
-		if(\Smart::random_number(0, 1000) == 500) {
+		if((int)\Smart::random_number(0, 1000) === 500) {
 			$this->db->write_data('VACUUM');
 		} //end if
 		//--
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return -10; // invalid ID
 		} //end if
 		//--
@@ -678,11 +678,11 @@ final class SqOauth2 {
 	private function isOauth2UrlValid(string $url) { // {{{SYNC-OAUTH2-VALIDATE-URL}}}
 		//--
 		if(
-			((string)\trim((string)$url) == '') OR
+			((string)\trim((string)$url) === '') OR
 			(strpos((string)$url, 'https://') !== 0) OR
 		//	(strpos((string)$url, 'http://') !== 0) OR // make nonsense to use http scheme for OAUTH2 because it is unsecure
-			(strlen((string)\trim((string)$url)) < 15) OR
-			(strlen((string)\trim((string)$url)) > 255)
+			((int)strlen((string)\trim((string)$url)) < 15) OR
+			((int)strlen((string)\trim((string)$url)) > 255)
 		) {
 			return false;
 		} //end if
@@ -702,11 +702,11 @@ final class SqOauth2 {
 			return false;
 		} //end if
 		//--
-		if($this->db->check_if_table_exists('oauth2_data') != 1) { // check and create DB table if not exists
+		if($this->db->check_if_table_exists('oauth2_data') !== 1) { // check and create DB table if not exists
 			$this->db->write_data('BEGIN');
 			$this->db->write_data((string)$this->dbDefaultSchema());
 			$this->db->write_data('COMMIT');
-			if($this->db->check_if_table_exists('oauth2_data') != 1) { // create DB table, it should exist
+			if($this->db->check_if_table_exists('oauth2_data') !== 1) { // create DB table, it should exist
 				return false;
 			} //end if
 		} //end if

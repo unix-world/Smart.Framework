@@ -14,7 +14,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
-
+// [===]+[!==] ready
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * Class: \SmartModExtLib\Oauth2\Oauth2Api
  * Manages the OAuth2 API Requests
  *
- * @version 	v.20260719
+ * @version 	v.20260816
  * @package 	modules:Oauth2
  *
  */
@@ -36,14 +36,15 @@ final class Oauth2Api {
 
 	public const OAUTH2_AUTHORIZE_URL_CHPART 	= '&code_challenge=[###CODE-CHALLENGE|trim|url###]&code_challenge_method=[###METHOD-CHALLENGE|trim|url###]'; // ex: code_challenge_method=S256 as 'sha256' which is currently wide supported ; github does not support others
 	public const OAUTH2_AUTHORIZE_URL_PARAMS 	= 'response_type=code&client_id=[###CLIENT-ID|trim|url###]&scope=[###SCOPE|trim|url###]&redirect_uri=[###REDIRECT-URI|trim|url###]&state=[###STATE|trim|url###]';
-	public const OAUTH2_STANDALONE_REFRESH_URL 	= 'urn:ietf:wg:oauth:2.0:oob';
+	public const OAUTH2_STANDALONE_REDIRECT_URL = 'urn:ietf:wg:oauth:2.0:oob';
 
 	public const OAUTH2_COOKIE_NAME_CSRF 		= 'SfOAuth2_Csrf'; // {{{SYNC-OAUTH2-COOKIE-NAME-CSRF}}} ; CSRF public key
 
 	public const OAUTH2_PATTERN_VALID_ID 		= '^[_a-zA-Z0-9,@\#\/\-\:\.]{5,127}$'; // OK
 	public const OAUTH2_REGEX_VALID_ID 			= '/'.self::OAUTH2_PATTERN_VALID_ID.'/';
 
-	private const OAUTH2_REQUEST_MAX_REDIRECTS 	= 2;
+	private const OAUTH2_REQUEST_MAX_REDIRECTS 	=     2; // max number of allowed redirects
+	private const OAUTH2_REQUEST_MAX_BODY_SIZE 	= 65535; // max allowed response body size in bytes
 
 	private static $model = null;
 
@@ -63,7 +64,7 @@ final class Oauth2Api {
 	 */
 	public static function initApiData(array $data, bool $reinit=false, int $timeout=15) { // : MIXED (STRING err | ARRAY)
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			return 'Requires an Authenticated User';
 		} //end if
 		//--
@@ -82,14 +83,12 @@ final class Oauth2Api {
 			OR
 			(!\array_key_exists('url_redirect', $data))
 			OR
-		//	((string)$data['url_redirect'] != (string)self::OAUTH2_STANDALONE_REFRESH_URL) // can be also a valid redirect URL
+		//	((string)$data['url_redirect'] !== (string)self::OAUTH2_STANDALONE_REDIRECT_URL) // can be also a valid redirect URL
 		//	OR
 			(!\array_key_exists('url_auth', $data))
 			OR
 			(!\array_key_exists('url_token', $data))
 			OR
-			(\strpos((string)$data['url_token'], 'https://') !== 0)
-			OR // {{{SYNC-OAUTH2-VALIDATE-URL}}}
 			(!\array_key_exists('code', $data))
 			OR
 			(!\array_key_exists('description', $data))
@@ -97,7 +96,8 @@ final class Oauth2Api {
 			return 'Invalid Data Structure';
 		} //end if
 		//--
-		if((string)\trim((string)$data['id']) == '') {
+		$data['id'] = (string) \trim((string)$data['id']); // trim, code verifier uses trimmed id
+		if((string)$data['id'] === '') {
 			return 'Empty ID for the Token API Initialization';
 		} //end if
 		//--
@@ -108,32 +108,59 @@ final class Oauth2Api {
 				OR
 				!isset($testExists['id'])
 				OR
-				((string)$testExists['id'] != (string)$data['id'])
+				((string)$testExists['id'] !== (string)$data['id'])
 			) {
 				return 'Invalid ID for the Token API Refresh';
 			} //end if
 			$testExists = null;
 		} //end if
 		//--
+		if((string)\trim((string)$data['url_token']) === '') {
+			return 'Token URL is Empty';
+		} //end if
+		if(\strpos((string)$data['url_token'], 'https://') !== 0) { // {{{SYNC-OAUTH2-VALIDATE-URL}}} ; {{{SYNC-OAUTH2-TOKEN-URL-IS-HTTPS}}} ; this is mandatory, otherwise is not secure
+			return 'Invalid Token URL, must start with https:// ...';
+		} //end if
+		//--
 		$url = (string) \trim((string)$data['url_token']);
-		if((string)\trim((string)$url) == '') {
-			return []; // the token URL is empty, cannot update
+		if((string)\trim((string)$url) === '') {
+			return 'Token URL is Empty'; // the token URL is empty, cannot update
 		} //end if
 		$uarr = (array) self::parseUrlAndSettings((string)$url);
 		$url = (string) $uarr['url']; // settings for init have to be used from auth URL
 		$uarr = null;
 		//--
 		$aurl = (string) \trim((string)$data['url_auth']);
-		if((string)\trim((string)$aurl) == '') {
-			return []; // the authorize URL is empty, error
+		if((string)\trim((string)$aurl) === '') {
+			return 'Auth URL is Empty'; // the authorize URL is empty, error
 		} //end if
 		$uarr = (array) self::parseUrlAndSettings((string)$aurl);
 		$settings = (array) $uarr['settings']; // use the settings from auth URL
 		$uarr = null;
 		//--
+		$data['url_redirect'] = (string) \trim((string)$data['url_redirect']);
+		if((string)$data['url_redirect'] === '') {
+			return 'Redirect URL is Empty';
+		} //end if
+		//--
+		$data['client_secret'] = (string) \trim((string)$data['client_secret']);
+		if((string)$data['client_secret'] === '') {
+			return 'Client Secret is Empty';
+		} //end if
+		//--
+		$data['client_id'] = (string) \trim((string)$data['client_id']);
+		if((string)$data['client_id'] === '') {
+			return 'Client ID is Empty';
+		} //end if
+		//--
+		$data['code'] = (string) \trim((string)$data['code']);
+		if((string)$data['code'] === '') {
+			return 'Code is Empty';
+		} //end if
+		//--
 		$cVfy = (string) self::codeVerifier((string)$data['id'], (string)$data['client_id']);
-		if((string)$cVfy == '') {
-			return 'Invalid Code Verifier';
+		if((string)$cVfy === '') {
+			return 'Invalid Code Verifier, Failed';
 		} //end if
 		//--
 		$bw = new \SmartHttpClient();
@@ -146,21 +173,25 @@ final class Oauth2Api {
 			'redirect_uri' 	=> (string) $data['url_redirect'],
 			'code' 			=> (string) $data['code'],
 		];
-		if(!isset($settings['skip-PKCE'])) {
-			$bw->postvars['code_verifier'] = (string) $cVfy;
+		if(isset($settings['skip-PKCE'])) {
 			if(isset($settings['method-PKCE'])) {
-				if((string)self::getValidPKCEMethod((string)$settings['method-PKCE']) == '') {
+				return 'PKCE Method and PKCE Skip cannot be used together, use either';
+			} //end if
+		} else {
+			if(isset($settings['method-PKCE'])) {
+				if((string)self::getValidPKCEMethod((string)$settings['method-PKCE']) === '') { // method-PKCE is only used by javascript to know how to hash, but check also here, must be valid
 					return 'Invalid PKCE Method: `'.$settings['method-PKCE'].'`';
 				} //end if
 			} //end if
+			$bw->postvars['code_verifier'] = (string) $cVfy;
 		} //end if
-		if(isset($settings['post-PARAMS'])) { // ex: the /authorize url when open in browser must send some params by get and after by post ...
+		if(isset($settings['post-PARAMS']) AND ((string)$settings['post-PARAMS'] !== '')) { // ex: the /authorize url when open in browser must send some params by get and after by post ...
 			$extraParams = (array) \Smart::url_parse_query((string)\rawurldecode((string)$settings['post-PARAMS']));
 			if((int)\Smart::array_size($extraParams) > 0) {
 				$removeParams = [];
 				foreach($extraParams as $kk => $vv) {
 					$kk = (string) \trim((string)$kk);
-					if((string)$kk != '') {
+					if((string)$kk !== '') {
 						if(!\array_key_exists((string)$kk, (array)$bw->postvars)) {
 							$removeParams[] = (string)$kk; // must be removed from URL by GET method ; will be sent below with POST method
 							$bw->postvars[(string)$kk] = $vv; // don't cast, may be string or array
@@ -176,37 +207,37 @@ final class Oauth2Api {
 			$bw->securemode = true; // enable SSL/TLS Strict Secure Mode by default
 		} //end if
 		$response = (array) $bw->browse_url((string)$url, 'POST', '', '', '', (int)self::OAUTH2_REQUEST_MAX_REDIRECTS);
-		if((int)\strlen((string)$response['content']) > 65535) {
-			$response['content'] = (string) \substr((string)$response['content'], 0, 65535);
+		if((int)\strlen((string)$response['content']) > (int)self::OAUTH2_REQUEST_MAX_BODY_SIZE) {
+			$response['content'] = (string) \substr((string)$response['content'], 0, (int)self::OAUTH2_REQUEST_MAX_BODY_SIZE);
 		} //end if
 		if(\SmartEnvironment::ifDebug()) {
 			\Smart::log_notice(__METHOD__.' # DEBUG # '.$url."\n".'Post-Vars: '.print_r($bw->postvars,1)."\n".'Server-Response: '.print_r($response,1));
 		} //end if
-		if(((int)$response['result'] != 1) OR (((string)$response['code'] != '200'))) {
-			return 'Invalid HTTP(S) Answer: ['.(int)$response['result'].'] / Status Code: '.(string)$response['code']."\n".self::parseErrJsonAnswer((string)$response['content']);
+		if(((int)$response['result'] !== 1) OR (((string)$response['code'] !== '200'))) {
+			return 'Invalid HTTP(S) Answer: ['.(int)$response['result'].'] / Status Code: '.(string)$response['code']."\n".self::parseErrAnswer((string)$response['content']);
 		} //end if
 		//--
 		$json = \Smart::json_decode((string)$response['content']); // do not cast to array
 		if((int)\Smart::array_size($json) <= 0) {
-			return 'Invalid HTTP(S) Answer: JSON Data is Invalid:'."\n".self::parseErrJsonAnswer((string)$response['content']);
+			return 'Invalid HTTP(S) Answer: JSON Data is Invalid:'."\n".self::parseErrAnswer((string)$response['content']);
 		} //end if
 		//-- err check
 		if(isset($json['error']) && !empty($json['error'])) {
-
+			return 'Invalid HTTP(S) Answer: JSON, Error: '.\SmartUtils::pretty_print_var($json['error'], 0, true);
 		} //end if
 		//--
 		if(
 			(!isset($json['token_type']))
 			OR
-			((string)\strtolower((string)\trim((string)$json['token_type'])) != 'bearer')
+			((string)\strtolower((string)\trim((string)$json['token_type'])) !== 'bearer')
 		//	OR
 		//	(!isset($json['scope'])) // do not check for scope as mandatory, some providers does not return this (ex: facebook)
 			OR
 			(!isset($json['access_token']))
 			OR
-			((string)\trim((string)$json['access_token']) == '')
+			((string)\trim((string)$json['access_token']) === '')
 		) {
-			return 'Invalid HTTP(S) Answer: JSON Structure is NOT Valid:'."\n".self::parseErrJsonAnswer((string)$response['content']);
+			return 'Invalid HTTP(S) Answer: JSON Structure is NOT Valid:'."\n".self::parseErrAnswer((string)$response['content']);
 		} //end if else
 		//--
 		if(!isset($json['refresh_token'])) {
@@ -215,9 +246,9 @@ final class Oauth2Api {
 		if(!isset($json['expires_in'])) {
 			$json['expires_in'] = 0; // some providers do not use this (ex: github)
 		} //end if
-		if((string)$json['refresh_token'] != '') {
+		if((string)$json['refresh_token'] !== '') {
 			if((int)$json['expires_in'] <= 0) {
-				return 'Invalid HTTP(S) Answer: JSON Structure contains an Invalid ExpireIn value:'."\n".self::parseErrJsonAnswer((string)$response['content']);
+				return 'Invalid HTTP(S) Answer: JSON Structure contains an Invalid ExpireIn value:'."\n".self::parseErrAnswer((string)$response['content']);
 			} //end if
 		} //end if
 		//--
@@ -227,7 +258,7 @@ final class Oauth2Api {
 		//--
 		$data['access_token'] = (string) $json['access_token'];
 		$data['refresh_token'] = (string) $json['refresh_token'];
-		$data['id_token'] = (string) ($json['id_token'] ?? null); // this is completely optional and only provided if supports OpenID
+		$data['id_token'] = (string) ($json['id_token'] ?? null); // this is completely optional and only provided in some cases when the Access Token is opaque and this will be the OpenID JWT type of token
 		//--
 		$data['access_expire_seconds'] = (int) $json['expires_in'];
 		//--
@@ -240,8 +271,8 @@ final class Oauth2Api {
 		} //end if
 		//--
 		$insert = (int) self::getDataModel()->insertRecord((array)$data, (string)$data['url_redirect']);
-		if((int)$insert != 1) {
-			if((int)$insert == -2) {
+		if((int)$insert !== 1) {
+			if((int)$insert === -2) {
 				return 'Duplicate ID';
 			} else {
 				return 'Failed to Store the Token API Data: #'.(int)$insert;
@@ -265,7 +296,7 @@ final class Oauth2Api {
 	 */
 	public static function getApiDisplayData(string $id) : array {
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
 			return [];
 		} //end if
@@ -284,7 +315,7 @@ final class Oauth2Api {
 	 */
 	public static function getApiData(string $id, bool $decrypt=true) : array {
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
 			return [];
 		} //end if
@@ -306,7 +337,7 @@ final class Oauth2Api {
 	 */
 	public static function getApiAccessToken(string $id, bool $json=false, int $timeout=15) : ?string {
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
 			return null;
 		} //end if
@@ -317,11 +348,11 @@ final class Oauth2Api {
 			return null;
 		} //end if
 		//--
-		if((int)$arr['active'] != 1) { // inactive
+		if((int)$arr['active'] !== 1) { // inactive
 			return null;
 		} //end if
 		//--
-		if((string)\trim((string)$arr['access_token']) == '') {
+		if((string)\trim((string)$arr['access_token']) === '') {
 			return null;
 		} //end if
 		//--
@@ -335,7 +366,7 @@ final class Oauth2Api {
 			'date-time:now' 			=> (string) \date('Y-m-d H:i:s O'),
 		];
 		//--
-		if((string)\trim((string)$arr['refresh_token']) == '') { // token does not expires
+		if((string)\trim((string)$arr['refresh_token']) === '') { // token does not expires
 			//--
 			$data['access_token'] 			= (string) $arr['access_token'];
 			$data['access_expire_time'] 	= -1; // does not expire
@@ -388,7 +419,7 @@ final class Oauth2Api {
 	 */
 	public static function updateApiAccessToken(string $id, int $timeout=15) : array {
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
 			return [];
 		} //end if
@@ -400,7 +431,7 @@ final class Oauth2Api {
 		} //end if
 		//--
 		if( // {{{SYNC-TOKEN-NON-EXPIRING-TEST}}}
-			((string)\trim((string)$arr['refresh_token']) == '') // if there is no refresh token found, cannot update
+			((string)\trim((string)$arr['refresh_token']) === '') // if there is no refresh token found, cannot update
 			OR
 			((int)$arr['access_expire_seconds'] <= 0) // if expiring seconds is not greater than zero it means also does not expires ; test the `access_expire_seconds` (provided by OAuth2 answer) instead of `access_expire_time` (calculated only)
 		) {
@@ -408,16 +439,20 @@ final class Oauth2Api {
 		} //end if
 		//--
 		$url = (string) \trim((string)$arr['url_token']);
-		if((string)\trim((string)$url) == '') {
+		if((string)\trim((string)$url) === '') {
 			return []; // the token URL is empty, cannot update
 		} //end if
+		if(\strpos((string)$url, 'https://') !== 0) { // {{{SYNC-OAUTH2-VALIDATE-URL}}} ; {{{SYNC-OAUTH2-TOKEN-URL-IS-HTTPS}}} ; this is mandatory, otherwise is not secure
+			return []; // Invalid Token URL, must start with https:// ...
+		} //end if
+		//--
 		$uarr = (array) self::parseUrlAndSettings((string)$url);
 		$url = (string) $uarr['url'];
 		$settings = (array) $uarr['settings'];
 		$uarr = null;
 		//--
 		$aurl = (string) \trim((string)$arr['url_auth']);
-		if((string)\trim((string)$aurl) == '') {
+		if((string)\trim((string)$aurl) === '') {
 			return []; // the authorize URL is empty, error
 		} //end if
 		$uarr = (array) self::parseUrlAndSettings((string)$aurl);
@@ -425,7 +460,7 @@ final class Oauth2Api {
 		$uarr = null;
 		//--
 		$cVfy = (string) self::codeVerifier((string)$arr['id'], (string)$arr['client_id']);
-		if((string)$cVfy == '') {
+		if((string)$cVfy === '') {
 			return []; // Invalid Code Verifier
 		} //end if
 		//--
@@ -438,21 +473,25 @@ final class Oauth2Api {
 			'client_id' 	=> (string) $arr['client_id'],
 			'client_secret' => (string) $arr['client_secret'],
 		];
-		if(!isset($settings['skip-PKCE'])) {
-			$bw->postvars['code_verifier'] = (string) $cVfy;
+		if(isset($settings['skip-PKCE'])) {
 			if(isset($settings['method-PKCE'])) {
-				if((string)self::getValidPKCEMethod((string)$settings['method-PKCE']) == '') {
+				return []; // PKCE Method and PKCE Skip cannot be used together, use either
+			} //end if
+		} else {
+			if(isset($settings['method-PKCE'])) {
+				if((string)self::getValidPKCEMethod((string)$settings['method-PKCE']) === '') { // method-PKCE is only used by javascript to know how to hash, but check also here, must be valid
 					return []; // Invalid PKCE Method
 				} //end if
 			} //end if
+		//	$bw->postvars['code_verifier'] = (string) $cVfy; // code verifier should not be posted or required when using a refresh token, it is only used once during the initial exchange of the authorization code for tokens
 		} //end if
-		if(isset($settings['post-PARAMS'])) { // ex: the /authorize url when open in browser must send some params by get and after by post ...
+		if(isset($settings['post-PARAMS']) AND ((string)$settings['post-PARAMS'] !== '')) { // ex: the /authorize url when open in browser must send some params by get and after by post ...
 			$extraParams = (array) \Smart::url_parse_query((string)\rawurldecode((string)$settings['post-PARAMS']));
 			if((int)\Smart::array_size($extraParams) > 0) {
 				$removeParams = [];
 				foreach($extraParams as $kk => $vv) {
 					$kk = (string) \trim((string)$kk);
-					if((string)$kk != '') {
+					if((string)$kk !== '') {
 						if(!\array_key_exists((string)$kk, (array)$bw->postvars)) {
 							$removeParams[] = (string)$kk; // must be removed from URL by GET method ; will be sent below with POST method
 							$bw->postvars[(string)$kk] = $vv; // don't cast, may be string or array
@@ -468,14 +507,14 @@ final class Oauth2Api {
 			$bw->securemode = true; // enable SSL/TLS Strict Secure Mode by default
 		} //end if
 		$response = (array) $bw->browse_url((string)$url, 'POST', '', '', '', (int)self::OAUTH2_REQUEST_MAX_REDIRECTS);
-		if((int)\strlen((string)$response['content']) > 65535) {
-			$response['content'] = (string) \substr((string)$response['content'], 0, 65535);
+		if((int)\strlen((string)$response['content']) > (int)self::OAUTH2_REQUEST_MAX_BODY_SIZE) {
+			$response['content'] = (string) \substr((string)$response['content'], 0, (int)self::OAUTH2_REQUEST_MAX_BODY_SIZE);
 		} //end if
 		if(\SmartEnvironment::ifDebug()) {
 			\Smart::log_notice(__METHOD__.' # DEBUG # '.$url."\n".'Post-Vars: '.print_r($bw->postvars,1)."\n".'Server-Response: '.print_r($response,1));
 		} //end if
-		if(((int)$response['result'] != 1) OR (((string)$response['code'] != '200'))) {
-			$logs = 'Invalid HTTP(S) Answer for Refresh Access Token: ['.(int)$response['result'].'] / Status Code: '.(string)$response['code']."\n".self::parseErrJsonAnswer((string)$response['content']);
+		if(((int)$response['result'] !== 1) OR (((string)$response['code'] !== '200'))) {
+			$logs = 'Invalid HTTP(S) Answer for Refresh Access Token: ['.(int)$response['result'].'] / Status Code: '.(string)$response['code']."\n".self::parseErrAnswer((string)$response['content']);
 			self::getDataModel()->updateRecordLogs((string)$id, (string)'# '.\date('Y-m-d H:i:s O')."\n".'# '.$logs, true);
 			return [];
 		} //end if
@@ -498,23 +537,23 @@ final class Oauth2Api {
 		if(
 			(!isset($json['token_type']))
 			OR
-			((string)\strtolower((string)\trim((string)$json['token_type'])) != 'bearer')
+			((string)\strtolower((string)\trim((string)$json['token_type'])) !== 'bearer')
 		//	OR
 		//	(!isset($json['scope'])) // do not check for scope as mandatory, some providers does not return this (ex: facebook)
 			OR
 			(!isset($json['access_token']))
 			OR
-			((string)\trim((string)$json['access_token']) == '')
+			((string)\trim((string)$json['access_token']) === '')
 			OR
 			(!isset($json['refresh_token']))
 			OR
-			((string)\trim((string)$json['refresh_token']) == '')
+			((string)\trim((string)$json['refresh_token']) === '')
 			OR
 			(!isset($json['expires_in']))
 			OR
 			((int)$json['expires_in'] <= 0)
 		) {
-			$logs = 'Invalid HTTP(S) JSON Structure Answer for Refresh Access Token:'."\n".self::parseErrJsonAnswer((string)$response['content']);
+			$logs = 'Invalid HTTP(S) JSON Structure Answer for Refresh Access Token:'."\n".self::parseErrAnswer((string)$response['content']);
 			self::getDataModel()->updateRecordLogs((string)$id, (string)'# '.\date('Y-m-d H:i:s O')."\n".'# '.$logs, true);
 			return [];
 		} //end if else
@@ -532,7 +571,7 @@ final class Oauth2Api {
 			(string) $json['refresh_token'],
 					 $json['id_token'] // do not cast, can be null
 		);
-		if((int)$upd != 1) {
+		if((int)$upd !== 1) {
 			return [];
 		} //end if
 		//--
@@ -543,7 +582,7 @@ final class Oauth2Api {
 
 	public static function deleteApiAccessToken(string $id) : int {
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
 			return -888;
 		} //end if
@@ -568,15 +607,15 @@ final class Oauth2Api {
 	 */
 	public static function updateApiStatus(string $id, string $status) : int {
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
 			return -888;
 		} //end if
 		//--
 		if(
-			((string)\strtolower((string)$status) == 'active') OR
-			((string)\strtolower((string)$status) == 'true') OR
-			((string)$status == '1')
+			((string)\strtolower((string)$status) === 'active') OR
+			((string)\strtolower((string)$status) === 'true') OR
+			((string)$status === '1')
 		) {
 			$value = 1;
 		} else {
@@ -597,7 +636,7 @@ final class Oauth2Api {
 	 */
 	public static function updateApiDesc(string $id, string $desc) : int {
 		//--
-		if(\trim((string)\SmartAuth::get_auth_id()) == '') {
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
 			return -888;
 		} //end if
@@ -618,7 +657,7 @@ final class Oauth2Api {
 	public static function csrfPrivateKeyEncrypt(string $privKey) : string {
 		//--
 		$privKey = (string) \trim((string)$privKey);
-		if((string)$privKey == '') {
+		if((string)$privKey === '') {
 			return '';
 		} //end if
 		//--
@@ -630,7 +669,7 @@ final class Oauth2Api {
 	public static function csrfPrivateKeyDecrypt(string $encPrivKey) : string {
 		//--
 		$encPrivKey = (string) \trim((string)$encPrivKey);
-		if((string)$encPrivKey == '') {
+		if((string)$encPrivKey === '') {
 			return '';
 		} //end if
 		//--
@@ -659,9 +698,9 @@ final class Oauth2Api {
 		$out = false;
 		//--
 		if(
-			((string)$pubKey != '')
+			((string)$pubKey !== '')
 			AND
-			((string)$privKey != '')
+			((string)$privKey !== '')
 		) {
 			$out = (bool) \SmartCsrf::verifyKeys(
 				(string) $pubKey,
@@ -678,7 +717,7 @@ final class Oauth2Api {
 	public static function displayProtectedToken(?string $token, bool $prefix_protected) : string {
 		//-- {{{SYNC-OAUTH2-JWT-PROTECTED}}}
 		$token = (string) \trim((string)$token);
-		if((string)$token == '') {
+		if((string)$token === '') {
 			return '';
 		} //end if
 		//--
@@ -712,16 +751,16 @@ final class Oauth2Api {
 	//##### PRIVATES
 
 
-	private static function parseErrJsonAnswer(?string $body) : string {
+	private static function parseErrAnswer(?string $body) : string {
 		//--
 		$body = (string) \trim((string)$body);
-		if((string)$body == '') {
+		if((string)$body === '') {
 			return '';
 		} //end if
 		//--
 		$errDetails = [];
 		$json = \Smart::json_decode((string)$body); // do not cast
-		if((int)\Smart::array_size($json) > 0) {
+		if((int)\Smart::array_size($json) > 0) { // is JSON answer, parsed as array
 			if(isset($json['error'])) {
 				if(\Smart::is_nscalar($json['error'])) {
 					$errDetails[] = '# Error-Code: '.(string)\trim((string)$json['error']);
@@ -733,9 +772,8 @@ final class Oauth2Api {
 				} //end if
 			} //end if
 		} //end if
-		//--
-		if((int)\Smart::array_size($errDetails) <= 0) {
-			$errDetails = [ 'Unknown Error' ];
+		if((int)\Smart::array_size($errDetails) <= 0) { // was not a json answer, cannot parse, just add the plain body to log
+			$errDetails = [ 'Unknown Error', (string)\Smart::stripTags((string)$body) ];
 		} //end if
 		//--
 		return (string) \trim((string)\implode("\n", (array)$errDetails));
@@ -746,15 +784,22 @@ final class Oauth2Api {
 	private static function allowInsecureHTTPS(string $url) : bool {
 		//--
 		$url = (string) \trim((string)$url);
-		if((string)$url == '') {
+		if((string)$url === '') {
 			return false;
 		} //end if
 		//--
 		$arr = (array) \Smart::url_parse((string)$url);
-		if((string)$arr['scheme'] == 'https') {
+		if((string)$arr['scheme'] === 'https') {
 			$arr['host'] = (string) \trim((string)$arr['host']);
-			if((string)$arr['host'] != '') {
-				if((string)\trim((string)\SmartValidator::validate_filter_ip_address((string)$arr['host'])) != '') { // if host is an IP address
+			if((string)$arr['host'] !== '') {
+				if(
+					\Smart::str_startswith((string)$arr['host'], '[')
+					AND
+					\Smart::str_endswith((string)$arr['host'], ']')
+				) { // Ipv6
+					$arr['host'] = (string) \trim((string)\trim((string)$arr['host'], '[]'));
+				} //end if
+				if((string)\trim((string)\SmartValidator::validate_filter_ip_address((string)$arr['host'])) !== '') { // if host is an IP address
 					return true;
 				} //end if
 			} //end if
@@ -782,8 +827,8 @@ final class Oauth2Api {
 	private static function getValidPKCEMethod(string $method) : string {
 		//--
 		$method = (string) \strtoupper((string)\trim((string)$method));
-		if((string)$method == '') {
-			return 'S256';
+		if((string)$method === '') {
+			$method = 'S256'; // {{{SYNC-OAUTH2-CHALLENGE-DEFAULT-METHOD}}}
 		} //end if
 		//--
 		switch((string)$method) { // {{{SYNC-OAUTH2-CHALLENGE-METHODS}}}
@@ -809,18 +854,18 @@ final class Oauth2Api {
 	private static function codeVerifier(string $id, string $cid) : string { // {{{SYNC-OAUTH2-CODE-VERIFIER}}}
 		//--
 		$id = (string) \trim((string)$id);
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return '';
 		} //end if
 		//--
 		$cid = (string) \trim((string)$cid);
-		if((string)$cid == '') {
+		if((string)$cid === '') {
 			return '';
 		} //end if
 		//-- must contain only: A-Z a-z 0-9 - . _ ~
 		$cVfy = (string) \Smart::base_from_hex_convert((string)\SmartHashCrypto::hmac('sha3-384', (string)\Smart::dataRot13((string)\Smart::b64s_enc((string)$id)), (string)$cid), 62);
 		//-- must be between 43..28 characters
-		if(((string)\trim((string)$cVfy) == '') OR ((int)\strlen((string)$cVfy) < 43) OR ((int)\strlen((string)$cVfy) > 128)) {
+		if(((string)\trim((string)$cVfy) === '') OR ((int)\strlen((string)$cVfy) < 43) OR ((int)\strlen((string)$cVfy) > 128)) {
 			\Smart::log_warning(__METHOD__.' # OAuth2: Code Verifier is Empty or Invalid !');
 			return '';
 		} //end if

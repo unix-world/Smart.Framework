@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Captcha SVG (Vector) Image
@@ -73,7 +74,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartMarkersTemplating, SmartSvgCaptchaPoint ; constants: SMART_FRAMEWORK_SECURITY_KEY
- * @version 	v.20260128
+ * @version 	v.20260821
  * @package 	development:Captcha
  */
 final class SmartSVGCaptcha {
@@ -184,7 +185,7 @@ final class SmartSVGCaptcha {
 				$this->dsettings['shapeify']['apply'] 					= false;
 				$this->dsettings['change_degree']['apply'] 				= false;
 				$this->dsettings['split_curve']['apply'] 				= false;
-			} elseif((int)$difficulty == 0) { // easy (default)
+			} elseif((int)$difficulty === 0) { // easy (default)
 				$this->dsettings['stroke_opacity'] 						= 0.55;
 				$this->dsettings['stroke_color'] 						= '#888888';
 				$this->dsettings['glyph_offsetting']['apply'] 			= true;
@@ -198,7 +199,7 @@ final class SmartSVGCaptcha {
 				$this->dsettings['shapeify']['apply'] 					= false;
 				$this->dsettings['change_degree']['apply'] 				= false;
 				$this->dsettings['split_curve']['apply'] 				= true;
-			} elseif((int)$difficulty == 1) { // moderate
+			} elseif((int)$difficulty === 1) { // moderate
 				$this->dsettings['stroke_opacity'] 						= 0.65;
 				$this->dsettings['transformations']['apply'] 			= true;
 				$this->dsettings['transformations']['rotate'] 			= true;
@@ -213,7 +214,7 @@ final class SmartSVGCaptcha {
 				$this->dsettings['change_degree']['apply'] 				= true;
 				$this->dsettings['change_degree']['p'] 					= 5;
 				$this->dsettings['split_curve']['apply'] 				= true;
-			} elseif((int)$difficulty == 2) { // hard
+			} elseif((int)$difficulty === 2) { // hard
 				$this->dsettings['stroke_opacity'] 						= 0.7;
 				$this->dsettings['glyph_fragments']['apply'] 			= true;
 				$this->dsettings['glyph_fragments']['r_num_frag'] 		= range(1, 2);
@@ -231,7 +232,7 @@ final class SmartSVGCaptcha {
 				$this->dsettings['change_degree']['apply'] 				= true;
 				$this->dsettings['change_degree']['p'] 					= 5;
 				$this->dsettings['split_curve']['apply'] 				= true;
-			} elseif((int)$difficulty == 3) { // very hard
+			} elseif((int)$difficulty === 3) { // very hard
 				$this->dsettings['stroke_width'] 						= 1;
 				$this->dsettings['stroke_opacity'] 						= 0.7;
 				$this->dsettings['glyph_fragments']['apply'] 			= true;
@@ -252,7 +253,7 @@ final class SmartSVGCaptcha {
 				$this->dsettings['change_degree']['p'] 					= 5;
 				$this->dsettings['split_curve']['apply'] 				= true;
 			} //end if else
-		} elseif(is_array($difficulty) AND (Smart::array_size($difficulty) > 0)) {
+		} elseif(is_array($difficulty) AND ((int)Smart::array_size($difficulty) > 0)) {
 			foreach((array)$difficulty as $key => $val) {
 				if(array_key_exists($key, $this->dsettings)) {
 					$this->dsettings[$key] = $val;
@@ -269,7 +270,7 @@ final class SmartSVGCaptcha {
 	 * Generate the code and the SVG Image
 	 * @return STRING The Captcha SVG (Vector) Image
 	 */
-	public function draw_image() {
+	public function draw_image() : string {
 		//--
 		return (string) $this->generate();
 		//--
@@ -283,7 +284,7 @@ final class SmartSVGCaptcha {
 	 * Must be call only after draw_image()
 	 * @return STRING The Captcha generated code
 	 */
-	public function get_code() {
+	public function get_code() : string {
 		//--
 		return (string) strtoupper((string)implode('', (array)$this->captcha_answer));
 		//--
@@ -326,13 +327,14 @@ final class SmartSVGCaptcha {
 	 * - Colorous background noise is not an option (That's just a css defintion in SVG).
 	 * @return STRING The captcha svg output
 	 */
-	private function generate() {
+	private function generate() : string {
 		//-- Start by choosing $clength random glyphs from the alphabet and store them in $selected
-		$selected_keys = $this->arr_rand_safe($this->alphabet, $this->numchars, false);
+		$selected_keys = $this->arr_rand_safe((array)$this->alphabet, (int)$this->numchars, false);
 		foreach($selected_keys as $kk => $key) {
 			$selected[$key] = $this->alphabet[$key];
 		} //end foreach
 		//-- Pack all shape types together for every remaining glyph. I am sure there are more elegant ways.
+		$packed = [];
 		foreach($selected as $key => $value) {
 			$packed[$key]['width'] = $selected[$key]['width'];
 			$packed[$key]['height'] = $selected[$key]['height'];
@@ -344,18 +346,18 @@ final class SmartSVGCaptcha {
 			$this->captcha_answer[] = $key;
 		} //end foreach
 		//-- First of all, the glyphs need to be scaled such that the biggest glyph becomes a fraction of the height of the overall height.
-		$packed = $this->_scale_by_largest_glyph($packed);
+		$packed = (array) $this->_scale_by_largest_glyph($packed);
 		//-- By now, each glyph is randomly aligned but still in their predefined geometrical form. It's time to give them some new shape with affine transformations. It is imported to call this function before the glyphs become aligned, in order for the affine transformations to relate to a constant coordinate system.
 		if($this->dsettings['transformations']['apply']) {
-			$packed = $this->_apply_affine_transformations($packed);
+			$packed = (array) $this->_apply_affine_transformations($packed);
 		} //end if
 		//-- Now every glyph has a unique size (as defined by their typeface) and they overlap all more or less if we would draw them directly. Therefore we need to align them horizontally/vertically such that the (n+1)-th glyph overlaps not more than to than half of the horizontal width of the n-th glyph. In order to do so, we need to know the widths/heights of the glyphs. It is assumed that this information is held in the alphabet array.
 		if($this->dsettings['glyph_offsetting']['apply']) {
-			$packed = $this->_align_randomly($packed);
+			$packed = (array) $this->_align_randomly($packed);
 		} //end if
 		//-- Replicate glyph fragments and insert them at random positions
 		if($this->dsettings['glyph_fragments']['apply']) {
-			$packed = $this->_glyph_fragments($packed);
+			$packed = (array) $this->_glyph_fragments($packed);
 		} //end if
 		//-- Finally, we generate a single array of shapes, and then shuffle it. Therefore we cannot longer distinguish which shape belongs to which glyph.
 		foreach($packed as $char => $value) {
@@ -396,7 +398,7 @@ final class SmartSVGCaptcha {
 				$path_str .= 'M '.$shape[0]->x.' '.$shape[0]->y.' ';
 				$begin_path = false;
 			} //end if
-			$path_str .= $this->_shape2_cmd($shape, true, true);
+			$path_str .= (string) $this->_shape2_cmd($shape, true, true);
 		} //end foreach
 		//--
 		return (string) $this->_write_SVG($path_str);
@@ -413,7 +415,7 @@ final class SmartSVGCaptcha {
 	 * @param STRING $path_str The string holding the path data for the path d attribute
 	 * @return STRING The svg output for the captcha image
 	 */
-	private function _write_SVG($path_str) {
+	private function _write_SVG(?string $path_str) : string {
 		//--
 		$path_str = (string) trim((string)$path_str);
 		$key = (string) (defined('SMART_FRAMEWORK_SECURITY_KEY') ? SMART_FRAMEWORK_SECURITY_KEY : '');
@@ -434,7 +436,7 @@ final class SmartSVGCaptcha {
 				'CAPTHA-STROKE-FILL' 		=> (string) ((strpos((string)$this->dsettings['stroke_fill'], '#') === 0) ? $this->dsettings['stroke_fill'] : 'none'),
 				'CAPTCHA-OPACITY' 			=> (float)  $this->dsettings['stroke_opacity'],
 				'CAPTCHA-PATH' 				=> (string) $path_str,
-				'EXECUTION-TIME' 			=> (float)  Smart::format_number_dec((float)(microtime(true) - (float)$this->time), 9, '.', '')
+				'EXECUTION-TIME' 			=> (float)  Smart::format_number_dec((float)((float)microtime(true) - (float)$this->time), 9, '.', '')
 			],
 			'yes' // export to cache
 		);
@@ -451,17 +453,18 @@ final class SmartSVGCaptcha {
 	 * @param array $glyphs The glyph array.
 	 * @return array The modified glyph array.
 	 */
-	private function _glyph_fragments($glyphs) {
+	private function _glyph_fragments(array $glyphs) : array {
 		//-- How many glyph fragments? If it is bigger than $glyph, just use: Smart::array_size($glyphs) - 1
+		$ngf = 0;
 		if(!empty($this->dsettings['glyph_fragments']['r_num_frag'])) {
 			$ngf = (int) max($this->dsettings['glyph_fragments']['r_num_frag']);
-			$ngf = (int) ($ngf >= Smart::array_size($glyphs) ? (Smart::array_size($glyphs) - 1) : $ngf);
+			$ngf = (int) ((int)$ngf >= (int)Smart::array_size($glyphs) ? (int)((int)Smart::array_size($glyphs) - 1) : (int)$ngf);
 		} else {
 			// If no range is specified in $dsettings
-			$ngf = (int) Smart::random_number(0, (int)(Smart::array_size($glyphs) - 1));
+			$ngf = (int) Smart::random_number(0, (int)((int)Smart::array_size($glyphs) - 1));
 		} //end if else
 		//-- Choose a random range of glyph fragments.
-		$chosen_keys = $this->arr_rand_safe($glyphs, $ngf, true);
+		$chosen_keys = $this->arr_rand_safe((array)$glyphs, (int)$ngf, true);
 		//--
 		$glyph_fragments = [];
 		foreach($chosen_keys as $kk => $key) {
@@ -469,10 +472,11 @@ final class SmartSVGCaptcha {
 			$ukey = (string) uniqid($prefix = 'gf__');
 			//-- Choose maximally half of all shapes that constitute the glyph
 			$shape_keys = $this->arr_rand_safe(
-				$glyphs[$key]['glyph_data'], Smart::random_number(0, Smart::floor_number(Smart::array_size($glyphs[$key]['glyph_data']) / $this->dsettings['glyph_fragments']['frag_factor']))
+				$glyphs[$key]['glyph_data'],
+				(int) Smart::random_number(0, (int)Smart::floor_number((int)Smart::array_size($glyphs[$key]['glyph_data']) / $this->dsettings['glyph_fragments']['frag_factor']))
 			);
 			//-- Determine translation and rotation parameters. In which x direction should the fragment be moved (Based on the very first shape in the fragment)
-			if((!empty($shape_keys)) && (Smart::array_size($shape_keys) > 0)) {
+			if((!empty($shape_keys)) && ((int)Smart::array_size($shape_keys) > 0)) {
 				$pos = (($rel = $glyphs[$key]['glyph_data'][$shape_keys[0]][0]->x) > $this->width / 2) ? false : true;
 				$x_translate = ($pos) ? Smart::random_number((int)abs($rel), (int)$this->width) : - Smart::random_number(0, (int)abs($rel));
 				$y_translate = (microtime() & 1) ? (-1 * Smart::random_number(0, Smart::floor_number($this->width / 5))) : Smart::random_number(0, Smart::floor_number($this->width / 5));
@@ -513,11 +517,11 @@ final class SmartSVGCaptcha {
 	 * @param array $shapearray
 	 * @return array The shapearray merged with randomly generated shapes.
 	 */
-	private function _shapeify($shapearray) {
+	private function _shapeify($shapearray) : array {
 		//--
 		$random_shapes = [];
 		//-- How many random shapes?
-		$ns = Smart::random_number(min($this->dsettings['shapeify']['r_num_shapes']), max($this->dsettings['shapeify']['r_num_shapes']));
+		$ns = (int) Smart::random_number(min($this->dsettings['shapeify']['r_num_shapes']), max($this->dsettings['shapeify']['r_num_shapes']));
 		//--
 		foreach(range(0, $ns) as $kk => $i) {
 			$random_shapes = array_merge($random_shapes, $this->_random_shape());
@@ -535,7 +539,7 @@ final class SmartSVGCaptcha {
 	 *
 	 * @return array An array of arrays constituting glyphs.
 	 */
-	private function _random_shape() {
+	private function _random_shape() : array {
 		//--
 		$rshapes = [];
 		//-- Bounding points that constrain the maximal shape expansion
@@ -544,9 +548,9 @@ final class SmartSVGCaptcha {
 		//-- Get a start point
 		$previous = $startp = new SmartSvgCaptchaPoint(Smart::random_number((int)$min->x, (int)$max->x), Smart::random_number((int)$min->y, (int)$max->y));
 		//-- Of how many random geometrical primitives should our random shape consist?
-		$ngp = Smart::random_number(min($this->dsettings['shapeify']['r_num_gp']), max($this->dsettings['shapeify']['r_num_gp']));
+		$ngp = (int) Smart::random_number(min($this->dsettings['shapeify']['r_num_gp']), max($this->dsettings['shapeify']['r_num_gp']));
 		//--
-		foreach(range(0, $ngp) as $kk => $j) {
+		foreach(range(0, (int)$ngp) as $kk => $j) {
 			//-- Find a random endpoint for geometrical primitves. If there are only 4 remaining shapes to add, choose a random point that is closer to the endpoint!
 			$rp = new SmartSvgCaptchaPoint(Smart::random_number((int)$min->x, (int)$max->x), Smart::random_number((int)$min->y, (int)$max->y));
 			if(($ngp - 4) <= $j) {
@@ -560,10 +564,10 @@ final class SmartSVGCaptcha {
 				} //end if else
 			} //end if
 			//--
-			if($j == ($ngp - 1)) { // Close the shape. With a line
+			if((int)$j === (int)((int)$ngp - 1)) { // Close the shape. With a line
 				$rshapes[] = [ $previous, $startp ];
 				break;
-			} elseif(Smart::random_number(0, 1) == 1) { // Add a line
+			} elseif((int)Smart::random_number(0, 1) === 1) { // Add a line
 				$rshapes[] = [ $previous, $rp ];
 			} else { // Add quadratic bezier curve
 				$rshapes[] = [ $previous, new SmartSvgCaptchaPoint($previous->x, $rp->y), $rp ];
@@ -588,12 +592,12 @@ final class SmartSVGCaptcha {
 	 * @param array $shapearray
 	 * @return bool Vacously true.
 	 */
-	private function _maybe_change_curvature_degree($shapearray) {
+	private function _maybe_change_curvature_degree($shapearray) : array {
 		//--
 		foreach($shapearray as $kk => &$shape) {
 			$p = (int) $this->dsettings['change_degree']['p'];
-			$do_change = (bool) ((int)Smart::random_number(0, (int)$p) == (int)$p);
-			if($do_change && ((int)Smart::array_size($shape) == 3)) {
+			$do_change = (bool) ((int)Smart::random_number(0, (int)$p) === (int)$p);
+			if($do_change && ((int)Smart::array_size($shape) === 3)) {
 				 // We only deal with quadratic splines.
 				 // Their degree is elevated to a cubic curvature.
 				 // We pick '1/3rd start + 2/3rd control' and '2/3rd control + 1/3rd end', and now we have exactly the same curve as before, except represented as a cubic curve, rather than a quadratic curve.
@@ -620,13 +624,13 @@ final class SmartSVGCaptcha {
 	 * @param array $shapearray
 	 * @return array The updated shapearray.
 	 */
-	private function _maybe_split_curve($shapearray) {
+	private function _maybe_split_curve($shapearray) : array {
 		//-- Holding a copy preserves messing up the argument array.
 		$newshapes = [];
 		//--
 		foreach($shapearray as $key => $shape) {
 			$p = (int) $this->dsettings['split_curve']['p'];
-			$do_change = (bool) ((int)Smart::random_number(0, (int)$p) == (int)$p);
+			$do_change = (bool) ((int)Smart::random_number(0, (int)$p) === (int)$p);
 			if($do_change && ((int)Smart::array_size($shape) >= 3)) {
 				$left = [];
 				$right = [];
@@ -655,20 +659,20 @@ final class SmartSVGCaptcha {
 	 * @param array $shapearray The array holding all shapes.
 	 * @return array The udpated shapearray.
 	 */
-	private function _maybe_approximate_xor_make_curvaceous($shapearray) {
+	private function _maybe_approximate_xor_make_curvaceous($shapearray) : array {
 		//-- Holding a an array of keys to delete after the loop
 		$dk = [];
 		$merge = []; // Accumulating the new shapes
 		//--
 		foreach($shapearray as $key => $shape) {
 			$p = (int) $this->dsettings['approx_shapes']['p'];
-			$do_change = (bool) ((int)Smart::random_number(0, (int)$p) == (int)$p);
+			$do_change = (bool) ((int)Smart::random_number(0, (int)$p) === (int)$p);
 			if($do_change) {
-				if(((Smart::array_size($shape) == 3) || (Smart::array_size($shape) == 4))) {
+				if((((int)Smart::array_size($shape) === 3) || ((int)Smart::array_size($shape) === 4))) {
 					$lines = $this->_approximate_bezier($shape);
 					$dk[] = $key;
 					$merge = (array) array_merge($merge, $lines);
-				} elseif(Smart::array_size($shape) == 2) { // This is FUN: Approximate lines with curves! There are no limits for imagination
+				} elseif((int)Smart::array_size($shape) === 2) { // This is FUN: Approximate lines with curves! There are no limits for imagination
 					$shapearray[$key] = $this->_approximate_line($shape);
 				} //end if else
 			} //end if
@@ -690,25 +694,25 @@ final class SmartSVGCaptcha {
 	 * @param bool $explicit_moveto If we should add an explicit moveto before the command.
 	 * @return string The genearetd SVG command based on the arguments.
 	 */
-	private function _shape2_cmd($shape, $absolute = true, $explicit_moveto = false) {
+	private function _shape2_cmd($shape, $absolute = true, $explicit_moveto = false) : string {
 		//--
+		$prefix = '';
 		if($explicit_moveto) {
 			$prefix = 'M '.$shape[0]->x.' '.$shape[0]->y.' ';
-		} else {
-			$prefix = '';
 		} //end if
-		if(Smart::array_size($shape) == 2) { // Handle lines
+		//--
+		$cmd = '';
+		if((int)Smart::array_size($shape) === 2) { // Handle lines
 			list($p1, $p2) = $shape;
 			$cmd = 'L '.$p2->x.' '.$p2->y.' ';
-		} elseif(Smart::array_size($shape) == 3) { // Handle quadratic bezier splines
+		} elseif((int)Smart::array_size($shape) === 3) { // Handle quadratic bezier splines
 			list($p1, $p2, $p3) = $shape;
 			$cmd = 'Q '.$p2->x.' '.$p2->y.' '.$p3->x.' '.$p3->y.' ';
-		} elseif(Smart::array_size($shape) == 4) { // Handle cubic bezier splines
+		} elseif((int)Smart::array_size($shape) === 4) { // Handle cubic bezier splines
 			list($p1, $p2, $p3, $p4) = $shape;
 			$cmd = 'C '.$p2->x.' '.$p2->y.' '.$p3->x.' '.$p3->y.' '.$p4->x.' '.$p4->y.' ';
-		} //end if else
-		if(!$cmd) {
-			return false;
+		} else {
+			return '';
 		} //end if
 		//--
 		return (string) $prefix.$cmd;
@@ -724,7 +728,7 @@ final class SmartSVGCaptcha {
 	 *
 	 * @param array $glyphs All the glyphs of the shapearray.
 	 */
-	private function _scale_by_largest_glyph($glyphs) {
+	private function _scale_by_largest_glyph(array $glyphs) : array {
 		//-- $this->width = 2 * $my*$what <=> $what = $this->width/2/$my
 		$my = max(array_column($glyphs, 'height'));
 		$scale_factor = ($this->height / 1.5) / $my;
@@ -749,7 +753,7 @@ final class SmartSVGCaptcha {
 	 *
 	 * @param array $glyphs The glyphs to algin.
 	 */
-	private function _align_randomly($glyphs) {
+	private function _align_randomly(array $glyphs) : array {
 		//--
 		$accumulated_hoffset = 0;
 		$lastxo = 0;
@@ -760,7 +764,7 @@ final class SmartSVGCaptcha {
 		$overlapf_v = $this->dsettings['glyph_offsetting']['v']; // The maximal y-offset based on the current glyph height.
 		foreach($glyphs as $kk => &$glyph) {
 			//-- Get a random x-offset based on the width of the previous glyph divided by two.
-			$accumulated_hoffset += ($cnt == 0) ? ($glyph['width'] / 2) + 5 : Smart::random_number((int)$lastxo, (int)(($glyph['width'] > $lastxo) ? $glyph['width'] : $lastxo));
+			$accumulated_hoffset += ((int)$cnt === 0) ? ($glyph['width'] / 2) + 5 : (int)Smart::random_number((int)$lastxo, (int)(($glyph['width'] > $lastxo) ? $glyph['width'] : $lastxo));
 			//-- Get a random y-offst based on the height of the current glyph.
 			$h = round($glyph['height'] * $overlapf_v);
 			$svo = $this->height / $this->dsettings['glyph_offsetting']['mh'];
@@ -792,7 +796,7 @@ final class SmartSVGCaptcha {
 	 * system by feeding the transformations random arguments.
 	 * @param array The glyphs to apply the affine transformations.
 	 */
-	private function _apply_affine_transformations($glyphs) {
+	private function _apply_affine_transformations(array $glyphs) : array {
 		//--
 		foreach($glyphs as $kk => &$glyph) {
 			foreach($this->_get_random_transformations() as $zz => $transformation) {
@@ -812,7 +816,7 @@ final class SmartSVGCaptcha {
 	 *
 	 * @return array Returns an array of (random) transformations.
 	 */
-	private function _get_random_transformations() {
+	private function _get_random_transformations() : array {
 		//-- Prepare some transformations with some random arguments.
 		$transformations = [];
 		if($this->dsettings['transformations']['rotate']) {
@@ -831,8 +835,7 @@ final class SmartSVGCaptcha {
 			$transformations[] = [ [$this, '_translate'], [0, 0] ];
 		} //end if
 		if(empty($transformations)) {
-			//return (array) null;
-			return []; // fix by unixman
+			return [];
 		} //end if
 		//-- How many random transformations to delete?
 		$n = Smart::random_number(0, (int)((int)Smart::array_size($transformations) - 1));
@@ -860,7 +863,7 @@ final class SmartSVGCaptcha {
 	 * @param array $callback The function to call for any point.
 	 * @param array $args An associative array with parameter names as keys and arguments as values.
 	 */
-	private function on_points(&$data, $callback, $args) {
+	private function on_points(&$data, $callback, $args) : void {
 		//-- Base step
 		if($data instanceof SmartSvgCaptchaPoint) { // Send me a letter for X-Mas!
 			if(is_callable($callback)) {
@@ -886,10 +889,16 @@ final class SmartSVGCaptcha {
 	 * @param int (Optional). Specifies the upper bound in radian.
 	 * @return int
 	 */
-	private function _ra($ub=null) {
+	private function _ra(?int $ub=null) : float {
 		//--
-		$n = (float) (Smart::random_number(0, (int)($ub != null ? $ub : 4)) / 10);
-		if(Smart::random_number(0, 1) == 1) {
+	//	if($ub === null) {
+	//	if((int)$ub === 0) {
+		if((int)$ub <= 0) {
+			$ub = 4;
+		} //end if
+		//--
+		$n = (float) ((int)Smart::random_number(0, (int)$ub) / 10);
+		if((int)Smart::random_number(0, 1) === 1) {
 			$n *= -1;
 		} //end if
 		//--
@@ -905,7 +914,7 @@ final class SmartSVGCaptcha {
 	 *
 	 * @return int
 	 */
-	private function _rs() {
+	private function _rs() : float {
 		//--
 		return (float) (Smart::random_number(8, 12) / 10);
 		//--
@@ -921,15 +930,14 @@ final class SmartSVGCaptcha {
 	 * @param bool $inclusive Description
 	 * @return int The value between 0-1
 	 */
-	private function _rt($inclusive=true) {
+	private function _rt($inclusive=true) : float {
 		//--
+		$max = 999;
 		if($inclusive) {
 			$max = 1000;
-		} else {
-			$max = 999;
 		} //end if
 		//--
-		return (float) (Smart::random_number(0, (int)$max) / 1000);
+		return (float) ((int)Smart::random_number(0, (int)$max) / 1000);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -943,10 +951,11 @@ final class SmartSVGCaptcha {
 	 * @param SmartSvgCaptchaPoint $p The point to rotate.
 	 * @param float $a The rotation angle.
 	 */
-	private function _rotate($p, $a) {
+	private function _rotate($p, $a) : void {
 		//--
 		$x = $p->x;
 		$y = $p->y;
+		//--
 		$p->x = cos($a) * $x - sin($a) * $y;
 		$p->y = sin($a) * $x + cos($a) * $y;
 		//--
@@ -962,10 +971,11 @@ final class SmartSVGCaptcha {
 	 * @param SmartSvgCaptchaPoint $p The point to skew.
 	 * @param float $a The skew angle.
 	 */
-	private function _skew($p, $a) {
+	private function _skew($p, $a) : void {
 		//--
 		$x = $p->x;
 		$y = $p->y;
+		//--
 		$p->x = $x + sin($a) * $y;
 		//--
 	} //END FUNCTION
@@ -980,10 +990,11 @@ final class SmartSVGCaptcha {
 	 * @param SmartSvgCaptchaPoint $p The point to scale.
 	 * @param float $s The scale factor for the x/y-component.
 	 */
-	private function _scale($p, $s = 1) {
+	private function _scale($p, $s = 1) : void {
 		//--
 		$x = $p->x;
 		$y = $p->y;
+		//--
 		$p->x = $x * $s;
 		$p->y = $y * $s;
 		//--
@@ -1007,14 +1018,15 @@ final class SmartSVGCaptcha {
 	 * @param float $mh The shear factor for horizontal shear.
 	 * @param float $mv The shear factor for vertical shear.
 	 */
-	private function _shear($p, $mh = 1, $mv = 0) {
+	private function _shear($p, $mh = 1, $mv = 0) : void {
 		//--
-		if(($mh * $mv) != 0) {
+		if((float)($mh * $mv) !== (float)0) { // {{{SYNC-COMPARE-ALWAYS-FLOAT-WITH-FLOAT}}}
 			return;
 		} //end if
 		//--
 		$x = $p->x;
 		$y = $p->y;
+		//--
 		$p->x = $x + $y * $mh;
 		$p->y = $y + $x * $mv;
 		//--
@@ -1030,10 +1042,11 @@ final class SmartSVGCaptcha {
 	 * @param float $dx
 	 * @param float $dy
 	 */
-	private function _translate($p, $dx, $dy) {
+	private function _translate($p, $dx, $dy) : void {
 		//--
 		$x = $p->x;
 		$y = $p->y;
+		//--
 		$p->x = $x + $dx;
 		$p->y = $y + $dy;
 		//--
@@ -1047,9 +1060,9 @@ final class SmartSVGCaptcha {
 	 * @param array $line
 	 * @return array An array of points constituting the approximated line.
 	 */
-	private function _approximate_line($line) {
+	private function _approximate_line($line) : array|object {
 		//--
-		if((Smart::array_size($line) != 2) || (!isset($line[0])) || !($line[0] instanceof SmartSvgCaptchaPoint) || (!isset($line[1])) || !($line[1] instanceof SmartSvgCaptchaPoint)) {
+		if(((int)Smart::array_size($line) !== 2) || (!isset($line[0])) || !($line[0] instanceof SmartSvgCaptchaPoint) || (!isset($line[1])) || !($line[1] instanceof SmartSvgCaptchaPoint)) {
 			return [];
 		} //end if else
 		//--
@@ -1068,7 +1081,7 @@ final class SmartSVGCaptcha {
 		//-- A closure that gets a point somewhere near the line :P Somewhere near depends heavily on the length of the size itself. How do we get line lengths? Yep, I actually DO remember something for once from my maths courses :/
 		$d = (float) sqrt(pow(abs($line[0]->x - $line[1]->x), 2) + pow(abs($line[0]->y - $line[1]->y), 2));
 		// The control points are allowed to be maximally a 10th of the line width apart from the line distance.
-		$md = (float) ($d / Smart::random_number(10, 50));
+		$md = (float) ($d / (int)Smart::random_number(10, 50));
 		//--
 		$somewhere_near_the_line = function($line, $md) {
 			//-- Such a point must be within the bounding rectangle of the line.
@@ -1078,7 +1091,7 @@ final class SmartSVGCaptcha {
 			$miny = min($line[0]->y, $line[1]->y);
 			//-- Now get a point on the line. Remember: f(x) = mx + d ; But watch out! Lines parallel to the y-axis promise trouble! Just change these a bit :P
 			$divisor = ($line[1]->x - $line[0]->x);
-			if($divisor == 0) {
+			if((float)$divisor === (float)0) { // {{{SYNC-COMPARE-ALWAYS-FLOAT-WITH-FLOAT}}}
 				$divisor = 0.001;
 				$line[1]->x += 1;
 			} //end if
@@ -1097,7 +1110,7 @@ final class SmartSVGCaptcha {
 			} //end if else
 			$y = $m * $x + $d;
 			//-- And move it away by $md :P
-			return (object) new SmartSvgCaptchaPoint($x + ((Smart::random_number(0, 1) == 1) ? $md : -1*$md), $y + ((Smart::random_number(0, 1) == 1) ? $md : -1*$md));
+			return (object) new SmartSvgCaptchaPoint($x + (((int)Smart::random_number(0, 1) === 1) ? $md : -1*$md), $y + (((int)Smart::random_number(0, 1) === 1) ? $md : -1*$md));
 			//--
 		}; //end anonymous function
 		//--
@@ -1124,10 +1137,10 @@ final class SmartSVGCaptcha {
 	 * @param array $curve An array of three or four points representing a quadratic or cubic Bezier curve.
 	 * @return array Returns an array of lines (array of two points).
 	 */
-	private function _approximate_bezier($curve, $nlines = false) {
+	private function _approximate_bezier($curve, $nlines = false) : array {
 		//-- Check that we deal with SmartSvgCaptchaPoint arrays only.
 		foreach($curve as $kk => $point) {
-			if(get_class($point) != 'SmartSvgCaptchaPoint') {
+			if((string)get_class($point) !== 'SmartSvgCaptchaPoint') {
 				return [];
 			} //end if
 		} //end foreach
@@ -1137,7 +1150,7 @@ final class SmartSVGCaptcha {
 		//--
 		$approx_func = null; // because PHP sucks!
 		//--
-		if(Smart::array_size($curve) == 3) { // Handle quadratic curves.
+		if((int)Smart::array_size($curve) === 3) { // Handle quadratic curves.
 			$approx_func = function($curve, $nlines) {
 				list($p1, $p2, $p3) = $curve;
 				$last = $p1;
@@ -1154,7 +1167,7 @@ final class SmartSVGCaptcha {
 				} //end for
 				return (array) $lines;
 			}; //end anonymous function
-		} elseif(Smart::array_size($curve) == 4) { // Handle cubic curves.
+		} elseif((int)Smart::array_size($curve) === 4) { // Handle cubic curves.
 			$approx_func = function($curve, $nlines) {
 				list($p1, $p2, $p3, $p4) = $curve;
 				$last = $p1;
@@ -1193,24 +1206,24 @@ final class SmartSVGCaptcha {
 	 * @param array $left The left subcurve. Passed by reference.
 	 * @param  array The right subcurve. Passed by reference.
 	 */
-	private function _split_curve($curve, $t, &$left, &$right) {
+	private function _split_curve($curve, $t, &$left, &$right) : void {
 		//-- Check that we deal with SmartSvgCaptchaPoint arrays only.
 		foreach($curve as $kk => $point) {
-			if(get_class($point) != 'SmartSvgCaptchaPoint') {
+			if((string)get_class($point) !== 'SmartSvgCaptchaPoint') {
 				return;
 			} //end if
 		} //end foreach
 		//--
-		if(Smart::array_size($curve) == 1) {
+		if((int)Smart::array_size($curve) === 1) {
 			$left[] = $curve[0];
 			$right[] = $curve[0];
 		} else {
 			$newpoints = [];
-			for($i = 0; $i < (int)(Smart::array_size($curve) - 1); $i++) {
-				if($i == 0) {
+			for($i = 0; $i < (int)((int)Smart::array_size($curve) - 1); $i++) {
+				if((int)$i === 0) {
 					$left[] = $curve[$i];
 				} //end if
-				if($i == (int)(Smart::array_size($curve) - 2)) {
+				if((int)$i === (int)((int)Smart::array_size($curve) - 2)) {
 					$right[] = $curve[$i + 1];
 				} //end if
 				$x = (1 - $t) * $curve[$i]->x + $t * $curve[$i + 1]->x;
@@ -1225,9 +1238,9 @@ final class SmartSVGCaptcha {
 
 
 	//================================================================
-	private function initAlphabetGlyphs() { // abefikny EGHQSWX
+	private function initAlphabetGlyphs() : array { // abefikny EGHQSWX
 		//--
-		if(is_array($this->alphabet) && (Smart::array_size($this->alphabet) > 0)) {
+		if(is_array($this->alphabet) && ((int)Smart::array_size($this->alphabet) > 0)) {
 			return (array) $this->alphabet;
 		} //end if
 		//--
@@ -1734,11 +1747,13 @@ final class SmartSVGCaptcha {
 	 * @param array $array The array to shuffle.
 	 * @return boolean Whether the action was successful.
 	 */
-	private function _shuffle_assoc(&$array) {
+	private function _shuffle_assoc(array &$array) : void {
 		//--
 		$keys = array_keys($array);
 		//--
 		shuffle($keys);
+		//--
+		$new = [];
 		foreach($keys as $kk => $key) {
 			$new[$key] = $array[$key];
 		} //end foreach
@@ -1758,7 +1773,7 @@ final class SmartSVGCaptcha {
 	 * @param array $arr The array to copy
 	 * @return array
 	 */
-	private function arr_copy($arr) {
+	private function arr_copy(array $arr) : array {
 		//--
 		$newArray = [];
 		//--
@@ -1787,16 +1802,20 @@ final class SmartSVGCaptcha {
 	 * @param bool $allow_duplicates (Optional). Whether to allow choosing random values more than once.
 	 * @return array Returns the keys of the picked elements.
 	 */
-	private function arr_rand_safe($input, $num_el=1, $allow_duplicates=false) {
+	private function arr_rand_safe($input, int $num_el=1, bool $allow_duplicates=false) : array {
 		//--
-		if($num_el > Smart::array_size($input)) {
-			$num_el = Smart::array_size($input);
+		if(!is_array($input)) {
+			return [];
 		} //end if
-		$keys = (array) array_keys($input);
+		//--
+		if((int)$num_el > (int)Smart::array_size($input)) {
+			$num_el = (int) Smart::array_size($input);
+		} //end if
+		$keys = array_keys($input);
 		$chosen_keys = [];
 		if($allow_duplicates) {
 			for($i=0; $i<$num_el; $i++) {
-				$chosen_keys[] = $keys[Smart::random_number(0, (int)(Smart::array_size($input) - 1))];
+				$chosen_keys[] = $keys[Smart::random_number(0, (int)((int)Smart::array_size($input) - 1))];
 			} //end for
 		} else {
 			$already_used = [];
@@ -1819,11 +1838,11 @@ final class SmartSVGCaptcha {
 	 *
 	 * @return mixed Returns a key that is in $key_pool but no in $already_picked
 	 */
-	private function _pick_remaining($key_pool, $already_picked) {
+	private function _pick_remaining(array $key_pool, array $already_picked) { // : mixed
 		//--
 		$remaining = array_values(array_diff($key_pool, $already_picked));
 		//--
-		return $remaining[Smart::random_number(0, (int)(Smart::array_size($remaining) - 1))]; // mixed
+		return $remaining[Smart::random_number(0, (int)((int)Smart::array_size($remaining) - 1))]; // mixed
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1848,14 +1867,17 @@ final class SmartSVGCaptcha {
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260821
  *
  */
 final class SmartSvgCaptchaPoint {
+
 	//--
 	public $x;
 	public $y;
 	//--
+
+
 	public function __construct($x, $y) {
 		//--
 		if(!Smart::is_nscalar($x)) {
@@ -1869,23 +1891,26 @@ final class SmartSvgCaptchaPoint {
 		$this->y = (float) $y;
 		//--
 	} //END FUNCTION
-	//--
+
+
 	public function __toString() : string {
 		//--
 		return (string) 'Point(x='.$this->x.',y='.$this->y.')';
 		//--
 	} //END FUNCTION
-	//--
+
+
 	public function is_equal($p) : bool {
 		//--
 		if($p instanceof SmartSvgCaptchaPoint) {
-			return (bool) (($this->x == $p->x) && ($this->y == $p->y));
+			return (bool) (($this->x === $p->x) && ($this->y === $p->y));
 		} //end if
 		//--
 		return false;
 		//--
 	} //END FUNCTION
-	//--
+
+
 } //END CLASS
 
 

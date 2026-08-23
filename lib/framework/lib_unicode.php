@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Unicode Strings
@@ -18,7 +19,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
 //======================================================
 
 //-- other locales than C may break many things ; Example: 3.5 may become become 3,5 or dates may become uncompatible as format in the overall context ; starting from date() to SQL escapes all will be affected with unpredictable results when working in a mixed locales unicode context other than C
-if((string)setlocale(LC_ALL, 0) != 'C') { // {{{SYNC-LOCALES-CHECK}}}
+if((string)setlocale(LC_ALL, 0) !== 'C') { // {{{SYNC-LOCALES-CHECK}}}
 	@http_response_code(500);
 	die('ERROR: The PHP locales must be reset to C (default) to support the standard UTF-8 context in Smart.Framework / Unicode');
 } //end if
@@ -29,15 +30,15 @@ if(!function_exists('mb_stripos')) {
 } //end if
 //-- require UTF-8 Character Set
 if(defined('SMART_FRAMEWORK_CHARSET')) {
-	if((string)SMART_FRAMEWORK_CHARSET != 'UTF-8') {
+	if((string)SMART_FRAMEWORK_CHARSET !== 'UTF-8') {
 		@http_response_code(500);
 		die('Smart-Framework Character Set must be set as: UTF-8');
 	} //end if
-	if((string)SMART_FRAMEWORK_CHARSET != (string)strtoupper((string)ini_get('default_charset'))) {
+	if((string)SMART_FRAMEWORK_CHARSET !== (string)strtoupper((string)ini_get('default_charset'))) {
 		@http_response_code(500);
 		die('PHP Internal Character Set must be set as: `'.SMART_FRAMEWORK_CHARSET.'` but it set to: `'.strtoupper((string)ini_get('default_charset')).'`');
 	} //end if
-	if((string)SMART_FRAMEWORK_CHARSET != (string)strtoupper((string)mb_internal_encoding())) {
+	if((string)SMART_FRAMEWORK_CHARSET !== (string)strtoupper((string)mb_internal_encoding())) {
 		@http_response_code(500);
 		die('MBString Internal Character Set must be set as: `'.SMART_FRAMEWORK_CHARSET.'` but it set to: `'.strtoupper((string)mb_internal_encoding()).'`');
 	} //end if
@@ -47,7 +48,7 @@ if(defined('SMART_FRAMEWORK_CHARSET')) {
 } //end if
 //-- Safe String Filter
 if(defined('SMART_FRAMEWORK_SECURITY_FILTER_INPUT')) {
-	if((string)trim((string)SMART_FRAMEWORK_SECURITY_FILTER_INPUT) == '') {
+	if((string)trim((string)SMART_FRAMEWORK_SECURITY_FILTER_INPUT) === '') {
 		@http_response_code(500);
 		die('The SMART_FRAMEWORK_SECURITY_FILTER_INPUT cannot be empty, must be a regex ; by default is expected to be set to something similar with: `/[\x00-\x08\x0B-\x0C\x0E-\x1F\x7F]/` ...');
 	} //end if
@@ -151,7 +152,7 @@ if(mb_substitute_character() !== 63) {
  *
  * @access      PUBLIC
  * @depends     extensions: PHP MBString, PHP XML ; constants: SMART_FRAMEWORK_CHARSET, SMART_FRAMEWORK_SECURITY_FILTER_INPUT
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core
  *
  */
@@ -747,7 +748,7 @@ final class SmartUnicode {
 	 */
 	public static function str_startswith(string $str, string $part) : bool {
 		//--
-		if(((string)$str == '') OR ((string)$part == '')) {
+		if(((string)$str === '') OR ((string)$part === '')) {
 			return false;
 		} //end if
 		//--
@@ -768,7 +769,7 @@ final class SmartUnicode {
 	 */
 	public static function str_istartswith(string $str, string $part) : bool {
 		//--
-		if(((string)$str == '') OR ((string)$part == '')) {
+		if(((string)$str === '') OR ((string)$part === '')) {
 			return false;
 		} //end if
 		//--
@@ -789,7 +790,7 @@ final class SmartUnicode {
 	 */
 	public static function str_endswith(string $str, string $part) : bool {
 		//--
-		if(((string)$str == '') OR ((string)$part == '')) {
+		if(((string)$str === '') OR ((string)$part === '')) {
 			return false;
 		} //end if
 		//--
@@ -810,7 +811,7 @@ final class SmartUnicode {
 	 */
 	public static function str_iendswith(string $str, string $part) : bool {
 		//--
-		if(((string)$str == '') OR ((string)$part == '')) {
+		if(((string)$str === '') OR ((string)$part === '')) {
 			return false;
 		} //end if
 		//--
@@ -831,7 +832,7 @@ final class SmartUnicode {
 	 */
 	public static function str_contains(?string $ystring, ?string $ypart) : bool {
 		//--
-		if(((string)$ystring == '') OR ((string)$ypart == '')) {
+		if(((string)$ystring === '') OR ((string)$ypart === '')) {
 			return false;
 		} //end if
 		//--
@@ -856,7 +857,7 @@ final class SmartUnicode {
 	 */
 	public static function str_icontains(?string $ystring, ?string $ypart) : bool {
 		//--
-		if(((string)$ystring == '') OR ((string)$ypart == '')) {
+		if(((string)$ystring === '') OR ((string)$ypart === '')) {
 			return false;
 		} //end if
 		//--
@@ -912,7 +913,7 @@ final class SmartUnicode {
 		$charset = (string) strtoupper((string)trim((string)@mb_detect_encoding((string)$ystr, (string)$csetlist, true)));
 		//--
 		if($safefallback === true) {
-			if((string)$charset != '') {
+			if((string)$charset !== '') {
 				if(array_key_exists((string)$charset, (array)self::CONVERSION_FALLBACK_IMPLICIT_CHARSETS)) {
 					$charset = (string) self::CONVERSION_FALLBACK_IMPLICIT_CHARSETS[(string)$charset]; // re-map {{{SYNC-UNICODE-FIX-CHARSET-FALLBACK}}}
 				} //end if
@@ -935,7 +936,7 @@ final class SmartUnicode {
 	 */
 	public static function str_tolower(?string $ystr) : string {
 		//--
-		if((string)$ystr == '') {
+		if((string)$ystr === '') {
 			return '';
 		} //end if
 		//--
@@ -955,7 +956,7 @@ final class SmartUnicode {
 	 */
 	public static function str_toupper(?string $ystr) : string {
 		//--
-		if((string)$ystr == '') {
+		if((string)$ystr === '') {
 			return '';
 		} //end if
 		//--
@@ -992,7 +993,7 @@ final class SmartUnicode {
 	 */
 	public static function uc_first(?string $ystr) : string {
 		//--
-		if((string)$ystr == '') {
+		if((string)$ystr === '') {
 			return '';
 		} //end if
 		//--
@@ -1020,20 +1021,20 @@ final class SmartUnicode {
 	 */
 	public static function convert_charset(?string $ystr, ?string $y_charset_from='', ?string $y_charset_to='', bool $normalize=true) : string {
 		//--
-		if((string)$ystr == '') {
+		if((string)$ystr === '') {
 			return '';
 		} //end if
 		//--
 		$ystr = (string) self::filter_unsafe_string((string)$ystr); // Fix: remove unsafe characters from original string
 		//--
-		if((string)$y_charset_from == '') { // if empty, try to detect it
+		if((string)$y_charset_from === '') { // if empty, try to detect it
 			$y_charset_from = (string) self::detect_encoding((string)$ystr, null, true); // use restricted list for implicit detection + safe fallback
 		} //end if else
-		if((string)$y_charset_from == '') {
+		if((string)$y_charset_from === '') {
 			$y_charset_from = (string) SMART_FRAMEWORK_CHARSET;
 		} //end if
 		//--
-		if((string)$y_charset_to == '') { // if no charset provided use the default
+		if((string)$y_charset_to === '') { // if no charset provided use the default
 			$y_charset_to = (string) SMART_FRAMEWORK_CHARSET; // if default is defined is checked in the top of this lib
 		} //end if
 		//--
@@ -1042,8 +1043,8 @@ final class SmartUnicode {
 		//--
 		$ystr = (string) @mb_convert_encoding((string)$ystr, (string)$y_charset_to, $y_charset_from);
 		//--
-		if((string)SMART_FRAMEWORK_CHARSET == 'UTF-8') {
-			if((string)$y_charset_to != (string)SMART_FRAMEWORK_CHARSET) {
+		if((string)SMART_FRAMEWORK_CHARSET === 'UTF-8') {
+			if((string)$y_charset_to !== (string)SMART_FRAMEWORK_CHARSET) {
 				if($normalize) {
 					$ystr = (string) self::utf8_enc((string)$ystr); // fix: this is needed to normalize the strings into the framework's current charset
 				} //end if
@@ -1069,7 +1070,7 @@ final class SmartUnicode {
 	 */
 	public static function fix_charset(?string $str, bool $detect=false) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1097,7 +1098,7 @@ final class SmartUnicode {
 	 */
 	public static function utf8_enc(?string $str) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1119,7 +1120,7 @@ final class SmartUnicode {
 	 */
 	public static function utf8_dec(?string $str) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1145,7 +1146,7 @@ final class SmartUnicode {
 	 */
 	public static function iso_to_utf8(?string $str, bool $normalize=false) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1174,7 +1175,7 @@ final class SmartUnicode {
 	 */
 	public static function utf8_to_iso(?string $str, bool $normalize=true) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1203,7 +1204,7 @@ final class SmartUnicode {
 	 */
 	public static function deaccent_str(?string $str, bool $normalize=true) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1230,18 +1231,18 @@ final class SmartUnicode {
 	 */
 	public static function html_entities(?string $str, ?string $encoding='', bool $normalize=false) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
 		$encoding = (string) strtoupper((string)trim((string)$encoding));
-		if((string)$encoding == 'HTML-ENTITIES') {
+		if((string)$encoding === 'HTML-ENTITIES') {
 			$encoding = ''; // fix !
 		} //end if
-		if((string)$encoding == '') {
+		if((string)$encoding === '') {
 			$encoding = (string) self::detect_encoding((string)$str, null, true); // use restricted list for implicit detection + safe fallback
 		} //end if
-		if((string)$encoding == '') {
+		if((string)$encoding === '') {
 			$encoding = (string) SMART_FRAMEWORK_CHARSET; // fallback
 		} //end if
 		//--
@@ -1276,7 +1277,7 @@ final class SmartUnicode {
 	 */
 	public static function word_wrap(?string $str, int $width=75, ?string $break="\n", bool $cut=false, ?string $visualbreak='¬') : string {
 		//-- there is no mb_word_wrap, so this would be like ; an alternative but not well tested on unicode strings and may break them would be: return preg_replace('/([^\s]{'.(int)$width.'})(?=[^\s])/m', '$1` '.$break, (string)$str); // this needs the unicode modifier to avoid break characters
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1289,7 +1290,7 @@ final class SmartUnicode {
 		} //end if
 		//--
 		$break = (string) $break;
-		if((string)$break == '') {
+		if((string)$break === '') {
 			$break = "\n"; // default
 		} //end if
 		//--
@@ -1320,7 +1321,7 @@ final class SmartUnicode {
 					//--
 				} else {
 					//--
-					if((string)$actual != '') {
+					if((string)$actual !== '') {
 						//--
 						$line .= (string) rtrim((string)$actual).$break;
 						//--
@@ -1374,10 +1375,10 @@ final class SmartUnicode {
 		//--
 		$out = false; // init
 		//--
-		if(((string)$yyhead == '') AND ((string)$yyxtra == '')) {
+		if(((string)$yyhead === '') AND ((string)$yyxtra === '')) {
 			$out = @mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg); // simple
 		} else {
-			if((string)$yyxtra == '') {
+			if((string)$yyxtra === '') {
 				$out = @mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg, (string)$yyhead); // medium
 			} else {
 				$out = @mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg, (string)$yyhead, (string)$yyxtra); // full
@@ -1411,7 +1412,7 @@ final class SmartUnicode {
 			return null;
 		} //end if
 		//--
-		if((string)$str_val != '') {
+		if((string)$str_val !== '') {
 			$str_val = (string) preg_replace((string)SMART_FRAMEWORK_SECURITY_FILTER_INPUT, '', (string)$str_val);
 		} //end if
 		//--

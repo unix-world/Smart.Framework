@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Captcha ASCII Image
@@ -47,7 +48,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart
- * @version 	v.20260128
+ * @version 	v.20260808
  * @package 	development:Captcha
  */
 final class SmartAsciiCaptcha {
@@ -190,7 +191,7 @@ final class SmartAsciiCaptcha {
 		} //end if
 		//--
 		$pool = (string) trim((string)$pool);
-		if(((string)$pool == '') OR (!preg_match('/^[A-Za-z0-9]+$/', (string)$pool))) {
+		if(((string)$pool === '') OR (!preg_match('/^[A-Za-z0-9]+$/', (string)$pool))) {
 			$pool = (string) self::CAPTCHA_GLYPHS_MAP;
 		} //end if
 		//--

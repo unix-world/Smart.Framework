@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Markdown Parser - Output HTML5 Code
@@ -37,7 +38,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment, SmartUnicode, SmartHtmlParser ; optional-constants: SMART_MARKDOWN_LAZYLOAD_DEFAULT_IMG
- * @version 	v.20260128
+ * @version 	v.20260808
  * @package 	Plugins:ConvertersAndParsers
  *
  * <code>
@@ -52,7 +53,7 @@ final class SmartMarkdownToHTML {
 
 	//===================================
 
-	private const MKDW_VERSION = 'smart.markdown:parser@v.2.2.8-r.20250308';
+	private const MKDW_VERSION = 'smart.markdown:parser@v.2.2.8-r.20260808';
 
 	//===================================
 
@@ -353,7 +354,7 @@ final class SmartMarkdownToHTML {
 		} //end if
 		//--
 		$this->arr_preserve_extra_syntax = [];
-		if((int)Smart::array_type_test($y_arr_preserve_extra_syntax) == 1) { // {{{SYNC-MKDW-CHECK-SYNTAX-NON-ASSOC}}}
+		if((int)Smart::array_type_test($y_arr_preserve_extra_syntax) === 1) { // {{{SYNC-MKDW-CHECK-SYNTAX-NON-ASSOC}}}
 			$this->arr_preserve_extra_syntax = (array) $y_arr_preserve_extra_syntax;
 		} //end if
 		//--
@@ -385,7 +386,7 @@ final class SmartMarkdownToHTML {
 		if((int)strlen((string)$text) > (int)Smart::SIZE_BYTES_16M) { // {{{SYNC-MARKDOWN-MAX-SIZE}}}
 			return '<!-- Markdown is OverSized, skip parsing -->';
 		} //end if
-		if((string)trim((string)$text) == '') { // DO NOT TRIM OUTSIDE, NEEDS TO PRESERVE SPACES !
+		if((string)trim((string)$text) === '') { // DO NOT TRIM OUTSIDE, NEEDS TO PRESERVE SPACES !
 			return '<!-- Markdown is Empty, skip parsing -->';
 		} //end if
 		//-- pre-fix charset, it is mandatory to be converted to UTF-8
@@ -496,7 +497,7 @@ final class SmartMarkdownToHTML {
 			$info_entities = 'Z:1';
 		} //end if else
 		//--
-		if((string)$this->optionValidateHtml != '') {
+		if((string)$this->optionValidateHtml !== '') {
 			$info_validatehtml = 'V:1';
 		} else {
 			$info_validatehtml = 'V:0';
@@ -508,11 +509,11 @@ final class SmartMarkdownToHTML {
 		//--
 		$markup = "\n".'<!-- HTML/Markdown :: ( '.Smart::escape_html($info_compat.' '.$info_linebreaks.' '.$info_sbreaks.' '.$info_entities.' '.$info_validatehtml.' T:'.date('YmdHi')).' ) -->'."\n".'<div id="markdown-'.sha1((string)$markup).'-'.Smart::uuid_10_num().'" class="markdown">'."\n".$markup."\n".'</div>'."\n".'<!-- # HTML/Markdown # '.Smart::escape_html((string)self::MKDW_VERSION).'  -->'."\n"; // if parsed and contain HTML Tags, add div and comments
 		//--
-		if((string)$this->optionValidateHtml != '') {
+		if((string)$this->optionValidateHtml !== '') {
 			$htmlparser = new SmartHtmlParser((string)$markup, true, (string)$this->optionValidateHtml, false);
 			$markup = (string) $htmlparser->get_clean_html();
 			$validerrs = (string) $htmlparser->getValidationErrors();
-			if((string)$validerrs != '') {
+			if((string)$validerrs !== '') {
 				$this->NoticesLog[] = (array) explode("\n", (string)$validerrs);
 				if(SmartEnvironment::ifDevMode()) { // log only in dev environments
 					if($this->log_render_notices === true) {
@@ -560,7 +561,7 @@ final class SmartMarkdownToHTML {
 		//--
 		$tag = (string) strtolower((string)trim((string)$tag));
 		//--
-		if(((string)$tag == '') OR (!preg_match('/^[a-z]+/', (string)$tag)) OR (!preg_match('/^[a-z0-9]+$/', (string)$tag))) { // must start with a-z ; can contain 0-9 (ex: h1..h6)
+		if(((string)$tag === '') OR (!preg_match('/^[a-z]+/', (string)$tag)) OR (!preg_match('/^[a-z0-9]+$/', (string)$tag))) { // must start with a-z ; can contain 0-9 (ex: h1..h6)
 			$tag = 'invalidtag'; // {{{SYNC-MKDW-HTML-TAG-INVALID}}}
 		} //end if
 		//--
@@ -734,7 +735,7 @@ final class SmartMarkdownToHTML {
 			for($i=0; $i<$max; $i++) {
 				$placeholder = (string) self::SPECIAL_CHAR_ENTRY_MARK.'/%/'.$element.'/place/'.$i.'/'.self::SPECIAL_CHAR_ENTRY_MARK.'%.%';
 				$text = (string) Smart::str_replace_first((string)$arr[$i], (string)$nl.$placeholder.$nl, (string)$text);
-				if((string)$element == 'inline-links-and-media') {
+				if((string)$element === 'inline-links-and-media') {
 					$arr[$i] = (string) strtr((string)$arr[$i], [ '```' => '``' ]); // fix: links and media cannot contain inline code ; thus if inline code detected will be changed to highlight (mark) ; for links that contain in description 3 backticks sequence ; it is req. because links and media are extracted out before inline code ... it is a very specific situation !
 				} //end if
 				$this->DefinitionData['extracted'][(string)$element.':placeholders'][(string)$placeholder] = (string) $arr[$i];
@@ -748,7 +749,7 @@ final class SmartMarkdownToHTML {
 
 	private function replaceInlineTextFormatting(?string $text) : string {
 		//--
-		if((string)trim((string)$text) == '') {
+		if((string)trim((string)$text) === '') {
 			return '';
 		} //end if
 		//-- backward compatible text formatting syntax (v1) ... as much as it can be supported !
@@ -808,7 +809,7 @@ final class SmartMarkdownToHTML {
 
 	private function fixRelativeURL(?string $url) : string {
 		//--
-		if((string)$this->relative_url_prefix == '') {
+		if((string)$this->relative_url_prefix === '') {
 			return (string) $url;
 		} //end if
 		//--
@@ -872,7 +873,7 @@ final class SmartMarkdownToHTML {
 		//	??definition term??
 		// ``highlight``
 		//--
-		if((string)trim((string)$text) == '') {
+		if((string)trim((string)$text) === '') {
 			return '';
 		} //end if
 		//--
@@ -991,16 +992,16 @@ final class SmartMarkdownToHTML {
 		} //end if
 		//--
 		foreach($this->DefinitionData['extracted'][(string)$element.':placeholders'] as $key => $val) {
-			if((string)trim((string)$key) != '') {
-				if((string)$element == 'syntax-mtpl') { // mtpl syntax: PRESERVE exactly how it is
+			if((string)trim((string)$key) !== '') {
+				if((string)$element === 'syntax-mtpl') { // mtpl syntax: PRESERVE exactly how it is
 					$text = (string) str_replace((string)$key, (string)$val, (string)$text); // ! no new line here, PRESERVE ; replace all occurences here not only first, they may have been replicated, by ex the =@. for links and media
-				} elseif((string)$element == 'syntax-extra') { // extra syntax: PRESERVE exactly how it is
+				} elseif((string)$element === 'syntax-extra') { // extra syntax: PRESERVE exactly how it is
 					$text = (string) str_replace((string)$key, (string)$val, (string)$text); // ! no new line here, PRESERVE ; replace all occurences here not only first, they may have been replicated, by ex the =@. for links and media
-				} elseif((string)$element == 'inline-links-and-media') { // links, links with media, media
+				} elseif((string)$element === 'inline-links-and-media') { // links, links with media, media
 					$val = (string) $this->renderLinksAndMedia((string)$val); // it returns html safe escaped code
 					$val = (string) $this->fixEscapings((string)$val); // for links and media need to be fixed here ... cannot later !
 					$text = (string) Smart::str_replace_first((string)$key, (string)$val, (string)$text); // ! no new line here, it is inline syntax
-				} elseif((string)$element == 'inline-code') { // code
+				} elseif((string)$element === 'inline-code') { // code
 					$val = (string) substr((string)$val, 3, -3); // remove 1st ``` and last ```
 					$val = (string) $this->fixRenderCode((string)$val); // {{{SYNC-MKDW-CODE-FIX-SPECIALS}}}
 					$text = (string) Smart::str_replace_first((string)$key, (string)'<code class="mkdw-inline-code">'.Smart::escape_html((string)$val).'</code>', (string)$text); // ! no new line here, it is inline syntax
@@ -1009,10 +1010,10 @@ final class SmartMarkdownToHTML {
 					$max = (int) Smart::array_size($arr);
 					if((int)$max > 0) {
 						for($i=0; $i<$max; $i++) {
-							if((string)$element == 'blockquote') { // compat blockquote pre-process
+							if((string)$element === 'blockquote') { // compat blockquote pre-process
 								$arr[$i] = (string) ltrim((string)$arr[$i], '>'); // first ltrim only the > characters
 								$tmp_test_char = (string) substr($arr[$i], 0, 1);
-								if(((string)$tmp_test_char == ' ') OR ((string)$tmp_test_char == "\t")) {
+								if(((string)$tmp_test_char === ' ') OR ((string)$tmp_test_char === "\t")) {
 									$arr[$i] = (string) substr((string)$arr[$i], 1); // eliminate only first space or tab, DO NOT ltrim() all spaces ; otherwise, the code or pre inside will loose the format
 								} //end if
 								$tmp_test_char = null;
@@ -1023,10 +1024,10 @@ final class SmartMarkdownToHTML {
 								if((int)$i === ((int)$max - 1)) { // last
 									$arr[$i] .= '<<<'."\n";
 								} //end if
-							} elseif((string)$element == 'code') { // pre+code
+							} elseif((string)$element === 'code') { // pre+code
 								if((int)$i === 0) {
 									$syntax = (string) trim((string)ltrim((string)$arr[$i], '`'));
-									if((string)$syntax == '') {
+									if((string)$syntax === '') {
 										$syntax = 'plaintext';
 									} //end if
 									$arr[$i] = '<pre><code class="mkdw-code syntax" data-syntax="'.Smart::escape_html((string)$syntax).'">'; // data syntax must not be parsed inline
@@ -1038,7 +1039,7 @@ final class SmartMarkdownToHTML {
 								} //end if else
 							} else { // pre
 								if((int)$i === 0) {
-									if($element == 'mpre') {
+									if((string)$element === 'mpre') {
 										$arr[$i] = '<pre class="mkdw-mono">';
 									} else {
 										$arr[$i] = '<pre>';
@@ -1102,7 +1103,7 @@ final class SmartMarkdownToHTML {
 					$classes[] = (string) substr((string)$attribute, 1);
 				} elseif($attribute[0] === '%') { // % alternate media (used for images)
 					if($eltype === 'a') {
-						if((string)$attribute == '%blank') {
+						if((string)$attribute === '%blank') {
 							$arr['target'] = '_blank';
 						} //end if
 					} elseif($eltype === 'media') {
@@ -1117,10 +1118,10 @@ final class SmartMarkdownToHTML {
 							$tmp_alternate = (string) substr((string)($tmp_attr[0] ?? null), 11);
 							if(
 								(strpos((string)$attribute, '$') !== false) AND
-								(Smart::array_size($tmp_attr) === 2) AND
-								((string)trim((string)$tmp_attr[0]) != '') AND
-								((string)trim((string)$tmp_attr[1]) != '') AND
-								((string)trim((string)$tmp_alternate) != '')
+								((int)Smart::array_size($tmp_attr) === 2) AND
+								((string)trim((string)$tmp_attr[0]) !== '') AND
+								((string)trim((string)$tmp_attr[1]) !== '') AND
+								((string)trim((string)$tmp_alternate) !== '')
 							) {
 								$tmp_attr[0] = (string) $tmp_alternate;
 								$arr['alternate'] = (array) $tmp_attr;
@@ -1147,12 +1148,12 @@ final class SmartMarkdownToHTML {
 			//--
 		} //end if
 		//--
-		if(Smart::array_size($classes) > 0) {
+		if((int)Smart::array_size($classes) > 0) {
 			$tmp_classes = (array) array_values((array)array_unique((array)$classes));
 			$classes = [];
 			foreach($tmp_classes as $clskey => $clsval) {
 				$clsval = (string) trim((string)$clsval); // allow camel case
-				if((string)$clsval != '') {
+				if((string)$clsval !== '') {
 					if(stripos((string)$clsval, 'mkdw-') !== 0) { // allowed classes: must not start with 'mkdw-', the prefix is reserved for the main CSS of Markdown
 						$classes[] = (string) $clsval;
 					} //end if
@@ -1178,7 +1179,7 @@ final class SmartMarkdownToHTML {
 			foreach($arr as $akey => $aval) {
 				$akey = (string) strtolower((string)trim((string)$akey)); // make all lower string
 				if( // validate the HTML attribute
-					((string)$akey != '') // non-empty
+					((string)$akey !== '') // non-empty
 					AND
 					preg_match('/^[a-z]+/', (string)$akey) // must start with a-z
 					AND
@@ -1252,7 +1253,7 @@ final class SmartMarkdownToHTML {
 				return (array) $arr;
 		} //end switch
 		//--
-		if((string)$regex == '') {
+		if((string)$regex === '') {
 			Smart::log_warning(__METHOD__.' # Empty Regex for Element Type: '.$type);
 			return (array) $arr;
 		} //end if
@@ -1263,10 +1264,10 @@ final class SmartMarkdownToHTML {
 		if(preg_match('/'.$regex.'/', (string)$text, $matches)) { // no need for preg_quote() here expects a REGEX expr
 			$attributeRawString = (string) ($matches[0] ?? '');
 			$attributeString = (string) ($matches[2] ?? '');
-			if((string)$attributeString != '') {
+			if((string)$attributeString !== '') {
 				$atts = (array) $this->parseAttributeData((string)$type, (string)$attributeString);
 			} //end if
-			if((string)$attributeRawString != '') {
+			if((string)$attributeRawString !== '') {
 				$text = (string) Smart::str_replace_first((string)$attributeRawString, '', (string)$text); // {{{SYNC-MKDW-REPL-ATTS-DEF}}}
 			} //end if
 		} //end if
@@ -1288,9 +1289,9 @@ final class SmartMarkdownToHTML {
 				$firstTableHeaderCell = (string) Smart::str_replace_first((string)$defs_matches[0], '', (string)$firstTableHeaderCell); // {{{SYNC-MKDW-REPL-ATTS-DEF}}}
 				if(isset($defs_matches[2])) {
 					$tmp_table_defs = (array) explode(';', (string)$defs_matches[2]);
-					for($i=0; $i<Smart::array_size($tmp_table_defs); $i++) {
+					for($i=0; $i<(int)Smart::array_size($tmp_table_defs); $i++) {
 						$tmp_table_defs[$i] = (string) trim((string)$tmp_table_defs[$i]);
-						if((string)$tmp_table_defs[$i] != '') {
+						if((string)$tmp_table_defs[$i] !== '') {
 							if(!in_array((string)$tmp_table_defs[$i], (array)$table_defs)) {
 								$table_defs[] = (string) $tmp_table_defs[$i];
 							} //end if
@@ -1311,11 +1312,11 @@ final class SmartMarkdownToHTML {
 
 	private function getListEntryLevelByLeadingSpaces(?string $leadingSpaces) : int {
 		//--
-		if((string)$leadingSpaces == '') {
+		if((string)$leadingSpaces === '') {
 			return 0;
 		} //end if
 		//--
-		if((int)strlen((string)$leadingSpaces) == 1) {
+		if((int)strlen((string)$leadingSpaces) === 1) {
 			return 1;
 		} //end if
 		//--
@@ -1339,7 +1340,7 @@ final class SmartMarkdownToHTML {
 	private function formatListNodeEntry(?string $value) : string {
 		//--
 		$value = (string) trim((string)$value);
-		if((string)$value != '') {
+		if((string)$value !== '') {
 			$arr = (array) explode(' ', (string)$value, 4);
 			$value = (string) str_replace("\t", ' ', (string)trim((string)$arr[0]))."\t".str_replace("\t", ' ', (string)trim((string)$arr[1]))."\t".str_replace("\t", ' ', (string)trim((string)$arr[2]))."\t".str_replace("\t", ' ', (string)trim((string)$arr[3])); // must keep numbers as the keys must be unique !
 		} //end if
@@ -1357,7 +1358,7 @@ final class SmartMarkdownToHTML {
 			//--
 			foreach($arr as $key => $value) {
 				//--
-				if((string)$key != '@') {
+				if((string)$key !== '@') {
 					$key = (string) $this->formatListNodeEntry($key);
 				} //end if
 				//--
@@ -1394,23 +1395,23 @@ final class SmartMarkdownToHTML {
 		$lsize = (int) Smart::array_size($arr);
 		foreach($arr as $key => $val) {
 			$karr = (array) explode("\t", (string)$key, 4);
-			if((string)trim((string)$lst_type) == '') {
+			if((string)trim((string)$lst_type) === '') {
 				$lst_type = 'ul';
 				if((int)$lsize > 1) { // fix: for lists with only one element force them as UL (the case of broken lists ...)
 					if(strpos((string)trim((string)$karr[0]), '#') === 0) {
 						$lst_type = 'ol';
 					} //end if
 				} //end if
-				if((string)trim((string)$lst_type) != '') {
+				if((string)trim((string)$lst_type) !== '') {
 					$html .= (string) "\n".str_repeat("\t", (int)$level).'<'.self::escapeValidHtmlTagName($lst_type).'>'."\n";
 				} //end if
 			} //end if
 			$arr_li = (array) explode('|', (string)$karr[2]);
 			$html .= (string) str_repeat("\t", (int)$karr[1]).'<li>'.$this->createHtmlInline((string)Smart::b64_dec((string)$arr_li[0]), 'li');
 			$arr_li[1] = (string) trim((string)$arr_li[1]);
-			if((string)$arr_li[1] != '') {
+			if((string)$arr_li[1] !== '') {
 				$arr_li[1] = (string) Smart::b64_dec((string)$arr_li[1]);
-				if((string)trim((string)$arr_li[1]) != '') {
+				if((string)trim((string)$arr_li[1]) !== '') {
 					$html .= (string) $arr_li[1];
 				} //end if
 			} //end if
@@ -1421,7 +1422,7 @@ final class SmartMarkdownToHTML {
 			$html .= '</li>'."\n";
 		} //end foreach
 		//--
-		if((string)trim((string)$lst_type) != '') {
+		if((string)trim((string)$lst_type) !== '') {
 			$html .= (string) str_repeat("\t", (int)$level). '</'.self::escapeValidHtmlTagName($lst_type).'>';
 		} //end if
 		//--
@@ -1437,7 +1438,7 @@ final class SmartMarkdownToHTML {
 		$val['code']  = (string) ($val['code'] ?? null);
 		//--
 		$val['extra'] = (array)  ($val['extra'] ?? null);
-		if(Smart::array_size($val['extra']) > 0) {
+		if((int)Smart::array_size($val['extra']) > 0) {
 			$val['extra'] = (string) implode("\n", (array)$val['extra']);
 		} else {
 			$val['extra'] = '';
@@ -1459,7 +1460,7 @@ final class SmartMarkdownToHTML {
 		//--
 		$crrNode = [];
 		//--
-		for($i=(int)$cnt; $i<Smart::array_size($arr); $i++) {
+		for($i=(int)$cnt; $i<(int)Smart::array_size($arr); $i++) {
 			//--
 			if(is_array($arr[$i])) {
 				//--
@@ -1563,17 +1564,17 @@ final class SmartMarkdownToHTML {
 		$atts = (array) $attributes['element:atts'];
 		$attributes = null;
 		//--
-		if((string)$media_src == '') {
+		if((string)$media_src === '') {
 			return null; // invalid media ; the media src is empty
 		} //end if
 		//--
-		if((string)$media_src == 'SFI-ICON') {
+		if((string)$media_src === 'SFI-ICON') {
 			//--
 			if(!$this->mediaExtraEnabled) {
 				return null; // extra media disabled
 			} //end if
 			//--
-			if((string)$media_title != '') {
+			if((string)$media_title !== '') {
 				//--
 				$media_title = (string) str_replace("\t", ' ', (string)$media_title);
 				//--
@@ -1607,9 +1608,9 @@ final class SmartMarkdownToHTML {
 			unset($atts['video']);
 			//--
 			$html_video_source = '';
-			for($i=0; $i<Smart::array_size($arr_video_srcs); $i++) {
+			for($i=0; $i<(int)Smart::array_size($arr_video_srcs); $i++) {
 				$videosrc = (string) trim((string)$arr_video_srcs[$i]);
-				if((string)$videosrc != '') {
+				if((string)$videosrc !== '') {
 					$videotype = (string) strtolower((string)trim((string)($arr_video_types[$i] ?? null)));
 					switch((string)$videotype) {
 						case 'ogg':
@@ -1625,7 +1626,7 @@ final class SmartMarkdownToHTML {
 				$html_video_source .= '<source type="video'.Smart::escape_html((string)$videotype).'" src="'.Smart::escape_html((string)$videosrc).'">';
 			} //end for
 			//--
-			if((string)$html_video_source == '') {
+			if((string)$html_video_source === '') {
 				return null; // invalid video
 			} //end if
 			//--
@@ -1636,7 +1637,7 @@ final class SmartMarkdownToHTML {
 			if(!isset($atts['controls'])) {
 				$atts['controls'] = 'true';
 			} //end if
-			if(((string)$atts['controls'] == 'no') OR ((string)$atts['controls'] == 'none') OR ((string)$atts['controls'] == 'false')) {
+			if(((string)$atts['controls'] === 'no') OR ((string)$atts['controls'] === 'none') OR ((string)$atts['controls'] === 'false')) {
 				unset($atts['controls']);
 			} //end if
 			//--
@@ -1658,9 +1659,9 @@ final class SmartMarkdownToHTML {
 			unset($atts['audio']);
 			//--
 			$html_audio_source = '';
-			for($i=0; $i<Smart::array_size($arr_audio_srcs); $i++) {
+			for($i=0; $i<(int)Smart::array_size($arr_audio_srcs); $i++) {
 				$audiosrc = (string) trim((string)$arr_audio_srcs[$i]);
-				if((string)$audiosrc != '') {
+				if((string)$audiosrc !== '') {
 					$audiotype = (string) strtolower((string)trim((string)($arr_audio_types[$i] ?? null)));
 					switch((string)$audiotype) { // https://en.wikipedia.org/wiki/HTML5_audio
 						case 'ogg':
@@ -1679,7 +1680,7 @@ final class SmartMarkdownToHTML {
 				$html_audio_source .= '<source type="audio'.Smart::escape_html((string)$audiotype).'" src="'.Smart::escape_html((string)$audiosrc).'">';
 			} //end for
 			//--
-			if((string)$html_audio_source == '') {
+			if((string)$html_audio_source === '') {
 				return null; // invalid audio
 			} //end if
 			//--
@@ -1690,7 +1691,7 @@ final class SmartMarkdownToHTML {
 			if(!isset($atts['controls'])) {
 				$atts['controls'] = 'true';
 			} //end if
-			if(((string)$atts['controls'] == 'no') OR ((string)$atts['controls'] == 'none') OR ((string)$atts['controls'] == 'false')) {
+			if(((string)$atts['controls'] === 'no') OR ((string)$atts['controls'] === 'none') OR ((string)$atts['controls'] === 'false')) {
 				unset($atts['controls']);
 			} //end if
 			//--
@@ -1698,7 +1699,7 @@ final class SmartMarkdownToHTML {
 			//--
 		} //end if else
 		//--
-		if((string)$media_title == '=@.') {
+		if((string)$media_title === '=@.') {
 			$media_title = (string) $media_alt_txt; // unixman fix: if title is "=@." make the same as alt to avoid duplicating the same text in the markdown code
 		} //end if
 		//--
@@ -1708,7 +1709,7 @@ final class SmartMarkdownToHTML {
 			if(is_array($atts['alternate'])) {
 				if(isset($atts['alternate'][0])) {
 					$alternate_img_src = (string) trim((string)$atts['alternate'][0]);
-					if((string)$alternate_img_src != '') {
+					if((string)$alternate_img_src !== '') {
 						if(isset($atts['alternate'][1])) {
 							$alternate_img_type = (string) trim((string)$atts['alternate'][1]);
 						} //end if
@@ -1723,7 +1724,7 @@ final class SmartMarkdownToHTML {
 		if(!$this->lazyLoadImgDisabled) {
 			if(isset($atts['lazyload'])) {
 				$lazyload_class = (string) trim((string)$atts['lazyload']);
-				if((string)$lazyload_class != '') {
+				if((string)$lazyload_class !== '') {
 					$use_lazyload = true;
 				} //end if
 				unset($atts['lazyload']);
@@ -1736,7 +1737,7 @@ final class SmartMarkdownToHTML {
 		//-- loading
 		if(isset($atts['loading'])) {
 			$atts['loading'] = (string) strtolower((string)trim((string)$atts['loading']));
-			if((string)$atts['loading'] == 'lazy') {
+			if((string)$atts['loading'] === 'lazy') {
 				$use_lazyload = false; // avoid mixing lazyload with loading lazy
 			} else {
 				unset($atts['loading']); // do not set a loading="" attribute on img
@@ -1757,7 +1758,7 @@ final class SmartMarkdownToHTML {
 		$srcset = '';
 		$datasrc = '';
 		//--
-		if((string)$alternate_img_src != '') {
+		if((string)$alternate_img_src !== '') {
 			$html .= '<picture'.($media_id ? ' id="'.Smart::escape_html((string)$media_id).'"' : '').($media_title ? ' title="'.self::renderAltOrTitle((string)$media_title).'"' : '').$this->buildAttributeData((array)$atts).'>';
 			if($use_lazyload) {
 				$srcset = '';
@@ -1773,16 +1774,17 @@ final class SmartMarkdownToHTML {
 			if(defined('SMART_MARKDOWN_LAZYLOAD_DEFAULT_IMG')) {
 				$src = (string) trim((string)SMART_MARKDOWN_LAZYLOAD_DEFAULT_IMG);
 			} else {
-				$src = '';
+			//	$src = ''; // fix below, avoid warnings from Tidy as image src is empty, instead use a blank svg
+				$src = (string) Smart::DATAURL_PREFIX_SVG.Smart::DATAURL_ENC_URL_SEGMENT.Smart::escape_url((string)Smart::SVG_BLANK_CODE);
 			} //end if
 			$datasrc = (string) $media_src;
 		} else {
 			$src = (string) $media_src;
 			$datasrc = '';
 		} //end if else
-		$html .= '<img'.(($media_id && ((string)$alternate_img_src == '')) ? ' id="'.Smart::escape_html((string)$media_id).'"' : '').($media_alt_txt ? ' alt="'.self::renderAltOrTitle((string)$media_alt_txt).'"' : '').($media_title ? ' title="'.self::renderAltOrTitle((string)$media_title).'"' : '').$this->buildAttributeData((array)$atts).' src="'.Smart::escape_html((string)$src).'"'.($datasrc ? ' data-src="'.Smart::escape_html((string)$datasrc).'"' : '').'>';
+		$html .= '<img'.(($media_id && ((string)$alternate_img_src === '')) ? ' id="'.Smart::escape_html((string)$media_id).'"' : '').($media_alt_txt ? ' alt="'.self::renderAltOrTitle((string)$media_alt_txt).'"' : '').($media_title ? ' title="'.self::renderAltOrTitle((string)$media_title).'"' : '').$this->buildAttributeData((array)$atts).' src="'.Smart::escape_html((string)$src).'"'.($datasrc ? ' data-src="'.Smart::escape_html((string)$datasrc).'"' : '').'>';
 		//--
-		if((string)$alternate_img_src != '') {
+		if((string)$alternate_img_src !== '') {
 			$html .= '</picture>';
 		} //end if
 		//--
@@ -1819,26 +1821,26 @@ final class SmartMarkdownToHTML {
 		$atts = (array) $attributes['element:atts'];
 		$attributes = null;
 		//--
-		if((string)$link_href == '') {
+		if((string)$link_href === '') {
 			return null; // invalid link ; the link href is empty
 		} //end if
 		//--
-		if((string)$link_href == '#') { // anchor
-			if((string)$link_txt == '') {
+		if((string)$link_href === '#') { // anchor
+			if((string)$link_txt === '') {
 				if(isset($atts['id'])) {
 					$link_txt = (string) trim((string)$atts['id']);
 				} //end if
 			} //end if
-			if((string)$link_txt != '') {
+			if((string)$link_txt !== '') {
 				$link_txt = (string) Smart::create_htmid((string)$link_txt);
-				if((string)$link_txt != '') {
+				if((string)$link_txt !== '') {
 					return '<a href="#" id="'.Smart::escape_html((string)$link_txt).'" style="visibility:hidden;"></a>';
 				} //end if
 			} //end if
 			return null; // invalid anchor ; the link id is empty
 		} //end if
 		//--
-		if((string)$link_txt == '') {
+		if((string)$link_txt === '') {
 			return null; // invalid link ; the link href is empty
 		} //end if
 		//--
@@ -1856,7 +1858,7 @@ final class SmartMarkdownToHTML {
 			//== #end sync
 		} //end if
 		//--
-		if((string)$link_title == '=@.') {
+		if((string)$link_title === '=@.') {
 			$link_title = (string) $link_txt; // unixman fix: if title is "=@." make the same as alt to avoid duplicating the same text in the markdown code
 		} //end if
 		//--
@@ -1872,7 +1874,7 @@ final class SmartMarkdownToHTML {
 		$text = (string) $text; // this expects to be the extracted string part by PATTERN_LINK_AND_MEDIA
 		//--
 		$trimmed_txt = (string) trim((string)$text);
-		if((string)$trimmed_txt == '') {
+		if((string)$trimmed_txt === '') {
 			return (string) Smart::escape_html((string)$text); // empty string or just spaces ; escape for safety
 		} //end if
 		//--
@@ -1898,7 +1900,7 @@ final class SmartMarkdownToHTML {
 		if((int)Smart::array_size($arr) < 3) { // {{{SYNC-MKDW-MEDIA-LINKS-TITLE-CAN-MISS}}} ; if no title text, there are only 3 elements in the array: 0, 1 and 2
 			return (string) Smart::escape_html((string)$text); // something wrong, regex did not found a valid structure ...
 		} //end if
-		for($i=0; $i<Smart::array_size($arr); $i++) {
+		for($i=0; $i<(int)Smart::array_size($arr); $i++) {
 			if(!is_array($arr[$i])) {
 				return (string) Smart::escape_html((string)$text); // something wrong, regex did not found a valid structure ...
 			} //end if
@@ -1909,7 +1911,7 @@ final class SmartMarkdownToHTML {
 		} //end if
 		//--
 		$trimmed_txt = (string) trim((string)$arr[0][0]);
-		if((string)$trimmed_txt == '') {
+		if((string)$trimmed_txt === '') {
 			return (string) Smart::escape_html((string)$text); // empty string or just spaces ; escape for safety
 		} //end if
 		//--
@@ -1966,12 +1968,12 @@ final class SmartMarkdownToHTML {
 				$line_crr = (string) $this->createHtmlInline((string)substr((string)$line_crr, (int)((int)$level+1)), 'h'.(int)$level, true); // avoid circular reference between createHtmlInline and this (renderLineHeadings) as renderLineHeadings is called inside createHtmlInline thus must explicit set last param to true, just in case ... anyway there is a double control !
 				$line_is_unparsed = false;
 			} //end if
-		} elseif((int)$level == 7) { // span
+		} elseif((int)$level === 7) { // span
 			if(strpos((string)$line_crr, '# ') === (int)((int)$level-1)) { // h7:span
 				$line_crr = (string) $this->createHtmlInline((string)substr((string)$line_crr, (int)((int)$level+1)), 'span', true); // avoid circular reference between createHtmlInline and this (renderLineHeadings) as renderLineHeadings is called inside createHtmlInline thus must explicit set last param to true, just in case ... anyway there is a double control !
 				$line_is_unparsed = false;
 			} //end if
-		} elseif((int)$level == 8) { // dfn
+		} elseif((int)$level === 8) { // dfn
 			if(strpos((string)$line_crr, '# ') === (int)((int)$level-1)) { // h8:dfn
 				$line_crr = (string) $this->createHtmlInline((string)substr((string)$line_crr, (int)((int)$level+1)), 'dfn', true); // avoid circular reference between createHtmlInline and this (renderLineHeadings) as renderLineHeadings is called inside createHtmlInline thus must explicit set last param to true, just in case ... anyway there is a double control !
 				$line_is_unparsed = false;
@@ -1994,7 +1996,7 @@ final class SmartMarkdownToHTML {
 			'crr'  => $line_crr, 	// do not cast ; ?string
 			'next' => false, 		// do not cast ; ?string | false ; set to false if not modified
 		];
-		if((string)trim((string)$line_crr) == '') {
+		if((string)trim((string)$line_crr) === '') {
 			return (array) $renderr; // empty
 		} //end if
 		//-- check special markers
@@ -2018,11 +2020,11 @@ final class SmartMarkdownToHTML {
 		} //end if
 		//-- OLD Style Headings, alt headers: h1, h2
 		if($line_next) {
-			if(((strpos((string)$line_next, '======') === 0)) AND ((string)rtrim((string)trim((string)$line_next, '=')) == '')) { // at least 6 chars as =, but only these
+			if(((strpos((string)$line_next, '======') === 0)) AND ((string)rtrim((string)trim((string)$line_next, '=')) === '')) { // at least 6 chars as =, but only these
 				$renderr['crr'] = (string) $this->createHtmlInline((string)$line_crr, 'h1'); // no need for the 3rd param to explicit set to TRUE, here there is no circular reference since these are alt headers
 				$renderr['next'] = null; // clear next line
 				return (array) $renderr;
-			} elseif(((strpos((string)$line_next, '------') === 0)) AND ((string)rtrim((string)trim((string)$line_next, '-')) == '')) { // at least 6 chars as -, but only these
+			} elseif(((strpos((string)$line_next, '------') === 0)) AND ((string)rtrim((string)trim((string)$line_next, '-')) === '')) { // at least 6 chars as -, but only these
 				$renderr['crr'] = (string) $this->createHtmlInline((string)$line_crr, 'h2'); // no need for the 3rd param to explicit set to TRUE, here there is no circular reference since these are alt headers
 				$renderr['next'] = null; // clear next line
 				return (array) $renderr;
@@ -2046,8 +2048,8 @@ final class SmartMarkdownToHTML {
 		$mtpl_syntax = (array) SmartMarkersTemplating::extract_tpl_syntax((string)$text);
 		foreach($mtpl_syntax as $key => $val) {
 			if(is_array($val)) {
-				if((int)Smart::array_type_test($val) == 1) { // {{{SYNC-MKDW-CHECK-SYNTAX-NON-ASSOC}}}
-					for($i=0; $i<Smart::array_size($val); $i++) {
+				if((int)Smart::array_type_test($val) === 1) { // {{{SYNC-MKDW-CHECK-SYNTAX-NON-ASSOC}}}
+					for($i=0; $i<(int)Smart::array_size($val); $i++) {
 						$this->DefinitionData['extracted']['syntax-mtpl'][] = (string) $val[$i];
 					} //end for
 				} //end if
@@ -2057,7 +2059,7 @@ final class SmartMarkdownToHTML {
 		$text = (string) $this->getTextWithPlaceholders((string)$text, 'syntax-mtpl', (array)$this->DefinitionData['extracted']['syntax-mtpl']);
 		//-- pre render syntax extra
 		$this->DefinitionData['extracted']['syntax-extra'] = []; // init
-		if((int)Smart::array_type_test($this->arr_preserve_extra_syntax) == 1) { // {{{SYNC-MKDW-CHECK-SYNTAX-NON-ASSOC}}}
+		if((int)Smart::array_type_test($this->arr_preserve_extra_syntax) === 1) { // {{{SYNC-MKDW-CHECK-SYNTAX-NON-ASSOC}}}
 			$this->DefinitionData['extracted']['syntax-extra'] = (array) $this->arr_preserve_extra_syntax;
 		} //end if
 		$text = (string) $this->getTextWithPlaceholders((string)$text, 'syntax-extra', (array)$this->DefinitionData['extracted']['syntax-extra']);
@@ -2096,7 +2098,7 @@ final class SmartMarkdownToHTML {
 		$def_lists = null;
 		$def_table = null;
 		//--
-		for($i=0; $i<Smart::array_size($arr); $i++) {
+		for($i=0; $i<(int)Smart::array_size($arr); $i++) {
 			//--
 			$is_list = false;
 			//--
@@ -2113,7 +2115,7 @@ final class SmartMarkdownToHTML {
 				//--
 				// skip explicit null lines, they are by default string and can not be null except if set so
 				//--
-			} elseif((string)trim((string)$arr[$i]) == '\\') {
+			} elseif((string)trim((string)$arr[$i]) === '\\') {
 				//--
 				if($this->sBreakEnabled) {
 					$arr[$i] = '<br>';
@@ -2130,7 +2132,7 @@ final class SmartMarkdownToHTML {
 				if(
 					($line_last === true) // if last line
 					OR
-					((string)trim((string)$arr[$i]) == '') // or an empty line
+					((string)trim((string)$arr[$i]) === '') // or an empty line
 				) {
 					if($def_lists !== null) {
 						$arr[$i] = (string) $this->convertListArrToHtml($def_lists)."\n"; // close the list
@@ -2147,14 +2149,14 @@ final class SmartMarkdownToHTML {
 					//--
 					// skip, already rendered above
 					//--
-				} elseif((string)trim((string)$arr[$i]) == '') { // {{{SYNC-MKWD-EMPTY-LINE}}} empty or spaces only line ; used to reset some parsing data
+				} elseif((string)trim((string)$arr[$i]) === '') { // {{{SYNC-MKWD-EMPTY-LINE}}} empty or spaces only line ; used to reset some parsing data
 					//-- br (must be at the end, it checks if the line is still empty after above flushes
 					if(
-						((string)trim((string)$line_next) == '')
+						((string)trim((string)$line_next) === '')
 						AND
 						($line_last === false)
 						AND
-						((string)trim((string)$arr[$i]) == '')
+						((string)trim((string)$arr[$i]) === '')
 					) {
 						$arr[$i] = (string) '<br>'."\n";
 						$line_is_unparsed = false;
@@ -2184,7 +2186,7 @@ final class SmartMarkdownToHTML {
 					} //end if else
 					//--
 			//======= Div
-				} elseif((strpos((string)$arr[$i], ':::') === 0) AND ((string)substr((string)$arr[$i], 0, 4) != '::::')) { // div
+				} elseif((strpos((string)$arr[$i], ':::') === 0) AND ((string)substr((string)$arr[$i], 0, 4) !== '::::')) { // div
 					//--
 					if($is_div === true) { // close div
 						//--
@@ -2230,7 +2232,7 @@ final class SmartMarkdownToHTML {
 					} //end if else
 					//--
 			//======= Section
-				} elseif((strpos((string)$arr[$i], ';;;') === 0) AND ((string)substr((string)$arr[$i], 0, 4) != ';;;;')) { // section
+				} elseif((strpos((string)$arr[$i], ';;;') === 0) AND ((string)substr((string)$arr[$i], 0, 4) !== ';;;;')) { // section
 					//--
 					if($is_section === true) { // close section
 						//--
@@ -2309,7 +2311,7 @@ final class SmartMarkdownToHTML {
 						$list_code = (string) ltrim((string)preg_replace('/^[0-9]+[\.\)]{1}/', '', (string)ltrim((string)$arr[$i]), 1));
 					} //end if
 					//--
-					if(($is_list === true) AND ((string)$list_type != '') AND ((int)$list_level >= 0)) {
+					if(($is_list === true) AND ((string)$list_type !== '') AND ((int)$list_level >= 0)) {
 						//--
 						$def_lists[] = [
 							'level' => (int)    $list_level,
@@ -2346,27 +2348,27 @@ final class SmartMarkdownToHTML {
 							if($line_last === false) { // look ahead for table aligns
 								if(strpos((string)$line_next, '|') === 0) { // table align defs
 									$aligns = (array) explode('|', (string)$line_next);
-									if((int)(Smart::array_size($aligns)-2) >= 0) {
+									if((int)((int)Smart::array_size($aligns) - 2) >= 0) {
 										$pa = 0;
-										for($a=1; $a<Smart::array_size($aligns)-1; $a++) {
+										for($a=1; $a<(int)((int)Smart::array_size($aligns) - 1); $a++) {
 											$aligns[$a] = (string) trim((string)$aligns[$a]);
-											if((string)trim((string)$aligns[$a], ':-') == '') {
+											if((string)trim((string)$aligns[$a], ':-') === '') {
 												$paligns[$pa] = '';
 												if(strpos((string)$aligns[$a], ':-') === 0) {
-													if((string)$paligns[$pa] == '') {
+													if((string)$paligns[$pa] === '') {
 														$paligns[$pa] = 'left';
 													} else {
 														$paligns[$pa] = 'center';
 													} //end if else
 												} //end if
-												if((string)substr((string)$aligns[$a], -2, 2) == '-:') {
-													if((string)$paligns[$pa] == '') {
+												if((string)substr((string)$aligns[$a], -2, 2) === '-:') {
+													if((string)$paligns[$pa] === '') {
 														$paligns[$pa] = 'right';
 													} else {
 														$paligns[$pa] = 'center';
 													} //end if else
 												} //end if
-											} elseif((string)trim((string)$aligns[$a], '-') == '') {
+											} elseif((string)trim((string)$aligns[$a], '-') === '') {
 												$paligns[$pa] = '';
 											} else { // error, invalid aligns
 												$paligns = [];
@@ -2376,7 +2378,7 @@ final class SmartMarkdownToHTML {
 										} //end for
 									} //end if
 								} //end if
-								if(Smart::array_size($paligns) > 0) {
+								if((int)Smart::array_size($paligns) > 0) {
 									$arr[$i+1] = null; // discard the 2nd table line with aligns ; it must exists, above is tested as should not be the last line
 									$line_next = null; // bugfix: if the last table row is the one with aligns because this line was missing in the past it was not closing the table ! it is logic that if the above line is reset also this test line which is the reference of next line should reset as this is tested in a table before the alignements line and will not impact other things !
 									$tbl_line_discarded = true; // bugfix: {{{SYNC-MKWD-CONDITION-TABLE-LINE}}}
@@ -2392,16 +2394,16 @@ final class SmartMarkdownToHTML {
 						$align_tbl_head = '';
 						$tbl_head_use_td = false;
 						$harr = [];
-						for($c=1; $c<Smart::array_size($cells)-1; $c++) {
+						for($c=1; $c<(int)((int)Smart::array_size($cells) - 1); $c++) {
 							$cells[$c] = (string) str_replace(self::SPECIAL_CHAR_TBL_SEP_MARK, '|', (string)$cells[$c]); // {{{SYNC-MKDW-TABLE-CELL-VBAR-FIX}}} ; fix back
 							if($def_table === null) {
-								if((int)$c == 1) {
+								if((int)$c === 1) {
 									$is_tbl_init = true;
 									$harr = (array) $this->parseTableAttributes((string)$cells[$c]);
 									$cells[$c] = (string) $harr['hcell:text'];
 									$tblclasses = [];
 									$tblid = '';
-									for($hd=0; $hd<Smart::array_size($harr['table:defs']); $hd++) {
+									for($hd=0; $hd<(int)Smart::array_size($harr['table:defs']); $hd++) {
 										if(strpos((string)$harr['table:defs'][$hd], '.') === 0) { // table classes
 											$tmp_tbl_class = (string) str_replace(['.', '#'], '', (string)$harr['table:defs'][$hd]);
 											if(!in_array((string)$tmp_tbl_class, (array)$tblclasses)) {
@@ -2409,21 +2411,21 @@ final class SmartMarkdownToHTML {
 											} //end if
 										} elseif(strpos((string)$harr['table:defs'][$hd], '#') === 0) { // table id
 											$tblid = (string) str_replace(['.', '#'], '', (string)$harr['table:defs'][$hd]);
-										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) == 'AUTO-WIDTH') {
+										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) === 'AUTO-WIDTH') {
 											$is_tbl_full_width = false;
-										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) == 'ALIGN-HEAD-LEFT') {
+										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) === 'ALIGN-HEAD-LEFT') {
 											$align_tbl_head = 'left';
-										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) == 'ALIGN-HEAD-CENTER') {
+										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) === 'ALIGN-HEAD-CENTER') {
 											$align_tbl_head = 'center';
-										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) == 'ALIGN-HEAD-RIGHT') {
+										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) === 'ALIGN-HEAD-RIGHT') {
 											$align_tbl_head = 'right';
-										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) == 'ALIGN-HEAD-AUTO') { // if numeric, will align to right otherwise to left
+										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) === 'ALIGN-HEAD-AUTO') { // if numeric, will align to right otherwise to left
 											if(is_numeric((string)trim((string)$harr['hcell:text']))) {
 												$align_tbl_head = 'right';
 											} else {
 												$align_tbl_head = 'center';
 											} //end if else
-										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) == 'NO-TABLE-HEAD') {
+										} elseif((string)strtoupper((string)$harr['table:defs'][$hd]) === 'NO-TABLE-HEAD') {
 											$tbl_head_use_td = true;
 										} //end if else
 									} //end for
@@ -2446,12 +2448,12 @@ final class SmartMarkdownToHTML {
 								} //end if
 							} //end if
 							$cell_align = '';
-							if((string)$align_tbl_head != '') {
+							if((string)$align_tbl_head !== '') {
 								$cell_align = (string) $align_tbl_head;
 							} else {
 								$cell_align = (string) ((isset($paligns[$c-1]) && $paligns[$c-1]) ? $paligns[$c-1] : '');
 							} //end if else
-						//	if((string)$cells[$c] != '') { // bugfix (realm=javascript&key=3) it appears that also with empty cell and colspans the cell must be rendered ...  ; previous assumption was: if cell is empty, that is intentional to solve the issue with collspans, so do not render that cell
+						//	if((string)$cells[$c] !== '') { // bugfix (realm=javascript&key=3) it appears that also with empty cell and colspans the cell must be rendered ...  ; previous assumption was: if cell is empty, that is intentional to solve the issue with collspans, so do not render that cell
 								$arr[$i] .= "\t"."\t".'<'.self::escapeValidHtmlTagName($cell_elem).$this->buildAttributeData((array)$carr['element:atts']).($cell_align ? ' style="text-align:'.Smart::escape_html((string)$cell_align).';"' : '').'>'.(trim((string)$carr['element:text']) ? $this->createHtmlInline((string)trim((string)$carr['element:text']), 'td') : '&nbsp;').'</'.self::escapeValidHtmlTagName($cell_elem).'>'."\n"; // do not parse inline attributes
 								$line_is_unparsed = false;
 						//	} //end if
@@ -2527,7 +2529,7 @@ final class SmartMarkdownToHTML {
 			if($arr[$i] !== null) {
 				if($def_lists !== null) {
 					if($is_list !== true) { // for the case not a list but considered inside a list until first empty line
-						if((string)trim((string)$arr[$i]) != '') {
+						if((string)trim((string)$arr[$i]) !== '') {
 							$max_def_lists = (int) Smart::array_size($def_lists);
 							if((int)$max_def_lists > 0) {
 								$max_def_lists -= 1;

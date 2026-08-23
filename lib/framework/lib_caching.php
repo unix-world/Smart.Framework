@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Cache Support
@@ -38,7 +39,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartEnvironment
- * @version 	v.20260221
+ * @version 	v.20260807
  * @package 	@Core
  *
  */
@@ -219,7 +220,7 @@ final class SmartCache {
  * @internal
  *
  * @depends 	classes: Smart
- * @version 	v.20260221
+ * @version 	v.20260807
  * @package 	development:Application
  *
  */
@@ -456,7 +457,7 @@ abstract class SmartAbstractPersistentCache {
 	 */
 	final public static function validateRealm(?string $y_realm) : bool {
 		//--
-		if((string)$y_realm == '') {
+		if((string)$y_realm === '') {
 			return true;
 		} //end if
 		//--
@@ -483,7 +484,7 @@ abstract class SmartAbstractPersistentCache {
 	 */
 	final public static function validateKey(?string $y_key) : bool {
 		//--
-		if((string)$y_key == '') {
+		if((string)$y_key === '') {
 			return false;
 		} //end if
 		//--
@@ -535,7 +536,7 @@ abstract class SmartAbstractPersistentCache {
 	final public static function safeKey(?string $y_key_or_realm) : string {
 		//--
 		$key_or_realm = (string) Smart::safe_pathname((string)$y_key_or_realm); // {{{SYNC-PCACHE-SAFE-KEY-OR-REALM}}}
-		if((string)$key_or_realm == '') {
+		if((string)$key_or_realm === '') {
 			$key_or_realm = 'InvalidName__Cache__Key/Realm__';
 			Smart::log_warning(__METHOD__.'() :: Invalid/Empty parameter KeyOrRealm: '.$y_key_or_realm);
 		} //end if
@@ -664,7 +665,7 @@ if(defined('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER') AND (SMART_FRAMEWORK_PERS
  *
  * @access 		PUBLIC
  * @depends 	classes: SmartAbstractPersistentCache
- * @version 	v.20260128
+ * @version 	v.20260807
  * @package 	Application:Caching
  *
  */

@@ -1,33 +1,41 @@
-<!-- View: get-code v.20260306 -->
+<!-- View: get-code v.20260817 -->
 <style>
+#title {
+	font-size: 3rem !important;
+}
 #server-logo {
+	height: 96px !important;
 	position: absolute !important;
 	left: auto !important;
 	bottom: auto !important;
-	top: 30px !important;
+	top: 15px !important;
 	right: 40px !important;
-	opacity: 0.4 !important;
-	z-index: 778 !important;
+	opacity: 0.25 !important;
 }
 img#oauth2-logo {
+	height: 96px !important;
 	cursor: help;
 	position: absolute;
 	top: 15px;
-	right: 25px;
-	z-index: 777 !important;
+	right: 136px !important;
 }
 img#sf-logo {
 	cursor: help;
 	display: block;
 	margin-left: auto;
 }
-span#oauth2-area-code {
+div#oauth2-area-code {
+	float: left !important;
 	font-size: 2rem !important;
+	margin: 0 !important;
+	margin-bottom: 10px !important;
+	margin-right: 10px !important;
 }
 div#oauth2-code {
-	display: inline-block !important;
-	font-size: 1.125rem !important;
-	background: #FFFFFF;
+	clear: both;
+	font-size: 0.825rem !important;
+	font-weight: bold !important;
+	background: #FFFFFF !important;
 	color: #C2203F !important;
 	padding: 0 !important;
 	padding-left: 4px !important;
@@ -50,14 +58,15 @@ span.oauth2DivGrey {
 }
 button.btn {
 	display: inline-block !important;
-	width: 200px !important;
+	min-width: 200px !important;
+	max-width: 400px !important;
 	overflow: hidden !important;
 	white-space: nowrap !important;
-	margin-left: 0 !important;
-	margin-top: 0 !important;
+	margin-left: 10px !important;
+	margin-top: 10px !important;
 	margin-right: 10px !important;
 	margin-bottom: 10px !important;
-	padding: 2px 32px !important;
+	padding: 4px 32px !important;
 	text-align: center !important;
 	text-decoration: none !important;
 	font-size: 1rem !important;
@@ -65,6 +74,10 @@ button.btn {
 	border-radius: 3px !important;
 	cursor: pointer !important;
 	z-index: 788 !important;
+}
+button.btn[disabled] {
+	opacity: 0.55 !important;
+	cursor: not-allowed !important;
 }
 button#btn-copy {
 	border: 1px solid #2256B1 !important;
@@ -87,22 +100,29 @@ button#btn-close:hover {
 	color: #FFFFFF !important;
 }
 div#area-bttns {
-	display: inline-block !important;
-	margin: 10px !important;
+	float: left !important;
+	height: 2rem !important;
+	margin: 0 !important;
+	margin-bottom: 10px !important;
+	margin-right: 10px !important;
+	margin-top: 20px;
 }
 </style>
 <hr>
 <div class="operation_result">[###TXT-SERVER-DTIME|html###]: <span title="Date: `[###CRR-TIME|date###]` ; Time: `[###CRR-TIME|datetime###]`" style="cursor:help;">[###CRR-TIME|datetimez###]</span></div>
-[%%%IF:CSRF-VALID:==1;%%%]
+[%%%IF:CSRF-VALID:==1;(1)%%%]
 <div class="operation_success">[###TXT-CSRF-OK|html|nl2br###]</div>
-[%%%ELSE:CSRF-VALID%%%]
-<div class="operation_warn">[###TXT-CSRF-ERR|html|nl2br###]</div>
-[%%%/IF:CSRF-VALID%%%]
+[%%%ELSE:CSRF-VALID(1)%%%]
+[%%%IF:CSRF-VALID:==2;(2)%%%]
+<div class="operation_error">[###TXT-CSRF-ERR|html|nl2br###]</div>
+[%%%ELSE:CSRF-VALID(2)%%%]
+<div class="operation_warn">[###TXT-CSRF-MISSING|html|nl2br###]</div>
+[%%%/IF:CSRF-VALID(2)%%%]
+[%%%/IF:CSRF-VALID(1)%%%]
 <div class="operation_info">
-<span id="oauth2-area-code">[###TXT-CODE-OAUTH2|html###]:</span> &nbsp;&nbsp; <div id="area-bttns"><button id="btn-copy" class="btn" type="button" onclick="handleCopyBtn(); return false;">[###TXT-BTN-CODE-COPY|html###]</button><button id="btn-close" class="btn" type="button" onclick="handleCloseBtn(); return false;">[ [###TXT-BTN-GO-BACK|html###] ]</button></div>
+<div id="oauth2-area-code">[###TXT-CODE-OAUTH2|html###]:</div><div id="area-bttns"><button id="btn-copy" class="btn" type="button" onclick="handleCopyBtn(this); return false;">[###TXT-BTN-CODE-COPY|html###]</button><button id="btn-close" class="btn" type="button" onclick="handleCloseBtn(); return false;" disabled>[###TXT-BTN-GO-BACK|html###]</button></div>
 <br>
 <div id="oauth2-code">[###CODE|emptye|html###]</div>
-<br>
 [%%%IF:PRETTY-VARS:!=;%%%]
 OAuth2-Reply-Parameters:<br>
 <pre id="oauth2-vars">[###PRETTY-VARS|html###]</pre>
@@ -113,7 +133,8 @@ OAuth2-Reply-Parameters:<br>
 </div>
 <img id="sf-logo" alt="sf-logo" width="64" height="64" title="Powered by Smart.Framework" src="data:image/svg+xml,[@@@SUB-TEMPLATE:!lib/framework/img/sf-logo.svg!|tpl-uri-encode@@@]">
 <br>
-<img id="oauth2-logo" alt="oauth2-logo" width="128" height="128" title="OAuth2 Logo" src="data:image/svg+xml,[@@@SUB-TEMPLATE:!modules/mod-oauth2/views/img/logo-oauth.svg!|tpl-uri-encode@@@]">
+<img id="oauth2-logo" alt="oauth2-logo" title="OAuth2 Logo" src="data:image/svg+xml,[@@@SUB-TEMPLATE:!modules/mod-oauth2/views/img/logo-oauth.svg!|tpl-uri-encode@@@]">
+<!-- js v.20260817 -->
 <script>
 const mainFx = () => {
 	const oauth2Code = '[###CODE|js###]';
@@ -152,6 +173,13 @@ const mainFx = () => {
 	} catch(err) {
 		console.warn('ERR: isPopUp test Failed:', err);
 	}
+	if(!isPopUp) {
+		try {
+			document.getElementById('btn-close').style.visibility = 'hidden';
+		} catch(err) {
+			console.warn('Failed to Hide the Close-Button:', err);
+		}
+	}
 	let codeCopied = false;
 	let codePassedBack = false;
 	const handleCloseBtn = () => {
@@ -163,7 +191,17 @@ const mainFx = () => {
 			closeWnd();
 		}
 	};
-	const handleCopyBtn = () => {
+	const handleCopyBtn = (btnObj) => {
+		try {
+			document.getElementById('btn-close').disabled = false;
+		} catch(err) {
+			console.warn('Failed to Enable the Close-Button:', err);
+		}
+		try {
+			btnObj.disabled = true;
+		} catch(err) {
+			console.warn('Failed to Disable the Copy-Button:', err);
+		}
 		const err = copyCodeToClipboard('oauth2-code');
 		if(!!err) {
 			console.warn('FAILED to Copy the Code to Clipboard', err);

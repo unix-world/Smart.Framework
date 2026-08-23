@@ -21,7 +21,7 @@ define('SMART_APP_MODULE_AUTH', true); 							// if set to TRUE requires auth al
  * @ignore
  *
  */
-class SmartAppAdminController extends SmartAbstractAppController {
+abstract class abstractController extends SmartAbstractAppController {
 
 	public function Initialize() {
 		//--
@@ -61,19 +61,19 @@ class SmartAppAdminController extends SmartAbstractAppController {
 		$sess_key = 'Samples_Benchmark_WithSession (just-for-admin)';
 		$sess_test = (string) SmartSession::get($sess_key);
 		if((string)$sess_test == '') {
-			SmartSession::set($sess_key, date('Y-m-d H:i:s'));
-			$sess_test = (string) SmartSession::get($sess_key);
+			SmartSession::set((string)$sess_key, date('Y-m-d H:i:s'));
+			$sess_test = (string) SmartSession::get((string)$sess_key);
 		} //end if
 		//--
 
 		//--
 		$this->PageViewSetVars([
 			'title' 	=> 'Benchmark with Session Test URL',
-			'head-meta' => '<meta name="author" content="Smart.Framework by Unix-World, https://github.com/unix-world/Smart.Framework">',
+		//	'head-meta' => '<meta name="author" content="Smart.Framework by Unix-World, https://github.com/unix-world/Smart.Framework">',
 			'main' 		=> SmartMarkersTemplating::render_file_template(
-				$this->ControllerGetParam('module-path').'views/benchmark.mtpl.htm',
+				(string) $this->ControllerGetParam('module-path').'views/benchmark.mtpl.htm',
 				[
-					'BENCHMARK-TITLE' => '[ Benchmark Test URL with PHP Session ]<br>use this URL to run a benchmark of this PHP framework with the PHP Session started ...<br>(Session Value = \''.Smart::escape_html($sess_test).'\')'
+					'BENCHMARK-TITLE' => '[ Benchmark Test URL with PHP Session ]<br>use this URL to run a benchmark of this PHP framework with the PHP Session started ...<br>(Session Value = \''.Smart::escape_html((string)$sess_test).'\')',
 				]
 			)
 		]);
@@ -85,12 +85,21 @@ class SmartAppAdminController extends SmartAbstractAppController {
 
 
 /**
+ * Admin Controller
+ *
+ * @ignore
+ *
+ */
+final class SmartAppAdminController extends abstractController {} //END CLASS
+
+
+/**
  * Task Controller
  *
  * @ignore
  *
  */
-class SmartAppTaskController extends SmartAppAdminController {} //END CLASS
+final class SmartAppTaskController extends abstractController {} //END CLASS
 
 
 // end of php code

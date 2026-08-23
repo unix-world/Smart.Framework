@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Marker-TPL Templating
@@ -51,7 +52,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartEnvironment, SmartUnicode, SmartFileSysUtils ; constants: SMART_FRAMEWORK_ERR_PCRE_SETTINGS, SMART_SOFTWARE_MKTPL_DEBUG_LEN (optional)
- * @version 	v.20260805
+ * @version 	v.20260807
  * @package 	@Core:TemplatingEngine
  *
  */
@@ -120,7 +121,7 @@ final class SmartMarkersTemplating {
 			return '<h1>{### ERROR: '.Smart::escape_html((string)SMART_FRAMEWORK_ERR_PCRE_SETTINGS).'] ###}</h1>';
 		} //end if
 		//die('<pre>'.Smart::escape_html(print_r($matches,1)).'</pre>');
-		for($i=0; $i<Smart::array_size($matches); $i++) {
+		for($i=0; $i<(int)Smart::array_size($matches); $i++) {
 			$mtemplate = (string) str_replace((string)$matches[$i][0], '<!-- ⁅***¦SUB-TEMPLATE:'.(string)$matches[$i][1].'(*****INCLUDE:START{*****)¦***⁆ -->'.(string)$matches[$i][0].'<!-- ⁅***¦SUB-TEMPLATE:'.(string)$matches[$i][1].'(*****}INCLUDE:END*****)¦***⁆ -->', (string)$mtemplate);
 		} //end for
 		$matches = array();
@@ -128,12 +129,12 @@ final class SmartMarkersTemplating {
 		self::$MkTplAnalyzeLdDbg = true; // flag analyze load Sub-Tpls
 		//--
 		$arr_sub_templates = array();
-		if(Smart::array_size($y_arr_sub_templates) > 0) { // if supplied then use it (preffered), never mix supplied with detection else results would be unpredictable ...
+		if((int)Smart::array_size($y_arr_sub_templates) > 0) { // if supplied then use it (preffered), never mix supplied with detection else results would be unpredictable ...
 			$arr_sub_templates = (array) $y_arr_sub_templates;
 		} else { // if not supplied, try to detect
 			$arr_sub_templates = (array) self::detect_subtemplates($mtemplate);
 		} //end if else
-		if(Smart::array_size($arr_sub_templates) > 0) {
+		if((int)Smart::array_size($arr_sub_templates) > 0) {
 			$tpl_basepath = (string) SmartFileSysUtils::addPathTrailingSlash((string)SmartFileSysUtils::extractPathDir((string)$y_file_path));
 			$mtemplate = (string) self::load_subtemplates('no', (string)$tpl_basepath, (string)$mtemplate, (array)$arr_sub_templates); // load sub-templates before template processing and use caching also for sub-templates if set
 			$mtemplate = (string) str_replace(['⁅@@@¦', '¦@@@⁆'], ['[@@@', '@@@]'], (string)$mtemplate); // FIX: revert protect against undefined sub-templates {{{SYNC-SUBTPL-PROTECT}}}
@@ -168,7 +169,7 @@ final class SmartMarkersTemplating {
 		//--
 		$mtemplate = (string) trim((string)$mtemplate);
 		//--
-		if(((string)$y_ignore_if_empty != 'yes') AND ((string)$mtemplate == '')) {
+		if(((string)$y_ignore_if_empty !== 'yes') AND ((string)$mtemplate === '')) {
 			//--
 			Smart::log_warning('Empty Marker-TPL Escape Content !');
 			$mtemplate = '{### Empty Marker-TPL Escape Content. See the ErrorLog for Details. ###}';
@@ -197,8 +198,8 @@ final class SmartMarkersTemplating {
 		//--
 		$y_ignore_if_empty = (string) $y_ignore_if_empty;
 		//-- do not trim partial template, to be consistent with render file template
-		if((string)trim((string)$ptemplate) == '') {
-			if((string)$y_ignore_if_empty != 'yes') {
+		if((string)trim((string)$ptemplate) === '') {
+			if((string)$y_ignore_if_empty !== 'yes') {
 				Smart::log_warning('Empty Placeholder-TPL Content: '.print_r($y_arr_vars,1));
 				return (string) '{### ERROR: Empty Placeholder-TPL Template ###}';
 			} //end if
@@ -210,7 +211,15 @@ final class SmartMarkersTemplating {
 			return (string) '{### ERROR: OverSized Placeholder-TPL Template ###}';
 		} //end if
 		//--
-		if((!is_array($y_arr_vars)) OR ((Smart::array_size($y_arr_vars) > 0) AND (Smart::array_type_test($y_arr_vars) != 2))) {
+		if(
+			(!is_array($y_arr_vars))
+			OR
+			(
+				((int)Smart::array_size($y_arr_vars) > 0)
+				AND
+				((int)Smart::array_type_test($y_arr_vars) !== 2)
+			)
+		) {
 			Smart::log_warning('Invalid Placeholder-TPL Data-Set for Template: '.$ptemplate.' # '.print_r($y_arr_vars,1));
 			return (string) $ptemplate; // no prepare syntax here, leave untouched
 		} //end if
@@ -223,7 +232,7 @@ final class SmartMarkersTemplating {
 		foreach((array)$y_arr_vars as $key => $val) {
 			if(Smart::is_nscalar($val)) {
 				$key = (string) strtoupper((string)trim((string)$key));
-				if((string)$key != '') {
+				if((string)$key !== '') {
 					//-- {{{SYNC-TPL-EXPR-PLACEHOLDER}}}
 					$valid = preg_match('/^[A-Z0-9_\-]+$/', (string)$key); // returns 1 if the pattern matches given subject, 0 if it does not, or false on failure
 					if($valid === false) {
@@ -237,7 +246,7 @@ final class SmartMarkersTemplating {
 			} //end if
 		} //end foreach
 		//--
-		if(Smart::array_size($arr) <= 0) {
+		if((int)Smart::array_size($arr) <= 0) {
 			return (string) $ptemplate;
 		} //end if
 		//--
@@ -265,8 +274,8 @@ final class SmartMarkersTemplating {
 		//--
 		$y_ignore_if_empty = (string) $y_ignore_if_empty;
 		//-- do not trim partial template, to be consistent with render file template
-		if((string)trim((string)$mtemplate) == '') {
-			if((string)$y_ignore_if_empty != 'yes') {
+		if((string)trim((string)$mtemplate) === '') {
+			if((string)$y_ignore_if_empty !== 'yes') {
 				Smart::log_warning('Empty Marker-TPL Content: '.print_r($y_arr_vars,1));
 				return (string) '{### ERROR: Empty Marker-TPL Template ###}';
 			} //end if
@@ -278,7 +287,15 @@ final class SmartMarkersTemplating {
 			return (string) '{### ERROR: OverSized Placeholder-TPL Template ###}';
 		} //end if
 		//--
-		if((!is_array($y_arr_vars)) OR ((Smart::array_size($y_arr_vars) > 0) AND (Smart::array_type_test($y_arr_vars) != 2))) {
+		if(
+			(!is_array($y_arr_vars))
+			OR
+			(
+				((int)Smart::array_size($y_arr_vars) > 0)
+				AND
+				((int)Smart::array_type_test($y_arr_vars) !== 2)
+			)
+		) {
 			Smart::log_warning('Invalid Marker-TPL Data-Set for Template: '.$mtemplate.' # '.print_r($y_arr_vars,1));
 			return (string) self::prepare_nosyntax_content($mtemplate);
 		} //end if
@@ -366,7 +383,7 @@ final class SmartMarkersTemplating {
 		$y_use_caching = (string) $y_use_caching;
 		//--
 		$mtemplate = (string) self::read_from_optimal_place_the_template_file((string)$y_file_path, (string)$y_use_caching);
-		if((string)$mtemplate == '') {
+		if((string)$mtemplate === '') {
 			Smart::log_warning('Empty or Un-Readable Marker-TPL File: '.$y_file_path);
 			return (string) '{### ERROR: Empty or Un-Readable Marker-TPL File ###}';
 		} //end if
@@ -378,20 +395,34 @@ final class SmartMarkersTemplating {
 			]);
 		} //end if
 		//--
-		if((!is_array($y_arr_vars)) OR ((Smart::array_size($y_arr_vars) > 0) AND (Smart::array_type_test($y_arr_vars) != 2))) {
+		if(
+			(!is_array($y_arr_vars))
+			OR
+			(
+				((int)Smart::array_size($y_arr_vars) > 0)
+				AND
+				((int)Smart::array_type_test($y_arr_vars) !== 2)
+			)
+		) {
 			Smart::log_warning('Invalid Marker-TPL Data-Set for Template file: '.$y_file_path);
 			return (string) self::prepare_nosyntax_content($mtemplate);
 		} //end if
 		$y_arr_vars = (array) array_change_key_case((array)$y_arr_vars, CASE_UPPER); // make all keys upper (only 1st level, not nested)
 		//--
 		$arr_sub_templates = (array) self::detect_subtemplates($mtemplate);
-		if(array_key_exists('@SUB-TEMPLATES@', $y_arr_vars) AND (Smart::array_size($y_arr_vars['@SUB-TEMPLATES@']) > 0) AND (Smart::array_type_test($y_arr_vars['@SUB-TEMPLATES@']) == 2)) {
+		if(
+			array_key_exists('@SUB-TEMPLATES@', $y_arr_vars)
+			AND
+			((int)Smart::array_size($y_arr_vars['@SUB-TEMPLATES@']) > 0)
+			AND
+			((int)Smart::array_type_test($y_arr_vars['@SUB-TEMPLATES@']) === 2)
+		) {
 			foreach($y_arr_vars['@SUB-TEMPLATES@'] as $key => $val) {
-				if((string)trim((string)$key) != '') {
+				if((string)trim((string)$key) !== '') {
 					if(Smart::is_nscalar($val)) {
 						if( // add only variable sub-tpls + rewrite the existing sub-tpls paths, no new keys should be added
 							(
-								((string)substr((string)$key, 0, 1) == '%') // {{{SYNC-TPLS-VARIABLE-SUB-TPL-CONDITION}}} // must not test here for ending % as the key might be as: %the-tpl%|html-no-subtpls
+								((string)substr((string)$key, 0, 1) === '%') // {{{SYNC-TPLS-VARIABLE-SUB-TPL-CONDITION}}} // must not test here for ending % as the key might be as: %the-tpl%|html-no-subtpls
 								AND
 								(strpos((string)$mtemplate, '[@@@SUB-TEMPLATE:'.(string)$key.'@@@]') !== false)
 							)
@@ -405,7 +436,7 @@ final class SmartMarkersTemplating {
 				} //end if
 			} //end foreach
 		} //end if else
-		if(Smart::array_size($arr_sub_templates) > 0) {
+		if((int)Smart::array_size($arr_sub_templates) > 0) {
 			$tpl_basepath = (string) SmartFileSysUtils::addPathTrailingSlash((string)SmartFileSysUtils::extractPathDir((string)$y_file_path));
 			if(SmartEnvironment::ifDebug()) {
 				SmartEnvironment::setDebugMsg('extra', 'SMART-TEMPLATING', [
@@ -451,20 +482,28 @@ final class SmartMarkersTemplating {
 		//--
 		$y_ignore_if_empty = (string) $y_ignore_if_empty;
 		//-- do not trim partial template, to be consistent with render file template
-		if((string)trim((string)$mtemplate) == '') {
-			if((string)$y_ignore_if_empty != 'yes') {
+		if((string)trim((string)$mtemplate) === '') {
+			if((string)$y_ignore_if_empty !== 'yes') {
 				Smart::log_warning('Empty Mixed Marker-TPL Content: '.print_r($y_arr_vars,1));
 				return (string) '{### ERROR: Empty Marker-TPL Mixed Template ###}';
 			} //end if
 			return '';
 		} //end if
 		//--
-		if((!is_array($y_arr_vars)) OR ((Smart::array_size($y_arr_vars) > 0) AND (Smart::array_type_test($y_arr_vars) != 2))) {
+		if(
+			(!is_array($y_arr_vars))
+			OR
+			(
+				((int)Smart::array_size($y_arr_vars) > 0)
+				AND
+				((int)Smart::array_type_test($y_arr_vars) !== 2)
+			)
+		) {
 			Smart::log_warning('Invalid Mixed Marker-TPL Data-Set for Template: '.$mtemplate.' # '.print_r($y_arr_vars,1));
 			return (string) self::prepare_nosyntax_content($mtemplate);
 		} //end if
 		//--
-		if((string)$y_sub_templates_base_path == '') {
+		if((string)$y_sub_templates_base_path === '') {
 			Smart::log_warning('Empty Base Path for Mixed Marker-TPL Content: '.$mtemplate.' # '.print_r($y_arr_vars,1));
 			return (string) self::prepare_nosyntax_content($mtemplate);
 		} //end if
@@ -483,7 +522,7 @@ final class SmartMarkersTemplating {
 		} //end if
 		//--
 		$arr_sub_templates = (array) self::detect_subtemplates($mtemplate);
-		if(Smart::array_size($arr_sub_templates) > 0) {
+		if((int)Smart::array_size($arr_sub_templates) > 0) {
 			if(SmartEnvironment::ifDebug()) {
 				SmartEnvironment::setDebugMsg('extra', 'SMART-TEMPLATING', [
 					'title' => '[TPL-Render.LOAD-SUBTEMPLATES] :: Marker-TPL / Mixed Render ; Ignore if Empty: '.$y_ignore_if_empty.' ; Sub-Templates Load Base Path: '.$y_sub_templates_base_path,
@@ -574,7 +613,7 @@ final class SmartMarkersTemplating {
 	 */
 	public static function prepare_nosyntax_html_template(string $mtemplate, bool $titlecomments=false, bool $analyze_dbg=false) : string {
 		//--
-		if((string)$mtemplate != '') {
+		if((string)$mtemplate !== '') {
 			//--
 			if($titlecomments === false) {
 				$arr_repls = [
@@ -803,7 +842,7 @@ final class SmartMarkersTemplating {
 	// extract and process extracted parts for analyze and return as array as match => the number of matches
 	private static function analize_parts_extract(string $regex, string $mtemplate, bool $uppercasekeys) : array {
 		//--
-		if((string)trim((string)$regex) == '') {
+		if((string)trim((string)$regex) === '') {
 			Smart::log_warning(__METHOD__.'() # Empty Regex ...');
 			return array();
 		} //end if
@@ -818,12 +857,12 @@ final class SmartMarkersTemplating {
 		//--
 		$arr_parts = array();
 		//--
-		for($i=0; $i<Smart::array_size($matches); $i++) {
+		for($i=0; $i<(int)Smart::array_size($matches); $i++) {
 			//--
 			$matches[$i] = (array) $matches[$i];
 			//--
 			$matches[$i][1] = (string) trim((string)$matches[$i][1]);
-			if((string)$matches[$i][1] != '') {
+			if((string)$matches[$i][1] !== '') {
 				if($uppercasekeys === true) {
 					if(!array_key_exists((string)strtoupper((string)$matches[$i][1]), $arr_parts)) {
 						$arr_parts[(string)strtoupper((string)$matches[$i][1])] = 0;
@@ -1018,7 +1057,7 @@ final class SmartMarkersTemplating {
 		$mtemplate = (string) $mtemplate;
 		$y_info = (string) trim((string)$y_info);
 		$y_original_mtemplate = (string) trim((string)$y_original_mtemplate);
-		if((string)$y_original_mtemplate == '') {
+		if((string)$y_original_mtemplate === '') {
 			$y_original_mtemplate = (string) $mtemplate;
 		} //end if
 		//-- calculate hash
@@ -1027,7 +1066,7 @@ final class SmartMarkersTemplating {
 		$html = '<!-- START: Marker-TPL Debug Analysis @ '.Smart::escape_html($hash).' # -->'."\n";
 		$html .= '<div align="left">';
 		$html .= '<h2 style="display:inline;background:#777788;color:#FFFFFF;padding:3px;">Marker-TPL Debug Analysis</h2>';
-		if((string)$y_info != '') {
+		if((string)$y_info !== '') {
 			$html .= '<br><h3 style="display:inline;">'.Smart::escape_html($y_info).'</h3>';
 		} //end if
 		$html .= '<hr>';
@@ -1038,7 +1077,7 @@ final class SmartMarkersTemplating {
 		$html .= '<td align="left" colspan="2">';
 		$html .= '<table id="'.'__marker__template__analyzer-ldsubtpls_'.Smart::escape_html($hash).'" class="debug-table debug-table-striped" cellspacing="0" cellpadding="4" width="80%" style="font-size:0.750em!important;">';
 		$html .= '<tr align="center"><th>[@@@SUB-TEMPLATES:LOADED@@@]<br><small>*** All Loaded Sub-Templates are listed below ***</small></th><th>#'.'&nbsp;('.(int)Smart::array_size(self::$MkTplAnalyzeLdRegDbg).')'.'</th></tr>';
-		if(Smart::array_size(self::$MkTplAnalyzeLdRegDbg) > 0) {
+		if((int)Smart::array_size(self::$MkTplAnalyzeLdRegDbg) > 0) {
 			foreach(self::$MkTplAnalyzeLdRegDbg as $key => $val) {
 				$html .= '<tr><td align="left">'.Smart::escape_html((string)$key).'</td><td align="right">'.Smart::escape_html((string)$val).'</td></tr>';
 			} //end foreach
@@ -1166,7 +1205,7 @@ final class SmartMarkersTemplating {
 		//--
 		$html = '';
 		//--
-		if((string)$tag == '') {
+		if((string)$tag === '') {
 			$html .= '<ul>'."\n";
 		} //end if
 		//--
@@ -1193,7 +1232,7 @@ final class SmartMarkersTemplating {
 		//--
 		$html .= '</ul>'."\n";
 		//--
-		if((string)$tag == '') {
+		if((string)$tag === '') {
 			$html .= '</ul>'."\n";
 		} //end if
 		//--
@@ -1215,7 +1254,7 @@ final class SmartMarkersTemplating {
 	 */
 	private static function process_ast_raw_tree(string $mtemplate) : array {
 		//--
-		if((string)trim((string)$mtemplate) == '') {
+		if((string)trim((string)$mtemplate) === '') {
 			return array();
 		} //end if
 		//--
@@ -1241,7 +1280,7 @@ final class SmartMarkersTemplating {
 		//--
 		$crrNode = [];
 		//--
-		if((string)$tag != '') {
+		if((string)$tag !== '') {
 			$crrNode[] = $tag;
 		} //end if
 		//--
@@ -1249,7 +1288,7 @@ final class SmartMarkersTemplating {
 			$crr = 0;
 		} //end if
 		//--
-		for($i=(int)$crr; $i<Smart::array_size($arr); $i++) {
+		for($i=(int)$crr; $i<(int)Smart::array_size($arr); $i++) {
 			//--
 			if(strpos((string)$arr[$i], '[%%%COMMENT%%%]') === 0) {
 				$t = (array) self::process_ast_nodes_tree((array)$arr, (int)($i+1), (string)$arr[$i]);
@@ -1258,7 +1297,7 @@ final class SmartMarkersTemplating {
 				$t = null;
 			} elseif(strpos((string)$arr[$i], '[%%%/COMMENT%%%]') === 0) {
 				$crrNode[] = $arr[$i];
-				if((string)$tag != '') {
+				if((string)$tag !== '') {
 					break;
 				} //end if
 			} elseif(strpos((string)$arr[$i], '[%%%IF:') === 0) {
@@ -1268,7 +1307,7 @@ final class SmartMarkersTemplating {
 				$t = null;
 			} elseif(strpos((string)$arr[$i], '[%%%/IF:') === 0) {
 				$crrNode[] = $arr[$i];
-				if((string)$tag != '') {
+				if((string)$tag !== '') {
 					break;
 				} //end if
 			} elseif(strpos((string)$arr[$i], '[%%%LOOP:') === 0) {
@@ -1278,7 +1317,7 @@ final class SmartMarkersTemplating {
 				$t = null;
 			} elseif(strpos((string)$arr[$i], '[%%%/LOOP:') === 0) {
 				$crrNode[] = $arr[$i];
-				if((string)$tag != '') {
+				if((string)$tag !== '') {
 					break;
 				} //end if
 			} else {
@@ -1465,7 +1504,7 @@ final class SmartMarkersTemplating {
 			return (string) $mtemplate;
 		} //end if
 		//-- #end sync
-		if(((string)$key != '') AND ($valid) AND (strpos((string)$mtemplate, '[###'.$key) !== false)) {
+		if(((string)$key !== '') AND ($valid) AND (strpos((string)$mtemplate, '[###'.$key) !== false)) {
 			//--
 			$regex = '/\[\#\#\#'.preg_quote((string)$key, '/').'((\|[a-z0-9]+)*)'.'\#\#\#\]/'; // {{{SYNC-REGEX-MARKER-TEMPLATES}}}
 			//--
@@ -1478,11 +1517,11 @@ final class SmartMarkersTemplating {
 			//--
 			$arr_repls = [];
 			//--
-			if(Smart::array_size($matches) > 0) {
+			if((int)Smart::array_size($matches) > 0) {
 				//--
 				$val = (string) self::prepare_nosyntax_content($val);
 				//--
-				for($i=0; $i<Smart::array_size($matches); $i++) {
+				for($i=0; $i<(int)Smart::array_size($matches); $i++) {
 					//--
 					$crr_match = (array) $matches[$i];
 					$matches[$i] = null; // free mem
@@ -1491,7 +1530,7 @@ final class SmartMarkersTemplating {
 						//--
 						$crr_match[1] = (string) trim((string)$crr_match[1]);
 						//--
-						if((string)$crr_match[1] == '') { // if no escaping
+						if((string)$crr_match[1] === '') { // if no escaping
 							//--
 							$arr_repls[(string)$crr_match[0]] = (string) $val; // use raw value
 							//--
@@ -1499,7 +1538,7 @@ final class SmartMarkersTemplating {
 							//--
 							$crr_match[1] = (string) trim((string)$crr_match[1], '|');
 							//--
-							if((string)$crr_match[1] == '') {
+							if((string)$crr_match[1] === '') {
 								//--
 								// in this case will skip the replacement
 								//--
@@ -1519,7 +1558,7 @@ final class SmartMarkersTemplating {
 				//--
 			} //end if
 			//--
-			if(Smart::array_size($arr_repls) > 0) {
+			if((int)Smart::array_size($arr_repls) > 0) {
 				$mtemplate = (string) str_replace((array)array_keys((array)$arr_repls), (array)array_values((array)$arr_repls), (string)$mtemplate);
 			} //end if
 			//--
@@ -1544,11 +1583,11 @@ final class SmartMarkersTemplating {
 		if(!array_key_exists(1, $crr_match)) {
 			$crr_match[1] = null;
 		} //end if
-		if((string)$crr_match[1] != '') { // if escapings
+		if((string)$crr_match[1] !== '') { // if escapings
 			//--
 			$escapes = (array) explode('|', (string)$crr_match[1]);
 			$maxescapes = (int) Smart::array_size($escapes);
-			if($maxescapes > 99) {
+			if((int)$maxescapes > 99) {
 				Smart::raise_error(
 					'Too much recursion for Marker-TPL Escapings - detected in Replacement Key: '.$crr_match[0].' -> [Val: '.$val.']',
 					'Marker-TPL Fatal Error: Too much recursion' // msg to display
@@ -1556,122 +1595,126 @@ final class SmartMarkersTemplating {
 				return ''; // OK empty
 			} //end if
 			//--
-			if($maxescapes > 0) {
+			if((int)$maxescapes > 0) {
 				//--
 				for($i=0; $i<$maxescapes; $i++) {
 					//--
 					$escexpr = (string) '|'.$escapes[$i];
 					//--
-					if((string)$escexpr == '|len') { // Byte Length
+					if((string)$escexpr === '|len') { // Byte Length
 						$val = (string) (int) strlen((string)$val);
-					} elseif((string)$escexpr == '|ulen') { // Unicode Length
+					} elseif((string)$escexpr === '|ulen') { // Unicode Length
 						$val = (string) (int) SmartUnicode::str_len((string)$val);
 					//--
-					} elseif((string)$escexpr == '|bool') { // Boolean
+					} elseif((string)$escexpr === '|bool') { // Boolean
 						if($val) {
 							$val = 'true';
 						} else {
 							$val = 'false';
 						} //end if else
-					} elseif((string)$escexpr == '|int') { // Integer
+					} elseif((string)$escexpr === '|int') { // Integer
 						$val = (string) (int) $val;
-					} elseif((string)substr((string)$escexpr, 0, 4) == '|dec') {
-						$xnum = Smart::format_number_int((int)substr((string)$escexpr, 4), '+');
-						if($xnum < 1) {
+					} elseif((string)substr((string)$escexpr, 0, 4) === '|dec') {
+						$xnum = (int) Smart::format_number_int((int)substr((string)$escexpr, 4), '+');
+						if((int)$xnum < 1) {
 							$xnum = 1;
-						} elseif($xnum > 4) {
+						} elseif((int)$xnum > 4) {
 							$xnum = 4;
 						} //end if
 						$val = (string) Smart::format_number_dec((string)$val, (int)$xnum, '.', '');
 						$xnum = null; // free mem
-					} elseif((string)substr((string)$escexpr, 0, 4) == '|dex') { // if not int, ensure this number of decimals
-						$xnum = Smart::format_number_int((int)substr((string)$escexpr, 4), '+');
-						if($xnum < 1) {
+					} elseif((string)substr((string)$escexpr, 0, 4) === '|dex') { // if not int, ensure this number of decimals
+						$xnum = (int) Smart::format_number_int((int)substr((string)$escexpr, 4), '+');
+						if((int)$xnum < 1) {
 							$xnum = 1;
-						} elseif($xnum > 4) {
+						} elseif((int)$xnum > 4) {
 							$xnum = 4;
 						} //end if
 						$val = (string) Smart::format_number_dex((string)$val, (int)$xnum, '.', '');
 						$xnum = null; // free mem
-					} elseif((string)$escexpr == '|num') { // Number (Float / Decimal / Integer)
+					} elseif((string)$escexpr === '|num') { // Number (Float / Decimal / Integer)
 						$val = (string) (float) $val;
 					//--
-					} elseif((string)$escexpr == '|date') { // Expects Unix Epoch Time to format as YYYY-MM-DD
+					} elseif((string)$escexpr === '|date') { // Expects Unix Epoch Time to format as YYYY-MM-DD
 						$val = (string) date('Y-m-d', (int)intval((string)trim((string)$val)));
-					} elseif((string)$escexpr == '|datetime') { // Expects Unix Epoch Time to format as YYYY-MM-DD HH:II:SS
+					} elseif((string)$escexpr === '|datetime') { // Expects Unix Epoch Time to format as YYYY-MM-DD HH:II:SS
 						$val = (string) date('Y-m-d H:i:s', (int)intval((string)trim((string)$val)));
-					} elseif((string)$escexpr == '|datetimez') { // Expects Unix Epoch Time to format as YYYY-MM-DD HH:II:SS +0000
+					} elseif((string)$escexpr === '|datetimez') { // Expects Unix Epoch Time to format as YYYY-MM-DD HH:II:SS +0000
 						$val = (string) date('Y-m-d H:i:s O', (int)intval((string)trim((string)$val)));
 					//--
-					} elseif((string)$escexpr == '|url') {
+					} elseif((string)$escexpr === '|url') {
 						$val = (string) Smart::escape_url((string)$val); // escape URL
-					} elseif(((string)$escexpr == '|json') OR ((string)$escexpr == '|jsonpretty')) { // Json Data ; expects pure JSON !!!
+					} elseif(
+						((string)$escexpr === '|json')
+						OR
+						((string)$escexpr === '|jsonpretty')
+					) { // Json Data ; expects pure JSON !!!
 						$isPrettyJson = false;
-						if((string)$escexpr == '|jsonpretty') {
+						if((string)$escexpr === '|jsonpretty') {
 							$isPrettyJson = true;
 						} //end if
 						$val = (string) Smart::json_encode(Smart::json_decode($val, true), (bool)$isPrettyJson, true, true); // it MUST be JSON with HTML-Safe Options.
 						$val = (string) trim((string)$val);
-						if((string)$val == '') {
+						if((string)$val === '') {
 							$val = 'null'; // ensure a minimal json as empty string if no expr !
 						} //end if
-					} elseif((string)$escexpr == '|jsld') {
+					} elseif((string)$escexpr === '|jsld') {
 						$val = (string) Smart::escape_js((string)$val, true); // Escape JS for ld+json
-					} elseif((string)$escexpr == '|js') {
+					} elseif((string)$escexpr === '|js') {
 						$val = (string) Smart::escape_js((string)$val); // Escape JS
-					} elseif((string)$escexpr == '|html') {
+					} elseif((string)$escexpr === '|html') {
 						$val = (string) Smart::escape_html((string)$val); // Escape HTML
-					} elseif((string)$escexpr == '|xml') {
+					} elseif((string)$escexpr === '|xml') {
 						$val = (string) Smart::escape_xml((string)$val, false); // Escape XML
-					} elseif((string)$escexpr == '|exml') {
+					} elseif((string)$escexpr === '|exml') {
 						$val = (string) Smart::escape_xml((string)$val, true); // Escape XML + extra entities: TAB, LF, CR, ...
-					} elseif((string)$escexpr == '|css') {
+					} elseif((string)$escexpr === '|css') {
 						$val = (string) Smart::escape_css((string)$val); // Escape CSS
-					} elseif((string)$escexpr == '|nl2br') {
+					} elseif((string)$escexpr === '|nl2br') {
 						$val = (string) Smart::nl_2_br((string)$val); // Apply Nl2Br
-					} elseif((string)$escexpr == '|nbsp') {
+					} elseif((string)$escexpr === '|nbsp') {
 						$val = (string) strtr((string)$val, [ // Transform Spaces and Tabs to nbsp;
 							' '  => '&nbsp;',
 							"\t" => '&nbsp;',
 						]);
-					} elseif((string)$escexpr == '|striptags') {
+					} elseif((string)$escexpr === '|striptags') {
 						$val = (string) Smart::stripTags((string)$val); // Apply Strip Tags
 					//--
-					} elseif((string)$escexpr == '|emptym') { // if empty, display -
-						if((string)trim((string)$val) == '') {
+					} elseif((string)$escexpr === '|emptym') { // if empty, display -
+						if((string)trim((string)$val) === '') {
 							$val = '-';
 						} //end if
-					} elseif((string)$escexpr == '|emptye') { // if empty, display [EMPTY]
-						if((string)trim((string)$val) == '') {
+					} elseif((string)$escexpr === '|emptye') { // if empty, display [EMPTY]
+						if((string)trim((string)$val) === '') {
 							$val = '[EMPTY]';
 						} //end if
-					} elseif((string)$escexpr == '|emptyna') { // if empty, display [N/A]
-						if((string)trim((string)$val) == '') {
+					} elseif((string)$escexpr === '|emptyna') { // if empty, display [N/A]
+						if((string)trim((string)$val) === '') {
 							$val = '[N/A]';
 						} //end if
-					} elseif((string)$escexpr == '|idtxt') { // id_txt: Id-Txt
+					} elseif((string)$escexpr === '|idtxt') { // id_txt: Id-Txt
 						$val = (string) Smart::create_idtxt((string)$val);
-					} elseif((string)$escexpr == '|unixname') { // unix name: a-z0-9, max 32 characters
+					} elseif((string)$escexpr === '|unixname') { // unix name: a-z0-9, max 32 characters
 						$val = (string) Smart::create_slug((string)$val, true, 32); // apply strtolower ; max 32 characters
 						$val = (string) strtr((string)$val, [
 							'-' => '',
 							'_' => '',
 						]);
-					} elseif((string)$escexpr == '|slug') { // Slug: a-zA-Z0-9_- / - / -- : -
+					} elseif((string)$escexpr === '|slug') { // Slug: a-zA-Z0-9_- / - / -- : -
 						$val = (string) Smart::create_slug((string)$val); // do not apply strtolower as it can be later combined with |lower flag
-					} elseif((string)$escexpr == '|htmid') { // HTML-ID: a-zA-Z0-9_-
+					} elseif((string)$escexpr === '|htmid') { // HTML-ID: a-zA-Z0-9_-
 						$val = (string) Smart::create_htmid((string)$val);
-					} elseif((string)$escexpr == '|jsvar') { // JS-Variable: a-zA-Z0-9_$
+					} elseif((string)$escexpr === '|jsvar') { // JS-Variable: a-zA-Z0-9_$
 						$val = (string) Smart::create_jsvar((string)$val);
-					} elseif((string)$escexpr == '|stdvar') { // Standard Variable: a-zA-Z0-9_
+					} elseif((string)$escexpr === '|stdvar') { // Standard Variable: a-zA-Z0-9_
 						$val = (string) Smart::safe_varname((string)$val);
-					} elseif((string)$escexpr == '|nmspace') { // normalize spaces from a string
+					} elseif((string)$escexpr === '|nmspace') { // normalize spaces from a string
 						$val = (string) Smart::normalize_spaces((string)$val);
-					} elseif((string)$escexpr == '|nospace') { // remove spaces from a string
+					} elseif((string)$escexpr === '|nospace') { // remove spaces from a string
 						$val = (string) strtr((string)$val, [ ' ' => '' ]);
-					} elseif((string)$escexpr == '|nobackslash') { // remove backslashes from a string
+					} elseif((string)$escexpr === '|nobackslash') { // remove backslashes from a string
 						$val = (string) strtr((string)$val, [ '\\' => '' ]);
-					} elseif((string)$escexpr == '|rxpattern') { // prepare a regex escaped pattern for a browser input
+					} elseif((string)$escexpr === '|rxpattern') { // prepare a regex escaped pattern for a browser input
 						$val = (string) strtr((string)$val, [ // the following characters need to be not escaped in a browser pattern sequence, but in PHP they are, in a regex pattern
 							// the `-` and `/` must remain escaped
 							'\\.' => '.',
@@ -1684,15 +1727,19 @@ final class SmartMarkersTemplating {
 							// when using backslashes in a regex string, it must be '\\\\' = \\ not '\\' = \ when string is evaluated !
 						]);
 					//--
-					} elseif(((string)substr((string)$escexpr, 0, 7) == '|substr') OR ((string)substr((string)$escexpr, 0, 7) == '|subtxt')) { // Sub(String|Text) (0,num)
-						$xnum = Smart::format_number_int((int)substr((string)$escexpr, 7), '+');
-						if($xnum < 1) {
+					} elseif(
+						((string)substr((string)$escexpr, 0, 7) === '|substr')
+						OR
+						((string)substr((string)$escexpr, 0, 7) === '|subtxt')
+					) { // Sub(String|Text) (0,num)
+						$xnum = (int) Smart::format_number_int((int)substr((string)$escexpr, 7), '+');
+						if((int)$xnum < 1) {
 							$xnum = 1;
-						} elseif($xnum > 65535) {
+						} elseif((int)$xnum > 65535) {
 							$xnum = 65535;
 						} //end if
-						if((string)substr((string)$escexpr, 0, 7) == '|subtxt') {
-							if($xnum < 5) {
+						if((string)substr((string)$escexpr, 0, 7) === '|subtxt') {
+							if((int)$xnum < 5) {
 								$xnum = 5;
 							} //end if
 							$val = (string) Smart::text_cut_by_limit((string)$val, (int)$xnum, false, '...');
@@ -1701,114 +1748,114 @@ final class SmartMarkersTemplating {
 						} //end if else
 						$xnum = null; // free mem
 					//--
-					} elseif((string)$escexpr == '|lower') { // apply lowercase
+					} elseif((string)$escexpr === '|lower') { // apply lowercase
 						$val = (string) SmartUnicode::str_tolower((string)$val);
-					} elseif((string)$escexpr == '|upper') { // apply uppercase
+					} elseif((string)$escexpr === '|upper') { // apply uppercase
 						$val = (string) SmartUnicode::str_toupper((string)$val);
-					} elseif((string)$escexpr == '|ucfirst') { // apply uppercase first character
+					} elseif((string)$escexpr === '|ucfirst') { // apply uppercase first character
 						$val = (string) SmartUnicode::uc_first((string)$val);
-					} elseif((string)$escexpr == '|ucwords') { // apply uppercase on each word
+					} elseif((string)$escexpr === '|ucwords') { // apply uppercase on each word
 						$val = (string) SmartUnicode::uc_words((string)$val);
-					} elseif((string)$escexpr == '|trim') { // apply trim
+					} elseif((string)$escexpr === '|trim') { // apply trim
 						$val = (string) trim((string)$val);
-					} elseif((string)$escexpr == '|ltrim') { // apply ltrim
+					} elseif((string)$escexpr === '|ltrim') { // apply ltrim
 						$val = (string) ltrim((string)$val);
-					} elseif((string)$escexpr == '|rtrim') { // apply rtrim
+					} elseif((string)$escexpr === '|rtrim') { // apply rtrim
 						$val = (string) rtrim((string)$val);
-					} elseif((string)$escexpr == '|rev') { // reverse string
+					} elseif((string)$escexpr === '|rev') { // reverse string
 						$val = (string) strrev((string)$val);
 					//--
-					} elseif((string)$escexpr == '|smartlist') { // Apply SmartList Fix Replacements
+					} elseif((string)$escexpr === '|smartlist') { // Apply SmartList Fix Replacements
 						$val = (string) str_replace(['<', '>'], ['‹', '›'], (string)$val); // {{{SYNC-SMARTLIST-BRACKET-REPLACEMENTS}}}
-					} elseif((string)$escexpr == '|syntaxhtml') {
+					} elseif((string)$escexpr === '|syntaxhtml') {
 						$val = (string) self::prepare_nosyntax_html_template((string)$val); // Prepare a HTML template for display in no-conflict mode: no syntax or markers will be parsed
 					//--
-					} elseif((string)$escexpr == '|hex') {
-						$val = (string) bin2hex((string)$val); // Apply Bin2Hex Encode
-					} elseif((string)$escexpr == '|hexi10') {
+					} elseif((string)$escexpr === '|hexi10') {
 						$val = (string) Smart::int10_to_hex((int)(string)$val); // Converts a 64-bit integer number to hex (string)
+					} elseif((string)$escexpr === '|hex') {
+						$val = (string) bin2hex((string)$val); // Apply Bin2Hex Encode
 					//--
-					} elseif((string)$escexpr == '|b64') {
+					} elseif((string)$escexpr === '|b64') {
 						$val = (string) Smart::b64_enc((string)$val); // Apply Base64 Encode
-					} elseif((string)$escexpr == '|b64s') {
+					} elseif((string)$escexpr === '|b64s') {
 						$val = (string) Smart::b64s_enc((string)$val); // Apply Base64 Safe URL Encode
-					} elseif((string)$escexpr == '|b64tob64s') {
+					} elseif((string)$escexpr === '|b64tob64s') {
 						$val = (string) Smart::b64_to_b64s((string)$val); // Convert from Base64 Encoding to Base64 Safe URL Encoding
-					} elseif((string)$escexpr == '|b64stob64') {
+					} elseif((string)$escexpr === '|b64stob64') {
 						$val = (string) Smart::b64s_to_b64((string)$val); // Convert from Base64 Safe URL Encoding to Base64 Encoding
 					//--
-					} elseif((string)$escexpr == '|b32') {
+					} elseif((string)$escexpr === '|b32') {
 						$val = (string) Smart::base_from_hex_convert((string)bin2hex((string)$val), 32); // Apply Base32 Encoding
-					} elseif((string)$escexpr == '|b36') {
+					} elseif((string)$escexpr === '|b36') {
 						$val = (string) Smart::base_from_hex_convert((string)bin2hex((string)$val), 36); // Apply Base36 Encoding
-					} elseif((string)$escexpr == '|b58') {
+					} elseif((string)$escexpr === '|b58') {
 						$val = (string) Smart::base_from_hex_convert((string)bin2hex((string)$val), 58); // Apply Base58 Encoding
-					} elseif((string)$escexpr == '|b62') {
+					} elseif((string)$escexpr === '|b62') {
 						$val = (string) Smart::base_from_hex_convert((string)bin2hex((string)$val), 62); // Apply Base62 Encoding
-					} elseif((string)$escexpr == '|b85') {
+					} elseif((string)$escexpr === '|b85') {
 						$val = (string) Smart::base_from_hex_convert((string)bin2hex((string)$val), 85); // Apply Base85 Encoding
-					} elseif((string)$escexpr == '|b92') {
+					} elseif((string)$escexpr === '|b92') {
 						$val = (string) Smart::base_from_hex_convert((string)bin2hex((string)$val), 92); // Apply Base92 Encoding
 					//--
-					} elseif((string)$escexpr == '|crc32b') {
+					} elseif((string)$escexpr === '|crc32b') {
 						$val = (string) SmartHashCrypto::crc32b((string)$val, false); // Apply crc32b/B16 (default) Hashing
-					} elseif((string)$escexpr == '|crc32b36') {
+					} elseif((string)$escexpr === '|crc32b36') {
 						$val = (string) SmartHashCrypto::crc32b((string)$val, true); // Apply crc32b/B36 Hashing
 					//--
-					} elseif((string)$escexpr == '|md5') {
+					} elseif((string)$escexpr === '|md5') {
 						$val = (string) SmartHashCrypto::md5((string)$val, false); // Apply MD5 Hashing
-					} elseif((string)$escexpr == '|md5b64') {
+					} elseif((string)$escexpr === '|md5b64') {
 						$val = (string) SmartHashCrypto::md5((string)$val, true); // Apply MD5B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sha1') {
+					} elseif((string)$escexpr === '|sha1') {
 						$val = (string) SmartHashCrypto::sha1((string)$val, false); // Apply SHA1 Hashing
-					} elseif((string)$escexpr == '|sha1b64') {
+					} elseif((string)$escexpr === '|sha1b64') {
 						$val = (string) SmartHashCrypto::sha1((string)$val, true); // Apply SHA1B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sha224') {
+					} elseif((string)$escexpr === '|sha224') {
 						$val = (string) SmartHashCrypto::sha224((string)$val, false); // Apply SHA224 Hashing
-					} elseif((string)$escexpr == '|sha224b64') {
+					} elseif((string)$escexpr === '|sha224b64') {
 						$val = (string) SmartHashCrypto::sha224((string)$val, true); // Apply SHA224B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sha256') {
+					} elseif((string)$escexpr === '|sha256') {
 						$val = (string) SmartHashCrypto::sha256((string)$val, false); // Apply SHA256 Hashing
-					} elseif((string)$escexpr == '|sha256b64') {
+					} elseif((string)$escexpr === '|sha256b64') {
 						$val = (string) SmartHashCrypto::sha256((string)$val, true); // Apply SHA256B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sha384') { // not yet portable to JS ...
+					} elseif((string)$escexpr === '|sha384') { // not yet portable to JS ...
 						$val = (string) SmartHashCrypto::sha384((string)$val, false); // Apply SHA384 Hashing
-					} elseif((string)$escexpr == '|sha384b64') { // not yet portable to JS ...
+					} elseif((string)$escexpr === '|sha384b64') { // not yet portable to JS ...
 						$val = (string) SmartHashCrypto::sha384((string)$val, true); // Apply SHA384B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sha512') {
+					} elseif((string)$escexpr === '|sha512') {
 						$val = (string) SmartHashCrypto::sha512((string)$val, false); // Apply SHA512 Hashing
-					} elseif((string)$escexpr == '|sha512b64') {
+					} elseif((string)$escexpr === '|sha512b64') {
 						$val = (string) SmartHashCrypto::sha512((string)$val, true); // Apply SHA512B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sh3a224') {
+					} elseif((string)$escexpr === '|sh3a224') {
 						$val = (string) SmartHashCrypto::sh3a224((string)$val, false); // Apply SHA3-224 Hashing
-					} elseif((string)$escexpr == '|sh3a224b64') {
+					} elseif((string)$escexpr === '|sh3a224b64') {
 						$val = (string) SmartHashCrypto::sh3a224((string)$val, true); // Apply SHA3-224B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sh3a256') {
+					} elseif((string)$escexpr === '|sh3a256') {
 						$val = (string) SmartHashCrypto::sh3a256((string)$val, false); // Apply SHA3-256 Hashing
-					} elseif((string)$escexpr == '|sh3a256b64') {
+					} elseif((string)$escexpr === '|sh3a256b64') {
 						$val = (string) SmartHashCrypto::sh3a256((string)$val, true); // Apply SHA3-256B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sh3a384') { // not yet portable to JS ...
+					} elseif((string)$escexpr === '|sh3a384') { // not yet portable to JS ...
 						$val = (string) SmartHashCrypto::sh3a384((string)$val, false); // Apply SHA3-384 Hashing
-					} elseif((string)$escexpr == '|sh3a384b64') { // not yet portable to JS ...
+					} elseif((string)$escexpr === '|sh3a384b64') { // not yet portable to JS ...
 						$val = (string) SmartHashCrypto::sh3a384((string)$val, true); // Apply SHA3-384B64 Hashing
 					//--
-					} elseif((string)$escexpr == '|sh3a512') {
+					} elseif((string)$escexpr === '|sh3a512') {
 						$val = (string) SmartHashCrypto::sh3a512((string)$val, false); // Apply SHA3-512 Hashing
-					} elseif((string)$escexpr == '|sh3a512b64') {
+					} elseif((string)$escexpr === '|sh3a512b64') {
 						$val = (string) SmartHashCrypto::sh3a512((string)$val, true); // Apply SHA3-512B64 Hashing
 					//--
 					// |prettybytes ; skip, depends on Lib Utils
 					//--
-					} elseif((string)$escexpr == '|translate') { // only for PHP
-						if((string)trim((string)$tval) != '') {
+					} elseif((string)$escexpr === '|translate') { // only for PHP
+						if((string)trim((string)$tval) !== '') {
 							$val = (string) $tval;
 						} //end if
 					//--
@@ -1842,19 +1889,19 @@ final class SmartMarkersTemplating {
 		//-- 4th, finally if any garbage syntax is detected log warning
 		if(self::have_syntax((string)$mtemplate) === true) {
 			$arr_ifs = (array) self::analize_extract_ifs($mtemplate);
-			if(Smart::array_size($arr_ifs) > 0) {
+			if((int)Smart::array_size($arr_ifs) > 0) {
 				$arr_ifs = "\n".'IF-SYNTAX:'.print_r($arr_ifs,1);
 			} else {
 				$arr_ifs = '';
 			} //end if else
 			$arr_loops = (array) self::analize_extract_loops($mtemplate);
-			if(Smart::array_size($arr_loops) > 0) {
+			if((int)Smart::array_size($arr_loops) > 0) {
 				$arr_loops = "\n".'LOOP-SYNTAX:'.print_r($arr_loops,1);
 			} else {
 				$arr_loops = '';
 			} //end if else
 			$arr_specials = (array) self::analize_extract_specials($mtemplate);
-			if(Smart::array_size($arr_specials) > 0) {
+			if((int)Smart::array_size($arr_specials) > 0) {
 				$arr_specials = "\n".'SPECIAL-SYNTAX:'.print_r($arr_specials,1);
 			} else {
 				$arr_specials = '';
@@ -1933,7 +1980,7 @@ final class SmartMarkersTemplating {
 				Smart::log_warning('Marker Template LOOP: Invalid Array Passed ...');
 				$y_arr_vars = [];
 			} //end if
-			if((string)$y_context == '') {
+			if((string)$y_context === '') {
 				$y_arr_context = []; // don't allow context var without explicit context
 			} //end if
 			if(!is_array($y_arr_context)) {
@@ -1951,7 +1998,7 @@ final class SmartMarkersTemplating {
 			} //end if
 			//echo '<pre>'.Smart::escape_html(print_r($matches,1)).'</pre>'; die();
 			//--
-			for($i=0; $i<Smart::array_size($matches); $i++) {
+			for($i=0; $i<(int)Smart::array_size($matches); $i++) {
 				//--
 				$matches[$i] = (array) $matches[$i];
 				//--
@@ -1973,23 +2020,35 @@ final class SmartMarkersTemplating {
 				$bind_else 		= (string) $part_else;
 				//--
 				$detect_var = 0;
-				if(((string)$y_context != '') AND (array_key_exists((string)$bind_var_key, (array)$y_arr_context))) { // check first in the smallest array (optimization)
+				if(((string)$y_context !== '') AND (array_key_exists((string)$bind_var_key, (array)$y_arr_context))) { // check first in the smallest array (optimization)
 					$detect_var = 2; // exist in context arr
 				} elseif(Smart::array_test_key_by_path_exists((array)$y_arr_vars, (string)$bind_var_key, '.')) {
 					$detect_var = 1; // exist in original arr
 				} //end if else
 				//--
-				if(((string)$bind_var_key != '') AND ($detect_var == 1 OR $detect_var == 2)) { // if the IF is binded to a non-empty KEY and an existing (which is mandatory to avoid mixing levels which will break this syntax in complex blocks !!!)
+				if(
+					((string)$bind_var_key !== '')
+					AND
+					(
+						((int)$detect_var === 1)
+						OR
+						((int)$detect_var === 2)
+					)
+				) { // if the IF is binded to a non-empty KEY and an existing (which is mandatory to avoid mixing levels which will break this syntax in complex blocks !!!)
 					//--
 					if(SmartEnvironment::ifDebug()) {
-						if((string)$y_context != '') {
+						if((string)$y_context !== '') {
 							self::$MkTplVars['%IF:'.$part_var][] = 'Processing IF Syntax in Context: '.$y_context;
 						} else {
 							self::$MkTplVars['%IF:'.$part_var][] = 'Processing IF Syntax';
 						} //end if else
 					} //end if
 					//--
-					if(((string)substr((string)$bind_value, 0, 3) == '###') AND ((string)substr((string)$bind_value, -3, 3) == '###')) { // compare with a comparison marker (from a variable) instead of static value
+					if(
+						((string)substr((string)$bind_value, 0, 3) === '###')
+						AND
+						((string)substr((string)$bind_value, -3, 3) === '###')
+					) { // compare with a comparison marker (from a variable) instead of static value
 						$bind_value = (string) strtoupper((string)trim((string)$bind_value, '#'));
 						if(array_key_exists((string)$bind_value, (array)$y_arr_context)) {
 							$bind_value = $y_arr_context[(string)$bind_value]; // exist in context arr
@@ -2000,9 +2059,9 @@ final class SmartMarkersTemplating {
 						} //end if else
 					} //end if
 					//-- do last if / else processing
-					if($detect_var == 2) { // exist in context arr
+					if((int)$detect_var === 2) { // exist in context arr
 						$tmp_the_arr = $y_arr_context[(string)$bind_var_key]; // mixed
-					} else { // exist in original arr
+					} else { // exist in original arr ; (int)$detect_var === 1
 						$tmp_the_arr = Smart::array_get_by_key_path((array)$y_arr_vars, (string)$bind_var_key, '.'); // mixed
 					} //end if else
 					//--
@@ -2011,14 +2070,14 @@ final class SmartMarkersTemplating {
 					switch((string)$part_sign) {
 						//-- arrays
 						case '@==': // array count ==
-							if((int)Smart::array_size($tmp_the_arr) == (int)intval($bind_value)) { // if evaluate to true keep the inner content
+							if((int)Smart::array_size($tmp_the_arr) === (int)intval($bind_value)) { // if evaluate to true keep the inner content
 								$condition_part_else = false;
 							} else {
 								$condition_part_else = true;
 							} //end if else
 							break;
 						case '@!=': // array count !=
-							if((int)Smart::array_size($tmp_the_arr) != (int)intval($bind_value)) { // if evaluate to true keep the inner content
+							if((int)Smart::array_size($tmp_the_arr) !== (int)intval($bind_value)) { // if evaluate to true keep the inner content
 								$condition_part_else = false;
 							} else {
 								$condition_part_else = true;
@@ -2057,7 +2116,7 @@ final class SmartMarkersTemplating {
 							if(is_array($tmp_the_arr)) {
 								$tmp_the_arr = ''; // fix PHP8 array to string conversion
 							} //end if
-							if((string)$tmp_the_arr == (string)$bind_value) { // if evaluate to true keep the inner content
+							if((string)$tmp_the_arr === (string)$bind_value) { // if evaluate to true keep the inner content
 								$condition_part_else = false;
 							} else {
 								$condition_part_else = true;
@@ -2067,7 +2126,7 @@ final class SmartMarkersTemplating {
 							if(is_array($tmp_the_arr)) {
 								$tmp_the_arr = ''; // fix PHP8 array to string conversion
 							} //end if
-							if((string)$tmp_the_arr != (string)$bind_value) { // if evaluate to false keep the inner content
+							if((string)$tmp_the_arr !== (string)$bind_value) { // if evaluate to false keep the inner content
 								$condition_part_else = false;
 							} else {
 								$condition_part_else = true;
@@ -2118,7 +2177,7 @@ final class SmartMarkersTemplating {
 							if(is_array($tmp_the_arr)) {
 								$tmp_the_arr = 0; // fix PHP8 array to string conversion
 							} //end if
-							if((int)((int)intval($tmp_the_arr) % (int)intval($bind_value)) == 0) { // if evaluate to true keep the inner content
+							if((int)((int)intval($tmp_the_arr) % (int)intval($bind_value)) === 0) { // if evaluate to true keep the inner content
 								$condition_part_else = false;
 							} else {
 								$condition_part_else = true;
@@ -2128,7 +2187,7 @@ final class SmartMarkersTemplating {
 							if(is_array($tmp_the_arr)) {
 								$tmp_the_arr = 0; // fix PHP8 array to string conversion
 							} //end if
-							if((int)((int)intval($tmp_the_arr) % (int)intval($bind_value)) != 0) { // if evaluate to false keep the inner content
+							if((int)((int)intval($tmp_the_arr) % (int)intval($bind_value)) !== 0) { // if evaluate to false keep the inner content
 								$condition_part_else = false;
 							} else {
 								$condition_part_else = true;
@@ -2278,7 +2337,7 @@ final class SmartMarkersTemplating {
 	private static function process_loop_syntax(string $mtemplate, array $y_arr_vars, int $level=0) : string {
 		//--
 		$level++;
-		if($level > 5) {
+		if((int)$level > 5) {
 			Smart::log_warning('Invalid Marker Template LOOP Level: ['.$level.'] / Template: '.$mtemplate);
 			return (string) $mtemplate;
 		} //end if
@@ -2300,9 +2359,9 @@ final class SmartMarkersTemplating {
 			} //end if
 			//echo '<pre>'.Smart::escape_html(print_r($matches,1)).'</pre>'; die();
 			//--
-			for($i=0; $i<Smart::array_size($matches); $i++) {
+			for($i=0; $i<(int)Smart::array_size($matches); $i++) {
 				//--
-				$matches[$i] = (array) $matches[$i];
+				$matches[$i] 	= (array) $matches[$i];
 				//--
 				$part_orig 		= (string) ($matches[$i][0] ?? null);
 				$part_var 		= (string) ($matches[$i][1] ?? null);
@@ -2310,14 +2369,20 @@ final class SmartMarkersTemplating {
 			//	$part_uniqix 	= (string) ($matches[$i][3] ?? null); // not used
 				$part_loop 		= (string) ($matches[$i][4] ?? null);
 				//--
-				$matches[$i] = null; // free mem
+				$matches[$i] 	= null; // free mem
 				//--
 				$bind_var_key 	= (string) strtoupper((string)$part_var);
 				//--
-				if(((string)$bind_var_key != '') AND (array_key_exists((string)$bind_var_key, $y_arr_vars)) AND (is_array($y_arr_vars[(string)$bind_var_key]))) { // if the LOOP is binded to an existing Array Variable and a non-empty KEY
+				if(
+					((string)$bind_var_key !== '')
+					AND
+					(array_key_exists((string)$bind_var_key, $y_arr_vars))
+					AND
+					(is_array($y_arr_vars[(string)$bind_var_key]))
+				) { // if the LOOP is binded to an existing Array Variable and a non-empty KEY
 					//--
 					if(SmartEnvironment::ifDebug()) {
-						self::$MkTplVars['%LOOP:'.$bind_var_key][] = 'Processing LOOP Syntax: '.Smart::array_size($y_arr_vars[(string)$bind_var_key]);
+						self::$MkTplVars['%LOOP:'.$bind_var_key][] = 'Processing LOOP Syntax: '.(int)Smart::array_size($y_arr_vars[(string)$bind_var_key]);
 					} //end if
 					//--
 					//$loop_orig = (string) rtrim((string)$part_loop);
@@ -2326,12 +2391,12 @@ final class SmartMarkersTemplating {
 					//--
 					$line = '';
 					//--
-					$arrtype = Smart::array_type_test($y_arr_vars[(string)$bind_var_key]); // 0: not an array ; 1: non-associative ; 2:associative
+					$arrtype = (int) Smart::array_type_test($y_arr_vars[(string)$bind_var_key]); // 0: not an array ; 1: non-associative ; 2:associative
 					//--
-					if($arrtype === 1) { // 1: non-associative
+					if((int)$arrtype === 1) { // 1: non-associative
 						//--
-						$the_max = Smart::array_size($y_arr_vars[(string)$bind_var_key]);
-						$mxcnt = (int) ($the_max - 1);
+						$the_max = (int) Smart::array_size($y_arr_vars[(string)$bind_var_key]);
+						$mxcnt = (int) ((int)$the_max - 1);
 						//--
 						for($j=0; $j<$the_max; $j++) {
 							//-- operate on a copy of original
@@ -2413,7 +2478,11 @@ final class SmartMarkersTemplating {
 								(string) $bind_var_key.'.'.'_-KEY-LBL_',
 								(string) $j.'.'
 							);
-							if(is_array($y_arr_vars[(string)$bind_var_key][$j]) AND (Smart::array_type_test($y_arr_vars[(string)$bind_var_key][$j]) === 2)) {
+							if(
+								is_array($y_arr_vars[(string)$bind_var_key][$j])
+								AND
+								((int)Smart::array_type_test($y_arr_vars[(string)$bind_var_key][$j]) === 2)
+							) {
 								foreach($y_arr_vars[(string)$bind_var_key][$j] as $key => $val) { // expects associative array
 									//-- {{{SYNC-MTPL-TRANSLATE}}}
 									$tval = '';
@@ -2453,11 +2522,11 @@ final class SmartMarkersTemplating {
 							//--
 						} //end for
 						//--
-					} elseif($arrtype === 2) { // 2: associative
+					} elseif((int)$arrtype === 2) { // 2: associative
 						//--
 						$j=0;
-						$the_max = Smart::array_size($y_arr_vars[(string)$bind_var_key]);
-						$mxcnt = (int) ($the_max - 1);
+						$the_max = (int) Smart::array_size($y_arr_vars[(string)$bind_var_key]);
+						$mxcnt = (int) ((int)$the_max - 1);
 						//--
 						foreach($y_arr_vars[(string)$bind_var_key] as $zkey => $zval) {
 							//-- operate on a copy of original
@@ -2473,7 +2542,7 @@ final class SmartMarkersTemplating {
 									} //end if
 								} //end if
 							} //end if
-							if((string)$zTxtKey == '') {
+							if((string)$zTxtKey === '') {
 								$zTxtKey = (string) Smart::create_idtxt((string)$zkey); // fallback
 							} //end if
 							//--
@@ -2524,7 +2593,7 @@ final class SmartMarkersTemplating {
 										(int) $level
 									);
 								} //end if
-								if($level > 0) { // uxm-extra: process also _-VAL-_
+								if((int)$level > 0) { // uxm-extra: process also _-VAL-_
 									if(((strpos((string)$mks_line, '[%%%LOOP:'.(string)$bind_var_key.'.'.'_-VAL-_'.'%') !== false) OR (strpos((string)$mks_line, '[%%%LOOP:'.(string)$bind_var_key.'.'.'_-VAL-_'.'(') !== false)) AND (is_array($zval))) {
 										//echo '***** ['.$bind_var_key.'.'.'_-VAL-_'.'] = '.print_r($zval,1)."\n\n";
 										$mks_line = (string) self::process_loop_syntax(
@@ -2566,7 +2635,7 @@ final class SmartMarkersTemplating {
 								(string) $bind_var_key.'.'.'_-KEY-LBL_',
 								(string) $zTxtKey
 							);
-							if(is_array($zval) AND (Smart::array_type_test($zval) === 2)) {
+							if(is_array($zval) AND ((int)Smart::array_type_test($zval) === 2)) {
 								foreach($zval as $key => $val) { // expects associative array
 									//-- {{{SYNC-MTPL-TRANSLATE}}}
 									$tval = '';
@@ -2648,9 +2717,9 @@ final class SmartMarkersTemplating {
 			} //end if
 			//print_r($matches);
 			//--
-			if(Smart::array_size($matches) > 0) {
+			if((int)Smart::array_size($matches) > 0) {
 				//--
-				for($i=0; $i<Smart::array_size($matches); $i++) {
+				for($i=0; $i<(int)Smart::array_size($matches); $i++) {
 					//--
 					$matches[$i] = (array) $matches[$i];
 					//--
@@ -2658,7 +2727,7 @@ final class SmartMarkersTemplating {
 					//--
 					$matches[$i] = null; // free mem
 					//--
-					if((string)trim((string)$part_path) != '') {
+					if((string)trim((string)$part_path) !== '') {
 						if(self::have_subtemplate((string)$part_path) !== true) {
 							$arr_detected_sub_templates[(string)$part_path] = '@'; // add detected sub-template only if it does not contain the sub-templates syntax to avoid unpredictable behaviours
 						} //end if
@@ -2712,12 +2781,12 @@ final class SmartMarkersTemplating {
 			$process_sub_sub_templates = false;
 		} //end if else
 		//--
-		if((string)$y_base_path == '') {
+		if((string)$y_base_path === '') {
 			Smart::raise_error('Marker Template Load Sub-Templates: INVALID Base Path (Empty) ... / Template: '.$mtemplate);
 			return (string) 'ERROR: (701) in '.__CLASS__;
 		} //end if
 		//--
-		if(Smart::array_size($y_arr_vars_sub_templates) > 0) {
+		if((int)Smart::array_size($y_arr_vars_sub_templates) > 0) {
 			//--
 			$sub_levels++;
 			//--
@@ -2738,9 +2807,17 @@ final class SmartMarkersTemplating {
 					return (string) $mtemplate;
 				} //end if
 				//--
-				if(((string)$key != '') AND (strpos($key, '..') === false) AND (strpos($val, '..') === false) AND ($found)) { // {{{SYNC-TPL-EXPR-SUBTPL}}} :: + %
+				if(
+					((string)$key !== '')
+					AND
+					(strpos($key, '..') === false)
+					AND
+					(strpos($val, '..') === false)
+					AND
+					($found)
+				) { // {{{SYNC-TPL-EXPR-SUBTPL}}} :: + %
 					//--
-					if((string)$val == '') {
+					if((string)$val === '') {
 						//--
 						$mtemplate = (string) str_replace(
 							'[@@@SUB-TEMPLATE:'.$key.'@@@]',
@@ -2762,46 +2839,46 @@ final class SmartMarkersTemplating {
 						$is_optional = false;
 						$is_variable = false;
 						//--
-						if((string)substr($key, 0, 1) == '?') { // actually if a TPL is N/A it means not found, so caching per execution with or without it should be allowed !
+						if((string)substr($key, 0, 1) === '?') { // actually if a TPL is N/A it means not found, so caching per execution with or without it should be allowed !
 							$key = (string) substr($key, 1);
 							$pfx = '?';
 							$is_optional = true;
 						} //end if
 						//-- DO NOT MODIFY ORDER !
-						if((string)substr($key, -7, 7) == '|syntax') {
+						if((string)substr($key, -7, 7) === '|syntax') {
 							$key = (string) substr($key, 0, -7);
 							$sfx = '|syntax';
-						} elseif((string)substr($key, -11, 11) == '|syntaxhtml') {
+						} elseif((string)substr($key, -11, 11) === '|syntaxhtml') {
 							$key = (string) substr($key, 0, -11);
 							$sfx = '|syntaxhtml';
-						} elseif((string)substr($key, -16, 16) == '|html-no-subtpls') {
+						} elseif((string)substr($key, -16, 16) === '|html-no-subtpls') {
 							$key = (string) substr($key, 0, -16);
 							$sfx = '|html-no-subtpls';
 							$load_subtpls = false;
 							$y_use_caching = 'no'; // IMPORTANT: DO NOT USE CACHE IN THIS SITUATION, WILL NOT LOAD SUB-TPLS !!!
-						} elseif((string)substr($key, -5, 5) == '|html') {
+						} elseif((string)substr($key, -5, 5) === '|html') {
 							$key = (string) substr($key, 0, -5);
 							$sfx = '|html';
-						} elseif((string)substr($key, -3, 3) == '|js') {
+						} elseif((string)substr($key, -3, 3) === '|js') {
 							$key = (string) substr($key, 0, -3);
 							$sfx = '|js';
-						} elseif((string)substr($key, -14, 14) == '|js-tpl-encode') {
+						} elseif((string)substr($key, -14, 14) === '|js-tpl-encode') {
 							$key = (string) substr($key, 0, -14);
 							$sfx = '|js-tpl-encode';
-						} elseif((string)substr($key, -15, 15) == '|tpl-uri-encode') {
+						} elseif((string)substr($key, -15, 15) === '|tpl-uri-encode') {
 							$key = (string) substr($key, 0, -15);
 							$sfx = '|tpl-uri-encode';
-						} elseif((string)substr($key, -15, 15) == '|tpl-b64-encode') {
+						} elseif((string)substr($key, -15, 15) === '|tpl-b64-encode') {
 							$key = (string) substr($key, 0, -15);
 							$sfx = '|tpl-b64-encode';
 						} //end if
 						//--
-						if(((string)substr($key, 0, 1) == '%') AND ((string)substr($key, -1, 1) == '%')) { // {{{SYNC-TPLS-VARIABLE-SUB-TPL-CONDITION}}} variable, only can be set programatically, full path to the template file is specified
-							if(SmartFileSysUtils::checkIfSafePath((string)$val) != 1) {
+						if(((string)substr($key, 0, 1) === '%') AND ((string)substr($key, -1, 1) === '%')) { // {{{SYNC-TPLS-VARIABLE-SUB-TPL-CONDITION}}} variable, only can be set programatically, full path to the template file is specified
+							if((int)SmartFileSysUtils::checkIfSafePath((string)$val) !== 1) {
 								Smart::raise_error('Invalid Marker-TPL Sub-Template Path [%] as: `'.$key.'` # `'.$val.'` '.'['.$y_base_path.']'.' detected in Template:'."\n".self::log_template($mtemplate));
 								return (string) 'ERROR: (704) in '.__CLASS__;
 							} //end if
-							if((string)substr((string)$val, 0, 2) == '@/') { // use a path suffix relative path to parent template, starting with @/ ; otherwise the full relative path is expected
+							if((string)substr((string)$val, 0, 2) === '@/') { // use a path suffix relative path to parent template, starting with @/ ; otherwise the full relative path is expected
 								$val = (string) SmartFileSysUtils::addPathTrailingSlash((string)$y_base_path).substr((string)$val, 2);
 							} //end if
 							$stpl_path = (string) $val;
@@ -2809,19 +2886,19 @@ final class SmartMarkersTemplating {
 						} elseif(strpos($key, '%') !== false) { // % is not valid in other circumstances
 							Smart::raise_error('Invalid Marker-TPL Sub-Template Syntax [%] as: `'.$key.'` # `'.$val.'` '.'['.$y_base_path.']'.' detected in Template:'."\n".self::log_template($mtemplate));
 							return (string) 'ERROR: (705) in '.__CLASS__;
-						} elseif(((string)substr($key, 0, 1) == '!') AND ((string)substr($key, -1, 1) == '!')) { // path override: use this relative path instead of parent relative referenced path ; Ex: [@@@SUB-TEMPLATE:!path/to/sub-tpl.inc.htm!@@@]
+						} elseif(((string)substr($key, 0, 1) === '!') AND ((string)substr($key, -1, 1) === '!')) { // path override: use this relative path instead of parent relative referenced path ; Ex: [@@@SUB-TEMPLATE:!path/to/sub-tpl.inc.htm!@@@]
 							$stpl_path = (string) substr($key, 1, -1);
 						} elseif(strpos($key, '!') !== false) { // ! is not valid in other circumstances
 							Smart::raise_error('Invalid Marker-TPL Sub-Template Syntax [!] as: `'.$key.'` # `'.$val.'` '.'['.$y_base_path.']'.' detected in Template:'."\n".self::log_template($mtemplate));
 							return (string) 'ERROR: (706) in '.__CLASS__;
 						} else {
-							if(SmartFileSysUtils::checkIfSafePath((string)$val) != 1) {
+							if((int)SmartFileSysUtils::checkIfSafePath((string)$val) !== 1) {
 								Smart::raise_error('Invalid Marker-TPL Sub-Template Path [*] as: `'.$key.'` # `'.$val.'` '.'['.$y_base_path.']'.' detected in Template:'."\n".self::log_template($mtemplate));
 								return (string) 'ERROR: (707) in '.__CLASS__;
 							} //end if
-							if((string)$val == '@') { // use the same dir as parent
+							if((string)$val === '@') { // use the same dir as parent
 								$val = (string) $y_base_path;
-							} elseif((string)substr((string)$val, 0, 2) == '@/') { // use a path suffix relative to parent template, starting with @/
+							} elseif((string)substr((string)$val, 0, 2) === '@/') { // use a path suffix relative to parent template, starting with @/
 								$val = (string) SmartFileSysUtils::addPathTrailingSlash((string)$y_base_path).substr((string)$val, 2);
 							} //end if
 							$stpl_path = (string) SmartFileSysUtils::addPathTrailingSlash((string)$val).$key;
@@ -2850,8 +2927,8 @@ final class SmartMarkersTemplating {
 						//--
 						if($process_sub_sub_templates === true) {
 							$arr_sub_sub_templates = (array) self::detect_subtemplates((string)$stemplate); // detect sub-sub templates
-							$num_sub_sub_templates = Smart::array_size($arr_sub_sub_templates);
-							if($num_sub_sub_templates > 0) {
+							$num_sub_sub_templates = (int) Smart::array_size($arr_sub_sub_templates);
+							if((int)$num_sub_sub_templates > 0) {
 								$stemplate = (string) self::load_subtemplates((string)$y_use_caching, (string)$y_base_path, (string)$stemplate, (array)$arr_sub_sub_templates, (int)$sub_tpls_loaded, (int)$sub_levels, (bool)$load_subtpls);
 								$sub_tpls_loaded += $num_sub_sub_templates;
 							} //end if
@@ -2860,27 +2937,27 @@ final class SmartMarkersTemplating {
 						if(($load_subtpls === false) AND ((int)$sub_levels > 1)) { // this situation can occur ONLY if base template have the `'|html-no-subtpls'` escaping
 							$stemplate = '［@@@SUB-TEMPLATE:'.$pfx.$key.$sfx.'@@@］'; // no escape html ; will be done later by level zero '|html-no-subtpls' ; also these brackets will be converted back by '|html-no-subtpls' level zero by using: prepare_nosyntax_html_template()
 						} else {
-							if((string)$sfx == '|syntax') {
+							if((string)$sfx === '|syntax') {
 								$stemplate = (string) self::prepare_nosyntax_content((string)$stemplate); // fix here
-							} elseif((string)$sfx == '|syntaxhtml') {
+							} elseif((string)$sfx === '|syntaxhtml') {
 								$stemplate = (string) self::prepare_nosyntax_html_template((string)$stemplate); // fix here
-							} elseif((string)$sfx == '|html-no-subtpls') { // on level 1 will do as |html ; on levels > 1 will skip load sub-templates
+							} elseif((string)$sfx === '|html-no-subtpls') { // on level 1 will do as |html ; on levels > 1 will skip load sub-templates
 								$stemplate = (string) Smart::escape_html((string)$stemplate);
 								$stemplate = (string) self::prepare_nosyntax_html_template((string)$stemplate); // fix after
-							} elseif((string)$sfx == '|html') {
+							} elseif((string)$sfx === '|html') {
 								$stemplate = (string) Smart::escape_html((string)$stemplate);
 								$stemplate = (string) self::prepare_nosyntax_html_template((string)$stemplate); // fix after
-							} elseif((string)$sfx == '|js') { // this is used to pass a tpl to a javascript string
+							} elseif((string)$sfx === '|js') { // this is used to pass a tpl to a javascript string
 								$stemplate = (string) self::prepare_nosyntax_content((string)$stemplate); // fix before
 								$stemplate = (string) Smart::escape_js((string)$stemplate);
-							} elseif((string)$sfx == '|js-tpl-encode') { // this is used to pass a tpl to js for render in js
+							} elseif((string)$sfx === '|js-tpl-encode') { // this is used to pass a tpl to js for render in js
 								$stemplate = (string) self::escape_template((string)$stemplate, 'yes'); // fix here ; no need to fix before or after as encode (url escape) will escape all sequences to avoid conflicts
 								$stemplate = (string) Smart::escape_js((string)$stemplate);
-							} elseif((string)$sfx == '|tpl-uri-encode') { // this is used for inline uri encoded svgs
+							} elseif((string)$sfx === '|tpl-uri-encode') { // this is used for inline uri encoded svgs
 								$stemplate = (string) self::prepare_nosyntax_content((string)$stemplate); // fix before
 								$stemplate = (string) Smart::escape_url((string)$stemplate); // not use the escape template here because may modify the contents (trim)
 								$stemplate = (string) Smart::escape_html((string)$stemplate);
-							} elseif((string)$sfx == '|tpl-b64-encode') { // this is used for inline images
+							} elseif((string)$sfx === '|tpl-b64-encode') { // this is used for inline images
 								$stemplate = (string) Smart::b64_enc((string)$stemplate);
 								$stemplate = (string) Smart::escape_html((string)$stemplate);
 							} //end if
@@ -2970,7 +3047,7 @@ final class SmartMarkersTemplating {
 	//================================================================
 	private static function read_from_fs_the_template_file(string $y_file_path) : string {
 		//--
-		if((strpos((string)$y_file_path, '.php.') !== false) OR ((string)substr((string)$y_file_path, -4, 4) == '.php')) {
+		if((strpos((string)$y_file_path, '.php.') !== false) OR ((string)substr((string)$y_file_path, -4, 4) === '.php')) {
 			Smart::raise_error('ERROR: Invalid Marker-TPL File Path (PHP File Extension should not be used for a template): '.$y_file_path);
 			return (string) 'ERROR: (401) in '.__CLASS__;
 		} //end if
@@ -3020,7 +3097,7 @@ final class SmartMarkersTemplating {
 			self::$MkTplFCount[(string)$cached_key]++; // register to counter anytime is read from FileSystem
 		} //end if
 		//--
-		if((string)$y_use_caching == 'yes') {
+		if((string)$y_use_caching === 'yes') {
 			//--
 			self::$MkTplCache[(string)$cached_key] = (string) self::read_from_fs_the_template_file($y_file_path);
 			//--
@@ -3135,7 +3212,7 @@ final class SmartMarkersTemplating {
 					} //end if
 					$key = (string) $key[1];
 					$val = (int) $val;
-					if($val > 1) {
+					if((int)$val > 1) {
 						$optim_msg[] = [
 							'optimal' => false,
 							'value' => (int) $val,
@@ -3161,8 +3238,8 @@ final class SmartMarkersTemplating {
 			//--
 			$optim_msg = [];
 			foreach(self::$MkTplVars as $key => $val) {
-				$counter = Smart::array_size($val);
-				if($counter > 0) {
+				$counter = (int) Smart::array_size($val);
+				if((int)$counter > 0) {
 					$optim_msg[] = [
 						'optimal' => null,
 						'value' => (int) $counter,

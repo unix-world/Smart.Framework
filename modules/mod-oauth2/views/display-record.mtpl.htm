@@ -1,4 +1,4 @@
-<!-- View: display-record v.20260128 -->
+<!-- View: display-record v.20260814 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
 button#btn-cancel {
@@ -32,45 +32,57 @@ const btnCustomHandlerCancel = () => {
 		[%%%LOOP:DATA-ARR%%%]
 		<div class="ux-grid-row" style="padding: 5px; border: 1px solid #FAFAFA; border-bottom: 0; background: [%%%IF:DATA-ARR._-KEY-_:==id;(0)%%%]#4D5774[%%%ELSE:DATA-ARR._-KEY-_(0)%%%][%%%IF:DATA-ARR._-KEY-_:==logs;(1)%%%]#EEEEEE[%%%ELSE:DATA-ARR._-KEY-_(1)%%%]#FFFFFF[%%%/IF:DATA-ARR._-KEY-_(1)%%%][%%%/IF:DATA-ARR._-KEY-_(0)%%%]; color: [%%%IF:DATA-ARR._-KEY-_:==id;%%%]#FFFFFF[%%%ELSE:DATA-ARR._-KEY-_%%%]#111111[%%%/IF:DATA-ARR._-KEY-_%%%];">
 			<div class="ux-grid-col s12 m3 l2" style="font-size:[%%%IF:DATA-ARR._-KEY-_:==id;%%%]1.25rem[%%%ELSE:DATA-ARR._-KEY-_%%%]0.9375rem[%%%/IF:DATA-ARR._-KEY-_%%%];"><b>[###DATA-ARR._-KEY-LBL_|html###]</b></div>
-			<div class="ux-grid-col s12 m9 l10" style="font-size:[%%%IF:DATA-ARR._-KEY-_:==id;%%%]1.25rem[%%%ELSE:DATA-ARR._-KEY-_%%%]0.9375rem[%%%/IF:DATA-ARR._-KEY-_%%%];">
-		[%%%IF:DATA-ARR._-KEY-_:?scope|access_expire_time|modified|created;%%%]
+			<div class="ux-grid-col s12 m9 l10" style="font-size:[%%%IF:DATA-ARR._-KEY-_:==id;%%%]1.25rem; color:#FFCC00[%%%ELSE:DATA-ARR._-KEY-_%%%]0.9375rem[%%%/IF:DATA-ARR._-KEY-_%%%];">
+		[%%%IF:DATA-ARR._-KEY-_:?scope|access_expire_seconds|access_expire_time|modified|created;%%%]
 			[%%%IF:DATA-ARR._-KEY-_:==scope;(0)%%%]
-				<span style="color:#C2203F; font-weight:bold;"><i class="sfi sfi-unlocked"></i>&nbsp;&nbsp;&nbsp;&nbsp;[###DATA-ARR._-VAL-_|html###]</span>
+				<span style="color:#3367C2; font-weight:bold;"><i class="sfi sfi-target"></i>&nbsp;&nbsp;&nbsp;&nbsp;[###DATA-ARR._-VAL-_|html###]</span>
 			[%%%ELSE:DATA-ARR._-KEY-_(0)%%%]
-				[%%%IF:DATA-ARR._-VAL-_:>0;(0)%%%]
-				<span style="color:#3C4663; font-weight:bold; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]">[###DATA-ARR._-VAL-_|datetimez|html###]</span>
-				[%%%ELSE:DATA-ARR._-VAL-_(0)%%%]
-				<span style="color:#3C4663; font-weight:bold; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"><i class="sfi sfi-stopwatch"></i></span>
-				[%%%/IF:DATA-ARR._-VAL-_(0)%%%]
+				[%%%IF:DATA-ARR._-KEY-_:==access_expire_seconds;(1)%%%]
+					[%%%IF:DATA-ARR._-VAL-_:>0;(0)%%%]
+					<span style="color:#3C4663; font-weight:bold; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]">[###DATA-ARR._-VAL-_|int|html###]</span>
+					[%%%ELSE:DATA-ARR._-VAL-_(0)%%%]
+					<span style="color:#3C4663; font-weight:bold; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"><i class="sfi sfi-stopwatch"></i></span>
+					[%%%/IF:DATA-ARR._-VAL-_(0)%%%]
+				[%%%ELSE:DATA-ARR._-KEY-_(1)%%%]
+					[%%%IF:DATA-ARR._-VAL-_:>0;(0)%%%]
+					<span style="color:#3C4663; font-weight:bold; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]">[###DATA-ARR._-VAL-_|datetimez|html###]</span>
+					[%%%ELSE:DATA-ARR._-VAL-_(0)%%%]
+					<span style="color:#3C4663; font-weight:bold; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"><i class="sfi sfi-stopwatch"></i></span>
+					[%%%/IF:DATA-ARR._-VAL-_(0)%%%]
+				[%%%/IF:DATA-ARR._-KEY-_(1)%%%]
 			[%%%/IF:DATA-ARR._-KEY-_(0)%%%]
 		[%%%ELSE:DATA-ARR._-KEY-_%%%]
 			[%%%IF:DATA-ARR._-KEY-_:?active|errs;(0)%%%]
 				[%%%IF:DATA-ARR._-KEY-_:==active;(1)%%%]
 					[%%%IF:DATA-ARR._-VAL-_:==1;%%%]
-					<i class="sfi sfi-cog" style="color:#719300; cursor:help;" title="[###TXT-YES|html###]: [###DATA-ARR._-VAL-_|bool|html###]"></i>&nbsp;&nbsp;&nbsp;&nbsp;<b>[###TXT-YES|html###]</b>
+					<i class="sfi sfi-cog" style="color:#3367C2; cursor:help;" title="[###TXT-YES|html###]: [###DATA-ARR._-VAL-_|bool|html###]"></i>&nbsp;&nbsp;&nbsp;&nbsp;<b>[###TXT-YES|html###]</b>
 					[%%%ELSE:DATA-ARR._-VAL-_%%%]
-					<i class="sfi sfi-cog" style="color:#FFCC00; cursor:help;" title="[###TXT-NO|html###]: [###DATA-ARR._-VAL-_|bool|html###]"></i>&nbsp;&nbsp;&nbsp;&nbsp;<b>[###TXT-NO|html###]</b>
+					<i class="sfi sfi-gear-alt" style="color:#DDDDDD; cursor:help;" title="[###TXT-NO|html###]: [###DATA-ARR._-VAL-_|bool|html###]"></i>&nbsp;&nbsp;&nbsp;&nbsp;<b>[###TXT-NO|html###]</b>
 					[%%%/IF:DATA-ARR._-VAL-_%%%]
 				[%%%ELSE:DATA-ARR._-KEY-_(1)%%%]
 					[%%%IF:DATA-ARR._-VAL-_:==0;%%%]
 					<img width="32" height="32" src="lib/framework/img/sign-ok.svg" title="[###TXT-YES|html###]: [###DATA-ARR._-VAL-_|int|html###]" alt="[###TXT-YES|html###]: [###DATA-ARR._-VAL-_|int|html###]" style="cursor:help;">
 					[%%%ELSE:DATA-ARR._-VAL-_%%%]
-					<img width="32" height="32" src="lib/framework/img/sign-crit-error.svg" title="[###TXT-NO|html###]: [###DATA-ARR._-VAL-_|int|html###]" alt="[###TXT-NO|html###]: [###DATA-ARR._-VAL-_|int|html###]" style="cursor:help;">
+					<img width="32" height="32" src="lib/framework/img/sign-crit-warn.svg" title="[###TXT-NO|html###]: [###DATA-ARR._-VAL-_|int|html###]" alt="[###TXT-NO|html###]: [###DATA-ARR._-VAL-_|int|html###]" style="cursor:help;">
 					[%%%/IF:DATA-ARR._-VAL-_%%%]
-					&nbsp;&nbsp; <button type="button" class="ux-button ux-button-small ux-button-highlight" style="margin-top:4px;" onClick="self.location = '[###ACTION-REINIT-TOKEN|js|html###]'; return false;"[%%%IF:IS-ACTIVE:!=yes;%%%] title="[###TXT-ONLY-ACTIVE-REAUTH|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-REAUTH|html###]"[%%%/IF:IS-ACTIVE%%%]>[###TXT-BTN-REAUTH|html###] &nbsp;&nbsp;<i class="sfi sfi-magnet" style="font-size:1rem !important; color:#555555;"></i></button>
+					&nbsp;&nbsp; <button type="button" class="ux-button ux-button-highlight" style="margin-top:4px;" onClick="self.location = '[###ACTION-REINIT-TOKEN|js|html###]'; return false;"[%%%IF:IS-ACTIVE:!=yes;%%%] title="[###TXT-ONLY-ACTIVE-REAUTH|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-REAUTH|html###]"[%%%/IF:IS-ACTIVE%%%]>[###TXT-BTN-REAUTH|html###] &nbsp;&nbsp;<i class="sfi sfi-lg sfi-return" style="font-size:1rem; color:#555555;"></i></button>
 				[%%%/IF:DATA-ARR._-KEY-_(1)%%%]
 			[%%%ELSE:DATA-ARR._-KEY-_(0)%%%]
 				[%%%IF:DATA-ARR._-KEY-_:?description|logs|client_id|client_secret|code|access_token;(1)%%%]
 					[%%%IF:DATA-ARR._-KEY-_:?client_id|client_secret|code;(2)%%%]
 						[%%%IF:DATA-ARR._-KEY-_:==client_id;(4)%%%]
-							<i class="sfi sfi-bookmark" style="color:[%%%IF:DATA-ARR._-VAL-_:!=;(8)%%%]#3C4663[%%%ELSE:DATA-ARR._-VAL-_(8)%%%]#FF3300[%%%/IF:DATA-ARR._-VAL-_(8)%%%]; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"></i>
+							<i class="sfi sfi-feed-repo" style="color:[%%%IF:DATA-ARR._-VAL-_:!=;(8)%%%]#3C4663[%%%ELSE:DATA-ARR._-VAL-_(8)%%%]#FF3300[%%%/IF:DATA-ARR._-VAL-_(8)%%%]; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"></i>
 						[%%%ELSE:DATA-ARR._-KEY-_(4)%%%]
-							<i class="sfi sfi-fa-certificate" style="color:[%%%IF:DATA-ARR._-VAL-_:!=;(8)%%%]#3C4663[%%%ELSE:DATA-ARR._-VAL-_(8)%%%]#FF3300[%%%/IF:DATA-ARR._-VAL-_(8)%%%]; cursor:help;" title="[###TXT-SECRET|html###]: `[###DATA-ARR._-VAL-_|substr7|html###]...` | [###TXT-SIZE|html###]: `[###DATA-ARR._-VAL-_|len|html###] bytes`"></i>
+							[%%%IF:DATA-ARR._-KEY-_:==client_secret;(5)%%%]
+							<i class="sfi sfi-repo-lock" style="color:[%%%IF:DATA-ARR._-VAL-_:!=;(8)%%%]#3C4663[%%%ELSE:DATA-ARR._-VAL-_(8)%%%]#FF3300[%%%/IF:DATA-ARR._-VAL-_(8)%%%]; cursor:help;" title="[###TXT-SECRET|html###]: `[###DATA-ARR._-VAL-_|substr7|html###]...` | [###TXT-SIZE|html###]: `[###DATA-ARR._-VAL-_|len|html###] bytes`"></i>
+							[%%%ELSE:DATA-ARR._-KEY-_(5)%%%]
+							<i class="sfi sfi-lock-alt" style="color:[%%%IF:DATA-ARR._-VAL-_:!=;(8)%%%]#3C4663[%%%ELSE:DATA-ARR._-VAL-_(8)%%%]#FF3300[%%%/IF:DATA-ARR._-VAL-_(8)%%%]; cursor:help;" title="[###TXT-SECRET|html###]: `[###DATA-ARR._-VAL-_|substr7|html###]...` | [###TXT-SIZE|html###]: `[###DATA-ARR._-VAL-_|len|html###] bytes`"></i>
+							[%%%/IF:DATA-ARR._-KEY-_(5)%%%]
 						[%%%/IF:DATA-ARR._-KEY-_(4)%%%]
 					[%%%ELSE:DATA-ARR._-KEY-_(2)%%%]
 						[%%%IF:DATA-ARR._-KEY-_:==access_token;(3)%%%]
 							<div style="border-top:1px dashed #4D5774; border-bottom:1px dashed #4D5774;">
-							<i class="sfi sfi-shield" style="cursor:help;" title="[###DATA-ARR._-VAL-_|emptye|html###]"></i>&nbsp;&nbsp;[%%%IF:IS-EXPIRED:==yes;%%%]<i class="sfi sfi-cross" style="color:#ED2839; cursor:help;" title="[###TXT-TK-EXPIRED|html###]"></i>[%%%ELSE:IS-EXPIRED%%%]<i class="sfi sfi-checkmark" style="color:#44AA55; cursor:help;" title="[###TXT-TK-VALID|html###]"></i>[%%%/IF:IS-EXPIRED%%%] &nbsp;&nbsp; <button type="button" class="ux-button ux-button-small[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] ux-button-alt[%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%ELSE:IS-EXPIRED%%%] ux-button-info[%%%/IF:IS-EXPIRED%%%]" style="margin-top:4px;" onClick="self.location='[###ACTION-GET-TOKEN|js|html###]'; return false;" title="[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%][###BTN-TK-DISPLAY-HINT2|html###][%%%ELSE:HAVE-REFRESH-TOKEN%%%][###BTN-TK-DISPLAY-HINT1|html###][%%%/IF:HAVE-REFRESH-TOKEN%%%]"[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] disabled[%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%/IF:IS-EXPIRED%%%]> [%%%IF:IS-EXPIRED:==yes;%%%][###BTN-TK-DISPLAY-EXP|html###][%%%ELSE:IS-EXPIRED%%%][###BTN-TK-DISPLAY|html###][%%%/IF:IS-EXPIRED%%%] &nbsp; <i class="sfi sfi-spinner10"></i></button> [%%%IF:IS-JWT:==yes;%%%]&nbsp; <img id="logo-openid" title="OpenID JWT" height="24" src="modules/mod-oauth2/views/img/logo-openid.svg">[%%%ELSE:IS-JWT%%%]<!-- NOT JWT -->[%%%/IF:IS-JWT%%%]
+							<i class="sfi sfi-shield" style="cursor:help;" title="[###DATA-ARR._-VAL-_|emptye|html###]"></i>&nbsp;&nbsp;[%%%IF:IS-EXPIRED:==yes;%%%]<i class="sfi sfi-cross" style="color:#ED2839; cursor:help;" title="[###TXT-TK-EXPIRED|html###]"></i>[%%%ELSE:IS-EXPIRED%%%]<i class="sfi sfi-checkmark" style="color:#44AA55; cursor:help;" title="[###TXT-TK-VALID|html###]"></i>[%%%/IF:IS-EXPIRED%%%] &nbsp;&nbsp; <button type="button" class="ux-button ux-button-small[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] ux-button-alt[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:==yes;%%%] ux-button-info[%%%ELSE:IS-ACTIVE%%%] ux-button-secondary ux-button-disabled[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%ELSE:IS-EXPIRED%%%] ux-button-details[%%%/IF:IS-EXPIRED%%%]" style="margin-top:4px;" onClick="self.location='[###ACTION-GET-TOKEN|js|html###]'; return false;" title="[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%][###BTN-TK-DISPLAY-HINT2|html###][%%%ELSE:HAVE-REFRESH-TOKEN%%%][###BTN-TK-DISPLAY-HINT1|html###][%%%/IF:HAVE-REFRESH-TOKEN%%%]"[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] disabled[%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%/IF:IS-EXPIRED%%%]> [%%%IF:IS-EXPIRED:==yes;%%%][###BTN-TK-DISPLAY-EXP|html###][%%%ELSE:IS-EXPIRED%%%][###BTN-TK-DISPLAY|html###][%%%/IF:IS-EXPIRED%%%] &nbsp; <i class="sfi sfi-spinner10"></i></button> [%%%IF:IS-JWT:==yes;%%%]&nbsp; <img id="logo-openid" title="OpenID JWT" height="24" src="modules/mod-oauth2/views/img/logo-openid.svg">[%%%ELSE:IS-JWT%%%]<!-- NOT JWT -->[%%%/IF:IS-JWT%%%]
 							</div>
 						[%%%ELSE:DATA-ARR._-KEY-_(3)%%%]
 							[%%%IF:DATA-ARR._-KEY-_:==description;(7)%%%]<!-- description -->
@@ -85,16 +97,16 @@ const btnCustomHandlerCancel = () => {
 				[%%%ELSE:DATA-ARR._-KEY-_(1)%%%]
 					[%%%IF:DATA-ARR._-KEY-_:==refresh_token;(2)%%%]
 						[%%%IF:DATA-ARR._-VAL-_:==;%%%]
-						<i class="sfi sfi-cogs" style="color:#DEDEDE; cursor:help;" title="N/A"></i>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#DEDEDE;">[###TXT-TK-NO-REFRESH|html###]</span>
+						<i class="sfi sfi-nut-fill" style="color:#DEDEDE; cursor:help;" title="N/A"></i>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#DEDEDE;">[###TXT-TK-NO-REFRESH|html###]</span>
 						[%%%ELSE:DATA-ARR._-VAL-_%%%]
-						<i class="sfi sfi-fa-cogs" style="color:#3C4663; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"></i>
+						<i class="sfi sfi-feed-issue-reopen" style="color:#3C4663; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"></i>
 						[%%%/IF:DATA-ARR._-VAL-_%%%]
 					[%%%ELSE:DATA-ARR._-KEY-_(2)%%%]<!-- all the rest -->
 						[%%%IF:DATA-ARR._-KEY-_:==id_token;(3)%%%]
 							[%%%IF:DATA-ARR._-VAL-_:==;%%%]
-						<i class="sfi sfi-blocked" style="color:#DEDEDE; cursor:help;" title="N/A"></i>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#DEDEDE;">[###TXT-ID-JWT-NONE|html###]</span>
+						<i class="sfi sfi-dot" style="color:#DEDEDE; cursor:help;" title="N/A"></i>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#DEDEDE;">[###TXT-ID-JWT-NONE|html###]</span>
 							[%%%ELSE:DATA-ARR._-VAL-_%%%]
-						<i class="sfi sfi-user-tie" style="color:#3C4663; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"></i>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#3C4663;">[###TXT-ID-JWT|html###]</span>
+						<i class="sfi sfi-openid" style="color:#3C4663; cursor:help;" title="[###DATA-ARR._-VAL-_|html###]"></i>&nbsp;&nbsp;&nbsp;&nbsp;<span style="color:#3C4663;">[###TXT-ID-JWT|html###]</span>
 							[%%%/IF:DATA-ARR._-VAL-_%%%]
 						[%%%ELSE:DATA-ARR._-KEY-_(3)%%%]<!-- all the rest -->
 							[%%%IF:DATA-ARR._-VAL-_:==;%%%]
@@ -113,8 +125,8 @@ const btnCustomHandlerCancel = () => {
 		<div style="text-align:center; border-top: 1px solid #FAFAFA;">
 			<br>
 			<button id="btn-cancel" type="button" class="ux-button ux-button-dark" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-GO-BACK|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
-			<button id="btn-token-refresh" type="button" class="ux-button ux-button-primary" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h1>[###TXT-REFRESH-QUESTION|html###]</h1><span style=&quot;color:#003366;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-REFRESH-HINT|html###]</span>', function(){ self.location='[###ACTION-REFRESH-TOKEN|js|html###]'; }, '[###TXT-REFRESH-TITLE|js|html###]', 700, 300); return false;"[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] title="[###TXT-REFRESH-CANNOT|html###]" disabled[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:!=yes;%%%] title="[###TXT-REFRESH-CANNOT-HINT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-REFRESH-EXPLAIN|html###]"[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%]> [###TXT-REFRESH-BTN|html###] &nbsp; <i class="sfi sfi-loop"></i></button>
-			<button id="btn-token-del" type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h1>[###TXT-DELETE-QUESTION|html###]</h1><span style=&quot;color:#FF3300;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-DELETE-HINT|html###]</span>', function(){ self.location='[###ACTION-DELETE-TOKEN|js|html###]'; }, '[###TXT-DELETE-TITLE|js|html###]', 700, 300); return false;"[%%%IF:IS-ACTIVE:==yes;%%%] title="[###TXT-DELETE-CANNOT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-DELETE-CANNOT-HINT|html###]"[%%%/IF:IS-ACTIVE%%%]> [###TXT-DELETE-BTN|html###] &nbsp; <i class="sfi sfi-bin"></i></button>
+			<button id="btn-token-refresh" type="button" class="ux-button ux-button-primary" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h3>[###TXT-REFRESH-QUESTION|html###]</h3><span style=&quot;color:#3C4663;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-REFRESH-HINT|html###]</span>', function(){ self.location='[###ACTION-REFRESH-TOKEN|js|html###]'; }, '[###TXT-REFRESH-TITLE|js|html###]', 720, 300); return false;"[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] title="[###TXT-REFRESH-CANNOT|html###]" disabled[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:!=yes;%%%] title="[###TXT-REFRESH-CANNOT-HINT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-REFRESH-EXPLAIN|html###]"[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%]> [###TXT-REFRESH-BTN|html###] &nbsp; <i class="sfi sfi-loop"></i></button>
+			<button id="btn-token-del" type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h2>[###TXT-DELETE-QUESTION|html###]</h2><span style=&quot;color:#FF3300;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-DELETE-HINT|html###]</span>', function(){ self.location='[###ACTION-DELETE-TOKEN|js|html###]'; }, '[###TXT-DELETE-TITLE|js|html###]', 720, 250); return false;"[%%%IF:IS-ACTIVE:==yes;%%%] title="[###TXT-DELETE-CANNOT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-DELETE-CANNOT-HINT|html###]"[%%%/IF:IS-ACTIVE%%%]> [###TXT-DELETE-BTN|html###] &nbsp; <i class="sfi sfi-bin"></i></button>
 		</div>
 	</div>
 </div>

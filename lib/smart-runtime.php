@@ -9,14 +9,15 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 	die('Invalid Runtime Status in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
-if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR (((string)SMART_FRAMEWORK_RUNTIME_MODE != 'web.app') AND ((string)SMART_FRAMEWORK_RUNTIME_MODE != 'web.task'))) { // this must be defined in the first line of the application :: {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
+if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR (((string)SMART_FRAMEWORK_RUNTIME_MODE !== 'web.app') AND ((string)SMART_FRAMEWORK_RUNTIME_MODE !== 'web.task'))) { // this must be defined in the first line of the application :: {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
 	@http_response_code(500);
 	die('Invalid Runtime Mode in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
-//====================================================== r.20260128
+//====================================================== r.20260807
 // Smart-Framework - App Runtime (this should be loaded only from app web root)
 // DEPENDS: Smart.Framework + Smart.Framework/Components
 // DO NOT MODIFY THIS FILE OR ANY OTHER FILE(S) UNDER lib/* or index.php or admin.php or task.php [They will be all overwritten on any future framework updates or upgrades] !!!
@@ -32,7 +33,7 @@ if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR (((string)SMART_FRAMEWORK_RUNTI
 //====================
 
 //--
-if((!defined('SMART_ERROR_LOG_MANAGEMENT')) OR ((string)SMART_ERROR_LOG_MANAGEMENT != 'Smart.Error.Handler')) {
+if((!defined('SMART_ERROR_LOG_MANAGEMENT')) OR ((string)SMART_ERROR_LOG_MANAGEMENT !== 'Smart.Error.Handler')) {
 	@http_response_code(500);
 	die('The Smart Error Handler was not initialized or is not compatible ... SMART_ERROR_LOG_MANAGEMENT: '.SMART_ERROR_LOG_MANAGEMENT);
 } //end if
@@ -44,7 +45,7 @@ if(headers_sent()) { // safe
 	die('Headers already sent before the runtime ...');
 } //end if
 //--
-header('X-Powered-By: '.'Smart.Framework PHP/Javascript :: '.SMART_FRAMEWORK_RELEASE_TAGVERSION.'-'.SMART_FRAMEWORK_RELEASE_VERSION.' @ '.((SMART_FRAMEWORK_ADMIN_AREA === true) ? (((string)SMART_FRAMEWORK_RUNTIME_MODE == 'web.task') ? '[T]' : '[A]') : '[I]')); // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
+header('X-Powered-By: '.'Smart.Framework PHP/Javascript :: '.SMART_FRAMEWORK_RELEASE_TAGVERSION.'-'.SMART_FRAMEWORK_RELEASE_VERSION.' @ '.((SMART_FRAMEWORK_ADMIN_AREA === true) ? (((string)SMART_FRAMEWORK_RUNTIME_MODE === 'web.task') ? '[T]' : '[A]') : '[I]')); // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
 //--
 
 //--
@@ -91,7 +92,7 @@ if(!defined('SMART_FRAMEWORK_DEFAULT_LANG')) {
 if(!defined('SMART_FRAMEWORK_URL_PARAM_LANGUAGE')) {
 	define('SMART_FRAMEWORK_URL_PARAM_LANGUAGE', '');
 } //end if
-if(((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE != '') AND (!preg_match('/^[a-z]{1,10}$/', (string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE))) { // {{{SYNC-APP-URL-LANG-PARAM}}}
+if(((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE !== '') AND (!preg_match('/^[a-z]{1,10}$/', (string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE))) { // {{{SYNC-APP-URL-LANG-PARAM}}}
 	@http_response_code(500);
 	die('A required INIT constant contains invalid characters or is not between 1 and 10 characters: SMART_FRAMEWORK_URL_PARAM_LANGUAGE');
 } //end if
@@ -100,9 +101,9 @@ if(defined('SMART_APP_LANG_COOKIE')) {
 	@http_response_code(500);
 	die('A Reserved Constant have been already defined: SMART_APP_LANG_COOKIE');
 } //end if
-if(defined('SMART_FRAMEWORK_URL_PARAM_LANGUAGE') AND ((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE != '')) {
+if(defined('SMART_FRAMEWORK_URL_PARAM_LANGUAGE') AND ((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE !== '')) {
 	if(defined('SMART_FRAMEWORK_ADMIN_AREA') AND (SMART_FRAMEWORK_ADMIN_AREA === true)) {
-		if((string)SMART_FRAMEWORK_RUNTIME_MODE == 'web.task') { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}
+		if((string)SMART_FRAMEWORK_RUNTIME_MODE === 'web.task') { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}
 			define('SMART_APP_LANG_COOKIE', 'SmartApp_TSK__SetLanguage__'.SMART_FRAMEWORK_URL_PARAM_LANGUAGE);
 		} else {
 			define('SMART_APP_LANG_COOKIE', 'SmartApp_ADM__SetLanguage__'.SMART_FRAMEWORK_URL_PARAM_LANGUAGE);
@@ -150,7 +151,7 @@ $languages = [];
 require('etc/config.php'); // load the main configuration, after GET/POST registration
 //--------------------------------------- LOAD SMART-FRAMEWORK
 require('lib/framework/smart-framework.php');
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if

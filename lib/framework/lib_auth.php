@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Authentication Support
@@ -52,7 +53,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartEnvironment, SmartCipherCrypto
- * @version 	v.20260804
+ * @version 	v.20260807
  * @package 	@Core:Authentication
  *
  */
@@ -106,7 +107,7 @@ final class SmartAuth {
 	public static function validate_cluster_id(?string $cluster) : bool { // {{{SYNC-VALIDATE-AUTH-CLUSTER-ID}}}
 		//--
 		$cluster = (string) trim((string)$cluster);
-		if((string)$cluster == '') {
+		if((string)$cluster === '') {
 			return true; // is OK, default cluster ID is Empty
 		} //end if
 		//--
@@ -136,7 +137,7 @@ final class SmartAuth {
 		//--
 		if(defined('SMART_FRAMEWORK_AUTH_CLUSTER_ID')) { // this is mandatory just for slaves, but for security master can define it with an empty value
 			$cluster = (string) trim((string)SMART_FRAMEWORK_AUTH_CLUSTER_ID);
-			if((string)$cluster != '') {
+			if((string)$cluster !== '') {
 				if(self::validate_cluster_id((string)$cluster) !== true) { // {{{SYNC-AUTH-USERS-SAFE-VALIDATE-CLUSTER}}}
 					Smart::log_warning(__METHOD__.' # Invalid Cluster ID definition for SMART_FRAMEWORK_AUTH_CLUSTER_ID: `'.$cluster.'`');
 					$cluster = '__--invalid--__';
@@ -160,7 +161,7 @@ final class SmartAuth {
 	 */
 	public static function is_cluster_master_auth() : bool {
 		//--
-		if((string)self::get_cluster_id() == '') {
+		if((string)self::get_cluster_id() === '') {
 			return true;
 		} //end if
 		//--
@@ -205,14 +206,14 @@ final class SmartAuth {
 		$auth_user_name = (string) $auth_user_name;
 		//--
 		if(
-			((string)trim((string)$auth_user_name) == '') OR // must not be empty
+			((string)trim((string)$auth_user_name) === '') OR // must not be empty
 			((int)strlen((string)$auth_user_name) < 5) OR // min length is 5 characters
 			((int)strlen((string)$auth_user_name) > 72) OR // max length is 72 characters
 			(!preg_match((string)self::REGEX_SAFE_AUTH_USER_NAME, (string)$auth_user_name)) OR // may contain only _ a-z 0-9 - . @
 			(!preg_match((string)self::REGEX_SAFE_AUTH_EMAIL_ADDRESS, (string)$auth_user_name)) OR // must be in the format of email address
 			(strpos((string)$auth_user_name, '@@') !== false) OR // cannot contain 2 or more successive @
-			((string)substr((string)$auth_user_name, 0, 1) == '.') OR // cannot start with a . (dot)
-			((string)substr((string)$auth_user_name, -1, 1) == '.') // cannot end with a . (dot)
+			((string)substr((string)$auth_user_name, 0, 1) === '.') OR // cannot start with a . (dot)
+			((string)substr((string)$auth_user_name, -1, 1) === '.') // cannot end with a . (dot)
 		) {
 			return false;
 		} //end if
@@ -237,16 +238,16 @@ final class SmartAuth {
 		$auth_user_name = (string) $auth_user_name;
 		//--
 		if(
-			((string)trim((string)$auth_user_name) == '') OR // must not be empty
+			((string)trim((string)$auth_user_name) === '') OR // must not be empty
 			((int)strlen((string)$auth_user_name) < 3) OR // min length is 3 characters
 			((int)strlen((string)$auth_user_name) > 25) OR // max length is 25 characters
 			(!preg_match((string)Smart::REGEX_SAFE_USERNAME, (string)$auth_user_name)) OR // may contain only a-z 0-9 .
-			((string)trim((string)$auth_user_name, '.') == '') OR // cannot contain only dots
+			((string)trim((string)$auth_user_name, '.') === '') OR // cannot contain only dots
 			(strpos((string)$auth_user_name, '..') !== false) OR // cannot contain 2 or more successive dots
-			((string)substr((string)$auth_user_name, 0, 1) == '.') OR // cannot start with a . (dot)
-			((string)substr((string)$auth_user_name, 1, 1) == '.') OR // {{{SYNC-AUTH-ACCOUNT-ID-PATH-2-CHARS-PREFIX}}} ; cannot have a . (dot) as 2nd character (req. by prefixed dirs) which must have 2 characters prefix
-			((string)substr((string)$auth_user_name, -1, 1) == '.') OR // cannot end with a . (dot)
-			((int)substr_count((string)$auth_user_name, '.') > (int)(Smart::floor_number((int)strlen((string)$auth_user_name) / 3))) // cannot contain more dots (.) than 33% from all characters
+			((string)substr((string)$auth_user_name, 0, 1) === '.') OR // cannot start with a . (dot)
+			((string)substr((string)$auth_user_name, 1, 1) === '.') OR // {{{SYNC-AUTH-ACCOUNT-ID-PATH-2-CHARS-PREFIX}}} ; cannot have a . (dot) as 2nd character (req. by prefixed dirs) which must have 2 characters prefix
+			((string)substr((string)$auth_user_name, -1, 1) === '.') OR // cannot end with a . (dot)
+			((int)substr_count((string)$auth_user_name, '.') > (int)Smart::floor_number((int)strlen((string)$auth_user_name) / 3)) // cannot contain more dots (.) than 33% from all characters
 		) {
 			return false;
 		} //end if
@@ -277,9 +278,9 @@ final class SmartAuth {
 		// TO KEEP SAFE HASHING OF PASSWORDS WITH SHA512, max length is 55 ; {{{SYNC-PASS-HASH-SHA512-PLUS-SALT-SAFE}}}
 		//--
 		if( // {{{SYNC-AUTH-VALIDATE-PASSWORD-LEN}}}
-			((string)trim((string)$auth_user_pass) == '') // cannot be empty
+			((string)trim((string)$auth_user_pass) === '') // cannot be empty
 			OR
-			((string)$auth_user_pass != (string)strtr((string)$auth_user_pass, [ (string)chr(0) => '' ])) // DISSALOW NULL CHARACTER
+			((string)$auth_user_pass !== (string)strtr((string)$auth_user_pass, [ (string)chr(0) => '' ])) // DISSALOW NULL CHARACTER
 			OR
 			((int)SmartUnicode::str_len((string)$auth_user_pass) < (int)SmartHashCrypto::PASSWORD_PLAIN_MIN_LENGTH)
 			OR // min length is 7, check also against trimmed password
@@ -287,11 +288,11 @@ final class SmartAuth {
 			OR
 			((int)SmartUnicode::str_len((string)$auth_user_pass) > (int)SmartHashCrypto::PASSWORD_PLAIN_MAX_LENGTH)
 			OR
-			((string)substr((string)$auth_user_pass, 0, 1) == ' ') // cannot start with a space (after space normalizations)
+			((string)substr((string)$auth_user_pass, 0, 1) === ' ') // cannot start with a space (after space normalizations)
 			OR
-			((string)substr((string)$auth_user_pass, -1, 1) == ' ') // cannot end with a space (after space normalizations)
+			((string)substr((string)$auth_user_pass, -1, 1) === ' ') // cannot end with a space (after space normalizations)
 			OR
-			((int)substr_count((string)$auth_user_pass, ' ') > (int)((int)Smart::floor_number((int)SmartUnicode::str_len((string)$auth_user_pass) / 3))) // cannot contain more dots than 33% from all characters
+			((int)substr_count((string)$auth_user_pass, ' ') > (int)Smart::floor_number((int)strlen((string)$auth_user_pass) / 3)) // cannot contain more dots than 33% from all characters
 		) {
 			return false;
 		} //end if
@@ -337,7 +338,7 @@ final class SmartAuth {
 	 */
 	public static function password_hash_create(string $plainpass) : string { // {{{SYNC-PASS-HASH-AUTH-BCRYPT}}}
 		//--
-		if((string)trim((string)$plainpass) == '') {
+		if((string)trim((string)$plainpass) === '') {
 			Smart::log_notice(__METHOD__.' # Failed to create a password hash, Empty Password Length !');
 			return '';
 		} //end if
@@ -349,7 +350,7 @@ final class SmartAuth {
 		//--
 		$hash = (string) trim((string)password_hash((string)$plainpass, PASSWORD_BCRYPT, [ 'cost' => 8 ])); // default cost is 8 (fast)
 		//--
-		if((int)strlen((string)$hash) != (int)self::PASSWORD_BHASH_LENGTH) { // {{{SYNC-PASS-HASH-AUTH-LEN}}}
+		if((int)strlen((string)$hash) !== (int)self::PASSWORD_BHASH_LENGTH) { // {{{SYNC-PASS-HASH-AUTH-LEN}}}
 			Smart::log_warning(__METHOD__.' # Failed to create a password hash, Invalid Length !');
 			return '';
 		} //end if
@@ -383,10 +384,10 @@ final class SmartAuth {
 	 */
 	public static function password_hash_validate_format(string $passhash) : bool { // {{{SYNC-PASS-HASH-AUTH-FORMAT}}} ; {{{SYNC-PASS-HASH-AUTH-BCRYPT}}}
 		//--
-		if((string)trim((string)$passhash) == '') {
+		if((string)trim((string)$passhash) === '') {
 			return false;
 		} //end if
-		if((string)trim((string)$passhash) != (string)$passhash) {
+		if((string)trim((string)$passhash) !== (string)$passhash) {
 			return false;
 		} //end if
 		//--
@@ -423,12 +424,12 @@ final class SmartAuth {
 	 */
 	public static function password_hash_check(string $plainpass, string $passhash) : bool { // {{{SYNC-PASS-HASH-AUTH-BCRYPT}}}
 		//--
-		if((string)trim((string)$plainpass) == '') {
+		if((string)trim((string)$plainpass) === '') {
 			return false;
 		} //end if
 		//--
 		$passhash = (string) trim((string)$passhash); // for check, this is OK, to trim !
-		if((string)$passhash == '') {
+		if((string)$passhash === '') {
 			return false;
 		} //end if
 		//--
@@ -502,7 +503,7 @@ final class SmartAuth {
 		self::$AuthData = []; // reset the auth data
 		//--
 		$y_realm = (string) strtoupper((string)trim((string)$y_realm));
-		if((string)$y_realm == '') {
+		if((string)$y_realm === '') {
 			$y_realm = 'DEFAULT';
 		} //end if
 		//--
@@ -515,7 +516,7 @@ final class SmartAuth {
 		} //end if
 		//--
 		$y_user_id = (string) trim((string)$y_user_id); // validate the same way as username, except it can have also uppercase letters: ex: UUID from DB
-		if(((string)$y_user_id == '') OR (self::validate_auth_username((string)$y_user_id, false) !== true)) {
+		if(((string)$y_user_id === '') OR (self::validate_auth_username((string)$y_user_id, false) !== true)) {
 			Smart::log_warning(__METHOD__.' # Invalid UserID ...');
 			return false;
 		} //end if
@@ -523,7 +524,7 @@ final class SmartAuth {
 		$y_user_name = (string) trim((string)$y_user_name);
 		if(SmartEnvironment::isAdminArea() === false) { // index area
 			if(
-				((string)$y_user_name == '')
+				((string)$y_user_name === '')
 				OR
 				( // allow either to support also vendoring, if the username is not email is still supported
 					(self::validate_auth_ext_username((string)$y_user_name) !== true) // Smart.Framework [I] standard, use email, support mod auth users
@@ -535,7 +536,7 @@ final class SmartAuth {
 				return false;
 			} //end if
 		} else { // admin / task area
-			if(((string)$y_user_name == '') OR (self::validate_auth_username((string)$y_user_name, false) !== true)) {
+			if(((string)$y_user_name === '') OR (self::validate_auth_username((string)$y_user_name, false) !== true)) {
 				Smart::log_warning(__METHOD__.' # Invalid [A] UserName ...');
 				return false;
 			} //end if
@@ -564,7 +565,7 @@ final class SmartAuth {
 				case self::ALGO_PASS_SMART_SAFE_SF_PASS:
 				case self::ALGO_PASS_SMART_SAFE_SWT_TOKEN: // the SWT works only with SF Pass, must have this kind of checks
 					if(
-						((int)strlen((string)$y_hashpass) != (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
+						((int)strlen((string)$y_hashpass) !== (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 						OR
 						(SmartHashCrypto::validatepasshashformat((string)$y_hashpass) !== true) // {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 					) {
@@ -577,7 +578,7 @@ final class SmartAuth {
 					break;
 				case self::ALGO_PASS_SMART_SAFE_BCRYPT:
 					if(
-						((int)strlen((string)$y_hashpass) != (int)self::PASSWORD_BHASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
+						((int)strlen((string)$y_hashpass) !== (int)self::PASSWORD_BHASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 						OR
 						(self::password_hash_validate_format((string)$y_hashpass) !== true) // {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 					) {
@@ -615,18 +616,18 @@ final class SmartAuth {
 		} else { // for the admin/task area, the only supported Pass Hash must be provided by SmartHashCrypto::password()
 			//--
 			if(
-				((int)$y_algo_pass != (int)self::ALGO_PASS_SMART_SAFE_SF_PASS)
+				((int)$y_algo_pass !== (int)self::ALGO_PASS_SMART_SAFE_SF_PASS)
 				AND
-				((int)$y_algo_pass != (int)self::ALGO_PASS_SMART_SAFE_SWT_TOKEN)
+				((int)$y_algo_pass !== (int)self::ALGO_PASS_SMART_SAFE_SWT_TOKEN)
 				AND
-				((int)$y_algo_pass != (int)self::ALGO_PASS_SMART_SAFE_OPQ_TOKEN)
+				((int)$y_algo_pass !== (int)self::ALGO_PASS_SMART_SAFE_OPQ_TOKEN)
 			) {
 				Smart::log_warning(__METHOD__.' # Invalid [A] Area Pass Algo ('.(int)$y_algo_pass.') ...');
 				return false; // can't handle other pass algos, needs Safe Pass necause of SWT ; SWT also contains it
 			} //end if
 			//--
 			if(
-				((int)strlen((string)$y_hashpass) != (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
+				((int)strlen((string)$y_hashpass) !== (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 				OR
 				(SmartHashCrypto::validatepasshashformat((string)$y_hashpass) !== true) // {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 			) {
@@ -661,7 +662,7 @@ final class SmartAuth {
 		$the_cert = (string) trim((string)strval($y_keys['cert'] ?? null));
 		$the_infocert = (string) trim((string)strval($y_keys['infocert'] ?? null));
 		//--
-		if(Smart::array_type_test($y_user_metadata) != 2) { // requires an associative array
+		if((int)Smart::array_type_test($y_user_metadata) !== 2) { // requires an associative array
 			$y_user_metadata = []; // reset, must be associative
 		} //end if
 		$y_user_metadata = Smart::json_decode((string)Smart::json_encode((array)$y_user_metadata, false, true, false, 7), true, 7); // {{{SYNC-AUTH-METADATA-MAX-LEVELS}}} ; SAFETY: ensure it does not contain objects ; avoid store any objects here ; max 7 levels only, and so much is allowed just for settings ; ex: settings['a']['b']['c']
@@ -669,7 +670,7 @@ final class SmartAuth {
 			$y_user_metadata = []; // reset, must be array ; maybe it was not or had more than 7 levels ...
 		} //end if
 		//--
-		if(Smart::array_type_test($y_workspaces) != 2) { // requires an associative array
+		if((int)Smart::array_type_test($y_workspaces) !== 2) { // requires an associative array
 			$y_workspaces = []; // reset, must be associative
 		} //end if
 		$y_workspaces = Smart::json_decode((string)Smart::json_encode((array)$y_workspaces, false, true, false, 1), true, 1); // {{{SYNC-AUTH-WORKSPACES-MAX-LEVELS}}} ; SAFETY: ensure it does not contain objects ; avoid store any objects here ; max 1 level only ; ex: workspace['a']
@@ -677,7 +678,7 @@ final class SmartAuth {
 			$y_workspaces = []; // reset, must be array ; maybe it was not or had more than 1 level ...
 		} //end if
 		//--
-		if((string)trim((string)$y_user_id) == '') { // this is mandatory, redundant check
+		if((string)trim((string)$y_user_id) === '') { // this is mandatory, redundant check
 			return false;
 		} //end if
 		//--
@@ -721,13 +722,17 @@ final class SmartAuth {
 		//--
 		if((int)Smart::array_size(self::$AuthData) > 0) {
 			if(array_key_exists('AUTH-ID', self::$AuthData)) {
-				if((string)trim((string)self::$AuthData['AUTH-ID']) != '') {
+				if((string)trim((string)self::$AuthData['AUTH-ID']) !== '') {
 					if(array_key_exists('AUTH-USERNAME', self::$AuthData)) {
-						if((string)trim((string)self::$AuthData['AUTH-USERNAME']) != '') {
+						if((string)trim((string)self::$AuthData['AUTH-USERNAME']) !== '') {
 							if(array_key_exists('AUTH-PASSHASH', self::$AuthData)) {
-								if((string)trim((string)self::$AuthData['AUTH-PASSHASH']) != '') {
+								if((string)trim((string)self::$AuthData['AUTH-PASSHASH']) !== '') {
 									if(array_key_exists('AUTH-PASSALGO', self::$AuthData)) {
-										if(((int)self::$AuthData['AUTH-PASSALGO'] >= 1) && ((int)self::$AuthData['AUTH-PASSALGO'] <= 255)) {
+										if(
+											((int)self::$AuthData['AUTH-PASSALGO'] >= 1)
+											&&
+											((int)self::$AuthData['AUTH-PASSALGO'] <= 255)
+										) {
 											$logged_in = true;
 										} //end if
 									} //end if
@@ -836,7 +841,7 @@ final class SmartAuth {
 	public static function get_auth_realm() : string {
 		//--
 		$login_realm = (string) strtoupper((string)trim((string)(self::$AuthData['AUTH-REALM'] ?? null)));
-		if((string)$login_realm == '') {
+		if((string)$login_realm === '') {
 			$login_realm = 'DEFAULT'; // ensure is non-empty
 		} //end if
 		//--
@@ -898,7 +903,7 @@ final class SmartAuth {
 		//--
 		if(!array_key_exists('AUTH-PASSHASH', self::$AuthData)) {
 			return ''; // no pass or no key
-		} elseif((string)trim((string)self::$AuthData['AUTH-PASSHASH']) == '') {
+		} elseif((string)trim((string)self::$AuthData['AUTH-PASSHASH']) === '') {
 			return ''; // empty pass
 		} //end if else
 		//--
@@ -1006,7 +1011,7 @@ final class SmartAuth {
 		//--
 		if(!array_key_exists('USER-2FA-SECRET', self::$AuthData)) {
 			return ''; // no fa2-secret or not key
-		} elseif((string)trim((string)self::$AuthData['USER-2FA-SECRET']) == '') {
+		} elseif((string)trim((string)self::$AuthData['USER-2FA-SECRET']) === '') {
 			return ''; // empty fa2-secret
 		} //end if else
 		//--
@@ -1026,7 +1031,7 @@ final class SmartAuth {
 		//--
 		if(!array_key_exists('USER-SECKEY', self::$AuthData)) {
 			return ''; // no sec-key or not key
-		} elseif((string)trim((string)self::$AuthData['USER-SECKEY']) == '') {
+		} elseif((string)trim((string)self::$AuthData['USER-SECKEY']) === '') {
 			return ''; // empty sec-key
 		} //end if else
 		//--
@@ -1046,7 +1051,7 @@ final class SmartAuth {
 		//--
 		if(!array_key_exists('USER-SSEKEY', self::$AuthData)) {
 			return ''; // no sec-key or not key
-		} elseif((string)trim((string)self::$AuthData['USER-SSEKEY']) == '') {
+		} elseif((string)trim((string)self::$AuthData['USER-SSEKEY']) === '') {
 			return ''; // empty sec-key
 		} //end if else
 		//--
@@ -1066,7 +1071,7 @@ final class SmartAuth {
 		//--
 		if(!array_key_exists('USER-PRIVKEY', self::$AuthData)) {
 			return ''; // no priv-key or not key
-		} elseif((string)trim((string)self::$AuthData['USER-PRIVKEY']) == '') {
+		} elseif((string)trim((string)self::$AuthData['USER-PRIVKEY']) === '') {
 			return ''; // empty priv-key
 		} //end if else
 		//--
@@ -1210,7 +1215,7 @@ final class SmartAuth {
 		//--
 		$have_this_privilege = false;
 		//--
-		if((string)$y_list_to_test != '') {
+		if((string)$y_list_to_test !== '') {
 			if(stripos((string)$y_list_to_test, '<'.$y_privilege_to_test.'>') !== false) {
 				$have_this_privilege = true;
 			} //end if
@@ -1244,7 +1249,7 @@ final class SmartAuth {
 		//--
 		$have_this_restriction = false;
 		//--
-		if((string)$y_list_to_test != '') {
+		if((string)$y_list_to_test !== '') {
 			if(stripos((string)$y_list_to_test, '<'.$y_restriction_to_test.'>') !== false) {
 				$have_this_restriction = true;
 			} //end if
@@ -1264,7 +1269,7 @@ final class SmartAuth {
 	 */
 	public static function validate_privilege_or_restriction_key(?string $y_key_to_validate) : bool {
 		//--
-		if((string)trim((string)$y_key_to_validate) == '') {
+		if((string)trim((string)$y_key_to_validate) === '') {
 			return false; // empty
 		} //end if
 		//-- a valid privilege key can have 2..22 characters and can contain only: `a-z`, `0-9`, `:` and `-` ; must start with `a-z` only ; not end with `:` or `-`
@@ -1356,7 +1361,7 @@ final class SmartAuth {
 		} //end if
 		//--
 		$id = (string) trim((string)self::get_auth_id());
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return '';
 		} //end if
 		//--
@@ -1394,7 +1399,7 @@ final class SmartAuth {
 		} //end switch
 		//--
 		$id = (string) trim((string)$id);
-		if((string)$id == '') {
+		if((string)$id === '') {
 			Smart::log_warning(__METHOD__.' # User ID is Empty');
 			return '';
 		} //end if
@@ -1408,7 +1413,13 @@ final class SmartAuth {
 			return '';
 		} //end if
 		$prefix = (string) trim((string)substr((string)$id, 0, 2));
-		if(((string)$prefix == '') OR ((int)strlen((string)$prefix) != 2) OR (!preg_match('/^[a-z0-9]{2}$/', (string)$prefix))) {
+		if(
+			((string)$prefix === '')
+			OR
+			((int)strlen((string)$prefix) !== 2)
+			OR
+			(!preg_match('/^[a-z0-9]{2}$/', (string)$prefix))
+		) {
 			Smart::log_warning(__METHOD__.' # Invalid User ID prefix: `'.$prefix.'` for ID: `'.$id.'` for Area: `'.$area.'`');
 			return '';
 		} //end if
@@ -1432,7 +1443,7 @@ final class SmartAuth {
 	 */
 	public static function encrypt_sensitive_data(?string $y_pkey, ?string $y_secret) : string {
 		//--
-		if((string)trim((string)$y_pkey) == '') {
+		if((string)trim((string)$y_pkey) === '') {
 			return '';
 		} //end if
 		$y_secret = (string) $y_secret.chr(0).SmartHashCrypto::crc32b((string)chr(0).$y_secret, true).chr(0).Smart::b64_to_b64s((string)SmartHashCrypto::md5((string)chr(0).$y_secret, true)); // if this is like username and only 3 characters, ensure at least 7 ; {{{SYNC-MIN-KEY-7-ENSURE}}}
@@ -1459,7 +1470,7 @@ final class SmartAuth {
 	 */
 	public static function decrypt_sensitive_data(?string $y_pkey, ?string $y_secret) : string {
 		//--
-		if((string)trim((string)$y_pkey) == '') {
+		if((string)trim((string)$y_pkey) === '') {
 			return '';
 		} //end if
 		//--
@@ -1498,12 +1509,12 @@ final class SmartAuth {
 		$y_list = (array) $y_list;
 		//--
 		$out_arr = array();
-		for($i=0; $i<Smart::array_size($y_list); $i++) {
+		for($i=0; $i<(int)Smart::array_size($y_list); $i++) {
 			//--
 			$y_list[$i] = (string) strtolower((string)trim((string)$y_list[$i]));
 			if(self::validate_privilege_or_restriction_key((string)$y_list[$i]) === true) {
 				$label = (string) trim((string)ucwords((string)strtr((string)$y_list[$i], [ '-' => ' ', ':' => ' :: ' ])));
-				if((string)$label == '') {
+				if((string)$label === '') {
 					Smart::log_notice(__METHOD__.' # Invalid Privilege Key Metamorphose (empty): `'.$y_list[$i].'`');
 					$label = (string) $y_list[$i];
 				} //end if
@@ -1566,7 +1577,7 @@ final class SmartAuth {
 			$valid['error'] = 'Auth NameSpace is Undefined';
 			return (array) $valid;
 		} //end if
-		if((string)trim((string)SMART_SOFTWARE_NAMESPACE) == '') {
+		if((string)trim((string)SMART_SOFTWARE_NAMESPACE) === '') {
 			$valid['error'] = 'Auth NameSpace is Empty';
 			return (array) $valid;
 		} //end if
@@ -1588,13 +1599,13 @@ final class SmartAuth {
 		} //end switch
 		//--
 		$client_ip = (string) trim((string)Smart::ip_addr_compress((string)$client_ip)); // {{{SYNC-IPV6-STORE-SHORTEST-POSSIBLE}}} ; IPV6 addresses may vary .. find a standard form, ex: shortest
-		if((string)$client_ip == '') { // the above method outputs an empty string on error
+		if((string)$client_ip === '') { // the above method outputs an empty string on error
 			$valid['error'] = 'Empty or Invalid Client IP Address';
 			return (array) $valid;
 		} //end if
 		//--
 		$token = (string) trim((string)$token);
-		if((string)$token == '') {
+		if((string)$token === '') {
 			$valid['error'] = 'Token is Empty';
 			return (array) $valid;
 		} //end if
@@ -1626,7 +1637,7 @@ final class SmartAuth {
 		$token = (string) trim((string)($tokarr[1] ?? null));
 		$tksum = (string) trim((string)($tokarr[2] ?? null));
 		$tokarr = null;
-		if((string)$token == '') {
+		if((string)$token === '') {
 			$valid['error'] = 'Token Core Part is Invalid';
 			return (array) $valid;
 		} //end if
@@ -1637,7 +1648,7 @@ final class SmartAuth {
 		$tksum = '';
 		$json = (string) Smart::b64s_dec((string)$token, true); // B64 STRICT
 		$token = '';
-		if((string)trim((string)$json) == '') {
+		if((string)trim((string)$json) === '') {
 			$valid['error'] = 'Base64S decoding Failed';
 			return (array) $valid;
 		} //end if
@@ -1648,30 +1659,30 @@ final class SmartAuth {
 			$valid['error'] = 'JSON decoding Failed';
 			return (array) $valid;
 		} //end if
-		if((int)Smart::array_size($arr) != 8) {
+		if((int)Smart::array_size($arr) !== 8) {
 			$valid['error'] = 'JSON object size is Invalid';
 			return (array) $valid;
 		} //end if
-		if((int)Smart::array_type_test($arr) != 2) { // requires an associative array
+		if((int)Smart::array_type_test($arr) !== 2) { // requires an associative array
 			$valid['error'] = 'JSON object type is Invalid';
 			return (array) $valid;
 		} //end if
 		//--
 		$keys = [ '#', 'n', 'r', 'd', 'a', 'p', 'i', 'h' ];
 		$err = '';
-		for($i=0; $i<Smart::array_size($keys); $i++) {
+		for($i=0; $i<(int)Smart::array_size($keys); $i++) {
 			if(
 				(array_key_exists((string)$keys[$i], (array)$arr) !== true)
 				OR
 				!is_string($arr[(string)$keys[$i]])
 				OR
-				((string)trim((string)$arr[(string)$keys[$i]]) == '')
+				((string)trim((string)$arr[(string)$keys[$i]]) === '')
 			) {
 				$err = 'key `'.$keys[$i].'` is empty or invalid';
 				break;
 			} //end if
 		} //end for
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			$valid['error'] = 'JSON object validation: '.$err;
 			return (array) $valid;
 		} //end if
@@ -1682,13 +1693,13 @@ final class SmartAuth {
 		} //end if
 		//--
 		$arr['n'] = (string) trim((string)$arr['n']);
-		if((string)$arr['n'] != '') {
+		if((string)$arr['n'] !== '') {
 			$arr['n'] = (string) trim((string)Smart::base_to_hex_convert((string)$arr['n'], 9*2*2));
 		} //end if
-		if((string)$arr['n'] != '') {
+		if((string)$arr['n'] !== '') {
 			$arr['n'] = (string) trim((string)Smart::safe_hex_2_bin((string)$arr['n'], false, false)); // do not ignore case ; do not log notices, they are logged in base convert
 		} //end if
-		if((string)$arr['n'] != '') {
+		if((string)$arr['n'] !== '') {
 			$arr['n'] = (string) SmartUnicode::utf8_to_iso((string)$arr['n']); // safety
 		} //end if
 		if((string)$arr['n'] !== (string)SMART_SOFTWARE_NAMESPACE) {
@@ -1697,13 +1708,13 @@ final class SmartAuth {
 		} //end if
 		//--
 		$arr['r'] = (string) trim((string)$arr['r']);
-		if((string)$arr['r'] != '') {
+		if((string)$arr['r'] !== '') {
 			$arr['r'] = (string) trim((string)Smart::base_to_hex_convert((string)$arr['r'], 29*2));
 		} //end if
-		if((string)$arr['r'] != '') {
+		if((string)$arr['r'] !== '') {
 			$arr['r'] = (string) trim((string)Smart::safe_hex_2_bin((string)$arr['r'], false, false)); // do not ignore case ; do not log notices, they are logged in base convert
 		} //end if
-		if((string)$arr['r'] != '') {
+		if((string)$arr['r'] !== '') {
 			$arr['r'] = (string) SmartUnicode::utf8_to_iso((string)$arr['r']); // safety
 		} //end if
 		if((string)trim((string)$arr['r']) !== (string)$realm) {
@@ -1712,13 +1723,13 @@ final class SmartAuth {
 		} //end if
 		//--
 		$arr['d'] = (string) trim((string)$arr['d']);
-		if((string)$arr['d'] != '') {
+		if((string)$arr['d'] !== '') {
 			$arr['d'] = (string) trim((string)Smart::base_to_hex_convert((string)$arr['d'], 8*2*2));
 		} //end if
-		if((string)$arr['d'] != '') {
+		if((string)$arr['d'] !== '') {
 			$arr['d'] = (string) trim((string)Smart::safe_hex_2_bin((string)$arr['d'], false, false)); // do not ignore case ; do not log notices, they are logged in base convert
 		} //end if
-		if((string)$arr['d'] != '') {
+		if((string)$arr['d'] !== '') {
 			$arr['d'] = (string) SmartUnicode::utf8_to_iso((string)$arr['d']); // safety
 		} //end if
 		if(preg_match((string)SmartValidator::regex_stringvalidation_expression('date-time-tzofs'), (string)$arr['d'])) { // validate date by regex
@@ -1746,55 +1757,55 @@ final class SmartAuth {
 		$username = (string) trim((string)($auth[0] ?? null));
 		$hashpass = (string) trim((string)($auth[1] ?? null));
 		//--
-		if((string)$username != '') {
+		if((string)$username !== '') {
 			$username = (string) trim((string)Smart::base_to_hex_convert((string)$username, 17*5));
 		} //end if
-		if((string)$username != '') {
+		if((string)$username !== '') {
 			$username = (string) trim((string)Smart::safe_hex_2_bin((string)$username, false, false)); // do not ignore case ; do not log notices, they are logged in base convert
 		} //end if
-		if((string)$username != '') {
+		if((string)$username !== '') {
 			$username = (string) SmartUnicode::utf8_to_iso((string)$username); // safety
 		} //end if
 		//--
-		if((string)$hashpass != '') {
+		if((string)$hashpass !== '') {
 			$hashpass = (string) trim((string)Smart::b64_dec((string)$hashpass, true)); // STRICT
 		} //end if
-		if((string)$hashpass != '') {
+		if((string)$hashpass !== '') {
 			$hashpass = (string) SmartUnicode::utf8_to_iso((string)$hashpass); // safety
 		} //end if
-		if((string)$hashpass != '') {
+		if((string)$hashpass !== '') {
 			$hashpass = (string) trim((string)Smart::base_to_hex_convert((string)$hashpass, 23*2*2));
 		} //end if
-		if((string)$hashpass != '') {
+		if((string)$hashpass !== '') {
 			$hashpass = (string) trim((string)Smart::safe_hex_2_bin((string)$hashpass, false, false)); // do not ignore case ; do not log notices, they are logged in base convert
 		} //end if
-		if((string)$hashpass != '') {
+		if((string)$hashpass !== '') {
 			$hashpass = (string) SmartUnicode::utf8_to_iso((string)$hashpass); // safety
 		} //end if
 		//-- pass hash security ; {{{SYNC-SWT-PASS-HASH-SECURITY-CHECK}}} ; to avoid to include by mistake a plain password in the SWT Token, it only allows 2 type of Password Hash: SmartHashCrypto::password() for admin/task area ; SmartAuth::password_hash_create() for index area
-		if((string)trim((string)$hashpass) == '') {
+		if((string)trim((string)$hashpass) === '') {
 			$valid['error'] = 'Password Hash is Empty';
 			return (array) $valid;
 		} //end if else
-		if((string)$realm == 'A') { // [A] ; expects a password hash provided by SmartHashCrypto::password()
+		if((string)$realm === 'A') { // [A] ; expects a password hash provided by SmartHashCrypto::password()
 			if(
-				((int)strlen((string)$hashpass) != (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
+				((int)strlen((string)$hashpass) !== (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 				OR
 				(SmartHashCrypto::validatepasshashformat((string)$hashpass) !== true) // {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 			) {
 				$valid['error'] = 'Invalid Password Hash Length or Format [A]';
 				return (array) $valid;
 			} //end if else
-		} elseif((string)$realm == 'I') { // [I] ; expects a password hash provided by SmartAuth::password_hash_create()
+		} elseif((string)$realm === 'I') { // [I] ; expects a password hash provided by SmartAuth::password_hash_create()
 			if(
 				(
-					((int)strlen((string)$hashpass) != (int)self::PASSWORD_BHASH_LENGTH) // {{{SYNC-PASS-HASH-AUTH-LEN}}}
+					((int)strlen((string)$hashpass) !== (int)self::PASSWORD_BHASH_LENGTH) // {{{SYNC-PASS-HASH-AUTH-LEN}}}
 					OR
 					(self::password_hash_validate_format((string)$hashpass) !== true) // {{{SYNC-PASS-HASH-AUTH-FORMAT}}}
 				)
 				AND
 				(
-					((int)strlen((string)$hashpass) != (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
+					((int)strlen((string)$hashpass) !== (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 					OR
 					(SmartHashCrypto::validatepasshashformat((string)$hashpass) !== true) // {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 				)
@@ -1813,17 +1824,17 @@ final class SmartAuth {
 		} //end if
 		//--
 		$arr['p'] = (string) trim((string)$arr['p']);
-		if((string)$arr['p'] != '') {
+		if((string)$arr['p'] !== '') {
 			$arr['p'] = (string) trim((string)Smart::base_to_hex_convert((string)$arr['p'], 23*4));
 		} //end if
-		if((string)$arr['p'] != '') {
+		if((string)$arr['p'] !== '') {
 			$arr['p'] = (string) trim((string)Smart::safe_hex_2_bin((string)$arr['p'], false, false)); // do not ignore case ; do not log notices, they are logged in base convert
 		} //end if
-		if((string)$arr['p'] != '') {
+		if((string)$arr['p'] !== '') {
 			$arr['p'] = (string) SmartUnicode::utf8_to_iso((string)$arr['p']); // safety
 		} //end if
 		//--
-		if((string)$arr['p'] == '*') {
+		if((string)$arr['p'] === '*') {
 			$arr_privileges = ['*'];
 		} else {
 			$arr_privileges = (array) self::safe_arr_privileges_or_restrictions((string)$arr['p'], true);
@@ -1837,10 +1848,10 @@ final class SmartAuth {
 		$arr_privileges = null;
 		//--
 		$arr['i'] = (string) trim((string)$arr['i']);
-		if((string)$arr['i'] != '') {
+		if((string)$arr['i'] !== '') {
 			$arr['i'] = (string) trim((string)Smart::b64s_dec((string)$arr['i'], true)); // B64 STRICT
 		} //end if
-		if((string)$arr['i'] != '') {
+		if((string)$arr['i'] !== '') {
 			$arr['i'] = (string) SmartUnicode::utf8_to_iso((string)$arr['i']); // safety
 		} //end if
 		if((string)$arr['i'] === '*') {
@@ -1852,9 +1863,9 @@ final class SmartAuth {
 			$arr_ips = [];
 			$arr_tmp_ips = (array) Smart::list_to_array((string)$arr['i']);
 			foreach($arr_tmp_ips as $key => $val) {
-				if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$val)) != '') { // if valid IP address
+				if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$val)) !== '') { // if valid IP address
 					$val = (string) trim((string)Smart::ip_addr_compress((string)$val)); // {{{SYNC-IPV6-STORE-SHORTEST-POSSIBLE}}} ; IPV6 addresses may vary .. find a standard form, ex: shortest
-					if((string)$val != '') {
+					if((string)$val !== '') {
 						$arr_ips[] = (string) $val;
 					} //end if
 				} //end if
@@ -1930,7 +1941,7 @@ final class SmartAuth {
 			$swt['error'] = 'Auth Realm is Undefined';
 			return (array) $swt;
 		} //end if
-		if((string)trim((string)SMART_SOFTWARE_NAMESPACE) == '') {
+		if((string)trim((string)SMART_SOFTWARE_NAMESPACE) === '') {
 			$swt['error'] = 'Auth Realm is Empty';
 			return (array) $swt;
 		} //end if
@@ -1958,13 +1969,13 @@ final class SmartAuth {
 			return (array) $swt;
 		} //end if
 		//-- pass hash security ; {{{SYNC-SWT-PASS-HASH-SECURITY-CHECK}}} ; to avoid to include by mistake a plain password in the SWT Token, it only allows 2 type of Password Hash: SmartHashCrypto::password() for admin/task area ; SmartAuth::password_hash_create() for index area
-		if((string)trim((string)$auth_hash_pass) == '') {
+		if((string)trim((string)$auth_hash_pass) === '') {
 			$valid['error'] = 'Password Hash is Empty';
 			return (array) $valid;
 		} //end if else
-		if((string)$realm == 'A') { // [A] ; expects a password hash provided by SmartHashCrypto::password()
+		if((string)$realm === 'A') { // [A] ; expects a password hash provided by SmartHashCrypto::password()
 			if(
-				((int)strlen((string)$auth_hash_pass) != (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
+				((int)strlen((string)$auth_hash_pass) !== (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 				OR
 				(SmartHashCrypto::validatepasshashformat((string)$auth_hash_pass) !== true) // {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 			) {
@@ -1974,13 +1985,13 @@ final class SmartAuth {
 		} else { // [I] ; expects a password hash provided by SmartAuth::password_hash_create() or SmartHashCrypto::password()
 			if(
 				(
-					((int)strlen((string)$auth_hash_pass) != (int)self::PASSWORD_BHASH_LENGTH) // {{{SYNC-PASS-HASH-AUTH-LEN}}}
+					((int)strlen((string)$auth_hash_pass) !== (int)self::PASSWORD_BHASH_LENGTH) // {{{SYNC-PASS-HASH-AUTH-LEN}}}
 					OR
 					(self::password_hash_validate_format((string)$auth_hash_pass) !== true) // {{{SYNC-PASS-HASH-AUTH-FORMAT}}}
 				)
 				AND
 				(
-					((int)strlen((string)$auth_hash_pass) != (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
+					((int)strlen((string)$auth_hash_pass) !== (int)SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTHADM-PASS-LENGTH}}}
 					OR
 					(SmartHashCrypto::validatepasshashformat((string)$auth_hash_pass) !== true) // {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 				)
@@ -1993,14 +2004,14 @@ final class SmartAuth {
 		$expdate = (string) gmdate('Y-m-d H:i:s', (int)((int)time() + (int)$expire)).' +0000'; // UTC
 		//--
 		$valid_ips = [];
-		if(Smart::array_size($ip_addr_arr) > 0) {
+		if((int)Smart::array_size($ip_addr_arr) > 0) {
 			foreach($ip_addr_arr as $key => $val) {
 				if(Smart::is_nscalar($val)) {
 					$val = (string) trim((string)$val);
-					if((string)$val != '') {
-						if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$val)) != '') { // if valid IP address
+					if((string)$val !== '') {
+						if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$val)) !== '') { // if valid IP address
 							$val = (string) trim((string)Smart::ip_addr_compress((string)$val)); // {{{SYNC-IPV6-STORE-SHORTEST-POSSIBLE}}} ; IPV6 addresses may vary .. find a standard form, ex: shortest
-							if((string)$val != '') {
+							if((string)$val !== '') {
 								$valid_ips[] = (string) $val;
 							} else {
 								$swt['error'] = 'IP Address List is Invalid: Contains a Wrong Value: `'.$val.'`';
@@ -2021,21 +2032,21 @@ final class SmartAuth {
 			} //end foreach
 		} //end if
 		$ip_addr_list = '';
-		if(Smart::array_size($valid_ips) > 0) {
+		if((int)Smart::array_size($valid_ips) > 0) {
 			$ip_addr_list = (string) str_replace(' ', '', (string)Smart::array_to_list((array)$valid_ips));
 		} //end if
-		if((string)trim((string)$ip_addr_list) == '') {
+		if((string)trim((string)$ip_addr_list) === '') {
 		//	$ip_addr_list = '<>'; // previous behaviour: dissalow empty IP list
 			$ip_addr_list = '*'; // new behaviour: re-enable empty IP list, allow from any IP, if no specific ; the time restrictions are more important !
 		} //end if
 		$valid_ips = null;
 		//--
 		$valid_privs = [];
-		if(Smart::array_size($privs_arr) > 0) {
+		if((int)Smart::array_size($privs_arr) > 0) {
 			foreach($privs_arr as $key => $val) {
 				if(Smart::is_nscalar($val)) {
 					$val = (string) trim((string)$val);
-					if((string)$val != '') {
+					if((string)$val !== '') {
 						if(self::validate_privilege_or_restriction_key((string)$val) === true) { // if valid privilege key name
 							$valid_privs[] = (string) $val;
 						} else {
@@ -2053,10 +2064,10 @@ final class SmartAuth {
 			} //end foreach
 		} //end if
 		$privs_list = ''; // {{{SYNC-SWT-IMPLEMENT-PRIVILEGES}}}
-		if(Smart::array_size($valid_privs) > 0) {
+		if((int)Smart::array_size($valid_privs) > 0) {
 			$privs_list = (string) str_replace(' ', '', (string)Smart::array_to_list((array)$valid_privs));
 		} //end if
-		if((string)trim((string)$privs_list) == '') {
+		if((string)trim((string)$privs_list) === '') {
 		//	$privs_list = '<>'; // fix: if no valid Privs list, use a non-empty string ; no error here, just in validator to be able to test invalid Privs List !
 			$privs_list = '*';
 		} //end if
@@ -2087,13 +2098,13 @@ final class SmartAuth {
 		];
 		//--
 		$json = (string) Smart::json_encode((array)$arr, false, true, false);
-		if((string)trim((string)$json) == '') {
+		if((string)trim((string)$json) === '') {
 			$swt['error'] = 'JSON encoding Failed';
 			return (array) $swt;
 		} //end if
 		//--
 		$b64u = (string) Smart::b64s_enc((string)$json, false); // B64u
-		if((string)trim((string)$b64u) == '') {
+		if((string)trim((string)$b64u) === '') {
 			$swt['error'] = 'Base64u encoding Failed';
 			return (array) $swt;
 		} //end if
@@ -2191,7 +2202,7 @@ final class SmartAuth {
 			$jwt['error'] = 'Security Key is Undefined';
 			return (array) $jwt;
 		} //end if
-		if((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) == '') {
+		if((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) === '') {
 			$jwt['error'] = 'Security Key is Empty';
 			return (array) $jwt;
 		} //end if
@@ -2231,13 +2242,13 @@ final class SmartAuth {
 		} //end switch
 		$hmacAlgo = (string) strtolower((string)trim((string)$hmacAlgo));
 		$edAlgo   = (string) strtolower((string)trim((string)$edAlgo));
-		if(((string)$hmacAlgo == '') && ((string)$edAlgo == '')) {
+		if(((string)$hmacAlgo === '') && ((string)$edAlgo === '')) {
 			$jwt['error'] = 'Both: HMac and Ed Algos are Empty';
 			return (array) $jwt;
 		} //end if
 		//--
 		$user = (string) trim((string)$user);
-		if((string)$user == '') {
+		if((string)$user === '') {
 			$jwt['error'] = 'UserName is Empty';
 			return (array) $jwt;
 		} //end if
@@ -2247,7 +2258,7 @@ final class SmartAuth {
 		} //end if
 		//--
 		$issuer = (string) trim((string)$issuer);
-		if((string)$issuer == '') {
+		if((string)$issuer === '') {
 			$jwt['error'] = 'Issuer is Empty';
 			return (array) $jwt;
 		} //end if
@@ -2257,16 +2268,22 @@ final class SmartAuth {
 		} //end if
 		//--
 		$area = (string) strtoupper((string)trim((string)$area));
-		if((string)$area == '') {
+		if((string)$area === '') {
 			$jwt['error'] = 'Area is Empty';
 			return (array) $jwt;
 		} //end if
-		if((string)$area == '[DEFAULT]') { // disallow, this is reserved for SmartGo, and if have to be set, must be set as `@`
+		if((string)$area === '[DEFAULT]') { // disallow, this is reserved for SmartGo, and if have to be set, must be set as `@`
 			$jwt['error'] = 'The [DEFAULT] Area is Disallowed';
 			return (array) $jwt;
 		} //end if
-		if((string)$area != '@') {
-			if(((int)strlen((string)$area) < 4) || ((int)strlen((string)$area) > 18) || ((bool)preg_match('/^[A-Z0-9\-]{4,18}$/', (string)$area) !== true)) { // disallow dot ; allow just max 18 here, the rest is reserved for SmartGo as prefix for this ; {{{SYNC-AUTH-EXT-AREA-CHECK}}}
+		if((string)$area !== '@') {
+			if(
+				((int)strlen((string)$area) < 4)
+				||
+				((int)strlen((string)$area) > 18)
+				||
+				((bool)preg_match('/^[A-Z0-9\-]{4,18}$/', (string)$area) !== true)
+			) { // disallow dot ; allow just max 18 here, the rest is reserved for SmartGo as prefix for this ; {{{SYNC-AUTH-EXT-AREA-CHECK}}}
 				$jwt['error'] = 'Area is Invalid';
 				return (array) $jwt;
 			} //end if
@@ -2309,7 +2326,7 @@ final class SmartAuth {
 		$usrKey = (string) trim((string)SmartHashCrypto::sh3a512((string)$user."\r".SMART_FRAMEWORK_SECURITY_KEY, true)); // B64 ; {{{SYNC-PHP-GO-AUTH-USERS-SECURITY-KEY}}}
 		//--
 		$safeKey = (string) SmartHashCrypto::pbkdf2DerivedB92Key((string)$usrKey, $user.'#'.$issuer, (int)$dKeyLen, (int)SmartHashCrypto::DERIVE_CENTITER_TK, 'sha3-512'); // b92
-		if((int)strlen((string)$safeKey) != (int)$dKeyLen) {
+		if((int)strlen((string)$safeKey) !== (int)$dKeyLen) {
 			$jwt['error'] = 'Invalid Derived Key Length';
 			return (array) $jwt;
 		} //end if
@@ -2321,18 +2338,18 @@ final class SmartAuth {
 		//--
 		$iplist = '';
 		$ipaddr = (string) trim((string)$ipaddr);
-		if((string)$ipaddr == '') {
+		if((string)$ipaddr === '') {
 			$jwt['error'] = 'IP Address is Empty, provide a valid IP address or: * = wildcard';
 			return (array) $jwt;
-		} elseif((string)$ipaddr == '*') { // ok, wildcard
+		} elseif((string)$ipaddr === '*') { // ok, wildcard
 			$iplist = '*';
 		} else {
-			if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$ipaddr)) == '') { // if not valid IP address
+			if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$ipaddr)) === '') { // if not valid IP address
 				$jwt['error'] = 'IP Address is Invalid';
 				return (array) $jwt;
 			} //end if
 			$ipaddr = (string) trim((string)Smart::ip_addr_compress((string)$ipaddr)); // {{{SYNC-IPV6-STORE-SHORTEST-POSSIBLE}}} ; IPV6 addresses may vary .. find a standard form, ex: shortest
-			if((string)$ipaddr == '') {
+			if((string)$ipaddr === '') {
 				$jwt['error'] = 'IP Address compression Failed';
 				return (array) $jwt;
 			} //end if
@@ -2340,7 +2357,7 @@ final class SmartAuth {
 		} //end if
 		//--
 		$xtras = (string) trim((string)$xtras);
-		if((string)$xtras == '') {
+		if((string)$xtras === '') {
 			$xtras = '-';
 		} //end if
 		//--
@@ -2380,7 +2397,7 @@ final class SmartAuth {
 		$token = (string) $hdr.'.'.$dat;
 		//--
 		$sign = '';
-		if((string)$edAlgo == 'ed25519') {
+		if((string)$edAlgo === 'ed25519') {
 			//--
 			if(SmartCryptoEddsaSodium::isAvailable() !== true) {
 				$jwt['error'] = 'JWT Sign KeyPair Failed: algo `'.$edAlgo.'` is N/A';
@@ -2388,7 +2405,7 @@ final class SmartAuth {
 			} //end if
 			//--
 			$edKeySPair = (array) SmartCryptoEddsaSodium::ed25519NewKeypair((string)$safeKey);
-			if((string)$edKeySPair['err'] != '') {
+			if((string)$edKeySPair['err'] !== '') {
 				$jwt['error'] = 'JWT Sign KeyPair Failed: algo `'.$edAlgo.'` ERR: # '.$edKeySPair['err'];
 				return (array) $jwt;
 			} //end if
@@ -2398,7 +2415,7 @@ final class SmartAuth {
 				(string) $edKeySPair['pubKey'],
 				(string) $token
 			);
-			if((string)$edSignature['err'] != '') {
+			if((string)$edSignature['err'] !== '') {
 				$jwt['error'] = 'JWT Sign Failed: algo `'.$edAlgo.'` ERR: # '.$edSignature['err'];
 				return (array) $jwt;
 			} //end if
@@ -2408,7 +2425,7 @@ final class SmartAuth {
 		} else {
 			$sign = (string) trim((string)SmartHashCrypto::hmac((string)$hmacAlgo, (string)$safeKey, (string)$token, true)); // b64
 		} //end if else
-		if((string)$sign == '') {
+		if((string)$sign === '') {
 			$jwt['error'] = 'JWT Sign Failed: Empty';
 			return (array) $jwt;
 		} //end if
@@ -2430,7 +2447,7 @@ final class SmartAuth {
 			switch((int)$encrypt) {
 				case 1: // BF
 					$token = (string) SmartCipherCrypto::bf_encrypt((string)strrev((string)$token), (string)SMART_FRAMEWORK_SECURITY_KEY);
-					if((string)trim((string)$token) == '') {
+					if((string)trim((string)$token) === '') {
 						$jwt['error'] = 'BF Encryption Failed';
 						return (array) $jwt;
 					} //end if
@@ -2438,7 +2455,7 @@ final class SmartAuth {
 					break;
 				case 2: // 2F
 					$token = (string) SmartCipherCrypto::tf_encrypt((string)strrev((string)$token), (string)SMART_FRAMEWORK_SECURITY_KEY);
-					if((string)trim((string)$token) == '') {
+					if((string)trim((string)$token) === '') {
 						$jwt['error'] = '2F Encryption Failed';
 						return (array) $jwt;
 					} //end if
@@ -2447,7 +2464,7 @@ final class SmartAuth {
 				case 3: // 3F
 				default:
 					$token = (string) SmartCipherCrypto::t3f_encrypt((string)strrev((string)$token), (string)SMART_FRAMEWORK_SECURITY_KEY);
-					if((string)trim((string)$token) == '') {
+					if((string)trim((string)$token) === '') {
 						$jwt['error'] = '3F Encryption Failed';
 						return (array) $jwt;
 					} //end if
@@ -2466,7 +2483,7 @@ final class SmartAuth {
 		} //end if
 		//--
 		$valid = (array) self::jwt_token_validate((string)$algo, (string)$issuer, (string)$token, (string)$ipaddr);
-		if((string)($valid['error'] ?? null) != '') {
+		if((string)($valid['error'] ?? null) !== '') {
 			$jwt['error'] = 'JWT Validation Failed, ERR: '.($valid['error'] ?? null);
 			return (array) $jwt;
 		} //end if
@@ -2544,7 +2561,7 @@ final class SmartAuth {
 			$valid['error'] = 'Security Key is Undefined';
 			return (array) $valid;
 		} //end if
-		if((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) == '') {
+		if((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) === '') {
 			$valid['error'] = 'Security Key is Empty';
 			return (array) $valid;
 		} //end if
@@ -2584,13 +2601,13 @@ final class SmartAuth {
 		} //end switch
 		//--
 		$issuer = (string) trim((string)$issuer);
-		if((string)$issuer == '') {
+		if((string)$issuer === '') {
 			$valid['error'] = 'Issuer is Empty';
 			return (array) $valid;
 		} //end if
 		//--
 		$token = (string) trim((string)$token);
-		if((string)$token == '') {
+		if((string)$token === '') {
 			$valid['error'] = 'Token is Empty';
 			return (array) $valid;
 		} //end if
@@ -2606,37 +2623,37 @@ final class SmartAuth {
 		//--
 		if(strpos((string)$token, 'ejwt.3f;') === 0) { // if starts with this, it is encrypted
 			$token = (string) trim((string)substr((string)$token, 8));
-			if((string)$token != '') {
+			if((string)$token !== '') {
 				$token = (string) SmartCipherCrypto::t3f_decrypt((string)SmartCipherCrypto::SIGNATURE_3FISH_1K_V1_DEFAULT.$token, (string)SMART_FRAMEWORK_SECURITY_KEY);
-				if((string)$token != '') {
+				if((string)$token !== '') {
 					$token = (string) strrev((string)$token);
 				} //end if
 			} //end if
-			if((string)$token == '') {
+			if((string)$token === '') {
 				$valid['error'] = 'Token 3F Decryption Failed';
 				return (array) $valid;
 			} //end if
 		} else if(strpos((string)$token, 'ejwt.2f;') === 0) { // if starts with this, it is encrypted
 			$token = (string) trim((string)substr((string)$token, 8));
-			if((string)$token != '') {
+			if((string)$token !== '') {
 				$token = (string) SmartCipherCrypto::tf_decrypt((string)SmartCipherCrypto::SIGNATURE_2FISH_V1_DEFAULT.$token, (string)SMART_FRAMEWORK_SECURITY_KEY);
-				if((string)$token != '') {
+				if((string)$token !== '') {
 					$token = (string) strrev((string)$token);
 				} //end if
 			} //end if
-			if((string)$token == '') {
+			if((string)$token === '') {
 				$valid['error'] = 'Token 2F Decryption Failed';
 				return (array) $valid;
 			} //end if
 		} else if(strpos((string)$token, 'ejwt.1f;') === 0) { // if starts with this, it is encrypted
 			$token = (string) trim((string)substr((string)$token, 8));
-			if((string)$token != '') {
+			if((string)$token !== '') {
 				$token = (string) SmartCipherCrypto::bf_decrypt((string)SmartCipherCrypto::SIGNATURE_BFISH_V3.$token, (string)SMART_FRAMEWORK_SECURITY_KEY);
-				if((string)$token != '') {
+				if((string)$token !== '') {
 					$token = (string) strrev((string)$token);
 				} //end if
 			} //end if
-			if((string)$token == '') {
+			if((string)$token === '') {
 				$valid['error'] = 'Token BF Decryption Failed';
 				return (array) $valid;
 			} //end if
@@ -2657,7 +2674,7 @@ final class SmartAuth {
 		} //end if
 		//--
 		$arr = (array) explode('.', (string)$token, 3); // {{{SYNC-EXPLODE-DOT-JWT}}}
-		if((int)Smart::array_size($arr) != 3) {  // {{{SYNC-EXPLODE-DOT-JWT-PARTS}}}
+		if((int)Smart::array_size($arr) !== 3) {  // {{{SYNC-EXPLODE-DOT-JWT-PARTS}}}
 			$valid['error'] = 'Token parts are Invalid';
 			return (array) $valid;
 		} //end if
@@ -2671,12 +2688,12 @@ final class SmartAuth {
 			return (array) $valid;
 		} //end if
 		//-- verify type, must be JWT
-		if((string)($arr[0]['typ'] ?? null) != 'JWT') {
+		if((string)($arr[0]['typ'] ?? null) !== 'JWT') {
 			$valid['error'] = 'JWT head type is Invalid';
 			return (array) $valid;
 		} //end if
 		//-- verify algo, must match with what is expected
-		if((string)($arr[0]['alg'] ?? null) != (string)$algo) {
+		if((string)($arr[0]['alg'] ?? null) !== (string)$algo) {
 			$valid['error'] = 'JWT head algo is Invalid';
 			return (array) $valid;
 		} //end if
@@ -2688,7 +2705,7 @@ final class SmartAuth {
 		} //end if
 		//-- verify issuer, must match the expected one
 		$arr[1]['iss'] = (string) trim((string)$arr[1]['iss']);
-		if((string)$arr[1]['iss'] == '') {
+		if((string)$arr[1]['iss'] === '') {
 			$valid['error'] = 'JWT Issuer is Empty';
 			return (array) $valid;
 		} //end if
@@ -2696,7 +2713,7 @@ final class SmartAuth {
 			$valid['error'] = 'JWT Issuer is Invalid';
 			return (array) $valid;
 		} //end if
-		if((string)$arr[1]['iss'] != (string)$issuer) {
+		if((string)$arr[1]['iss'] !== (string)$issuer) {
 			$valid['error'] = 'JWT Issuer does not match';
 			return (array) $valid;
 		} //end if
@@ -2724,11 +2741,11 @@ final class SmartAuth {
 		} //end if
 		//-- verify serial
 		$arr[1]['jti'] = (string) trim((string)$arr[1]['jti']);
-		if((string)$arr[1]['jti'] == '') {
+		if((string)$arr[1]['jti'] === '') {
 			$valid['error'] = 'JWT Serial is Empty';
 			return (array) $valid;
 		} //end if
-		if((int)strlen((string)$arr[1]['jti']) != 21) {
+		if((int)strlen((string)$arr[1]['jti']) !== 21) {
 			$valid['error'] = 'JWT Serial is Invalid';
 			return (array) $valid;
 		} //end if
@@ -2738,7 +2755,7 @@ final class SmartAuth {
 		} //end if
 		//-- verify user
 		$user = (string) trim((string)($arr[1]['usr'] ?? null));
-		if((string)$user == '') {
+		if((string)$user === '') {
 			$valid['error'] = 'JWT UserName is Empty';
 			return (array) $valid;
 		} //end if
@@ -2747,11 +2764,11 @@ final class SmartAuth {
 			return (array) $valid;
 		} //end if
 		//-- verify audience
-		if((int)Smart::array_size($arr[1]['aud']) != 5) {
+		if((int)Smart::array_size($arr[1]['aud']) !== 5) {
 			$valid['error'] = 'JWT Audience length is Invalid';
 			return (array) $valid;
 		} //end if
-		if((int)Smart::array_type_test($arr[1]['aud']) != 1) {
+		if((int)Smart::array_type_test($arr[1]['aud']) !== 1) {
 			$valid['error'] = 'JWT Audience format is Invalid';
 			return (array) $valid;
 		} //end if
@@ -2760,77 +2777,77 @@ final class SmartAuth {
 		$arr[1]['aud'][2] = (string) trim((string)$arr[1]['aud'][2]);
 		$arr[1]['aud'][3] = (string) trim((string)$arr[1]['aud'][3]);
 		$arr[1]['aud'][4] = (string) trim((string)$arr[1]['aud'][4]);
-		if(((string)$arr[1]['aud'][0] == '') || (strpos((string)$arr[1]['aud'][0], 'I:') === false) || ((int)strlen((string)$arr[1]['aud'][0]) < 3) || ((int)strlen((string)$arr[1]['aud'][0]) > 255)) {
+		if(((string)$arr[1]['aud'][0] === '') || (strpos((string)$arr[1]['aud'][0], 'I:') === false) || ((int)strlen((string)$arr[1]['aud'][0]) < 3) || ((int)strlen((string)$arr[1]['aud'][0]) > 255)) {
 			$valid['error'] = 'JWT Audience is Invalid: I';
 			return (array) $valid;
 		} //end if
-		if(((string)$arr[1]['aud'][1] == '') || (strpos((string)$arr[1]['aud'][1], 'A:') === false) || ((int)strlen((string)$arr[1]['aud'][1]) < 3) || ((int)strlen((string)$arr[1]['aud'][1]) > 255)) {
+		if(((string)$arr[1]['aud'][1] === '') || (strpos((string)$arr[1]['aud'][1], 'A:') === false) || ((int)strlen((string)$arr[1]['aud'][1]) < 3) || ((int)strlen((string)$arr[1]['aud'][1]) > 255)) {
 			$valid['error'] = 'JWT Audience is Invalid: A';
 			return (array) $valid;
 		} //end if
-		if(((string)$arr[1]['aud'][2] == '') || (strpos((string)$arr[1]['aud'][2], 'P:') === false) || ((int)strlen((string)$arr[1]['aud'][2]) < 3) || ((int)strlen((string)$arr[1]['aud'][2]) > 255)) {
+		if(((string)$arr[1]['aud'][2] === '') || (strpos((string)$arr[1]['aud'][2], 'P:') === false) || ((int)strlen((string)$arr[1]['aud'][2]) < 3) || ((int)strlen((string)$arr[1]['aud'][2]) > 255)) {
 			$valid['error'] = 'JWT Audience is Invalid: P';
 			return (array) $valid;
 		} //end if
-		if(((string)$arr[1]['aud'][3] == '') || (strpos((string)$arr[1]['aud'][3], 'R:') === false) || ((int)strlen((string)$arr[1]['aud'][3]) < 3) || ((int)strlen((string)$arr[1]['aud'][3]) > 255)) {
+		if(((string)$arr[1]['aud'][3] === '') || (strpos((string)$arr[1]['aud'][3], 'R:') === false) || ((int)strlen((string)$arr[1]['aud'][3]) < 3) || ((int)strlen((string)$arr[1]['aud'][3]) > 255)) {
 			$valid['error'] = 'JWT Audience is Invalid: R';
 			return (array) $valid;
 		} //end if
-		if(((string)$arr[1]['aud'][4] == '') || (strpos((string)$arr[1]['aud'][4], 'X:') === false) || ((int)strlen((string)$arr[1]['aud'][4]) < 3) || ((int)strlen((string)$arr[1]['aud'][4]) > 512)) { // this can be up to 512, can be json
+		if(((string)$arr[1]['aud'][4] === '') || (strpos((string)$arr[1]['aud'][4], 'X:') === false) || ((int)strlen((string)$arr[1]['aud'][4]) < 3) || ((int)strlen((string)$arr[1]['aud'][4]) > 512)) { // this can be up to 512, can be json
 			$valid['error'] = 'JWT Audience is Invalid: X';
 			return (array) $valid;
 		} //end if
-		if((int)strlen((string)$arr[1]['aud'][0]) == 3) {
-			if((string)$arr[1]['aud'][0] != 'I:*') {
+		if((int)strlen((string)$arr[1]['aud'][0]) === 3) {
+			if((string)$arr[1]['aud'][0] !== 'I:*') {
 				$valid['error'] = 'JWT Audience is Wrong: I';
 				return (array) $valid;
 			} //end if
 		} //end if
-		if((int)strlen((string)$arr[1]['aud'][1]) == 3) {
-			if((string)$arr[1]['aud'][1] != 'A:@') {
+		if((int)strlen((string)$arr[1]['aud'][1]) === 3) {
+			if((string)$arr[1]['aud'][1] !== 'A:@') {
 				$valid['error'] = 'JWT Audience is Wrong: A';
 				return (array) $valid;
 			} //end if
 		} //end if
-		if((int)strlen((string)$arr[1]['aud'][2]) == 3) {
-			if((string)$arr[1]['aud'][2] != 'P:@') {
+		if((int)strlen((string)$arr[1]['aud'][2]) === 3) {
+			if((string)$arr[1]['aud'][2] !== 'P:@') {
 				$valid['error'] = 'JWT Audience is Wrong: P';
 				return (array) $valid;
 			} //end if
 		} //end if
-		if((int)strlen((string)$arr[1]['aud'][3]) == 3) {
-			if((string)$arr[1]['aud'][3] != 'R:@') {
+		if((int)strlen((string)$arr[1]['aud'][3]) === 3) {
+			if((string)$arr[1]['aud'][3] !== 'R:@') {
 				$valid['error'] = 'JWT Audience is Wrong: R';
 				return (array) $valid;
 			} //end if
 		} //end if
 		// do not check for jwtAudience.Xtras ; may contain: - / + ...
 		$iplist = (string) trim((string)substr((string)$arr[1]['aud'][0], 2));
-		if((string)$iplist == '') {
+		if((string)$iplist === '') {
 			$valid['error'] = 'JWT Audience IP List is Empty';
 			return (array) $valid;
 		} //end if
 		$area = (string) trim((string)substr((string)$arr[1]['aud'][1], 2));
-		if((string)$area == '') {
+		if((string)$area === '') {
 			$valid['error'] = 'JWT Audience Area is Empty';
 			return (array) $valid;
 		} //end if
-		if((string)$area == '[DEFAULT]') { // disallow, this is reserved for SmartGo, and if have to be set, must be set as `@`
+		if((string)$area === '[DEFAULT]') { // disallow, this is reserved for SmartGo, and if have to be set, must be set as `@`
 			$valid['error'] = 'The [DEFAULT] Area is Disallowed';
 			return (array) $valid;
 		} //end if
-		if((string)$area != '@') {
+		if((string)$area !== '@') {
 			if(((int)strlen((string)$area) < 4) || ((int)strlen((string)$area) > 18) || ((bool)preg_match('/^[A-Z0-9\-]{4,18}$/', (string)$area) !== true)) { // disallow dot ; allow just max 18 here, the rest is reserved for SmartGo as prefix for this ; {{{SYNC-AUTH-EXT-AREA-CHECK}}}
 				$valid['error'] = 'Area is Invalid';
 				return (array) $valid;
 			} //end if
 		} //end if
 		$privs = (string) trim((string)substr((string)$arr[1]['aud'][2], 2));
-		if((string)$privs == '') {
+		if((string)$privs === '') {
 			$valid['error'] = 'JWT Audience Privileges List is Empty';
 			return (array) $valid;
 		} //end if
-		if((string)$privs != '@') {
+		if((string)$privs !== '@') {
 			$arrPrivs = (array) self::safe_arr_privileges_or_restrictions((string)$privs, true);
 			if((int)Smart::array_size($arrPrivs) <= 0) {
 				$valid['error'] = 'JWT Audience Privileges List is Invalid';
@@ -2845,11 +2862,11 @@ final class SmartAuth {
 			} //end if
 		} //end if
 		$restr = (string) trim((string)substr((string)$arr[1]['aud'][3], 2));
-		if((string)$restr == '') {
+		if((string)$restr === '') {
 			$valid['error'] = 'JWT Audience Restrictions List is Empty';
 			return (array) $valid;
 		} //end if
-		if((string)$restr != '@') {
+		if((string)$restr !== '@') {
 			$arrRestr = (array) self::safe_arr_privileges_or_restrictions((string)$restr, true);
 			if((int)Smart::array_size($arrRestr) <= 0) {
 				$valid['error'] = 'JWT Audience Restrictions List is Invalid';
@@ -2866,23 +2883,23 @@ final class SmartAuth {
 		$xtras = (string) trim((string)substr((string)$arr[1]['aud'][4], 2));
 		//-- verify ip
 		$ipaddr = (string) trim((string)$client_ip);
-		if((string)$ipaddr == '') {
+		if((string)$ipaddr === '') {
 			$valid['error'] = 'IP Address to verify is Empty';
 			return (array) $valid;
 		} //end if
-		if((string)$ipaddr != '*') { // if not wildcard must be valid ip
-			if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$ipaddr)) == '') { // if not valid IP address
+		if((string)$ipaddr !== '*') { // if not wildcard must be valid ip
+			if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$ipaddr)) === '') { // if not valid IP address
 				$valid['error'] = 'IP Address to verify is Invalid';
 				return (array) $valid;
 			} //end if
 			$ipaddr = (string) trim((string)Smart::ip_addr_compress((string)$ipaddr)); // {{{SYNC-IPV6-STORE-SHORTEST-POSSIBLE}}} ; IPV6 addresses may vary .. find a standard form, ex: shortest
-			if((string)$ipaddr == '') {
+			if((string)$ipaddr === '') {
 				$valid['error'] = 'IP Address compression Failed for the to verify';
 				return (array) $valid;
 			} //end if
 		} //end if
-		if((string)$arr[1]['aud'][0] != 'I:*') { // check if it is not wildcard ; if wildcard match any
-			if((string)$ipaddr == '*') { // wildcard
+		if((string)$arr[1]['aud'][0] !== 'I:*') { // check if it is not wildcard ; if wildcard match any
+			if((string)$ipaddr === '*') { // wildcard
 				$valid['error'] = 'JWT IP Address does not match: *';
 				return (array) $valid;
 			} else { // must be valid IP
@@ -2896,11 +2913,11 @@ final class SmartAuth {
 		$checksum = (string) Smart::b64s_enc((string)chr(0).$user.chr(8).$arr[1]['jti'].chr(7).$arr[1]['exp']."\v".$arr[1]['iat']."\f".$arr[1]['iss'].chr(0).implode("\u{FFFD}", (array)$arr[1]['aud']).chr(8).SMART_FRAMEWORK_SECURITY_KEY.chr(0));
 		$subject = (string) SmartHashCrypto::crc32b((string)$checksum, true).'-'.SmartHashCrypto::crc32b((string)strrev((string)$checksum), true);
 		$arr[1]['sub'] = (string) trim((string)$arr[1]['sub']);
-		if((string)$arr[1]['sub'] == '') {
+		if((string)$arr[1]['sub'] === '') {
 			$valid['error'] = 'JWT Subject is Empty';
 			return (array) $valid;
 		} //end if
-		if((string)$arr[1]['sub'] != (string)$subject) {
+		if((string)$arr[1]['sub'] !== (string)$subject) {
 			$valid['error'] = 'JWT Subject is Invalid';
 			return (array) $valid;
 		} //end if
@@ -2908,13 +2925,13 @@ final class SmartAuth {
 		$usrKey = (string) trim((string)SmartHashCrypto::sh3a512((string)$user."\r".SMART_FRAMEWORK_SECURITY_KEY, true)); // B64 ; {{{SYNC-PHP-GO-AUTH-USERS-SECURITY-KEY}}}
 		//--
 		$safeKey = (string) SmartHashCrypto::pbkdf2DerivedB92Key((string)$usrKey, $user.'#'.$issuer, (int)$dKeyLen, (int)SmartHashCrypto::DERIVE_CENTITER_TK, 'sha3-512'); // b92
-		if((int)strlen((string)$safeKey) != (int)$dKeyLen) {
+		if((int)strlen((string)$safeKey) !== (int)$dKeyLen) {
 			$valid['error'] = 'Invalid Derived Key Length';
 			return (array) $valid;
 		} //end if
 		//-- validate signature
 		$sign = '';
-		if((string)$edAlgo == 'ed25519') {
+		if((string)$edAlgo === 'ed25519') {
 			//--
 			if(SmartCryptoEddsaSodium::isAvailable() !== true) {
 				$valid['error'] = 'JWT Sign KeyPair Failed: algo `'.$edAlgo.'` is N/A';
@@ -2922,7 +2939,7 @@ final class SmartAuth {
 			} //end if
 			//--
 			$edKeySPair = (array) SmartCryptoEddsaSodium::ed25519NewKeypair((string)$safeKey);
-			if((string)$edKeySPair['err'] != '') {
+			if((string)$edKeySPair['err'] !== '') {
 				$valid['error'] = 'JWT Sign KeyPair Failed: algo `'.$edAlgo.'` ERR: # '.$edKeySPair['err'];
 				return (array) $valid;
 			} //end if
@@ -2932,7 +2949,7 @@ final class SmartAuth {
 				(string) $edKeySPair['pubKey'],
 				(string) $token
 			);
-			if((string)$edSignature['err'] != '') {
+			if((string)$edSignature['err'] !== '') {
 				$valid['error'] = 'JWT Sign Failed: algo `'.$edAlgo.'` ERR: # '.$edSignature['err'];
 				return (array) $valid;
 			} //end if
@@ -2944,7 +2961,7 @@ final class SmartAuth {
 				(string) Smart::b64_enc((string)$signature),
 				(string) $token
 			);
-			if(((string)$edVerifySignature['err'] != '') OR ($edVerifySignature['verifyResult'] !== true)) {
+			if(((string)$edVerifySignature['err'] !== '') OR ($edVerifySignature['verifyResult'] !== true)) {
 				$valid['error'] = 'JWT Signature Verification Failed: algo `'.$edAlgo.'` ERR: # '.$edVerifySignature['err'].' | Result: '.(is_bool($edVerifySignature['verifyResult']) ? ($edVerifySignature['verifyResult'] ? 'TRUE' : 'FALSE') : (int)$edVerifySignature['verifyResult']);
 				return (array) $valid;
 			} //end if
@@ -2952,12 +2969,12 @@ final class SmartAuth {
 		} else {
 			$sign = (string) trim((string)SmartHashCrypto::hmac((string)$hmacAlgo, (string)$safeKey, (string)$token, true)); // b64
 		} //end if else
-		if((string)$sign == '') {
+		if((string)$sign === '') {
 			$valid['error'] = 'JWT Sign Failed: Empty';
 			return (array) $valid;
 		} //end if
 		$sign = (string) Smart::b64_to_b64s((string)$sign, false);
-		if((string)$sign != (string)$arr[2]) {
+		if((string)$sign !== (string)$arr[2]) {
 			$valid['error'] = 'JWT Signature does not match';
 			return (array) $valid;
 		} //end if
@@ -3000,7 +3017,7 @@ final class SmartAuth {
 	public static function jwt_valid_format(?string $jwtToken) : bool {
 		//--
 		$jwtToken = (string) trim((string)$jwtToken);
-		if((string)$jwtToken == '') {
+		if((string)$jwtToken === '') {
 			return false;
 		} //end if
 		//--
@@ -3051,7 +3068,7 @@ final class SmartAuth {
 	public static function jwt_token_display(?string $jwtToken, bool $returnEmptyIfNotJwt=false) : string {
 		//--
 		$jwtToken = (string) trim((string)$jwtToken);
-		if((string)$jwtToken == '') {
+		if((string)$jwtToken === '') {
 			return ''; // mandatory to return empty string if already empty ; this is a requirement to avoid display that a token is set if actually is empty for the environments where the token string is pretty print with this method !
 		} //end if
 		//--
@@ -3062,7 +3079,7 @@ final class SmartAuth {
 			$jwtsign = '';
 			//--
 			$jwtToken = (array) explode('.', (string)$jwtToken, 3); // {{{SYNC-EXPLODE-DOT-JWT}}}
-			if((int)Smart::array_size($jwtToken) == 3) {  // {{{SYNC-EXPLODE-DOT-JWT-PARTS}}}
+			if((int)Smart::array_size($jwtToken) === 3) {  // {{{SYNC-EXPLODE-DOT-JWT-PARTS}}}
 				$jwtsign = (string) trim((string)end($jwtToken));
 				array_pop($jwtToken); // remove last element, that is the binary signature
 			} //end if
@@ -3096,7 +3113,7 @@ final class SmartAuth {
 				$isHeader = false; // set to false after 1st segment
 			} //end foreach
 			//--
-			if((string)$jwtsign != '') {
+			if((string)$jwtsign !== '') {
 				$jwtToken[] = [
 					'JWT:signature' => (string) ((int)strlen((string)$jwtsign)).' bytes',
 				];

@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Redis Database Client
@@ -53,7 +54,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	extensions: PHP Sockets ; classes: Smart, SmartEnvironment, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260128
+ * @version 	v.20260807
  * @package 	Plugins:Database:Redis
  *
  */
@@ -130,7 +131,7 @@ final class SmartRedisDb {
 		//--
 		$this->description = (string) trim((string)$y_description);
 		//--
-		if(((string)$host == '') AND ((string)$port == '') AND ((string)$db == '')) {
+		if(((string)$host === '') AND ((string)$port === '') AND ((string)$db === '')) {
 			//-- use values from configs
 			$redis_cfg 				= (array)  Smart::get_from_config('redis', 'array');
 			//--
@@ -143,7 +144,7 @@ final class SmartRedisDb {
 			//--
 		} //end if
 		//--
-		if(((string)$host == '') OR ((string)$port == '') OR ((string)$db == '') OR ((string)$timeout == '')) {
+		if(((string)$host === '') OR ((string)$port === '') OR ((string)$db === '') OR ((string)$timeout === '')) {
 			$this->error('Redis Configuration Init', 'Some Required Parameters are Empty', 'CFG:host:port@db#timeout'); // fatal error
 			return;
 		} //end if
@@ -166,7 +167,7 @@ final class SmartRedisDb {
 			$this->timeout = 30;
 		} //end if
 		//--
-		if((string)$password != '') {
+		if((string)$password !== '') {
 			$this->password = (string) Smart::b64_dec((string)$password, true); // STRICT
 		} else {
 			$this->password = '';
@@ -441,7 +442,7 @@ final class SmartRedisDb {
 			$cmd .= $item."\r\n"; // key contents
 		} //end foreach
 		//--
-		if((string)$cmd == '') {
+		if((string)$cmd === '') {
 			//--
 			$this->error('Redis Run Command', 'Empty commands are not allowed ...'); // fatal error
 			return null;
@@ -581,7 +582,7 @@ final class SmartRedisDb {
 		} //end if
 		//--
 		$line = (string) @fgets($this->socket, $this->recvbuf);
-		if((string)$line == '') {
+		if((string)$line === '') {
 			$this->error('Redis Response', 'Empty Response', 'Method: '.$method."\n".'ERR-MSG: `UNKNOWN ERROR`'); // fatal error
 			return null;
 		} //end if
@@ -589,14 +590,14 @@ final class SmartRedisDb {
 		$type = (string) substr((string)$line, 0, 1);
 		$result = (string) substr((string)$line, 1, ((int)strlen((string)$line) - 3));
 		//--
-		if((string)$type == '-') { // error message
+		if((string)$type === '-') { // error message
 			//--
 			$this->error('Redis Response', 'Invalid Response', 'Method: '.$method."\n".'ERR-MSG: `'.$line.'`'); // fatal error
 			return null;
 			//--
-		} elseif((string)$type == '$') { // bulk reply
+		} elseif((string)$type === '$') { // bulk reply
 			//--
-			if((string)$result == '-1') {
+			if((string)$result === '-1') {
 				//--
 				$result = null;
 				//--
@@ -624,7 +625,7 @@ final class SmartRedisDb {
 				//--
 			} //end if else
 			//--
-		} elseif((string)$type == '*') { // multi-bulk reply
+		} elseif((string)$type === '*') { // multi-bulk reply
 			//--
 			$count = (int) $result;
 			//--
@@ -695,7 +696,7 @@ final class SmartRedisDb {
 					//--
 					SmartEnvironment::$Connections['redis'][(string)$this->server.'@'.$this->db] = $this->socket; // export connection
 					//--
-					if((string)$this->password != '') {
+					if((string)$this->password !== '') {
 						$this->run_command('AUTH', array($this->password)); // authenticate
 					} //end if
 					//--
@@ -797,7 +798,7 @@ final class SmartRedisDb {
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
 			$the_params = '- '.$this->description.' -';
 			$the_query_info = (string) $y_query;
-			if((string)$the_query_info == '') {
+			if((string)$the_query_info === '') {
 				$the_query_info = '-'; // query cannot e empty in this case (templating enforcement)
 			} //end if
 		} else {
@@ -809,7 +810,7 @@ final class SmartRedisDb {
 		} //end if else
 		//--
 		$out = '';
-		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+		if((string)SMART_FRAMEWORK_LIB_PATH !== '') {
 			$out = (string) SmartFramework::app_error_message(
 				'Redis Client',
 				'Redis',

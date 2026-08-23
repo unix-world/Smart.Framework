@@ -1,7 +1,7 @@
 
 // oauth2 :: formRecord Handler
 // (c) 2023-present unix-world.org
-// v.20260306
+// v.20260817
 
 const oauth2FormHandler = new class{constructor(){ // STATIC CLASS
 	'use strict';
@@ -31,17 +31,17 @@ const oauth2FormHandler = new class{constructor(){ // STATIC CLASS
 
 	const translation = {
 		notice: 			'Notice',
-		btnStep1: 			'Step 1: Get the OAuth2 Code',
-		btnStep2: 			'Step 2: Initialize OAuth2 Tokens and Save API',
-		errIdEmpty: 		'API ID is empty or have an invalid length',
-		errIdInvalid: 		'API ID contains invalid characters',
-		errDescription: 	'API Description is empty or too short',
+		btnStep1: 			'Step 1: Get the Authorization Code from the OAuth2 Server',
+		btnStep2: 			'Step 2: Initialize OAuth2 Tokens and Save the OAuth2 APP',
+		errIdEmpty: 		'OAuth2 APP ID is empty or have an invalid length',
+		errIdInvalid: 		'OAuth2 APP ID contains invalid characters',
+		errDescription: 	'OAuth2 APP Description is empty or too short',
 		errO2ClientId: 		'OAuth2 Client ID is empty',
 		errO2ClientSecret: 	'OAuth2 Client Secret is empty',
 		errO2UrlRedirect: 	'OAuth2 Redirect URL is empty',
 		errO2UrlAuth: 		'OAuth2 Auth URL is empty or invalid',
 		errO2UrlToken: 		'OAuth2 Token URL is empty or invalid',
-		errO2Code: 			'OAuth2 Code is empty',
+		errO2Code: 			'OAuth2 Authorization Code is empty',
 		errO2Verifier: 		'OAuth2 Code Verifier is Empty or Invalid',
 		errO2PCKEMethod: 	'OAuth2 PKCE Method is Invalid',
 		errO2PCKEChallenge: 'OAuth2 PKCE Challenge Hash is Empty for Method',
@@ -329,6 +329,14 @@ const oauth2FormHandler = new class{constructor(){ // STATIC CLASS
 		return false;
 	};
 	_C$.btnHandlerCancel = btnHandlerCancel; // export
+
+	const submitFormReset = () => { // if form submit failed on step 3, call this method to reset the step back to 2
+		if(submitStep === 3) {
+			submitStep--;
+			$('button#btn-submit-btn').prop('disabled', false);
+		} //end if
+	};
+	_C$.submitFormReset = submitFormReset; // export
 
 	const initForm = (regexExprValidApiID, tplAuthParamsUrl, tplAuthCPartUrl, csrfState, csrfCookieName, csrfCookieValue, urlActions) => { // inits the form
 		RegexExprValidApiID 	= regexExprValidApiID;

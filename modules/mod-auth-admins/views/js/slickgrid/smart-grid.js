@@ -1,7 +1,7 @@
 
 // JS: Smart Grid Object (SlickGrid + NavPager)
-// (c) 2006-2023 unix-world.org - all rights reserved
-// v.20231021
+// (c) 2006-present unix-world.org - all rights reserved
+// v.20260815
 
 // DEPENDS: jQuery, smartJ$Utils, smartJ$Browser, Growl (jQuery Gritter / jQuery Toastr), jQuery SlickGrid, jQuery SimplePagination
 

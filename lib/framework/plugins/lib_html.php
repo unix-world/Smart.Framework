@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - HTML 5 Parser
@@ -28,7 +29,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment, SmartUnicode, SmartValidator ; optional-constant: SMART_FRAMEWORK_SQL_CHARSET
- * @version 	v.20260728
+ * @version 	v.20260808
  * @package 	Plugins:ConvertersAndParsers
  *
  */
@@ -49,7 +50,7 @@ final class SmartHtmlParser {
 	//-- extra settings
 	private $signature 				= true;					// if set to true will add the signature for the cleanup code as html comments
 	private $validators 			= '<tidy>,<dom>'; 		// the validators ; this option combines internally with $this->validate_code ; possible values: '' = none ; can be '<tidy>,<dom>' = any ; '<tidy>' = only tidy ; '<dom>' = only dom
-	private $validate_code 			= true;					// false or zero dissalow ; true or 1 allow ; 2 mandatory
+	private $validate_code 			= true;					// mixed ; false or zero dissalow ; true or 1 allow ; 2 mandatory
 	private $validate_log_errors 	= false; 				// if set to true will log Tidy <- LibXML -> DomDocument errors and warnings
 	private $validation_errors 		= ''; 					// will keep the validation errors
 	//-- regex expressions
@@ -108,30 +109,30 @@ final class SmartHtmlParser {
 		$this->validate_code 		= true; // yes, optional, default
 		$this->validate_log_errors 	= false; // default
 		//--
-		if(($y_html_validate === false) OR ((string)$y_html_validate == '') OR ((string)$y_html_validate == '0')) {
+		if(($y_html_validate === false) OR ((string)$y_html_validate === '') OR ((string)$y_html_validate === '0')) {
 			$this->validate_code 		= false; // no, dissalow
 			$this->validate_log_errors 	= false;
 			$this->validators = '';
 		} else {
 			$this->validate_code 		= true; // yes, optional
 			$this->validate_log_errors 	= (bool) $y_log_validation_warn_err;
-			if(($y_html_validate === 'any:required:dom') OR ((string)$y_html_validate == '10')) {
+			if(($y_html_validate === 'any:required:dom') OR ((string)$y_html_validate === '10')) {
 				$this->validate_code 	= 2; // yes, mandatory
 				$this->validators 		= '<dom>,<tidy>';
-			} elseif(($y_html_validate === 'any:required:tidy') OR ((string)$y_html_validate == '9') OR ($y_html_validate === 'any:required') OR ((string)$y_html_validate == '8')) {
+			} elseif(($y_html_validate === 'any:required:tidy') OR ((string)$y_html_validate === '9') OR ($y_html_validate === 'any:required') OR ((string)$y_html_validate === '8')) {
 				$this->validate_code 	= 2; // yes, mandatory
 				$this->validators 		= '<tidy>,<dom>';
-			} elseif(($y_html_validate === 'dom:required') OR ((string)$y_html_validate == '7')) {
+			} elseif(($y_html_validate === 'dom:required') OR ((string)$y_html_validate === '7')) {
 				$this->validate_code 	= 2; // yes, mandatory
 				$this->validators 		= '<dom>';
-			} elseif(($y_html_validate === 'tidy:required') OR ((string)$y_html_validate == '6')) {
+			} elseif(($y_html_validate === 'tidy:required') OR ((string)$y_html_validate === '6')) {
 				$this->validate_code 	= 2; // yes, mandatory
 				$this->validators 		= '<tidy>';
-			} elseif(($y_html_validate === 'dom') OR ((string)$y_html_validate == '5')) {
+			} elseif(($y_html_validate === 'dom') OR ((string)$y_html_validate === '5')) {
 				$this->validators 		= '<dom>';
-			} elseif(($y_html_validate === 'tidy') OR ((string)$y_html_validate == '4')) {
+			} elseif(($y_html_validate === 'tidy') OR ((string)$y_html_validate === '4')) {
 				$this->validators 		= '<tidy>';
-			} elseif(($y_html_validate === 'any:prefer:dom') OR ((string)$y_html_validate == '3')) {
+			} elseif(($y_html_validate === 'any:prefer:dom') OR ((string)$y_html_validate === '3')) {
 				$this->validators 		= '<dom>,<tidy>';
 			} else { // default: true, 1, 'any' ; 'any:prefer:tidy', 2 ; other invalid options
 				$this->validators 		= '<tidy>,<dom>';
@@ -235,7 +236,7 @@ final class SmartHtmlParser {
 		$this->standardize_html();
 		$this->parse_elements();
 		//--
-		if((string)trim((string)$tag) == '') {
+		if((string)trim((string)$tag) === '') {
 			return [];
 		} //end if
 		//--
@@ -249,7 +250,7 @@ final class SmartHtmlParser {
 				//	$code = (string) trim((string)str_replace(array("\t", "\n", "\r"), array(' ', ' ', ' '), (string)$code)); // make tabs and new lines as simple space
 					$code = (string) trim((string)Smart::normalize_spaces((string)$code)); // make tabs and new lines as simple space
 					$tmp_test = (string) strtolower((string)substr((string)$code, 0, (int)$len));
-					if(((string)$tmp_test == (string)$tag.' ') OR ((string)$tmp_test == (string)$tag.'/') OR ((string)$tmp_test == (string)$tag.'>')) {
+					if(((string)$tmp_test === (string)$tag.' ') OR ((string)$tmp_test === (string)$tag.'/') OR ((string)$tmp_test === (string)$tag.'>')) {
 						$attrib_arr[] = (array) $this->get_attributes((string)$code);
 					} //end if
 				} //end if
@@ -336,7 +337,7 @@ final class SmartHtmlParser {
 		//--
 
 		//--
-		if($this->is_std != false) {
+		if($this->is_std !== false) {
 			return; // avoid to re-parse
 		} //end if
 		//--
@@ -382,7 +383,7 @@ final class SmartHtmlParser {
 	private function remove_comments(string $html) : string {
 
 		//--
-		if((string)$html == '') {
+		if((string)$html === '') {
 			return '';
 		} //end if
 		//--
@@ -453,12 +454,12 @@ final class SmartHtmlParser {
 
 		//-- {{{SYNC-SMART-HTML-DOM-VALIDATE-UNICODE-FIX}}} ; this is a fix for DomDocument to prefix a HTML document ; without this fix DomDocument will corrupt the unicode characters in document !
 	//	$fix_unicode_prefix = '';
-	//	if((string)$mode == 'dom') {
+	//	if((string)$mode === 'dom') {
 	//		$fix_unicode_prefix = '<?xml encoding="'.SMART_FRAMEWORK_CHARSET.'">'."\n"; // fix to load utf-8 HTML in older versions of DOM
 	//	} //end if
 		//-- this have been solved by adding a meta since PHP 8.0
 		$fix_unicode_prefix = '';
-		if((string)$mode == 'dom') {
+		if((string)$mode === 'dom') {
 			$fix_unicode_prefix = '<meta charset="'.SMART_FRAMEWORK_CHARSET.'">'; // this works in newer versions of DOM ; not necessary for Tidy
 		} //end if
 		//-- #end fix
@@ -486,7 +487,7 @@ final class SmartHtmlParser {
 		//--
 
 		//--
-		if($this->is_clean != false) {
+		if($this->is_clean !== false) {
 			return; // avoid to re-parse
 		} //end if
 		//--
@@ -609,7 +610,7 @@ final class SmartHtmlParser {
 		for($i=0; $i<Smart::array_size($this->elements); $i++) {
 			//--
 			$code = (string) $this->elements[$i];
-			if((substr($code, 0, 4) != '<!--') AND ((strpos($code, '<') !== false) OR (strpos($code, '>') !== false))) { // if valid tag and not a comment
+			if(((string)substr($code, 0, 4) !== '<!--') AND ((strpos($code, '<') !== false) OR (strpos($code, '>') !== false))) { // if valid tag and not a comment
 				//--
 				$tag_have_endline = false;
 				if(substr($code, -1, 1) === "\n") {
@@ -627,13 +628,13 @@ final class SmartHtmlParser {
 						$tmp_is_valid_attr = true;
 						if(!preg_match((string)$this->regex_tag_name, (string)$key)) {
 							$tmp_is_valid_attr = false; // remove invalid attributes
-						} elseif(substr((string)trim((string)$key), 0, 2) == 'on') {
+						} elseif((string)substr((string)trim((string)$key), 0, 2) === 'on') {
 							$tmp_is_valid_attr = false; // remove attributes starting with 'on' (all JS Events)
-						} elseif(substr((string)trim((string)$key), 0, 10) == 'formaction') {
+						} elseif((string)substr((string)trim((string)$key), 0, 10) === 'formaction') {
 							$tmp_is_valid_attr = false; // remove attributes starting with 'formaction'
-						} elseif(substr((string)trim((string)$val), 0, 2) == '&{') {
+						} elseif((string)substr((string)trim((string)$val), 0, 2) === '&{') {
 							$tmp_is_valid_attr = false; // remove attributes of which value are old Netscape JS ; Ex: border="&{getBorderWidth( )};"
-						} elseif(substr((string)trim((string)$val), 0, 11) == 'javascript:') {
+						} elseif((string)substr((string)trim((string)$val), 0, 11) === 'javascript:') {
 							$tmp_is_valid_attr = false; // remove attributes that contain javascript:
 					//	} elseif((stripos((string)trim((string)$val), 'java') !== false) AND (stripos((string)trim((string)$val), 'script') !== false) AND (strpos((string)trim((string)$val), ':') !== false)) { // this is not safe and may remove unwanted attributes ... too restrictive, disable it !
 					//		$tmp_is_valid_attr = false; // remove attributes that contain java + script + :
@@ -702,7 +703,7 @@ final class SmartHtmlParser {
 				//--
 				$use_dom = 'T';
 				//--
-				if((string)$this->html != '') {
+				if((string)$this->html !== '') {
 					//--
 					$max_err_level = 1; // 0: no errors ; 1: minimal ; 2: more
 					$enable_warns = false; // if set to true will output the HTML validation report to logs
@@ -768,7 +769,7 @@ final class SmartHtmlParser {
 					$testClean = $tidy->cleanRepair();
 					$this->validation_errors = (string) $tidy->errorBuffer;
 					$this->validation_errors = (string) trim((string)$this->validation_errors);
-					if((string)$this->validation_errors != '') { // this may be used also in production environments if needed
+					if((string)$this->validation_errors !== '') { // this may be used also in production environments if needed
 						//--
 						$this->validation_errors = (string) str_replace(["\r\n", "\r"], "\n", trim((string)$this->validation_errors));
 						//-- fix duplicate messages from tidy
@@ -781,7 +782,7 @@ final class SmartHtmlParser {
 					} //end if
 					//--
 					if((SmartEnvironment::ifDebug()) OR ($this->validate_log_errors === true)) {
-						if((string)$this->validation_errors != '') {
+						if((string)$this->validation_errors !== '') {
 							Smart::log_notice(__CLASS__.' # Tidy [Result='.$testClean.'] Log:'."\n".$this->validation_errors."\n".'#END'."\n");
 							if(SmartEnvironment::ifDebug()) {
 								Smart::log_notice(__CLASS__.' # Debug Tidy [Result='.$testClean.'] Clean HTML-String:'."\n".$this->html."\n".'#END');
@@ -812,7 +813,7 @@ final class SmartHtmlParser {
 				//--
 				$use_dom = 'D';
 				//--
-				if((string)$this->html != '') { // IMPORTANT: do not initialize DOMDocument if html is empty, it is very expensive ; this also must be checked because the DOMDocument loadHTML() will throw error if $this->html is empty, so test this case ...
+				if((string)$this->html !== '') { // IMPORTANT: do not initialize DOMDocument if html is empty, it is very expensive ; this also must be checked because the DOMDocument loadHTML() will throw error if $this->html is empty, so test this case ...
 					//--
 					@libxml_use_internal_errors(true);
 					@libxml_clear_errors();
@@ -855,12 +856,12 @@ final class SmartHtmlParser {
 					} //end if
 					$errors = null;
 					$this->validation_errors = (string) trim((string)$this->validation_errors);
-					if((string)$this->validation_errors != '') {
+					if((string)$this->validation_errors !== '') {
 						$this->validation_errors = (string) '[DOM]'."\n".str_replace(["\r\n", "\r"], "\n", trim((string)$this->validation_errors));
 					} //end if
 					//--
 					if((SmartEnvironment::ifDebug()) OR ($this->validate_log_errors === true)) {
-						if((string)$this->validation_errors != '') {
+						if((string)$this->validation_errors !== '') {
 							Smart::log_notice(__CLASS__.' # DOMDocument [Result='.$testClean.'] Log:'."\n".$this->validation_errors."\n".'#END'."\n");
 							if(SmartEnvironment::ifDebug()) {
 								Smart::log_notice(__CLASS__.' # Debug DomDocument [Result='.$testClean.'] Clean HTML-String:'."\n".$this->html."\n".'#END');
@@ -897,7 +898,7 @@ final class SmartHtmlParser {
 		//--
 
 		//--
-		if($this->signature) {
+		if($this->signature === true) {
 			if($use_dom) {
 				$start_signature = '<!-- Smart/HTML.Cleaner ['.Smart::escape_html($use_dom).'] -->';
 				$end_signature = '<!-- [/'.Smart::escape_html($use_dom).'] Smart/HTML.Cleaner -->';
@@ -923,7 +924,7 @@ final class SmartHtmlParser {
 	private function parse_comments() : void {
 
 		//--
-		if($this->cm_parsed != false) {
+		if($this->cm_parsed !== false) {
 			return; // avoid to re-parse
 		} //end if
 		$this->cm_parsed = true;
@@ -932,7 +933,7 @@ final class SmartHtmlParser {
 		//--
 		$this->comments = array(); // init
 		//--
-		if((string)$this->html == '') {
+		if((string)$this->html === '') {
 			return;
 		} //end if
 		//--
@@ -959,7 +960,7 @@ final class SmartHtmlParser {
 	private function parse_elements() : void {
 
 		//--
-		if($this->el_parsed != false) {
+		if($this->el_parsed !== false) {
 			return; // avoid to re-parse
 		} //end if
 		$this->el_parsed = true;
@@ -968,7 +969,7 @@ final class SmartHtmlParser {
 		//--
 		$this->elements = []; // init
 		//--
-		if((string)$this->html == '') {
+		if((string)$this->html === '') {
 			return;
 		} //end if
 		//--
@@ -990,7 +991,7 @@ final class SmartHtmlParser {
 			 * This was disabled because breaks some important things like the contents of pre / code and other pre-formats like ascii art which should be kept intact (unaltered content, especially on code snippets ...) ; if this is enabled can generate unpredictable things ...
 			 * This feature has been designed just for html code prettify but it can be dropped.
 			$line = trim($line);
-			if((string)$line == '') {
+			if((string)$line === '') {
 				continue;
 			} //end if
 			*/
@@ -1001,15 +1002,15 @@ final class SmartHtmlParser {
 				if($ignorechar === true) {
 					$ignorechar = false;
 				} //end if
-				if(((string)$line[$charsindex] == '<') AND (!$intag)) {
-					if((string)$text != '') {
+				if(((string)$line[$charsindex] === '<') AND (!$intag)) {
+					if((string)$text !== '') {
 						// text found
 						$this->elements[] = $text;
 						$text = '';
 					} //end if
 					$intag = true;
 				} else {
-					if(((string)$line[$charsindex] == '>') AND ($intag)) {
+					if(((string)$line[$charsindex] === '>') AND ($intag)) {
 						$tag .= '>';
 						// tag found
 						$this->elements[] = $tag;
@@ -1056,19 +1057,18 @@ final class SmartHtmlParser {
 			return [];
 		} //end if
 		//--
-		$res = array();
-		//--
+		$res = [];
 		if(is_array($attr)) {
 			foreach($attr as $count => $attr_arrx) {
 				if(is_array($attr_arrx)) {
 					foreach($attr_arrx as $i => $a) {
-						if(((string)$a != '') AND ($count == 2)) {
+						if(((string)$a !== '') AND ((string)$count === '2')) {
 							$res[$a] = (string) $attr[3][$i];
 						} //end if
-						if(((string)$a != '') AND ($count == 5)) {
+						if(((string)$a !== '') AND ((string)$count === '5')) {
 							$res[$a] = (string) $attr[6][$i];
 						} //end if
-						if(((string)$a != '') AND ($count == 8)) {
+						if(((string)$a !== '') AND ((string)$count === '8')) {
 							$res[$a] = (string) $attr[9][$i];
 						} //end if
 					} //end foreach

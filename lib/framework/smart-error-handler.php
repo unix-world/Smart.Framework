@@ -10,7 +10,9 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
-// # r.20260806 # this should be loaded from app web root only
+// [===]+[!==] ready
+
+// # r.20260821 # this should be loaded from app web root only
 
 // ===== IMPORTANT =====
 //	* NO VARIABLES SHOULD BE DEFINED IN THIS FILE BECAUSE IS LOADED BEFORE REGISTERING ANY OF GET/POST VARIABLES (CAN CAUSE SECURITY ISSUES)
@@ -31,12 +33,12 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 // Changing locales with other values than C may break many things like Examples: 3.5 may become become 3,5 ; dates may become uncompatible as the format may vary in the overall context, ...
 // HINTS: if you need to display localised values never use setlocale() but instead write your own formatters to just format the displayed values in Views
 setlocale(LC_ALL, 'C'); // DON'T CHANGE THIS !!! THIS IS COMPATIBLE WILL ALL UTF-8 UNICODE CONTEXTS !!!
-if((string)setlocale(LC_ALL, 0) != 'C') { // {{{SYNC-LOCALES-CHECK}}}
+if((string)setlocale(LC_ALL, 0) !== 'C') { // {{{SYNC-LOCALES-CHECK}}}
 	@http_response_code(500);
 	die('PHP Default Locales must be: `C` but it set to: `'.setlocale(LC_ALL, 0).'`');
 } //end if
 //--
-if((string)trim((string)ini_get('default_mimetype')) != 'text/html') {
+if((string)trim((string)ini_get('default_mimetype')) !== 'text/html') {
 	@http_response_code(500);
 	die('PHP Default MimeType must be set as: `text/html` but it set to: `'.ini_get('default_mimetype').'`');
 } //end if
@@ -53,7 +55,7 @@ if(((int)PHP_INT_SIZE < 8) OR ((string)(int)PHP_INT_MAX < '9223372036854775807')
 	die('PHP Runtime not supported: this version of PHP does not support 64-bit Integers (PHP_INT_SIZE should be 8 and is: '.PHP_INT_SIZE.' ; PHP_INT_MAX should be at least 9223372036854775807 and is: '.PHP_INT_MAX.') ...');
 } //end if
 //--
-if((string)(int)strtotime('2038-03-16 07:55:08 UTC') != '2152338908') { // test year.2038 bug with an integer value longer than 32-bit max int which is: 2147483647
+if((string)(int)strtotime('2038-03-16 07:55:08 UTC') !== '2152338908') { // test year.2038 bug with an integer value longer than 32-bit max int which is: 2147483647
 	@http_response_code(500);
 	die('PHP OS not supported: this version of OS ('.PHP_OS.') does not support 64-bit time or date detection is broken ...');
 } //end if
@@ -91,7 +93,7 @@ if(defined('SMART_FRAMEWORK_RELEASE_TAGVERSION') || defined('SMART_FRAMEWORK_REL
 } //end if
 //-- {{{SYNC-SF-SIGNATURES-AND-VERSIONS}}}
 define('SMART_FRAMEWORK_RELEASE_TAGVERSION', 'v.8.7'); // tag version
-define('SMART_FRAMEWORK_RELEASE_VERSION', 'r.2026.08.06'); // tag release-date
+define('SMART_FRAMEWORK_RELEASE_VERSION', 'r.2026.08.21'); // tag release-date
 define('SMART_FRAMEWORK_RELEASE_URL', 'http://demo.unix-world.org/smart-framework/');
 define('SMART_FRAMEWORK_RELEASE_NAME', 'Smart.Framework, a PHP / JavaScript Framework for Web featuring Middlewares + MVC, (c) unix-world.org');
 //--
@@ -169,7 +171,7 @@ if(((string)SMART_ERROR_HANDLER !== 'dev') AND ((string)SMART_ERROR_HANDLER !== 
 } //end if
 //--
 if(!defined('SMART_FRAMEWORK_LOG_DEBUG_BACKTRACE')) {
-	define('SMART_FRAMEWORK_LOG_DEBUG_BACKTRACE', !!(((string)SMART_ERROR_HANDLER != 'log') OR (SMART_FRAMEWORK_DEBUG_MODE === true)));
+	define('SMART_FRAMEWORK_LOG_DEBUG_BACKTRACE', !!(((string)SMART_ERROR_HANDLER !== 'log') OR (SMART_FRAMEWORK_DEBUG_MODE === true)));
 } //end if
 if(!is_bool(SMART_FRAMEWORK_LOG_DEBUG_BACKTRACE)) {
 	@http_response_code(500);
@@ -243,7 +245,7 @@ if(defined('SMART_FRAMEWORK_SESSION_PREFIX')) {
 } //end if
 //--
 if(defined('SMART_FRAMEWORK_ADMIN_AREA') AND (SMART_FRAMEWORK_ADMIN_AREA === true)) {
-	if(defined('SMART_FRAMEWORK_RUNTIME_MODE') AND ((string)SMART_FRAMEWORK_RUNTIME_MODE == 'web.task')) { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
+	if(defined('SMART_FRAMEWORK_RUNTIME_MODE') AND ((string)SMART_FRAMEWORK_RUNTIME_MODE === 'web.task')) { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
 		define('SMART_FRAMEWORK_SESSION_PREFIX', 'tsk-sess');
 	} else {
 		define('SMART_FRAMEWORK_SESSION_PREFIX', 'adm-sess');
@@ -252,7 +254,7 @@ if(defined('SMART_FRAMEWORK_ADMIN_AREA') AND (SMART_FRAMEWORK_ADMIN_AREA === tru
 	define('SMART_FRAMEWORK_SESSION_PREFIX', 'idx-sess');
 } //end if else
 //--
-if((string)date_default_timezone_get() != (string)SMART_FRAMEWORK_TIMEZONE) {
+if((string)date_default_timezone_get() !== (string)SMART_FRAMEWORK_TIMEZONE) {
 	@http_response_code(500);
 	die('The current PHP local TimeZone `'.date_default_timezone_get().'` is different than what is set in SMART_FRAMEWORK_TIMEZONE: `'.SMART_FRAMEWORK_TIMEZONE.'`');
 } //end if
@@ -266,7 +268,7 @@ if(!preg_match('/^[_a-z0-9\-\.]+$/', (string)SMART_SOFTWARE_NAMESPACE)) { // reg
 	die('A required INIT constant contains invalid characters: SMART_SOFTWARE_NAMESPACE');
 } //end if
 //--
-if((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) != (string)SMART_FRAMEWORK_SECURITY_KEY) {
+if((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) !== (string)SMART_FRAMEWORK_SECURITY_KEY) {
 	die('A required INIT constant contains invalid characters, must not start or end with spaces: SMART_FRAMEWORK_SECURITY_KEY');
 } //end if
 if(((int)strlen((string)SMART_FRAMEWORK_SECURITY_KEY) < 16) OR ((int)strlen((string)SMART_FRAMEWORK_SECURITY_KEY) > 256)) { // {{{SYNC-SMART-SECURITY-KEY-LENGTH}}}
@@ -355,7 +357,7 @@ if(SMART_STANDALONE_APP === true) {
 	define('SMART_ERROR_AREA', 'STD');
 	define('SMART_FRAMEWORK_INFO_DIR_LOG', (string)SMART_ERROR_LOGSUFFIXDIR);
 } else {
-	if((string)trim((string)SMART_FRAMEWORK_LIB_PATH) == '') {
+	if((string)trim((string)SMART_FRAMEWORK_LIB_PATH) === '') {
 		@http_response_code(500);
 		die('SMART_FRAMEWORK_LIB_PATH cannot be be empty, except for STANDALONE APPS');
 	} //end if
@@ -365,7 +367,7 @@ if(SMART_STANDALONE_APP === true) {
 	} //end if
 	define('SMART_ERROR_LOGSUFFIXDIR', 'tmp/logs/'); // must have the trailing slash and must not have a prefix slash ; for smart framework default is 'tmp/logs/'
 	if(SMART_FRAMEWORK_ADMIN_AREA === true) {
-		if((string)SMART_FRAMEWORK_RUNTIME_MODE == 'web.task') { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
+		if((string)SMART_FRAMEWORK_RUNTIME_MODE === 'web.task') { // {{{SYNC-RUNTIME-MODE-OVERRIDE-TASK}}}
 			define('SMART_ERROR_AREA', 'TSK');
 			define('SMART_FRAMEWORK_INFO_DIR_LOG', (string)SMART_ERROR_LOGSUFFIXDIR.'tsk/');
 		} else {
@@ -405,8 +407,8 @@ array_map(function($const){
 		die('A required constant has not been defined: '.$const);
 	}
 	if(
-		((string)trim((string)str_replace(['\\', '/', '.', '-', '_', '#', '@', ' '], '', (string)constant((string)$const))) == '') OR
-		((string)substr((string)constant((string)$const), -1, 1) != '/')
+		((string)trim((string)str_replace(['\\', '/', '.', '-', '_', '#', '@', ' '], '', (string)constant((string)$const))) === '') OR
+		((string)substr((string)constant((string)$const), -1, 1) !== '/')
 	) {
 		@http_response_code(500);
 		die('Invalid constant '.$const.' ...');
@@ -429,7 +431,7 @@ if(!defined('SMART_ERROR_LOGFILE')) { // if set as 'log' or 'off' the errors wil
 //--
 
 //==
-if(((string)SMART_ERROR_HANDLER == 'log') AND (SMART_FRAMEWORK_DEBUG_MODE !== true)) { // if log and not debug :: hide errors and just log them
+if(((string)SMART_ERROR_HANDLER === 'log') AND (SMART_FRAMEWORK_DEBUG_MODE !== true)) { // if log and not debug :: hide errors and just log them
 	ini_set('display_startup_errors', '0');
 	ini_set('display_errors', '0');
 } else { // dev or log+debug :: display errors and log them
@@ -438,7 +440,7 @@ if(((string)SMART_ERROR_HANDLER == 'log') AND (SMART_FRAMEWORK_DEBUG_MODE !== tr
 } //end if else
 ini_set('track_errors', '0');
 //== E_STRICT has been deprecated and removed since PHP 8.4
-if((string)SMART_ERROR_HANDLER == 'log') {
+if((string)SMART_ERROR_HANDLER === 'log') {
 	error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); // error reporting for display only, production
 } else {
 	error_reporting(E_ALL & ~E_NOTICE); // error reporting for display only, development (show deprecated)
@@ -456,7 +458,7 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
 	global $smart_____framework_____last__error;
 	global $smart_____framework_____is_html_last__error;
 	//--
-	if(((string)SMART_ERROR_HANDLER == 'log') AND (SMART_FRAMEWORK_DEBUG_MODE !== true)) { // if long and debug not enabled :: hide errors and just log them
+	if(((string)SMART_ERROR_HANDLER === 'log') AND (SMART_FRAMEWORK_DEBUG_MODE !== true)) { // if long and debug not enabled :: hide errors and just log them
 		$smart_____framework_____last__error = ''; // hide errors if explicit set so (make sense in production environments)
 		$smart_____framework_____is_html_last__error = false;
 	} //end if
@@ -467,28 +469,28 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
 	switch($errno) { // friendly err names
 		case E_DEPRECATED:
 			$ferr = 'DEPRECATED';
-		//	if(0 == error_reporting()) { // fix: don't log E_NOTICE from @functions
+		//	if(0 === (int)error_reporting()) { // fix: don't log E_NOTICE from @functions
 			if(!(error_reporting() & $errno)) { // fix: don't log E_NOTICE from @functions, fix for PHP 8
 				$is_supressed = true;
 			} //end if
 			break;
 		case E_NOTICE:
 			$ferr = 'NOTICE';
-		//	if(0 == error_reporting()) { // fix: don't log E_NOTICE from @functions
+		//	if(0 === (int)error_reporting()) { // fix: don't log E_NOTICE from @functions
 			if(!(error_reporting() & $errno)) { // fix: don't log E_NOTICE from @functions, fix for PHP 8
 				$is_supressed = true;
 			} //end if
 			break;
 		case E_WARNING:
 			$ferr = 'WARNING';
-		//	if(0 == error_reporting()) { // fix: don't log E_WARNING from @functions
+		//	if(0 === (int)error_reporting()) { // fix: don't log E_WARNING from @functions
 			if(!(error_reporting() & $errno)) { // fix: don't log E_WARNING from @functions, fix for PHP 8
 				$is_supressed = true;
 			} //end if
 			break;
 		case E_USER_NOTICE:
 			$ferr = 'APP-NOTICE';
-			if((string)SMART_ERROR_HANDLER == 'log') {
+			if((string)SMART_ERROR_HANDLER === 'log') {
 				$is_supressed = true;
 			} //end if
 			break;
@@ -519,10 +521,10 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
 			$ferr = 'OTHER';
 	} //end switch
 	//--
-	if(((string)SMART_ERROR_HANDLER != 'log') OR (SMART_FRAMEWORK_DEBUG_MODE === true)) { // if not log or debug
+	if(((string)SMART_ERROR_HANDLER !== 'log') OR (SMART_FRAMEWORK_DEBUG_MODE === true)) { // if not log or debug
 		$is_supressed = false;
 	} //end if
-	if((string)SMART_ERROR_HANDLER == 'log') {
+	if((string)SMART_ERROR_HANDLER === 'log') {
 		if(defined('SMART_ERROR_SILENCE_WARNS_NOTICE')) { // to silence warnings and notices from logs in prod environments with debug on this must be set explicit in init.php as: define('SMART_ERROR_SILENCE_WARNS_NOTICE', true); // Error Handler silence warnings and notices log (available just for SMART_ERROR_HANDLER=log)
 			$is_supressed = true;
 		} //end if
@@ -534,7 +536,7 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
 		AND
 		defined('SMART_FRAMEWORK_SRVPROXY_CLIENT_IP')
 	) {
-		if((string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP) != '') {
+		if((string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP) !== '') {
 			$clientip = (string) trim((string)($_SERVER[(string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP)] ?? ''));
 		} //end if
 	} else {
@@ -549,7 +551,7 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
 		$tmp_proxies = (array) explode(',', (string)$tmp_proxies);
 		foreach($tmp_proxies as $key => $val) {
 			$val = (string) trim((string)$val);
-			if($val != '') {
+			if((string)$val !== '') {
 				if(isset($_SERVER[(string)$val])) {
 					$proxies[] = (string) trim((string)$_SERVER[(string)$val]);
 				} //end if
@@ -598,7 +600,7 @@ set_error_handler(function($errno, $errstr, $errfile, $errline) {
 		$err_append = '';
 		//--
 		$message = 'Server Script Execution Halted ...'."\n".'See the App Error Log for details';
-		if((string)SMART_ERROR_HANDLER == 'dev') { // if dev mode
+		if((string)SMART_ERROR_HANDLER === 'dev') { // if dev mode
 			$message .= ':';
 			$script = (string) SMART_ERROR_LOGDIR.SMART_ERROR_LOGFILE;
 			$appenv = (string) SMART_FRAMEWORK_ENV;
@@ -636,7 +638,7 @@ set_exception_handler(function($exception) { // no type for EXCEPTION to be PHP 
 		$arr = (array) $exception->getTrace();
 		//--
 		$hide_last_err = false;
-		if(((string)SMART_ERROR_HANDLER != 'log') OR (SMART_FRAMEWORK_DEBUG_MODE === true)) { // if not log or debug is on
+		if(((string)SMART_ERROR_HANDLER !== 'log') OR (SMART_FRAMEWORK_DEBUG_MODE === true)) { // if not log or debug is on
 			$hide_last_err = true;
 		} //end if
 		if($hide_last_err !== false) {
@@ -653,7 +655,7 @@ set_exception_handler(function($exception) { // no type for EXCEPTION to be PHP 
 				//--
 				$details .= "\n".'  ----- Line #'.($arr[$i]['line'] ?? '').' @ Class: ['.($arr[$i]['class'] ?? '').'] '.($arr[$i]['type'] ?? '').' Function: ['.($arr[$i]['function'] ?? '').'] | File: '.($arr[$i]['file'] ?? '');
 				//--
-				if((string)SMART_ERROR_HANDLER == 'dev') { // if dev mode, show call arguments, otherwise hide them for production environments, it is not safe to log them !
+				if((string)SMART_ERROR_HANDLER === 'dev') { // if dev mode, show call arguments, otherwise hide them for production environments, it is not safe to log them !
 					$details .= "\n".'    ----- Args * '.(isset($arr[$i]['args']) ? print_r($arr[$i]['args'],1) : '');
 				} //end if
 				//--
@@ -674,7 +676,7 @@ set_exception_handler(function($exception) { // no type for EXCEPTION to be PHP 
 });
 //==
 ini_set('ignore_repeated_source', '0'); // do not ignore repeated errors if in different files
-if(((string)SMART_ERROR_HANDLER == 'log') AND (SMART_FRAMEWORK_DEBUG_MODE !== true)) { // if log and not debug :: hide errors and just log them
+if(((string)SMART_ERROR_HANDLER === 'log') AND (SMART_FRAMEWORK_DEBUG_MODE !== true)) { // if log and not debug :: hide errors and just log them
 	ini_set('ignore_repeated_errors', '1'); // ignore repeated errors in the same file on the same line
 } else { // dev or log+debug
 	ini_set('ignore_repeated_errors', '0'); // do not ignore repeated errors
@@ -711,7 +713,7 @@ register_shutdown_function(function(){
 					AND
 					defined('SMART_FRAMEWORK_SRVPROXY_CLIENT_IP')
 				) {
-					if((string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP) != '') {
+					if((string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP) !== '') {
 						$clientip = (string) trim((string)($_SERVER[(string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP)] ?? ''));
 					} //end if
 				} else {
@@ -726,7 +728,7 @@ register_shutdown_function(function(){
 					$tmp_proxies = (array) explode(',', (string)$tmp_proxies);
 					foreach($tmp_proxies as $key => $val) {
 						$val = (string) trim((string)$val);
-						if($val != '') {
+						if((string)$val !== '') {
 							if(isset($_SERVER[(string)$val])) {
 								$proxies[] = (string) trim((string)$_SERVER[(string)$val]);
 							} //end if
@@ -793,16 +795,16 @@ function smart__framework__err__handler__get__safe_img_url(?string $img) : strin
 	} //end switch
 	//--
 	$data = '';
-	if(((string)trim((string)$img) != '') AND ((string)trim((string)SMART_FRAMEWORK_LIB_PATH) != '')) {
+	if(((string)trim((string)$img) !== '') AND ((string)trim((string)SMART_FRAMEWORK_LIB_PATH) !== '')) {
 		$file = (string) SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH.SMART_FRAMEWORK_LIB_PATH.'img/'.$img;
 		if(is_file((string)$file)) {
 			$data = (string) file_get_contents((string)$file, false);
-			if((string)$data != '') {
+			if((string)$data !== '') {
 				$data = 'data:image/svg+xml,'.rawurlencode((string)$data);
 			} //end if
 		} //end if
 	} //end if
-	if((string)$data == '') {
+	if((string)$data === '') {
 		$data = 'data:,';
 	} //end if
 	//--
@@ -835,16 +837,16 @@ function smart__framework__err__handler__get__absolute_logpath(?string $suffix_p
 	$windows_regex = '/^[_a-zA-Z0-9\-\.@\#\/\:]+$/'; // regex for windows, after converting backslashes to normal slashes ; {{{SYNC-CHK-SAFE-FILENAME}}} with extra `/` and `:`
 	//--
 	if(
-		((string)$suffix_path == '') OR
-		((string)$suffix_path == '.') OR
-		((string)$suffix_path == '..') OR
+		((string)$suffix_path === '') OR
+		((string)$suffix_path === '.') OR
+		((string)$suffix_path === '..') OR
 		(strpos((string)$suffix_path, '.') === 0) OR
 		(strpos((string)$suffix_path, '..') !== false) OR
 		(strpos((string)$suffix_path, '\\') !== false) OR // must not have any backslash
 		(strpos((string)$suffix_path, '//') !== false) OR // must not have double slashes
-		((string)$suffix_path == '/') OR // must not be /
+		((string)$suffix_path === '/') OR // must not be /
 		(strpos((string)$suffix_path, '/') === 0) OR // must not start with a slash
-		((string)substr((string)$suffix_path, -1, 1) != '/') OR // must have the last trailing slash
+		((string)substr((string)$suffix_path, -1, 1) !== '/') OR // must have the last trailing slash
 		(!preg_match((string)$unix_regex, (string)$suffix_path)) // this must be unix compliant as will be added as suffix to the $path below which will be unix conformed also on windows
 	) { // if realpath fails and return an empty path or /
 		@http_response_code(500);
@@ -853,10 +855,10 @@ function smart__framework__err__handler__get__absolute_logpath(?string $suffix_p
 	} //end if
 	//--
 	$path = (string) trim((string)realpath('./')); // get the current absolute path of current running folder (this will be run from index.php or admin.php or task.php which are outside lib/ ... so this scenario is considered)
-	if((string)trim((string)SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH) != '') {
+	if((string)trim((string)SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH) !== '') {
 		$path = (string) rtrim((string)trim((string)SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH), '/'); // as the real path returns above, without a trailing slash
 	} //end if
-	if((string)DIRECTORY_SEPARATOR == '\\') { // if on Windows, Fix Path Separator !!!
+	if((string)DIRECTORY_SEPARATOR === '\\') { // if on Windows, Fix Path Separator !!!
 		if(strpos((string)$path, '\\') !== false) {
 			$path = (string) str_replace((string)DIRECTORY_SEPARATOR, '/', (string)$path); // convert windows path from using backslash to using slash
 		} //end if
@@ -866,15 +868,15 @@ function smart__framework__err__handler__get__absolute_logpath(?string $suffix_p
 	} //end if else
 	$path = (string) trim((string)rtrim((string)$path, '/'));
 	if(
-		((string)$path == '') OR
-		((string)$path == '.') OR
-		((string)$path == '..') OR
+		((string)$path === '') OR
+		((string)$path === '.') OR
+		((string)$path === '..') OR
 		(strpos((string)$path, '.') === 0) OR
 		(strpos((string)$path, '..') !== false) OR
 		(strpos((string)$path, '\\') !== false) OR // must not have any backslash
 		(strpos((string)$path, '//') !== false) OR // must not have double slashes
-		((string)$path == '/') OR // must not be /
-		((string)substr((string)$path, -1, 1) == '/') OR // must not have the last trailing slash, it was rtrimmed above and will be added below
+		((string)$path === '/') OR // must not be /
+		((string)substr((string)$path, -1, 1) === '/') OR // must not have the last trailing slash, it was rtrimmed above and will be added below
 		(!preg_match((string)$regex, (string)$path)) // on windows can have : from drive letter prefix ..., on unix not (regex vary by os)
 	) { // if realpath fails and return an empty path or /
 		@http_response_code(500);
@@ -895,11 +897,11 @@ function smart__framework__err__handler__get__absolute_logpath(?string $suffix_p
 	$path .= (string) $suffix_path; // append the suffix (it was checked above)
 	//--
 	if( // final check
-		((string)$path == '') OR
-		((string)$path == '/') OR // must not be /
-		((string)$path == '\\') OR // must not be /
+		((string)$path === '') OR
+		((string)$path === '/') OR // must not be /
+		((string)$path === '\\') OR // must not be /
 		(strpos((string)$path, '..') !== false) OR
-		((string)substr((string)$path, -1, 1) != '/') OR // must have the last trailing slash
+		((string)substr((string)$path, -1, 1) !== '/') OR // must have the last trailing slash
 		(!preg_match((string)$regex, (string)$path)) // on windows can have : from drive letter prefix ..., on unix not (regex vary by os)
 	) {
 		@http_response_code(500);

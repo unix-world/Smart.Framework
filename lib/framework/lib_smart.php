@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Base
@@ -80,7 +81,7 @@ if(!defined('SMART_FRAMEWORK_HTACCESS_NOINDEXING')) {
 //================================================================
 
 
-/***** PHP and Dynamic Variable Basics :: Comparing different type of variables can be tricky in PHP
+/***** PHP and Dynamic Language / Variable Basics :: Comparing different type of variables can be tricky in PHP
 
 //##### NOTICE !!! The PHP comparison between string and number is tricky with equal sign #####
 $var = 0;
@@ -92,9 +93,29 @@ if($var == 'some-string') {
 if((string)$var == 'some-string') {
 	echo 'This will avoid comparison problems';
 } //end if
-//#####
 
-// never use break; return ...; // return will never get executed !! :: # pcregrep -rM 'break;\s*return' .
+//##### safe compare strings, use === (or !===) and cast always both parts to string as (string)$str1 === (string)$str2, or (string)$str1 !== (string)$str2, otherwise a situation like below may happen
+var_dump(('00000000'  == '0'));  // true, but would expect false
+var_dump(('-00000000' == '0'));  // true, but would expect false
+#fix:
+var_dump(('00000000'  === '0')); // false
+var_dump(('-00000000' === '0')); // false
+
+//##### safe compare integers, use === (or !===) and cast always both parts to integer as (int)$int1 === (int)$int2, or (int)$int1 !== (int)$int2, otherwise unexpected results may happen
+if((int)$var === 0){} // this is safe
+if((int)$var !== 0){} // this is safe
+
+//##### safe compare floats, use === (or !===) and cast always both parts to float as (float)$flt1 === (float)$flt2, or (float)$flt1 !== (float)$flt2, otherwise unexpected results may happen
+// {{{SYNC-COMPARE-ALWAYS-FLOAT-WITH-FLOAT}}}
+// unsafe, never use, as there are cases when fail due to float vs integer comparison, when $var comes as a result of a calculation or some other strange cases:
+if((float)$var === 0){} // fail in some cases
+if((float)$var !== 0){} // fail in some cases
+// use instead:
+if((float)$var === (float)0){} // this is safe
+if((float)$var !== (float)0){} // this is safe
+
+//##### other hints:
+// never use break; return ...;  // return will never get executed !! :: # pcregrep -rM 'break;\s*return' .
 
 *****/
 
@@ -117,7 +138,7 @@ if((string)$var == 'some-string') {
  *
  * @access      PUBLIC
  * @depends     extensions: PHP JSON ; classes: SmartUnicode, SmartFrameworkSecurity, SmartEnvironment ; constants: SMART_FRAMEWORK_CHARSET ; optional-constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE, SMART_FRAMEWORK_NETSERVER_ID, SMART_FRAMEWORK_INFO_LOG
- * @version     v.20260804
+ * @version     v.20260821
  * @package     @Core
  *
  */
@@ -158,6 +179,12 @@ final class Smart {
 
 	public const SIZE_BYTES_1M  =  1048576; // Reference Unit  1MB
 	public const SIZE_BYTES_16M = 16777216; // Reference Unit 16MB
+
+	public const SVG_BLANK_CODE 			= '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1" height="1"></svg>';
+
+	public const DATAURL_PREFIX_SVG 		= 'data:image/svg+xml';
+	public const DATAURL_ENC_URL_SEGMENT 	= ',';
+	public const DATAURL_ENC_B64_SEGMENT  	= ';base64,';
 
 	//--
 
@@ -336,7 +363,7 @@ final class Smart {
 		global $configs;
 		//--
 		$param = (string) trim((string)$param);
-		if((string)$param == '') {
+		if((string)$param === '') {
 			self::log_warning(__METHOD__.' # Empty Parameter ; Type ['.$type.']');
 			return null;
 		} //end if
@@ -367,7 +394,7 @@ final class Smart {
 				break;
 			case 'boolean':
 				$value = (string) strtolower((string)$value); // {{{SYNC-SMART-BOOL-GET-EXT}}}
-				if((!$value) OR ((string)$value == 'false')) {
+				if((!$value) OR ((string)$value === 'false')) {
 					$value = false;
 				} else {
 					$value = true;
@@ -408,8 +435,8 @@ final class Smart {
 	 */
 	public static function fix_path_separator(string $y_path, bool $y_force=false) : string {
 		//--
-		if((string)$y_path != '') {
-			if(((string)DIRECTORY_SEPARATOR == '\\') OR ($y_force === true)) { // if on Windows, Fix Path Separator !!!
+		if((string)$y_path !== '') {
+			if(((string)DIRECTORY_SEPARATOR === '\\') OR ($y_force === true)) { // if on Windows, Fix Path Separator !!!
 				if(strpos((string)$y_path, '\\') !== false) {
 					$y_path = (string) strtr((string)$y_path, [ '\\' => '/' ]); // convert \ to / on paths
 				} //end if
@@ -435,13 +462,13 @@ final class Smart {
 	public static function real_path(?string $y_path) : string {
 		//--
 		$y_path = (string) trim((string)$y_path);
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			self::raise_error(__METHOD__.' # Empty Path passed as argument');
 			return 'tmp/invalid-real-path/';
 		} //end if
 		//--
 		$the_path = (string) trim((string)realpath((string)$y_path));
-		if((string)$the_path == '') { // realpath will return false/empty-string if the path does not exists
+		if((string)$the_path === '') { // realpath will return false/empty-string if the path does not exists
 			$the_path = (string) $y_path;
 		} //end if
 		//--
@@ -481,7 +508,7 @@ final class Smart {
 	 */
 	public static function base_name(?string $y_path, ?string $y_suffix='') : string {
 		//--
-		if((string)$y_suffix != '') {
+		if((string)$y_suffix !== '') {
 			$base_name = (string) basename((string)$y_path, (string)$y_suffix);
 		} else {
 			$base_name = (string) basename((string)$y_path);
@@ -534,7 +561,7 @@ final class Smart {
 	 */
 	public static function str_contains(string $str, string $part) : bool {
 		//--
-		if(((string)$str == '') OR ((string)$part == '')) {
+		if(((string)$str === '') OR ((string)$part === '')) {
 			return false;
 		} //end if
 		//--
@@ -556,7 +583,7 @@ final class Smart {
 	 */
 	public static function str_startswith(string $str, string $part) : bool {
 		//--
-		if(((string)$str == '') OR ((string)$part == '')) {
+		if(((string)$str === '') OR ((string)$part === '')) {
 			return false;
 		} //end if
 		//--
@@ -578,7 +605,7 @@ final class Smart {
 	 */
 	public static function str_endswith(string $str, string $part) : bool {
 		//--
-		if(((string)$str == '') OR ((string)$part == '')) {
+		if(((string)$str === '') OR ((string)$part === '')) {
 			return false;
 		} //end if
 		//--
@@ -601,8 +628,8 @@ final class Smart {
 	 */
 	public static function str_replace_first(?string $search, ?string $replace, ?string $str) : string {
 		//--
-		if((string)$str != '') {
-			if((string)$search != '') {
+		if((string)$str !== '') {
+			if((string)$search !== '') {
 				$pos = strpos((string)$str, (string)$search); // MIXED: FALSE or INT+
 				if($pos !== false) {
 					$str = (string) substr_replace((string)$str, (string)$replace, (int)$pos, (int)strlen((string)$search));
@@ -628,8 +655,8 @@ final class Smart {
 	 */
 	public static function str_replace_last(?string $search, ?string $replace, ?string $str) : string {
 		//--
-		if((string)$str != '') {
-			if((string)$search != '') {
+		if((string)$str !== '') {
+			if((string)$search !== '') {
 				$pos = strrpos((string)$str, (string)$search); // MIXED: FALSE or INT+
 				if($pos !== false) {
 					$str = (string) substr_replace((string)$str, (string)$replace, (int)$pos, (int)strlen((string)$search));
@@ -668,7 +695,7 @@ final class Smart {
 		} //end if
 		//--
 		$protocol = (string) $scheme;
-		if((string)$protocol != '') {
+		if((string)$protocol !== '') {
 			$protocol .= ':';
 		} //end if
 		$protocol .= '//';
@@ -683,8 +710,8 @@ final class Smart {
 			$port = (string) trim((string)$parts['port']);
 		} //end if
 		if($y_skiport !== true) {
-			if((string)$port == '') {
-				if((string)$scheme == 'https') {
+			if((string)$port === '') {
+				if((string)$scheme === 'https') {
 					$port = '443';
 				} else {
 					$port = '80';
@@ -708,13 +735,13 @@ final class Smart {
 		} //end if
 		//--
 		$suffix = (string) $path;
-		if((string)$query != '') {
+		if((string)$query !== '') {
 			$suffix .= '?'.$query;
 		} //end if
-		if((string)$fragment != '') {
+		if((string)$fragment !== '') {
 			$suffix .= '#'.$fragment;
 		} //end if
-		if((string)$suffix == '') {
+		if((string)$suffix === '') {
 			$suffix = '/'; // FIX: this is required as default http path for HTTP Cli requests !!
 		} //end if
 		//--
@@ -748,7 +775,7 @@ final class Smart {
 		$y_query_url = (string) ltrim((string)$y_query_url, '&');
 		$y_query_url = (string) ltrim((string)$y_query_url);
 		//--
-		if((string)$y_query_url == '') {
+		if((string)$y_query_url === '') {
 			return [];
 		} //end if
 		//--
@@ -775,14 +802,14 @@ final class Smart {
 	 */
 	public static function url_build_query(?array $y_params, bool $y_allow_late_binding_params) : string {
 		//--
-		if(self::array_size($y_params) <= 0) {
+		if((int)self::array_size($y_params) <= 0) {
 			return '';
 		} //end if
 		//--
 		$out = [];
 		if(is_array($y_params)) {
 			foreach($y_params as $key => $val) {
-				if(((string)trim((string)$key) != '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
+				if(((string)trim((string)$key) !== '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
 					$out[] = (string) self::url_encode_params((string)$key, $val, (bool)$y_allow_late_binding_params);
 				} //end if
 			} //end foreach
@@ -800,9 +827,9 @@ final class Smart {
 		//--
 		if(
 			($y_allow_late_binding_params === true) AND
-			((string)substr((string)$value, 0, 3) == '{{{') AND
-			((string)substr((string)$value, -3, 3) == '}}}') AND
-			((string)$value != '{{{}}}')
+			((string)substr((string)$value, 0, 3) === '{{{') AND
+			((string)substr((string)$value, -3, 3) === '}}}') AND
+			((string)$value !== '{{{}}}')
 		) { // this is {{{param}}} ; protect: `{{{` and `}}}` if starts or ends with them and not {{{}}}
 			$value = (string) substr((string)$value, 3);
 			$value = (string) substr((string)$value, 0, (int)strlen((string)$value)-3);
@@ -823,7 +850,7 @@ final class Smart {
 		//--
 		$ret = [];
 		//--
-		if(self::array_size($value) > 0) { // Non-Empty Array
+		if((int)self::array_size($value) > 0) { // Non-Empty Array
 			$arrtype = self::array_type_test($value); // 0: not an array ; 1: non-associative ; 2:associative
 			foreach($value as $kk => $vv) {
 				if($arrtype === 1) { // 1: non-associative
@@ -868,7 +895,7 @@ final class Smart {
 	public static function url_remove_params(?string $y_url, ?array $y_params, bool $y_allow_late_binding_params=true) : string {
 		//--
 		$y_url = (string) trim((string)$y_url);
-		if((string)$y_url == '') {
+		if((string)$y_url === '') {
 			return ''; // url is empty
 		} //end if
 		//--
@@ -876,7 +903,7 @@ final class Smart {
 			self::log_notice(__METHOD__.' # Input parameters array is empty');
 			return (string) $y_url; // err
 		} //end if
-		if((int)self::array_type_test($y_params) != 1) {
+		if((int)self::array_type_test($y_params) !== 1) {
 			self::log_warning(__METHOD__.' # Input parameters array must be non-associative');
 			return (string) $y_url; // err
 		} //end if
@@ -890,7 +917,7 @@ final class Smart {
 		$part_query = (string) trim((string)($arr[1] ?? null));
 		$arr = null;
 		//--
-		if((string)$part_query == '') {
+		if((string)$part_query === '') {
 			return (string) $y_url; // nothing after ?, nothing to remove
 		} //end if
 		//--
@@ -901,7 +928,7 @@ final class Smart {
 			$part_hash = (string) trim((string)($arr[1] ?? null));
 		} //end if
 		//--
-		if((string)$part_query == '') {
+		if((string)$part_query === '') {
 			return (string) $y_url; // nothing after ? before #, nothing to remove
 		} //end if
 		//--
@@ -914,7 +941,7 @@ final class Smart {
 			$key = '';
 			if(self::is_nscalar($y_params[$i])) {
 				$key = (string) trim((string)$y_params[$i]);
-				if((string)$key != '') {
+				if((string)$key !== '') {
 					if(array_key_exists((string)$key, (array)$arr)) {
 						unset($arr[(string)$key]);
 					} //end if
@@ -924,11 +951,11 @@ final class Smart {
 			} //end if else
 		} //end for
 		$part_query = (string) trim((string)self::url_build_query((array)$arr, (bool)$y_allow_late_binding_params));
-		if((string)$part_query != '') {
+		if((string)$part_query !== '') {
 			$part_query = '?'.$part_query;
 		} //end if
 		//--
-		if((string)$part_hash != '') {
+		if((string)$part_hash !== '') {
 			$part_hash = (string) '#'.$part_hash;
 		} //end if
 		//--
@@ -951,14 +978,14 @@ final class Smart {
 	 */
 	public static function url_add_params(?string $y_url, ?array $y_params, bool $y_allow_late_binding_params=true) : string {
 		//--
-		if(self::array_size($y_params) <= 0) {
+		if((int)self::array_size($y_params) <= 0) {
 			return (string) $y_url;
 		} //end if
 		//--
 		$url = (string) trim((string)$y_url);
 		//--
 		foreach($y_params as $key => $val) {
-			if(((string)trim((string)$key) != '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
+			if(((string)trim((string)$key) !== '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
 				$url = (string) self::url_add_suffix((string)$url, (string)self::url_build_query([ (string)$key => $val ], (bool)$y_allow_late_binding_params));
 			} //end if
 		} //end foreach
@@ -983,13 +1010,13 @@ final class Smart {
 		$y_url = (string) trim((string)$y_url);
 		$y_suffix = (string) trim((string)$y_suffix);
 		//--
-		if(((string)$y_suffix == '') OR ((string)$y_suffix == '?') OR ((string)$y_suffix == '&')) {
-			if((string)$y_url != '') {
+		if(((string)$y_suffix === '') OR ((string)$y_suffix === '?') OR ((string)$y_suffix === '&')) {
+			if((string)$y_url !== '') {
 				return (string) $y_url.$y_suffix;
 			} //end if
 		} //end if
 		//--
-		if(((string)substr((string)$y_suffix, 0, 1) == '?') OR ((string)substr((string)$y_suffix, 0, 1) == '&')) {
+		if(((string)substr((string)$y_suffix, 0, 1) === '?') OR ((string)substr((string)$y_suffix, 0, 1) === '&')) {
 			$y_suffix = (string) substr((string)$y_suffix, 1);
 		} //end if
 		//--
@@ -997,7 +1024,7 @@ final class Smart {
 			self::log_notice(__METHOD__.' # The URL Suffix should not contain `?` or start with `&` :: URL: `'.$y_url.'` ; Suffix: `'.$y_suffix.'`');
 		} //end if
 		//--
-		if(((string)substr((string)$y_url, -1, 1) == '?') OR ((string)substr((string)$y_url, -1, 1) == '&')) {
+		if(((string)substr((string)$y_url, -1, 1) === '?') OR ((string)substr((string)$y_url, -1, 1) === '&')) {
 			$url = (string) $y_url.$y_suffix;
 		} elseif(strpos((string)$y_url, '?') === false) {
 			$url = (string) $y_url.'?'.$y_suffix;
@@ -1025,11 +1052,11 @@ final class Smart {
 		$y_url = (string) trim((string)$y_url);
 		$y_anchor = (string) trim((string)$y_anchor);
 		//--
-		if(((string)$y_anchor == '') OR ((string)$y_anchor == '#')) {
+		if(((string)$y_anchor === '') OR ((string)$y_anchor === '#')) {
 			return (string) $y_url.$y_anchor;
 		} //end if
 		//--
-		if((string)substr((string)$y_anchor, 0, 1) == '#') {
+		if((string)substr((string)$y_anchor, 0, 1) === '#') {
 			$y_anchor = (string) substr((string)$y_anchor, 1);
 		} //end if
 		//--
@@ -1077,7 +1104,7 @@ final class Smart {
 		// add ENT_SUBSTITUTE to avoid discard the entire invalid string (with UTF-8 charset) but substitute dissalowed characters with ?
 		// enforce 4th param as TRUE as default (double encode)
 		//--
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			return '';
 		} //end if
 		//--
@@ -1099,7 +1126,7 @@ final class Smart {
 	 */
 	public static function escape_xml(?string $y_string, bool $y_extra_escapings=true) : string {
 		//-- v.20241228
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			return '';
 		} //end if
 		//--
@@ -1129,7 +1156,7 @@ final class Smart {
 	 */
 	public static function escape_css(?string $y_string) : string {
 		//--
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			return '';
 		} //end if
 		//-- http://www.w3.org/TR/2006/WD-CSS21-20060411/syndata.html#q6
@@ -1139,7 +1166,7 @@ final class Smart {
 		// !, ", #, $, %, &, ', (, ), *, +, ,, -, ., /, :, ;, <, =, >, ?, @, [, \, ], ^, `, {, |, }, ~
 		// Compatible with javascript: MDN: CSS.escape(str)
 		//--
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			return '';
 		} //end if
 		//-- provides a Twig-compatible CSS escaper
@@ -1148,7 +1175,7 @@ final class Smart {
 		for($i=0; $i<SmartUnicode::str_len((string)$y_string); $i++) {
 			$c = (string) SmartUnicode::sub_str((string)$y_string, $i, 1);
 			$code = (int) SmartUnicode::ord($c);
-			if((string)$c == SmartUnicode::chr((int)$code)) {
+			if((string)$c === (string)SmartUnicode::chr((int)$code)) {
 				if((((int)$code >= 65) && ((int)$code <= 90)) || (((int)$code >= 97) && ((int)$code <= 122)) || (((int)$code >= 48) && ((int)$code <= 57))) {
 					$out .= (string) $c; // a-zA-Z0-9
 				} else {
@@ -1181,7 +1208,7 @@ final class Smart {
 		// * Using inside tags as '<a onClick="self.location = \''.Smart::escape_js($str).'\';"></a>'
 		// * Using inside tags as '<script>self.location = \''.Smart::escape_js($str).'\';></script>
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -1250,7 +1277,7 @@ final class Smart {
 		} //end if else
 		//--
 		$json = (string) @json_encode($data, $options, (int)$depth); // Fix: must return a string ; mixed data ; depth was added since PHP 5.5
-		if((string)$json == '') { // fix if json encode returns FALSE
+		if((string)$json === '') { // fix if json encode returns FALSE
 			self::log_warning(__METHOD__.' # Invalid Encoded JSON for input: '.print_r($data,1));
 			$json = 'null';
 		} //end if
@@ -1443,7 +1470,7 @@ final class Smart {
 		if(is_bool($y_number)) { //  FALSE/TRUE
 			$y_number = (int) $y_number; // cast to 0/1
 		} //end if
-		if((string)trim((string)$y_number) == '') { // empty string ; must check after bool and null !
+		if((string)trim((string)$y_number) === '') { // empty string ; must check after bool and null !
 			$y_number = 0; // cast to 0
 		} //end if
 		if(is_nan((float)$y_number)) { // must cast to float ; ex: 0/0
@@ -1468,11 +1495,11 @@ final class Smart {
 		//--
 		// there is no way to check in PHP if a float overflows ... the PHP_FLOAT_MIN and PHP_FLOAT_MAX are just informative ...
 		//--
-		if((string)$y_signed == '+') { // positive (unsigned) float
+		if((string)$y_signed === '+') { // positive (unsigned) float
 			if((float)$y_number < 0) { // {{{SYNC-SMART-FLOAT+}}}
 				$y_number = 0; // it must be zero if negative for the all logic in this framework
 			} //end if
-		} elseif((string)$y_signed == '-') { // negative float
+		} elseif((string)$y_signed === '-') { // negative float
 			if((float)$y_number > 0) { // {{{SYNC-SMART-FLOAT-}}}
 				$y_number = 0; // it must be zero if positive for the all logic in this framework
 			} //end if
@@ -1508,7 +1535,7 @@ final class Smart {
 		if(is_bool($y_number)) { //  FALSE/TRUE
 			$y_number = (int) $y_number; // cast to 0/1
 		} //end if
-		if((string)trim((string)$y_number) == '') { // empty string ; must check after bool and null !
+		if((string)trim((string)$y_number) === '') { // empty string ; must check after bool and null !
 			$y_number = 0; // cast to 0
 		} //end if
 		if(is_nan((float)$y_number)) { // must cast to float ; ex 0/0 = NAN
@@ -1543,11 +1570,11 @@ final class Smart {
 			} //end if else
 		} //end if
 		//--
-		if((string)$y_signed == '+') { // positive (unsigned) integer
+		if((string)$y_signed === '+') { // positive (unsigned) integer
 			if((int)$y_number < 0) { // {{{SYNC-SMART-INT+}}}
 				$y_number = 0; // it must be zero if negative for the all logic in this framework
 			} //end if
-		} elseif((string)$y_signed == '-') { // negative integer
+		} elseif((string)$y_signed === '-') { // negative integer
 			if((int)$y_number > 0) { // {{{SYNC-SMART-INT-}}}
 				$y_number = 0; // it must be zero if positive for the all logic in this framework
 			} //end if
@@ -1670,7 +1697,7 @@ final class Smart {
 	 */
 	public static function array_sort(?array $y_arr, ?string $y_mode) : array {
 		//--
-		if(self::array_size($y_arr) <= 0) {
+		if((int)self::array_size($y_arr) <= 0) {
 			return array();
 		} //end if
 		//--
@@ -1708,7 +1735,7 @@ final class Smart {
 			//--
 		} //end switch
 		//--
-		if((int)self::array_type_test((array)$y_arr) != 2) {
+		if((int)self::array_type_test((array)$y_arr) !== 2) {
 			$y_arr = (array) array_values((array)$y_arr); // only for non-associative arrays ; for associative arrays this will lost the keys, don't apply !
 		} //end if
 		//--
@@ -1728,7 +1755,7 @@ final class Smart {
 	 */
 	public static function array_shuffle(?array $y_arr) : array {
 		//--
-		if(self::array_size($y_arr) <= 0) {
+		if((int)self::array_size($y_arr) <= 0) {
 			return array();
 		} //end if
 		//--
@@ -1752,25 +1779,25 @@ final class Smart {
 	 */
 	public static function array_get_by_key_path(?array $y_arr, ?string $y_key_path, ?string $y_path_separator) { // mixed
 		//--
-		if(self::array_size($y_arr) <= 0) {
+		if((int)self::array_size($y_arr) <= 0) {
 			return null;
 		} //end if
 		//--
 		$y_key_path = (string) trim((string)$y_key_path);
 		$y_path_separator = (string) trim((string)$y_path_separator);
 		//--
-		if((string)$y_key_path == '') {
+		if((string)$y_key_path === '') {
 			return null; // dissalow empty key path
 		} //end if
 		//--
-		if(strlen((string)$y_path_separator) != 1) {
+		if((int)strlen((string)$y_path_separator) !== 1) {
 			return null; // dissalow empty separator
 		} //end if
 		//--
 		$arr = (array) explode((string)$y_path_separator, (string)$y_key_path);
 		$max = (int) count($arr);
 		for($i=0; $i<$max; $i++) {
-			if((string)trim((string)$arr[$i]) != '') {
+			if((string)trim((string)$arr[$i]) !== '') {
 				if(is_array($y_arr)) {
 					if(array_key_exists($arr[$i], $y_arr)) {
 						$y_arr = $y_arr[$arr[$i]];
@@ -1806,18 +1833,18 @@ final class Smart {
 	 */
 	public static function array_test_key_by_path_exists(?array $y_arr, ?string $y_key_path, ?string $y_path_separator) : bool {
 		//--
-		if(self::array_size($y_arr) <= 0) {
+		if((int)self::array_size($y_arr) <= 0) {
 			return false;
 		} //end if
 		//--
 		$y_key_path = (string) trim((string)$y_key_path);
 		$y_path_separator = (string) trim((string)$y_path_separator);
 		//--
-		if((string)$y_key_path == '') {
+		if((string)$y_key_path === '') {
 			return false; // dissalow empty key path
 		} //end if
 		//--
-		if(strlen($y_path_separator) != 1) {
+		if((int)strlen($y_path_separator) !== 1) {
 			return false; // dissalow empty separator
 		} //end if
 		//--
@@ -1826,7 +1853,7 @@ final class Smart {
 		$tarr = (array) $y_arr;
 		for($i=0; $i<$max; $i++) {
 			$arr[$i] = (string) trim((string)$arr[$i]);
-			if((string)$arr[$i] != '') {
+			if((string)$arr[$i] !== '') {
 				if(!is_array($tarr)) {
 					return false;
 				} //end if
@@ -1854,7 +1881,7 @@ final class Smart {
 	 */
 	public static function array_change_key_case_recursive(?array $y_arr, ?string $y_mode) : array {
 		//--
-		if(self::array_size($y_arr) <= 0) { // fix bug if empty array / max nested level
+		if((int)self::array_size($y_arr) <= 0) { // fix bug if empty array / max nested level
 			return array();
 		} //end if
 		//--
@@ -1898,7 +1925,7 @@ final class Smart {
 			$y_arr = array();
 		} //end if
 		//--
-		if(self::array_type_test($y_keys) == 1) {
+		if((int)self::array_type_test($y_keys) === 1) {
 			$num_keys = (int) self::array_size($y_keys);
 			if((int)$num_keys > 0) {
 				for($i=0; $i<$num_keys; $i++) {
@@ -1983,7 +2010,7 @@ final class Smart {
 	 */
 	public static function array_diff_assoc_oneway_recursive(array $array1, array $array2) : array {
 		//--
-		$difference = array();
+		$difference = [];
 		//--
 		foreach($array1 as $key => $value) {
 			if(is_array($value)) {
@@ -1995,7 +2022,7 @@ final class Smart {
 						$difference[$key] = $new_diff;
 					} //end if
 				} //end if else
-			} elseif(!array_key_exists($key, $array2) || ($array2[$key] != $value)) { // !==
+			} elseif(!array_key_exists($key, $array2) || ($array2[$key] !== $value)) { // !=
 				$difference[$key] = $value;
 			} //end if else
 		} //end foreach
@@ -2018,7 +2045,7 @@ final class Smart {
 		//--
 		$out = '';
 		//--
-		if(self::array_size($y_arr) > 0) { // this also check if it is array
+		if((int)self::array_size($y_arr) > 0) { // this also check if it is array
 			//--
 			$arr = array();
 			//--
@@ -2029,7 +2056,7 @@ final class Smart {
 					$val = (string) trim((string)$val); // must not do strtolower as it is used to store both cases
 					$val = (string) str_replace(['<', '>'], ['‹', '›'], (string)$val); // {{{SYNC-SMARTLIST-BRACKET-REPLACEMENTS}}}
 					$val = (string) str_replace(',', ';', (string)$val); // fix just on value
-					if((string)$val != '') {
+					if((string)$val !== '') {
 						if(!in_array('<'.$val.'>', $arr)) {
 							$arr[] = '<'.$val.'>';
 						} //end if
@@ -2062,7 +2089,7 @@ final class Smart {
 	 */
 	public static function list_to_array(?string $y_list, bool $y_trim=true) : array {
 		//--
-		if((string)trim((string)$y_list) == '') {
+		if((string)trim((string)$y_list) === '') {
 			return array(); // empty list
 		} //end if
 		//--
@@ -2076,7 +2103,7 @@ final class Smart {
 			if($y_trim !== false) {
 				$arr[$i] = (string) trim((string)$arr[$i]); // trim <> inside values only if explicit required (otherwise preserve inside spaces)
 			} //end if
-			if((string)trim((string)$arr[$i]) != '') {
+			if((string)trim((string)$arr[$i]) !== '') {
 				if(!in_array((string)$arr[$i], $new_arr)) {
 					$new_arr[] = (string) $arr[$i];
 				} //end if
@@ -2107,7 +2134,7 @@ final class Smart {
 		$ytxt = (string) trim((string)$ytxt);
 		$ylen = (int) self::format_number_int($ylen, '+');
 		//--
-		if((string)$y_suffix == '') {
+		if((string)$y_suffix === '') {
 			$cutoff = (int) $ylen;
 		} else {
 			$cutoff = (int) self::format_number_int(((int)$ylen - (int)SmartUnicode::str_len((string)$y_suffix)), '+');
@@ -2279,19 +2306,19 @@ final class Smart {
 		$y_fsname = (string) trim((string)$y_fsname);
 		//-- {{{SYNC-SAFE-PATH-CHARS}}} {{{SYNC-CHK-SAFE-PATH}}}
 		if(
-			((string)$y_fsname == '.') OR
-			((string)$y_fsname == '..') OR
-			((string)$y_fsname == ':') OR
-			((string)$y_fsname == '/') OR
-			((string)$y_fsname == '/.') OR
-			((string)$y_fsname == '/..') OR
-			((string)$y_fsname == '/:') OR
-			((string)ltrim((string)$y_fsname, '/') == '.') OR
-			((string)ltrim((string)$y_fsname, '/') == '..') OR
-			((string)ltrim((string)$y_fsname, '/') == ':') OR
-			((string)trim((string)$y_fsname, '/') == '') OR
-			((string)substr((string)$y_fsname, -2, 2) == '/.') OR
-			((string)substr((string)$y_fsname, -3, 3) == '/..')
+			((string)$y_fsname === '.') OR
+			((string)$y_fsname === '..') OR
+			((string)$y_fsname === ':') OR
+			((string)$y_fsname === '/') OR
+			((string)$y_fsname === '/.') OR
+			((string)$y_fsname === '/..') OR
+			((string)$y_fsname === '/:') OR
+			((string)ltrim((string)$y_fsname, '/')    === '.') OR
+			((string)ltrim((string)$y_fsname, '/')    === '..') OR
+			((string)ltrim((string)$y_fsname, '/')    === ':') OR
+			((string)trim((string)$y_fsname, '/')     === '') OR
+			((string)substr((string)$y_fsname, -2, 2) === '/.') OR
+			((string)substr((string)$y_fsname, -3, 3) === '/..')
 		) {
 			$y_fsname = '';
 		} //end if
@@ -2319,7 +2346,7 @@ final class Smart {
 	public static function safe_pathname(?string $y_path, ?string $ysupresschar='', bool $limit_size=false) : string {
 		//-- v.20260804
 		$y_path = (string) trim((string)$y_path); // force string and trim
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
@@ -2376,7 +2403,7 @@ final class Smart {
 	public static function safe_filename(?string $y_fname, ?string $ysupresschar='', bool $limit_size=false) : string {
 		//-- v.20260804
 		$y_fname = (string) trim((string)$y_fname); // force string and trim
-		if((string)$y_fname == '') {
+		if((string)$y_fname === '') {
 			return '';
 		} //end if
 		//--
@@ -2425,7 +2452,7 @@ final class Smart {
 	public static function safe_validname(?string $y_name, ?string $ysupresschar='', bool $y_allow_upper=false) : string {
 		//-- v.20231119
 		$y_name = (string) trim((string)$y_name); // force string and trim
-		if((string)$y_name == '') {
+		if((string)$y_name === '') {
 			return '';
 		} //end if
 		//--
@@ -2480,7 +2507,7 @@ final class Smart {
 	public static function safe_username(?string $y_name) : string {
 		//-- v.20231119
 		$y_name = (string) trim((string)$y_name); // force string and trim
-		if((string)$y_name == '') {
+		if((string)$y_name === '') {
 			return '';
 		} //end if
 		//--
@@ -2515,7 +2542,7 @@ final class Smart {
 	public static function safe_varname(?string $y_name, bool $y_allow_upper=true, bool $y_allow_empty=false) : string {
 		//-- v.20260728
 		$y_name = (string) trim((string)$y_name); // force string and trim
-		if((string)$y_name == '') {
+		if((string)$y_name === '') {
 			if($y_allow_empty !== true) {
 				$y_name = (string) self::UNDEF_VAR_NAME;
 				if($y_allow_upper === false) {
@@ -2537,7 +2564,7 @@ final class Smart {
 		$y_name = (string) trim((string)$y_name);
 		$y_name = (string) self::safe_fix_invalid_filesys_names((string)$y_name);
 		//--
-		if((string)$y_name == '') {
+		if((string)$y_name === '') {
 			if($y_allow_empty !== true) {
 				$y_name = (string) self::UNDEF_VAR_NAME;
 			} //end if
@@ -2562,7 +2589,7 @@ final class Smart {
 	 */
 	public static function create_idtxt(?string $y_str) : string {
 		//--
-		if((string)$y_str == '') {
+		if((string)$y_str === '') {
 			return '';
 		} //end if
 		//--
@@ -2587,7 +2614,7 @@ final class Smart {
 	 */
 	public static function create_slug(?string $y_str, bool $y_lowercase=false, ?int $y_maxlen=0) : string {
 		//--
-		if((string)$y_str == '') {
+		if((string)$y_str === '') {
 			return '';
 		} //end if
 		//--
@@ -2622,7 +2649,7 @@ final class Smart {
 	 */
 	public static function create_htmid(?string $y_str) : string {
 		//--
-		if((string)$y_str == '') {
+		if((string)$y_str === '') {
 			return '';
 		} //end if
 		//--
@@ -2642,7 +2669,7 @@ final class Smart {
 	 */
 	public static function create_jsvar(?string $y_str) : string {
 		//--
-		if((string)$y_str == '') {
+		if((string)$y_str === '') {
 			return '';
 		} //end if
 		//--
@@ -2663,7 +2690,7 @@ final class Smart {
 	 */
 	public static function normalize_spaces(?string $y_txt) : string {
 		//--
-		if((string)$y_txt == '') {
+		if((string)$y_txt === '') {
 			return '';
 		} //end if
 		//-- {{{SYNC-NORMALIZE-SPACES}}}
@@ -2722,7 +2749,7 @@ final class Smart {
 	 */
 	public static function b64_to_b64s(?string $str, bool $pad=true) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -2749,7 +2776,7 @@ final class Smart {
 	 */
 	public static function b64s_to_b64(?string $str) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -2772,7 +2799,7 @@ final class Smart {
 	 */
 	public static function b64s_enc(?string $str, bool $pad=true) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -2801,7 +2828,7 @@ final class Smart {
 	public static function b64s_dec(?string $str, bool $strict=false) : string {
 		//--
 		$str = (string) trim((string)$str);
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -2822,13 +2849,13 @@ final class Smart {
 	public static function b64_dec(?string $str, bool $strict=false) : ?string {
 		//--
 		$str = (string) trim((string)$str);
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
 		$l = (int) ((int)strlen((string)$str) % 4);
 		if((int)$l > 0) {
-			if((int)$l == 1) { // {{{SYNC-B64-WRONG-PAD-3}}} ; it cannot end with 3 "=" signs ; every 4 characters of base64 encoded string represent exactly 3 bytes, because byte contains 8 bits (2^8), and 64 = 2^6 ; so 4 characters of base-64 encoding can hold up to 2^6 * 2^6 * 2^6 * 2^6 bits, which is exactly 2^8 * 2^8 * 2^8 = 3 bytes
+			if((int)$l === 1) { // {{{SYNC-B64-WRONG-PAD-3}}} ; it cannot end with 3 "=" signs ; every 4 characters of base64 encoded string represent exactly 3 bytes, because byte contains 8 bits (2^8), and 64 = 2^6 ; so 4 characters of base-64 encoding can hold up to 2^6 * 2^6 * 2^6 * 2^6 bits, which is exactly 2^8 * 2^8 * 2^8 = 3 bytes
 				self::log_notice(__METHOD__.' # Invalid B64 Padding Length, more than 2, L = '.(int)$l);
 				return null;
 			} //end if
@@ -2856,7 +2883,7 @@ final class Smart {
 	 */
 	public static function b64_enc(?string $str) : string {
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -2921,7 +2948,7 @@ final class Smart {
 	public static function safe_hex_2_bin(?string $hexstr, bool $ignore_case=true, bool $log_if_invalid=true) : string {
 		//--
 		$hexstr = (string) trim((string)$hexstr);
-		if((string)$hexstr == '') {
+		if((string)$hexstr === '') {
 			return '';
 		} //end if
 		//-- 1st check to be even length, not odd ; hex2bin requires this to be valid, otherwise will return empty string and exit with a warning (prevent warning)
@@ -2997,14 +3024,14 @@ final class Smart {
 	public static function base_to_hex_convert(string $encoded, int $currentBase, string $charset='') : string {
 		//--
 		$encoded = (string) trim((string)$encoded);
-		if((string)$encoded == '') {
+		if((string)$encoded === '') {
 			self::log_notice(__METHOD__.' # Empty Input');
 			return '';
 		} //end if
 		//--
 		$currentBase = (int) $currentBase;
 		$baseCharset = '';
-		if((string)trim((string)$charset) != '') {
+		if((string)trim((string)$charset) !== '') {
 			$baseCharset = (string) $charset;
 		} else {
 			switch((int)$currentBase) { // {{{SYNC-SMART-BASE-CONV-INTERNAL-CHARSETS}}}
@@ -3031,7 +3058,7 @@ final class Smart {
 			} //end switch
 		} //end if
 		$baseCharset = (string) trim((string)$baseCharset);
-		if((string)$baseCharset == '') {
+		if((string)$baseCharset === '') {
 			self::log_warning(__METHOD__.' # Invalid Current Base: `'.(int)$currentBase.'`');
 			return '';
 		} //end if
@@ -3085,14 +3112,14 @@ final class Smart {
 	public static function base_from_hex_convert(string $hexstr, int $targetBase, string $charset='') : string {
 		//--
 		$hexstr = (string) trim((string)$hexstr); // req. hex to allow converting also integer values not only strings as bin2hex($string) ; passing an integer can be done using dechex($integer) will use a different compression, making a shorter converted string ; Ex: bin2hex('2') = 3132 / dec2hex(2) = c !!
-		if((string)$hexstr == '') {
+		if((string)$hexstr === '') {
 			self::log_notice(__METHOD__.' # Empty Input');
 			return '';
 		} //end if
 		//--
 		$targetBase = (int) $targetBase;
 		$baseCharset = '';
-		if((string)trim((string)$charset) != '') {
+		if((string)trim((string)$charset) !== '') {
 			$baseCharset = (string) $charset;
 		} else {
 			switch((int)$targetBase) { // {{{SYNC-SMART-BASE-CONV-INTERNAL-CHARSETS}}}
@@ -3119,13 +3146,13 @@ final class Smart {
 			} //end switch
 		} //end if
 		$baseCharset = (string) trim((string)$baseCharset);
-		if((string)$baseCharset == '') {
+		if((string)$baseCharset === '') {
 			self::log_warning(__METHOD__.' # Invalid Target Base: `'.(int)$targetBase.'`');
 			return '';
 		} //end if
 		//--
 		$source = (string) self::safe_hex_2_bin((string)$hexstr, false, false); // do not ignore case ; ignore logging ; if invalid will log below !
-		if((string)$source == '') {
+		if((string)$source === '') {
 			self::log_notice(__METHOD__.' # Invalid HEX Input: `'.$hexstr.'`');
 			return '';
 		} //end if
@@ -3207,7 +3234,7 @@ final class Smart {
 		$len = (int) strlen((string)$hex);
 		if((int)$len <= 0) {
 			$hex = '00'; // this should not happen but anyway, it have to be fixed just in the case
-		} elseif(((int)$len % 2) != 0) {
+		} elseif((int)((int)$len % 2) !== 0) {
 			$hex = '0'.$hex; // even zeros padding
 		} //end if
 		//--
@@ -3298,7 +3325,7 @@ final class Smart {
 		//--
 		$namespace = (string) trim((string)$namespace);
 		//--
-		if((string)$namespace == '') {
+		if((string)$namespace === '') {
 			$namespace = (string) __METHOD__.'#'.microtime();
 		} //end if
 		//--
@@ -3346,11 +3373,11 @@ final class Smart {
 	 */
 	public static function uuid_10_str() : string {
 		//--
-		$toggle = self::random_number(0,1);
+		$toggle = (int) self::random_number(0, 1);
 		//--
 		$uid = '';
 		for($i=0; $i<10; $i++) {
-			if(($i % 2) == $toggle) {
+			if((int)((int)$i % 2) === (int)$toggle) {
 				$rand = (string) self::random_number(0,9);
 			} else { // alternate nums with chars (this avoid to have ugly words)
 				$rand = (string) self::random_number(10,35);
@@ -3662,7 +3689,7 @@ final class Smart {
 		// This should be used when comparing 2 ip addresses because the IPv6 may be in short or long form, so compressing them both before comparing is the best !
 		//--
 		$ipv4orv6 = (string) trim((string)$ipv4orv6);
-		if((string)$ipv4orv6 == '') {
+		if((string)$ipv4orv6 === '') {
 			return '';
 		} //end if
 		//--
@@ -3689,7 +3716,7 @@ final class Smart {
 		$ip1 = (string) self::ip_addr_compress((string)$ip1);
 		$ip2 = (string) self::ip_addr_compress((string)$ip2);
 		//--
-		if(((string)$ip1 == '') OR ((string)$ip2 == '')) {
+		if(((string)$ip1 === '') OR ((string)$ip2 === '')) {
 			return false;
 		} //end if
 		//--
@@ -3737,7 +3764,7 @@ final class Smart {
 	 */
 	public static function log_info(?string $title, ?string $message) : void {
 		//--
-		if((defined('SMART_FRAMEWORK_INFO_LOG')) AND is_string(SMART_FRAMEWORK_INFO_LOG) AND ((string)trim((string)SMART_FRAMEWORK_INFO_LOG) != '') AND (is_dir((string)self::dir_name((string)trim((string)SMART_FRAMEWORK_INFO_LOG))))) { // must use is_dir here to avoid dependency with smart file system lib
+		if((defined('SMART_FRAMEWORK_INFO_LOG')) AND is_string(SMART_FRAMEWORK_INFO_LOG) AND ((string)trim((string)SMART_FRAMEWORK_INFO_LOG) !== '') AND (is_dir((string)self::dir_name((string)trim((string)SMART_FRAMEWORK_INFO_LOG))))) { // must use is_dir here to avoid dependency with smart file system lib
 			@file_put_contents((string)trim((string)SMART_FRAMEWORK_INFO_LOG), '[INF]'."\t".date('Y-m-d H:i:s O')."\t".self::normalize_spaces($title)."\t".self::normalize_spaces($message)."\n", FILE_APPEND | LOCK_EX);
 		} else {
 			self::log_notice('INFO-LOG NOT SET :: Logging to Notices ... # Message: '.self::normalize_spaces($title)."\t".self::normalize_spaces($message));
@@ -3821,12 +3848,12 @@ final class Smart {
 			$callerMethod = (string) self::get_caller_method().' < '."\n";
 		} //end if
 		//--
-		if((string)trim((string)$message_to_display) == '') {
-			if((string)SMART_FRAMEWORK_ENV == 'prod') { // if prod mode
+		if((string)trim((string)$message_to_display) === '') {
+			if((string)SMART_FRAMEWORK_ENV === 'prod') { // if prod mode
 				$message_to_display = 'See Error Log for More Details'; // avoid empty message to display
 				$is_html_message_to_display = false;
 			} else {
-				if((string)trim((string)$message_to_display) == '') {
+				if((string)trim((string)$message_to_display) === '') {
 					$message_to_display = (string) $callerMethod.$message_to_log;
 					$is_html_message_to_display = false;
 				} //end if
@@ -3901,7 +3928,7 @@ final class Smart {
 		$output_buffering_status = @ob_get_status();
 		//-- type: 0 = PHP_OUTPUT_HANDLER_INTERNAL ; 1 = PHP_OUTPUT_HANDLER_USER
 		if(is_array($output_buffering_status) AND array_key_exists('type', $output_buffering_status) AND array_key_exists('chunk_size', $output_buffering_status)) {
-			if(((string)$output_buffering_status['type'] == '0') AND ((int)$output_buffering_status['chunk_size'] > 0)) { // avoid to break user level output buffering(s), so enable this just for level zero (internal, if set in php.ini)
+			if(((string)$output_buffering_status['type'] === '0') AND ((int)$output_buffering_status['chunk_size'] > 0)) { // avoid to break user level output buffering(s), so enable this just for level zero (internal, if set in php.ini)
 				@ob_flush();
 			} //end if
 		} //end if
@@ -3981,7 +4008,7 @@ final class Smart {
 		//--
 		$class = (string) trim((string)$class);
 		//--
-		if((string)$class != '') {
+		if((string)$class !== '') {
 			if(strpos((string)$class, '\\') !== false) {
 				$arr = (array) explode('\\', (string)$class);
 				$class = (string) array_pop($arr);
@@ -3989,13 +4016,13 @@ final class Smart {
 			} //end if
 		} //end if
 		//--
-		if((string)$class != '') {
+		if((string)$class !== '') {
 			if(!SmartFrameworkSecurity::ValidateVariableName((string)$class)) {
 				$class = '';
 			} //end if
 		} //end if
 		//--
-		if((string)$class != '') {
+		if((string)$class !== '') {
 			return (string) $class;
 		} //end if
 		//--
@@ -4111,7 +4138,7 @@ final class Smart {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_CHMOD_DIRS, SMART_FRAMEWORK_CHMOD_FILES, SMART_FRAMEWORK_HTACCESS_FORBIDDEN, SMART_FRAMEWORK_HTACCESS_NOINDEXING
- * @version 	v.20260804
+ * @version 	v.20260821
  * @package 	@Core:FileSystem
  *
  */
@@ -4165,7 +4192,7 @@ final class SmartFileSysUtils {
 	public static function maxUploadFileSize() : int {
 		//--
 		$inival = (string) trim((string)ini_get('upload_max_filesize'));
-		if((string)$inival == '') {
+		if((string)$inival === '') {
 			return 0;
 		} //end if
 		//--
@@ -4224,7 +4251,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function getFileOrDirPerms(string $file_or_dir) : string { // returns empty string or ex: '0770' | '0660'
 		//--
-		if((string)trim((string)$file_or_dir) == '') {
+		if((string)trim((string)$file_or_dir) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return '';
 		} //end if
@@ -4246,7 +4273,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function pathIsReadable(?string $relative_path) : bool {
 		//--
-		if((string)trim((string)$relative_path) == '') {
+		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4278,7 +4305,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function pathIsWritable(?string $relative_path) : bool {
 		//--
-		if((string)trim((string)$relative_path) == '') {
+		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4310,7 +4337,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function pathIsExecutable(?string $relative_path) : bool {
 		//--
-		if((string)trim((string)$relative_path) == '') {
+		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4343,7 +4370,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function pathExists(?string $relative_path) : bool {
 		//--
-		if((string)trim((string)$relative_path) == '') {
+		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4371,7 +4398,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function getLinkOrigin(?string $relative_path) : string {
 		//--
-		if((string)trim((string)$relative_path) == '') {
+		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return '';
 		} //end if
@@ -4399,7 +4426,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function isLink(?string $relative_path) : bool {
 		//--
-		if((string)trim((string)$relative_path) == '') {
+		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4429,7 +4456,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function isDir(?string $dir_relative_path, bool $use_cache=false) : bool {
 		//--
-		if((string)trim((string)$dir_relative_path) == '') {
+		if((string)trim((string)$dir_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4447,7 +4474,7 @@ final class SmartFileSysUtils {
 		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
@@ -4479,7 +4506,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function isFile(?string $file_relative_path, bool $use_cache=false) : bool {
 		//--
-		if((string)trim((string)$file_relative_path) == '') {
+		if((string)trim((string)$file_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4497,7 +4524,7 @@ final class SmartFileSysUtils {
 		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
@@ -4527,7 +4554,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function fileSumMd5(?string $file_relative_path) : string {
 		//--
-		if((string)trim((string)$file_relative_path) == '') {
+		if((string)trim((string)$file_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return '';
 		} //end if
@@ -4555,7 +4582,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function fileSumSha1(?string $file_relative_path) : string {
 		//--
-		if((string)trim((string)$file_relative_path) == '') {
+		if((string)trim((string)$file_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return '';
 		} //end if
@@ -4583,7 +4610,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function fileSize(?string $file_relative_path) : int {
 		//--
-		if((string)trim((string)$file_relative_path) == '') {
+		if((string)trim((string)$file_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return 0;
 		} //end if
@@ -4611,7 +4638,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function fileOrDirCTime(?string $file_or_dir_relative_path) : int {
 		//--
-		if((string)trim((string)$file_or_dir_relative_path) == '') {
+		if((string)trim((string)$file_or_dir_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return 0;
 		} //end if
@@ -4639,7 +4666,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function fileOrDirMTime(?string $file_or_dir_relative_path) : int {
 		//--
-		if((string)trim((string)$file_or_dir_relative_path) == '') {
+		if((string)trim((string)$file_or_dir_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return 0;
 		} //end if
@@ -4722,7 +4749,7 @@ final class SmartFileSysUtils {
 	 */
 	private static function fsFileRead(?string $file_relative_path, ?int $length, bool $dont_read_if_overSized, bool $use_cache, bool $allow_protected_relative_paths) : string {
 		//--
-		if((string)trim((string)$file_relative_path) == '') {
+		if((string)trim((string)$file_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return '';
 		} //end if
@@ -4737,14 +4764,14 @@ final class SmartFileSysUtils {
 		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
 		if(
-			(self::checkIfSafePath((string)$file_relative_path,                true,                      (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			((int)self::checkIfSafePath((string)$file_relative_path,                true,                      (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
 			OR
-			(self::checkIfSafePath((string)$smartRootPath.$file_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+			((int)self::checkIfSafePath((string)$smartRootPath.$file_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
 		) {
 			Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Path: `'.$file_relative_path.'`');
 			return '';
@@ -4861,7 +4888,7 @@ final class SmartFileSysUtils {
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$file_relative_path) == '') {
+		if((string)trim((string)$file_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return false;
 		} //end if
@@ -4888,14 +4915,14 @@ final class SmartFileSysUtils {
 		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
 		if(
-			(self::checkIfSafePath((string)$file_relative_path,                true,                      (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			((int)self::checkIfSafePath((string)$file_relative_path,                true,                      (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
 			OR
-			(self::checkIfSafePath((string)$smartRootPath.$file_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+			((int)self::checkIfSafePath((string)$smartRootPath.$file_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
 		) {
 			Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Path: `'.$file_relative_path.'`');
 			return false;
@@ -4948,7 +4975,7 @@ final class SmartFileSysUtils {
 		$filePerms = (string) self::getFileOrDirPerms((string)$smartRootPath.$file_relative_path);
 		$fileReqPerms = (string) str_pad((string)decoct(SMART_FRAMEWORK_CHMOD_FILES), 4, '0', STR_PAD_LEFT);
 		//	Smart::log_notice(__METHOD__.' # Perms for `'.$smartRootPath.$file_relative_path.'`: `'.$filePerms.'` and must be: `'.$fileReqPerms.'`');
-		if((string)$filePerms != (string)$fileReqPerms) {
+		if((string)$filePerms !== (string)$fileReqPerms) {
 			Smart::log_warning(__METHOD__.' # Invalid CHMOD for File: `'.$smartRootPath.$file_relative_path.'` ; have `'.$filePerms.'` but expected: `'.$fileReqPerms.'`');
 		} //end if
 		*/
@@ -4983,7 +5010,7 @@ final class SmartFileSysUtils {
 		//--
 		// do not use clearstatcache(), too much overhead and may generate errors on very busy file systems
 		//--
-		if((string)trim((string)$file_or_dir_relative_path) == '') {
+		if((string)trim((string)$file_or_dir_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path'); // this warning will always do, does not depend on $warn_failures
 			return false;
 		} //end if
@@ -4992,10 +5019,10 @@ final class SmartFileSysUtils {
 		//--
 		$deny_absolute_path = true;
 		$file_or_dir_real_path = (string) $file_or_dir_relative_path;
-		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 			$file_or_dir_real_path = (string) self::addPathTrailingSlash((string)Smart::fix_path_separator((string)realpath((string)$smartRootPath))).$file_or_dir_relative_path;
-			if((string)trim((string)$file_or_dir_real_path) == '') {
+			if((string)trim((string)$file_or_dir_real_path) === '') {
 				if($warn_failures !== false) {
 					Smart::log_warning(__METHOD__.' # Failed to get the Real Path for `'.$smartRootPath.$file_or_dir_relative_path.'`');
 				} //end if
@@ -5063,7 +5090,7 @@ final class SmartFileSysUtils {
 					);
 					// above and below: partial, from {{{SYNC-SMARTFRAMEWORK-SPECIAL-PATHS}}}
 					if(
-						((string)trim((string)$name) != '')
+						((string)trim((string)$name) !== '')
 						AND
 						(!in_array((string)$name, (array)self::SPECIAL_PATHS))
 						AND
@@ -5071,7 +5098,7 @@ final class SmartFileSysUtils {
 					) { // fix: the option FilesystemIterator::SKIP_DOTS does not work ... so detect here `.` and `..`
 						$path = (string) trim((string)$item->getPathname()); // filePath
 						if( // {{{SYNC-SMARTFRAMEWORK-SPECIAL-PATHS}}}
-							((string)trim((string)$path) != '')
+							((string)trim((string)$path) !== '')
 							AND
 							(!in_array((string)$path, (array)self::SPECIAL_PATHS))
 							AND
@@ -5146,7 +5173,7 @@ final class SmartFileSysUtils {
 			false,   // disallow protected relative paths
 			false    // non-public mode
 		);
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			Smart::log_notice(__METHOD__.' # Warn: '.$err);
 			return false;
 		} //end if
@@ -5178,7 +5205,7 @@ final class SmartFileSysUtils {
 			false, // disallow protected relative paths
 			true   // public mode
 		);
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			Smart::log_notice(__METHOD__.' # Warn: '.$err);
 			return false;
 		} //end if
@@ -5248,7 +5275,7 @@ final class SmartFileSysUtils {
 			return 'ERR: Undefined SMART_FRAMEWORK_CHMOD_FILES !';
 		} //end if
 		//--
-		if((string)trim((string)$dir_relative_path) == '') {
+		if((string)trim((string)$dir_relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
 			return 'ERR: Folder Path is Empty !';
 		} //end if
@@ -5265,24 +5292,24 @@ final class SmartFileSysUtils {
 		} //end if
 		//--
 		$dir_relative_path = (string) trim((string)$dir_relative_path, '/').'/';
-		if((string)substr((string)$dir_relative_path, -1, 1) != '/') {
+		if((string)substr((string)$dir_relative_path, -1, 1) !== '/') {
 			return 'ERR: Folder Mising Slash Suffix !';
 		} //end if
-		if((string)$dir_relative_path == '/') {
+		if((string)$dir_relative_path === '/') {
 			return 'ERR: Folder is Absolute Root !';
 		} //end if
 		//--
 		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
 		if( // both must be allowed to be verified as protected paths, in the case that $smartRootPath is empty, second check will be on $dir_relative_path ...
-			(self::checkIfSafePath((string)$dir_relative_path, true, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			((int)self::checkIfSafePath((string)$dir_relative_path, true, (bool)$allow_protected_relative_paths)                                     !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
 			OR
-			(self::checkIfSafePath((string)$smartRootPath.$dir_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) != 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+			((int)self::checkIfSafePath((string)$smartRootPath.$dir_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
 		) {
 			return 'ERR: Folder path is Unsafe or Disallowed: `'.$dir_relative_path.'`';
 		} //end if
@@ -5330,13 +5357,13 @@ final class SmartFileSysUtils {
 		for($i=0; $i<count($dirSegments); $i++) { // fix: to chmod all dir segments (in PHP the mkdir chmod is applied only to the last dir segment if recursive mkdir ...)
 			$dirLevels = (int) $i;
 			$dirSegments[$i] = (string) trim((string)$dirSegments[$i]);
-			if((string)$dirSegments[$i] != '') {
+			if((string)$dirSegments[$i] !== '') {
 				if( // {{{SYNC-RECURSIVE-DIR_CHMOD_SAFETY-CHECKS}}}
-					((string)$dirSegments[$i] != '/')
+					((string)$dirSegments[$i] !== '/')
 					AND
-					((string)$dirSegments[$i] != '.')
+					((string)$dirSegments[$i] !== '.')
 					AND
-					((string)$dirSegments[$i] != '..')
+					((string)$dirSegments[$i] !== '..')
 					AND
 					(Smart::str_contains((string)$dirSegments[$i], '/') === false)
 				) {
@@ -5392,7 +5419,7 @@ final class SmartFileSysUtils {
 		$dirPerms = (string) self::getFileOrDirPerms((string)$smartRootPath.$dir_relative_path);
 		$dirReqPerms = (string) str_pad((string)decoct(SMART_FRAMEWORK_CHMOD_DIRS), 4, '0', STR_PAD_LEFT);
 		//	Smart::log_notice(__METHOD__.' # Perms for `'.$smartRootPath.$dir_relative_path.'`: `'.$dirPerms.'` and must be: `'.$dirReqPerms.'`');
-		if((string)$dirPerms != (string)$dirReqPerms) {
+		if((string)$dirPerms !== (string)$dirReqPerms) {
 			Smart::log_warning(__METHOD__.' # Invalid CHMOD for Dir: `'.$smartRootPath.$dir_relative_path.'` ; have `'.$dirPerms.'` but expected: `'.$dirReqPerms.'`');
 		} //end if
 		*/
@@ -5401,7 +5428,7 @@ final class SmartFileSysUtils {
 			return 'ERR: Folder is Not Writable !';
 		} //end if
 		//--
-		if((string)$errHtAccess != '') {
+		if((string)$errHtAccess !== '') {
 			return 'ERR: '.$errHtAccess;
 		} //end if
 		if((int)$dirLevels > 0) { // skip for the 1st level, has been created above
@@ -5409,7 +5436,7 @@ final class SmartFileSysUtils {
 				if($publicAccess !== true) {
 					$errSubHtAccess = (string) self::fsDirHtAccessCreate((string)$dir_relative_path, (bool)$allow_protected_relative_paths, (bool)$publicAccess);
 				} //end if
-				if((string)$errSubHtAccess != '') {
+				if((string)$errSubHtAccess !== '') {
 					return (string) 'ERR: '.$errSubHtAccess;
 				} //end if
 			} //end if
@@ -5445,10 +5472,10 @@ final class SmartFileSysUtils {
 			return 'Undefined SMART_FRAMEWORK_HTACCESS_FORBIDDEN !';
 		} //end if
 		//--
-		if((string)substr((string)$dir_relative_path, -1, 1) != '/') {
+		if((string)substr((string)$dir_relative_path, -1, 1) !== '/') {
 			return 'Folder Mising Slash Suffix !';
 		} //end if
-		if((string)$dir_relative_path == '/') {
+		if((string)$dir_relative_path === '/') {
 			return 'Folder is Absolute Root !';
 		} //end if
 		//--
@@ -5489,12 +5516,12 @@ final class SmartFileSysUtils {
 		} //end if
 		//--
 		$smartRootPath = (string) trim((string)SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH);
-		if((string)$smartRootPath == '') {
+		if((string)$smartRootPath === '') {
 			return '';
 		} //end if
 		//--
 		if( // {{{SYNC-SMARTFRAMEWORK-SPECIAL-PATHS}}}
-			((string)trim((string)$smartRootPath) == '')
+			((string)trim((string)$smartRootPath) === '')
 			OR
 			(!!in_array((string)$smartRootPath, (array)self::SPECIAL_PATHS))
 			OR
@@ -5507,7 +5534,7 @@ final class SmartFileSysUtils {
 			return '';
 		} //end if
 		//--
-		if((string)substr((string)$smartRootPath, -1, 1) != '/') {
+		if((string)substr((string)$smartRootPath, -1, 1) !== '/') {
 			Smart::raise_error(
 				__METHOD__.' # The Static Root Path is invalid, trailing slash missing: `'.SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH.'`',
 				'Smart.Framework / FileSystem Utils / [SECURITY]: INVALID ROOT PATH, TRAILING SLASH !' // msg to display
@@ -5542,7 +5569,7 @@ final class SmartFileSysUtils {
 	 */
 	public static function checkIfSafeFileOrDirName(?string $y_fname) : int {
 		//-- test empty filename
-		if((string)trim((string)$y_fname) == '') {
+		if((string)trim((string)$y_fname) === '') {
 			return 0;
 		} //end if else
 		//-- test valid characters in filename or dirname (must not contain / (slash), it is not a path)
@@ -5586,12 +5613,12 @@ final class SmartFileSysUtils {
 			} //end if
 		} //end if
 		//-- dissalow empty paths
-		if((string)trim((string)$path) == '') {
+		if((string)trim((string)$path) === '') {
 			return 0;
 		} //end if else
 		//-- test valid path
 		$vpath = (string) $path; // linux/unix compatible operating systems, use as is
-		if((string)DIRECTORY_SEPARATOR == '\\') { // Fix: just for Windows OS, remove the `c:` to avoid change rules ; this is not as safe as on other platforms, but Windows support is intended just for development purposes ...
+		if((string)DIRECTORY_SEPARATOR === '\\') { // Fix: just for Windows OS, remove the `c:` to avoid change rules ; this is not as safe as on other platforms, but Windows support is intended just for development purposes ...
 			if($deny_absolute_path === false) { // only if absolute paths are not denied
 				if(strpos((string)$vpath, ':') === 1) { // 2nd character must be `:` (colon)
 					if(preg_match('/^[a-zA-Z]{1}/', (string)$vpath)) { // 1st character must be a-z A-Z (drive letter)
@@ -5666,7 +5693,7 @@ final class SmartFileSysUtils {
 		//--
 		$y_path = (string) $y_path;
 		//--
-		if((string)substr((string)trim((string)$y_path), 0, 1) == '#') { // {{{SYNC-PROTECTED-PATH-PREFIX}}}
+		if((string)substr((string)trim((string)$y_path), 0, 1) === '#') { // {{{SYNC-PROTECTED-PATH-PREFIX}}}
 			return 0;
 		} //end if
 		//--
@@ -5693,21 +5720,21 @@ final class SmartFileSysUtils {
 		} //end if
 		//--
 		if(
-			((string)trim((string)$y_path) == '') OR 							// empty path: error
-			((string)trim((string)$y_path) == '.') OR 							// special: protected
-			((string)trim((string)$y_path) == '..') OR 							// special: protected
-			((string)trim((string)$y_path) == '/') OR 							// root dir: security
-			(strpos((string)$y_path, ' ') !== false) OR 						// no space allowed ; Windows paths must be re-converted using / instead of \
-			(strpos((string)$y_path, '\\') !== false) OR 						// no backslash allowed
-			(strpos((string)$y_path, '://') !== false) OR 						// no protocol access allowed
-			(strpos((string)$y_path, ':') !== false) OR 						// no dos/win disk access allowed
-			(strpos((string)$y_path, '|') !== false) OR 						// no macos disk access allowed
-			((string)trim((string)$y_path) == './') OR 							// this must not be used - dissalow FS operations to the app root path, enforce use relative paths such as path/to/something
-			((string)trim((string)$y_path) == '../') OR 						// backward path access denied: security
-			((string)trim((string)$y_path) == './.') OR 						// this is a risk that can lead to unpredictable results
-			(strpos((string)$y_path, '...') !== false) OR 						// this is a risk that can lead to unpredictable results
-			((string)substr((string)trim((string)$y_path), -2, 2) == '/.') OR 	// special: protected ; this may lead to rewrite/delete the special protected . in a directory if refered as a filename or dirname that may break the filesystem
-			((string)substr((string)trim((string)$y_path), -3, 3) == '/..')  	// special: protected ; this may lead to rewrite/delete the special protected .. in a directory if refered as a filename or dirname that may break the filesystem
+			((string)trim((string)$y_path)                        === '')    OR 	// empty path: error
+			((string)trim((string)$y_path)                        === '.')   OR 	// special: protected
+			((string)trim((string)$y_path)                        === '..')  OR 	// special: protected
+			((string)trim((string)$y_path)                        === '/')   OR 	// root dir: security
+			(strpos((string)$y_path, ' ')                         !== false) OR 	// no space allowed ; Windows paths must be re-converted using / instead of \
+			(strpos((string)$y_path, '\\')                        !== false) OR 	// no backslash allowed
+			(strpos((string)$y_path, '://')                       !== false) OR 	// no protocol access allowed
+			(strpos((string)$y_path, ':')                         !== false) OR 	// no dos/win disk access allowed
+			(strpos((string)$y_path, '|')                         !== false) OR 	// no macos disk access allowed
+			((string)trim((string)$y_path)                        === './')  OR 	// this must not be used - dissalow FS operations to the app root path, enforce use relative paths such as path/to/something
+			((string)trim((string)$y_path)                        === '../') OR 	// backward path access denied: security
+			((string)trim((string)$y_path)                        === './.') OR 	// this is a risk that can lead to unpredictable results
+			(strpos((string)$y_path, '...')                       !== false) OR 	// this is a risk that can lead to unpredictable results
+			((string)substr((string)trim((string)$y_path), -2, 2) === '/.')  OR 	// special: protected ; this may lead to rewrite/delete the special protected . in a directory if refered as a filename or dirname that may break the filesystem
+			((string)substr((string)trim((string)$y_path), -3, 3) === '/..')  		// special: protected ; this may lead to rewrite/delete the special protected .. in a directory if refered as a filename or dirname that may break the filesystem
 		) {
 			return 0;
 		} //end if else
@@ -5754,9 +5781,9 @@ final class SmartFileSysUtils {
 		$c2 = (string) substr((string)$y_path, 1, 1);
 		//--
 		if(
-			((string)$c1 == '/') OR // unix/linux # /path/to/
-			((string)$c1 == ':') OR // windows # :/path/to/
-			((string)$c2 == ':')    // windows # c:/path/to
+			((string)$c1 === '/') OR // unix/linux # /path/to/
+			((string)$c1 === ':') OR // windows # :/path/to/
+			((string)$c2 === ':')    // windows # c:/path/to
 		) {
 			return 0;
 		} //end if
@@ -5782,23 +5809,29 @@ final class SmartFileSysUtils {
 		//--
 		$y_path = (string) trim((string)Smart::fix_path_separator((string)trim((string)$y_path)));
 		//--
-		if(((string)$y_path == '') OR ((string)$y_path == '.') OR ((string)$y_path == './')) {
+		if(((string)$y_path === '') OR ((string)$y_path === '.') OR ((string)$y_path === './')) {
 			return './'; // this is a mandatory security fix for the cases when used with dirname() which may return empty or just .
 		} //end if
 		//--
 		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$smartRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
-		if(((string)$y_path == '/') OR ((string)trim((string)str_replace(['/', '.'], ['', ''], (string)$y_path)) == '') OR (strpos((string)$y_path, '\\') !== false)) {
+		if(
+			((string)$y_path === '/')
+			OR
+			((string)trim((string)str_replace(['/', '.'], ['', ''], (string)$y_path)) === '')
+			OR
+			(strpos((string)$y_path, '\\') !== false)
+		) {
 			Smart::log_warning(__METHOD__.' # Add Last Dir Slash: Invalid Path: ['.$y_path.'] ; Returned: tmp/invalid/');
 			return 'tmp/invalid/'; // Security Fix: avoid make the path as root: / (if the path is empty, adding a trailing slash is a huge security risk)
 		} //end if
 		//--
-		if((string)substr((string)$y_path, -1, 1) != '/') {
+		if((string)substr((string)$y_path, -1, 1) !== '/') {
 			$y_path = (string) $y_path.'/';
 		} //end if
 		//--
@@ -5844,7 +5877,7 @@ final class SmartFileSysUtils {
 				$arr2[1] = null;
 			} //end if
 			//--
-			if((string)trim((string)$arr[0]) == '') {
+			if((string)trim((string)$arr[0]) === '') {
 				$arr[0] = '_empty-filename_';
 			} //end if
 			if(((string)$arr2[1] === '_no-ext_') OR ((string)$arr2[1] === '')) { // {{{SYNC-FILE-VER-NOEXT}}}
@@ -5877,29 +5910,29 @@ final class SmartFileSysUtils {
 	public static function fnameVersionAdd(?string $file, ?string $version=null) : string {
 		//--
 		$file = (string) self::fnameVersionClear((string)trim((string)$file)); // clear any previous version ...
-		if((string)$file == '') {
+		if((string)$file === '') {
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$version) == '') {
+		if((string)trim((string)$version) === '') {
 			$version = (string) strtr((string)microtime(true), [ '.' => '' ]); // version stdmtime
 		} //end if
 		$version = (string) trim((string)strtolower((string)str_replace(['.', '@'], ['', ''], (string)Smart::safe_validname((string)$version))));
-		if((string)$version == '') {
+		if((string)$version === '') {
 			return (string) $file; // just in case
 		} //end if
 		//--
 		$file_no_ext = (string) self::extractPathFileNoExtName((string)$file); // fix: removed strtolower()
 		$file_ext = (string) self::extractPathFileExtension((string)$file); // fix: removed strtolower()
 		//--
-		if((string)$file_ext == '') { // because file versioning expects a valid file extension, to avoid break when version remove will find no extension and would consider the version as extension, add something as extension
+		if((string)$file_ext === '') { // because file versioning expects a valid file extension, to avoid break when version remove will find no extension and would consider the version as extension, add something as extension
 			$file_ext = '_no-ext_'; // {{{SYNC-FILE-VER-NOEXT}}}
 		} //end if
 		//--
 		$fwithver = (string) $file_no_ext.'.@'.$version.'@.'.$file_ext;
 		//--
 		$test_ver = (string) self::fnameVersionGet((string)$fwithver);
-		if((string)$test_ver == '') {
+		if((string)$test_ver === '') {
 			Smart::log_warning(__METHOD__.' # Failed to get the FileName Version from: `'.$fwithver.'` [`'.$file.'`, `'.$version.'`]');
 		} //end if
 		//--
@@ -5991,12 +6024,12 @@ final class SmartFileSysUtils {
 	public static function extractPathDir(?string $y_path) : string {
 		//--
 		$y_path = (string) trim((string)$y_path);
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
 		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
@@ -6018,12 +6051,12 @@ final class SmartFileSysUtils {
 	public static function extractPathFileName(?string $y_path) : string {
 		//--
 		$y_path = (string) trim((string)$y_path);
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
 		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
@@ -6045,12 +6078,12 @@ final class SmartFileSysUtils {
 	public static function extractPathFileNoExtName(?string $y_path) : string {
 		//--
 		$y_path = (string) trim((string)$y_path);
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
 		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
@@ -6085,12 +6118,12 @@ final class SmartFileSysUtils {
 	public static function extractPathFileExtension(?string $y_path) : string {
 		//--
 		$y_path = (string) trim((string)$y_path);
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--
 		$y_path = (string) trim((string)Smart::safe_pathname((string)$y_path, '', true)); // limit
-		if((string)$y_path == '') {
+		if((string)$y_path === '') {
 			return '';
 		} //end if
 		//--

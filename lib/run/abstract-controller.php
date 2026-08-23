@@ -9,12 +9,13 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 	die('Invalid Runtime Status in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -123,7 +124,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	-
- * @version 	v.20260709
+ * @version 	v.20260808
  * @package 	development:Application
  *
  */
@@ -202,13 +203,13 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			$this->directoutput = false;
 		} //end if else
 		//--
-		if(((string)$param_area == '') OR (!preg_match('/^[a-z0-9_\-]+$/', (string)$param_area))) {
+		if(((string)$param_area === '') OR (!preg_match('/^[a-z0-9_\-]+$/', (string)$param_area))) {
 			Smart::raise_error(
 				__METHOD__.'() :: Empty or Invalid Parameter: Area: '.$param_area
 			);
 			return;
 		} //end if
-		if((string)$y_hardcoded_area != '') {
+		if((string)$y_hardcoded_area !== '') {
 			if((string)$y_hardcoded_area !== (string)$param_area) {
 				Smart::raise_error(
 					__METHOD__.'() :: Invalid Parameter: Area: '.$param_area.' instead of hard-coded: '.$y_hardcoded_area
@@ -217,7 +218,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			} //end if
 		} //end if
 		//--
-		if((string)$y_module_path == '') {
+		if((string)$y_module_path === '') {
 			Smart::raise_error(
 				__METHOD__.'() :: Empty Parameter: Module Path'
 			);
@@ -242,31 +243,31 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return;
 		} //end if
 		//--
-		if((string)$param_url_script != (string)$param_area.'.php') {
+		if((string)$param_url_script !== (string)$param_area.'.php') {
 			Smart::raise_error(
 				__METHOD__.'() :: Invalid Parameter: URL-Script: '.$param_url_script
 			);
 			return;
 		} //end switch
-		if((string)$param_url_path == '') {
+		if((string)$param_url_path === '') {
 			Smart::raise_error(
 				__METHOD__.'() :: Empty Parameter: URL-Path: '.$param_url_path
 			);
 			return;
 		} //end switch
-		if((string)$param_url_addr == '') {
+		if((string)$param_url_addr === '') {
 			Smart::raise_error(
 				__METHOD__.'() :: Empty Parameter: URL-Addr: '.$param_url_addr
 			);
 			return;
 		} //end switch
-		if((string)$y_url_page == '') {
+		if((string)$y_url_page === '') {
 			Smart::raise_error(
 				__METHOD__.'() :: Empty Parameter: URL-Page: '.$y_url_page
 			);
 			return;
 		} //end switch
-		if((string)$y_controller == '') {
+		if((string)$y_controller === '') {
 			Smart::raise_error(
 				__METHOD__.'() :: Empty Parameter: Controller: '.$y_controller
 			);
@@ -335,7 +336,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	final public function IsRawPage() : bool {
 		//--
 		$is_raw = false;
-		if((string)strtolower((string)$this->pagesettings['rawpage']) == 'yes') {
+		if((string)strtolower((string)$this->pagesettings['rawpage']) === 'yes') {
 			$is_raw = true;
 		} //end if
 		//--
@@ -395,7 +396,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if(((string)strtolower((string)$this->pagesettings['rawpage']) !== 'yes') AND ((string)$this->pagesettings['download-packet'] == '')) {
+		if(((string)strtolower((string)$this->pagesettings['rawpage']) !== 'yes') AND ((string)$this->pagesettings['download-packet'] === '')) {
 			$this->PageViewSetErrorStatus(500, 'ERROR: Page Controller: '.$this->controller.' # '.__FUNCTION__.'(): Method is available only for Raw or DownloadPacket Output Mode ...');
 			return false;
 		} //end if
@@ -411,7 +412,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 		$this->pagesettings['rawdisp'] = ''; // clear
 		//--
 		$part = '[Output will not be displayed]';
-		if((string)$this->pagesettings['download-packet'] != '') {
+		if((string)$this->pagesettings['download-packet'] !== '') {
 			$size = (int) strlen((string)$this->pagesettings['download-packet']);
 			$type = 'Download Packet Output';
 			if($show_output === true) {
@@ -579,7 +580,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 				$out = $this->controller;
 				break;
 			case 'url-proto':
-				$out = ((string)$this->urlproto == 'https://') ? 'https' : 'http';
+				$out = ((string)$this->urlproto === 'https://') ? 'https' : 'http';
 				break;
 			case 'url-proto-addr':
 				$out = $this->urlproto;
@@ -594,7 +595,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 				$out = $this->urlport;
 				break;
 			case 'url-port-addr':
-				$out = ((($this->urlport == 80) || ($this->urlport == 443)) ? '' : ':'.$this->urlport);
+				$out = ((((string)$this->urlport === '80') || ((string)$this->urlport === '443')) ? '' : ':'.$this->urlport);
 				break;
 			case 'url-script':
 				$out = $this->urlscript;
@@ -936,7 +937,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
@@ -945,14 +946,14 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 		$param = (string) preg_replace('/[^0-9a-zA-Z\-]/', '', (string)$param); // allow just A-Z a-z 0-9 -
 		$param = (string) str_replace(' ', '', (string)$param); // remove any remaining spaces ... (to be sure)
 		$param = (string) trim((string)$param); // trim
-		if((string)$param == '') {
+		if((string)$param === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # SmartAbstractAppController / PageViewSetRawHeader: Invalid Parameter: '.$param);
 		} //end if
 		//--
 		$value = (string) Smart::normalize_spaces((string)$value); // safety
 		$value = (string) trim((string)$value); // trim
 		//--
-		if((string)$param == '') {
+		if((string)$param === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # SmartAbstractAppController / PageViewSetRawHeader: Empty Key / Parameter');
 			return false;
 		} //end if
@@ -996,7 +997,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 */
 	final public function PageViewGetCfg(?string $param) : string {
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return '';
 		} //end if
@@ -1080,7 +1081,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
@@ -1095,7 +1096,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			} //end if else
 		} //end if
 		if(in_array((string)$param, (array)$this->availsettings)) {
-			$this->pagesettings[(string)$param] = (string)$value;
+			$this->pagesettings[(string)$param] = (string) $value;
 		} else {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Invalid Parameter: '.$param);
 			return false;
@@ -1144,7 +1145,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 		if((int)$code >= 400) {
 			$err = (string) $this->pagesettings['error'];
 			if($errhtml === true) { // if req. for specific errhtml serve this
-				if((string)trim((string)$this->pagesettings['errhtml']) != '') { // if have errhtml, use this
+				if((string)trim((string)$this->pagesettings['errhtml']) !== '') { // if have errhtml, use this
 					$err = (string) $this->pagesettings['errhtml'];
 				} else { // otherwise convert the error (txt) message if any to errhtml
 					$err = (string) Smart::escape_html($err);
@@ -1216,7 +1217,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 *
 	 * @return 	BOOL						:: TRUE if OK, FALSE if not
 	 */
-	final public function PageViewSetErrorStatus(?int $code, bool|int|float|string|null $msg=null, ?string $logtype='') : bool {
+	final public function PageViewSetErrorStatus(?int $code, bool|int|float|string|null|array $msg=null, ?string $logtype='') : bool {
 		//--
 		if($this->directoutput === true) {
 			Smart::log_warning('Page Controller: '.$this->controller.' # '.__METHOD__.'(): This method is not available for Direct Output Mode ...');
@@ -1278,7 +1279,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 		} //end if
 		//--
 		$url = (string) trim((string)$url);
-		if((string)$url == '') {
+		if((string)$url === '') {
 			return false;
 		} //end if
 		//--
@@ -1324,7 +1325,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 	 */
 	final public function PageViewGetVar(?string $param) {
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return null;
 		} //end if
@@ -1404,7 +1405,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
@@ -1412,7 +1413,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 		$param = (string) strtolower((string)$param);
 		//--
 		if($overwrite === false) {
-			if(array_key_exists((string)$param, $this->pageview) AND ((string)$this->pageview[(string)$param] != '')) {
+			if(array_key_exists((string)$param, $this->pageview) AND ((string)$this->pageview[(string)$param] !== '')) {
 				return true;
 			} //end if
 		} //end if
@@ -1441,7 +1442,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
@@ -1476,7 +1477,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
@@ -1530,14 +1531,14 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$param) == '') {
+		if((string)trim((string)$param) === '') {
 			Smart::log_notice('Page Controller: '.$this->controller.' # '.__METHOD__.'(): Empty Parameter');
 			return false;
 		} //end if
 		//--
 		$param = (string) strtolower((string)$param);
 		//--
-		if((string)$param != '') {
+		if((string)$param !== '') {
 			$this->pageview[(string)$param] = '';
 			unset($this->pageview[(string)$param]);
 		} //end if
@@ -1598,7 +1599,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 			(string) $unique_key
 		);
 		//--
-		if(($cache === null) OR ((string)$cache == '')) {
+		if(($cache === null) OR ((string)$cache === '')) {
 			return null;
 		} //end if
 		//--
@@ -1630,7 +1631,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 		} //end if
 		//--
 		$cache = (string) SmartPersistentCache::varCompress($content); // mixed (number / string / array)
-		if((string)$cache == '') {
+		if((string)$cache === '') {
 			return false;
 		} //end if
 		//--
@@ -1756,7 +1757,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
  *
  * @access 		private
  * @internal
- * @version		v.20260130
+ * @version		v.20260807
  *
  */
 spl_autoload_register(function(string $classname) : void {
@@ -1770,24 +1771,24 @@ spl_autoload_register(function(string $classname) : void {
 	} //end if
 	//--
 	$parts = (array) explode('\\', (string)$classname);
-	if((int)count($parts) != 3) { // need for [0], [1] and [2]
+	if((int)count($parts) !== 3) { // need for [0], [1] and [2]
 		return;
 	} //end if
-	if((string)trim((string)$parts[0]) == '') { // type
+	if((string)trim((string)$parts[0]) === '') { // type
 		return; // no module detected
 	} //end if
-	if((string)trim((string)$parts[1]) == '') { // mod suffix
+	if((string)trim((string)$parts[1]) === '') { // mod suffix
 		return; // no module detected
 	} //end if
-	if((string)trim((string)$parts[2]) == '') { // class file
+	if((string)trim((string)$parts[2]) === '') { // class file
 		return; // invalid
 	} //end if
 	//--
 	$dir = 'modules/mod';
 	$dir .= (string) strtolower((string)implode('-', (array)preg_split('/(?=[A-Z])/', (string)$parts[1])));
-	if((string)$parts[0] == 'SmartModExtLib') {
+	if((string)$parts[0] === 'SmartModExtLib') {
 		$dir .= '/libs/';
-	} elseif((string)$parts[0] == 'SmartModDataModel') {
+	} elseif((string)$parts[0] === 'SmartModDataModel') {
 		$dir .= '/models/';
 	} else {
 		return; // other namespaces are not managed here
@@ -1797,7 +1798,7 @@ spl_autoload_register(function(string $classname) : void {
 	$path = (string) $dir.$file;
 	$path = (string) trim((string)str_replace(['\\', "\0"], '', (string)$path)); // filter out null byte and backslash
 	//--
-	if(((string)$path == '') OR (!preg_match('/^[_a-zA-Z0-9\-\/]+$/', (string)$path))) {
+	if(((string)$path === '') OR (!preg_match('/^[_a-zA-Z0-9\-\/]+$/', (string)$path))) {
 		return; // invalid path characters in file
 	} //end if
 	//--

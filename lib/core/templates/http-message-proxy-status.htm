@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Template: Core.HTTP-MESSAGE-PROXY-STATUS v.20250304 -->[%%%COMMENT%%%] !!! IMPORTANT !!! This may serves to external responses which go through proxies or re-loads (ex: oauth2) ... thus, everything is inline !!! [%%%/COMMENT%%%]
+<!-- Template: Core.HTTP-MESSAGE-PROXY-STATUS v.20260815 -->[%%%COMMENT%%%] !!! IMPORTANT !!! This may serves to external responses which go through proxies or re-loads (ex: oauth2) ... thus, everything is inline !!! [%%%/COMMENT%%%]
 <html>
 <head>
 <meta charset="[###CHARSET|html###]">
@@ -17,6 +17,7 @@
 	position: absolute;
 	top: 15px;
 	right: 25px;
+	height: 96px;
 }
 #server-signature {
 	color: #333333;
@@ -49,7 +50,7 @@
 <small id="server-signature">[###SIGNATURE-HTML###]</small>
 <br>
 <br>
-<img id="server-logo" alt="logo" width="96" height="96" src="data:image/svg+xml,[@@@SUB-TEMPLATE:!lib/core/img/app/server.svg!|tpl-uri-encode@@@]">
+<img id="server-logo" alt="logo" src="data:image/svg+xml,[@@@SUB-TEMPLATE:!lib/core/img/app/server.svg!|tpl-uri-encode@@@]">
 </body>
 </html>
 <!-- #END :: Template: Core.HTTP-MESSAGE-PROXY-STATUS -->

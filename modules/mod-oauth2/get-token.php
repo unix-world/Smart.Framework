@@ -10,6 +10,8 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'SHARED'); // SHARED
 define('SMART_APP_MODULE_AUTH', true);
 
@@ -23,7 +25,7 @@ final class SmartAppAdminController extends AbstractController {}
 
 abstract class AbstractController extends SmartAbstractAppController {
 
-	// v.20260306
+	// v.20260814
 
 	public function Initialize() {
 		//--
@@ -83,10 +85,10 @@ abstract class AbstractController extends SmartAbstractAppController {
 
 		//--
 		$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
-		if($id == '') {
+		if((string)$id === '') {
 			$this->PageViewSetCfg('error', 'API ID is Empty');
 			return 400;
-		} elseif(strlen($id) > 127) {
+		} elseif((int)strlen((string)$id) > 127) {
 			$this->PageViewSetCfg('error', 'API ID is Too Long');
 			return 400;
 		} //end if
@@ -97,10 +99,10 @@ abstract class AbstractController extends SmartAbstractAppController {
 		//--
 		$answerJSON = true;
 		$mimeType = 'application/json';
-		if((string)$format == 'text') {
+		if((string)$format === 'text') {
 			$answerJSON = false;
 			$mimeType = 'text/plain';
-		} elseif((string)$format != 'json') {
+		} elseif((string)$format !== 'json') {
 			$this->PageViewSetCfg('error', 'Invalid Format');
 			return 400;
 		} //end if

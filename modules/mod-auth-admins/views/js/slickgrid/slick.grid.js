@@ -6,8 +6,8 @@
  * DEPENDS: jQuery, smartJ$Utils
  * Syntax: ES6
  *
- * (c) 2012-2023 unix-world.org
- * SlickGrid v1.4.3.2.smart.20231021 : Smart.Framework
+ * (c) 2012-present unix-world.org
+ * SlickGrid v1.4.3.2.smart.20260815.0525 : Smart.Framework
  * 		List of changes / fixes (unixman):
  * 			1. 	changed the style 'ui-state-active' with 'slickgrid-row-selected'
  *			2. 	bugfix for row into asyncPostRender
@@ -27,6 +27,9 @@
  * 			16. Fixed several HTML escapes
  * 			17. jQuery 3.5.0 ready (fixed XHTML Tags)
  * 			18. ES6 + optimizations ; quotes optimizations; use all over single quotes except for HTML attributes which have to be double quotes
+ * 			19. Add column option isNameHtml, default to FALSE ; column Name is rendered as TEXT by default, needs explicit set to isNameHtml=TRUE to be rendered as HTML Code
+ * 			20. Code optimizations, support for jQuery 3.7.1+
+ * 			21. Fix sorting indicator as display block, position absolute to work with html blocks inside header, ex: [center] ... [/center]
  *
  *
  * TODO:
@@ -64,6 +67,7 @@
  * COLUMN DEFINITION (columns) OPTIONS:
  *     id                  - Column ID.
  *     name                - Column name to put in the header.
+ *     isNameHtml          - (default FALSE) ; if TRUE the column name is rendered as HTML otherwise as TEXT (unixman)
  *     toolTip             - Tooltip (if different from name).
  *     field               - Property of the data context to bind to.
  *     formatter           - default `return value || ''` ; Function responsible for rendering the contents of a cell. Signature: function formatter(row, cell, value, columnDef, dataContext) { ... return '...'; }
@@ -135,46 +139,46 @@ if(!jQuery.fn.drag) {
 
 	let scrollbarDimensions; // shared across all grids on this page
 
-	//////////////////////////////////////////////////////////////////////////////////////////////
+	//============================================================================================
 	// EditorLock class implementation (available as Slick.EditorLock)
 
 	/** @constructor */
 	const EditorLock = function() {
 
-		/// <summary>
-		/// Track currently active edit controller and ensure
-		/// that onle a single controller can be active at a time.
-		/// Edit controller is an object that is responsible for
-		/// gory details of looking after editor in the browser,
-		/// and allowing EditorLock clients to either accept
-		/// or cancel editor changes without knowing any of the
-		/// implementation details. SlickGrid instance is used
-		/// as edit controller for cell editors.
-		/// </summary>
+		// <summary>
+		// Track currently active edit controller and ensure
+		// that onle a single controller can be active at a time.
+		// Edit controller is an object that is responsible for
+		// gory details of looking after editor in the browser,
+		// and allowing EditorLock clients to either accept
+		// or cancel editor changes without knowing any of the
+		// implementation details. SlickGrid instance is used
+		// as edit controller for cell editors.
+		// </summary>
 
 		let currentEditController = null;
 
 		this.isActive = function isActive(editController) {
-			/// <summary>
-			/// Return true if the specified editController
-			/// is currently active in this lock instance
-			/// (i.e. if that controller acquired edit lock).
-			/// If invoked without parameters ('editorLock.isActive()'),
-			/// return true if any editController is currently
-			/// active in this lock instance.
-			/// </summary>
+			// <summary>
+			// Return true if the specified editController
+			// is currently active in this lock instance
+			// (i.e. if that controller acquired edit lock).
+			// If invoked without parameters ('editorLock.isActive()'),
+			// return true if any editController is currently
+			// active in this lock instance.
+			// </summary>
 			return (editController ? currentEditController === editController : currentEditController !== null);
 		}; //END FUNCTION
 
 		this.activate = function activate(editController) {
-			/// <summary>
-			/// Set the specified editController as the active
-			/// controller in this lock instance (acquire edit lock).
-			/// If another editController is already active,
-			/// an error will be thrown (i.e. before calling
-			/// this method isActive() must be false,
-			/// afterwards isActive() will be true).
-			/// </summary>
+			// <summary>
+			// Set the specified editController as the active
+			// controller in this lock instance (acquire edit lock).
+			// If another editController is already active,
+			// an error will be thrown (i.e. before calling
+			// this method isActive() must be false,
+			// afterwards isActive() will be true).
+			// </summary>
 			if(editController === currentEditController) { // already activated?
 				return;
 			}
@@ -191,13 +195,13 @@ if(!jQuery.fn.drag) {
 		}; //END FUNCTION
 
 		this.deactivate = function deactivate(editController) {
-			/// <summary>
-			/// Unset the specified editController as the active
-			/// controller in this lock instance (release edit lock).
-			/// If the specified editController is not the editController
-			/// that is currently active in this lock instance,
-			/// an error will be thrown.
-			/// </summary>
+			// <summary>
+			// Unset the specified editController as the active
+			// controller in this lock instance (release edit lock).
+			// If the specified editController is not the editController
+			// that is currently active in this lock instance,
+			// an error will be thrown.
+			// </summary>
 			if(currentEditController !== editController) {
 				throw 'SlickGrid.EditorLock.deactivate: specified editController is not the currently active one';
 			}
@@ -205,24 +209,24 @@ if(!jQuery.fn.drag) {
 		}; //END FUNCTION
 
 		this.commitCurrentEdit = function commitCurrentEdit() {
-			/// <summary>
-			/// Invoke the 'commitCurrentEdit' method on the
-			/// editController that is active in this lock
-			/// instance and return the return value of that method
-			/// (if no controller is active, return true).
-			/// 'commitCurrentEdit' is expected to return true
-			/// to indicate successful commit, false otherwise.
-			/// </summary>
+			// <summary>
+			// Invoke the 'commitCurrentEdit' method on the
+			// editController that is active in this lock
+			// instance and return the return value of that method
+			// (if no controller is active, return true).
+			// 'commitCurrentEdit' is expected to return true
+			// to indicate successful commit, false otherwise.
+			// </summary>
 			return (currentEditController ? currentEditController.commitCurrentEdit() : true);
 		}; //END FUNCTION
 
 		this.cancelCurrentEdit = function cancelCurrentEdit() {
-			/// <summary>
-			/// Invoke the 'cancelCurrentEdit' method on the
-			/// editController that is active in this lock
-			/// instance (if no controller is active, do nothing).
-			/// Returns true if the edit was succesfully cancelled.
-			/// </summary>
+			// <summary>
+			// Invoke the 'cancelCurrentEdit' method on the
+			// editController that is active in this lock
+			// instance (if no controller is active, do nothing).
+			// Returns true if the edit was succesfully cancelled.
+			// </summary>
 			return (currentEditController ? currentEditController.cancelCurrentEdit() : true);
 		}; //END FUNCTION
 
@@ -231,18 +235,18 @@ if(!jQuery.fn.drag) {
 	Object.freeze(EditorLock);
 
 
-	//////////////////////////////////////////////////////////////////////////////////////////////
+	//============================================================================================
 	// SlickGrid class implementation (available as Slick.Grid)
 
 	/** @constructor */
 	const SlickGrid = function(container,data,columns,options) { // START CLASS
 
-		/// <summary>
-		/// Create and manage virtual grid in the specified $container,
-		/// connecting it to the specified data source. Data is presented
-		/// as a grid with the specified columns and data.length rows.
-		/// Options alter behaviour of the grid.
-		/// </summary>
+		// <summary>
+		// Create and manage virtual grid in the specified $container,
+		// connecting it to the specified data source. Data is presented
+		// as a grid with the specified columns and data.length rows.
+		// Options alter behaviour of the grid.
+		// </summary>
 
 		// settings
 		const defaults = {
@@ -279,6 +283,7 @@ if(!jQuery.fn.drag) {
 
 		const columnDefaults = {
 			name: '',
+			isNameHtml: false, // column Name is rendered as TEXT by default, enabling HTML must be set explicit
 			resizable: true,
 			sortable: false,
 			defaultSortDir: true, // ascending
@@ -349,15 +354,15 @@ if(!jQuery.fn.drag) {
 		let counter_rows_removed = 0;
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// Initialization
 
 		function init() {
 			//--
-			/// <summary>
-			/// Initialize 'this' (self) instance of a SlickGrid.
-			/// This function is called by the constructor.
-			/// </summary>
+			// <summary>
+			// Initialize 'this' (self) instance of a SlickGrid.
+			// This function is called by the constructor.
+			// </summary>
 			//--
 			$container = $(container);
 			//--
@@ -451,16 +456,13 @@ if(!jQuery.fn.drag) {
 		} //END FUNCTION
 
 		function measureScrollbar() {
-			/// <summary>
-			/// Measure width of a vertical scrollbar
-			/// and height of a horizontal scrollbar.
-			/// </summary
-			/// <returns>
-			/// { width: pixelWidth, height: pixelHeight }
-			/// </returns>
-		/*	let $c = $('<div style="position:absolute; top:-10000px; left:-10000px; width:100px; height:100px; overflow:scroll;"></div>').appendTo('body');
-			let dim = { width: $c.width() - $c[0].clientWidth, height: $c.height() - $c[0].clientHeight };
-			$c.remove(); */
+			// <summary>
+			// Measure width of a vertical scrollbar
+			// and height of a horizontal scrollbar.
+			// </summary
+			// <returns>
+			// { width: pixelWidth, height: pixelHeight }
+			// </returns>
 			//-- fix by unixman (on chromium the scrollbar calculation failed ...)
 			const $outerdiv = $('<div style="position:absolute; top:-10000px; left:-10000px; overflow:auto; width:100px; height:100px;"></div>').appendTo('body');
 			const $innerdiv = $('<div style="width:200px; height:200px; overflow:auto;"></div>').appendTo($outerdiv);
@@ -471,8 +473,8 @@ if(!jQuery.fn.drag) {
 			$innerdiv.remove();
 			$outerdiv.remove();
 			//--
-		//	console.log(JSON.stringify(dim));
 			return dim;
+			//--
 		} //END FUNCTION
 
 		function setCanvasWidth(width) {
@@ -481,49 +483,33 @@ if(!jQuery.fn.drag) {
 		} //END FUNCTION
 
 		function disableSelection($target) {
-			/// <summary>
-			/// Disable text selection (using mouse) in
-			/// the specified target.
-			/// </summary
+			// <summary>
+			// Disable text selection (using mouse) in
+			// the specified target.
+			// </summary
 			if($target && $target.jquery) {
 				$target.attr('unselectable', 'on').css('MozUserSelect', 'none').bind('selectstart.ux', function() { return false; }); // from jquery:ui.core.js 1.7.2
 			}
 		} //END FUNCTION
 
 		function defaultGetLength() {
-			/// <summary>
-			/// Default implementation of getLength method
-			/// returns the length of the array.
-			/// </summary
+			// <summary>
+			// Default implementation of getLength method
+			// returns the length of the array.
+			// </summary
 			return gridData.length;
 		} //END FUNCTION
 
 		function defaultGetItem(i) {
-			/// <summary>
-			/// Default implementation of getItem method
-			/// returns the item at specified position in
-			/// the array.
-			/// </summary
+			// <summary>
+			// Default implementation of getItem method
+			// returns the item at specified position in
+			// the array.
+			// </summary
 			return gridData[i];
 		} //END FUNCTION
 
 		function getMaxSupportedCssHeight() {
-			/* BUG: this was currently not working with jQuery v3 in Internet Explorer 9..11 # fixed by unixman below
-			let increment = 1000000;
-			let supportedHeight = 0;
-			// FF reports the height back but still renders blank after ~6M px
-			let testUpTo = ($.browser.mozilla) ? 5000000 : 1000000000;
-			let div = $('<div style="display:none"></div>').appendTo(document.body);
-			while(supportedHeight <= testUpTo) {
-				div.css('height', supportedHeight + increment);
-				if(div.height() !== supportedHeight + increment)
-					break;
-				else
-					supportedHeight += increment;
-			}
-			div.remove();
-			return supportedHeight;
-			*/
 			//-- unixman: fix from v.2.2
 			let supportedHeight = 1000000;
 			// FF reports the height back but still renders blank after ~6M px
@@ -549,8 +535,9 @@ if(!jQuery.fn.drag) {
 			let elem = $canvas[0];
 			while((elem = elem.parentNode) != document.body) {
 				// bind to scroll containers only
-				if(elem == $viewport[0] || elem.scrollWidth != elem.clientWidth || elem.scrollHeight != elem.clientHeight)
+				if(elem == $viewport[0] || elem.scrollWidth != elem.clientWidth || elem.scrollHeight != elem.clientHeight) {
 					$(elem).bind('scroll.slickgrid', handleCurrentCellPositionChange);
+				}
 			}
 		} //END FUNCTION
 
@@ -572,7 +559,7 @@ if(!jQuery.fn.drag) {
 				let m = columns[i] = $.extend({},columnDefaults,columns[i]);
 				columnsById[m.id] = i;
 				let header = $('<div class="slick-header-column c' + i + ' slick-state-default' + (m.cssHeadClass ? ' ' + escapeHtml(m.cssHeadClass) : '') + '" id="' + escapeHtml('' + uid + m.id) + '"></div>')
-					.html('<span class="slick-column-name">' + m.name + '</span>') // header can be HTML
+					.html('<span class="slick-column-name">' + (m.isNameHtml ? m.name : escapeHtml(m.name)) + '</span>') // header can be HTML
 					.width((m.currentWidth || m.width) - headerColumnWidthDiff)
 					.attr('title', m.toolTip || m.name || '')
 					.data('fieldId', m.id)
@@ -581,13 +568,14 @@ if(!jQuery.fn.drag) {
 					header.hover(hoverBegin, hoverEnd);
 				}
 				if(m.sortable) {
-					header.append('<span class="slick-sort-indicator"></span>');
+				//	header.append('<span class="slick-sort-indicator"></span>');
+					header.append('<span class="slick-sort-indicator" style="display:block; position:absolute; right:5px; top:10px;"></span>');
 				}
 				//if(m.id === sortColumnId) { // per column default sort order (this is not necessary ; comment out)
 				//	setSortColumn(m.id, !!m.defaultSortDir);
 				//}
 			}
-			setSortColumn(sortColumnId,sortAsc); // per column default sort order (this is left as default ; uncommented)
+			setSortColumn(sortColumnId, sortAsc); // per column default sort order (this is left as default ; uncommented)
 			setupColumnResize();
 			if(options.enableColumnReorder) {
 				setupColumnReorder();
@@ -616,8 +604,8 @@ if(!jQuery.fn.drag) {
 							//sortAsc = true; // per column default sort order
 							sortAsc = !!column.defaultSortDir; // per column default sort order
 						}
-						setSortColumn(sortColumnId,sortAsc);
-						self.onSort(column,sortAsc);
+						setSortColumn(sortColumnId, sortAsc);
+						self.onSort(column, sortAsc);
 					}
 				}
 			});
@@ -1012,7 +1000,7 @@ if(!jQuery.fn.drag) {
 		} //END FUNCTION
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// General
 
 		function getEditController() {
@@ -1187,7 +1175,7 @@ if(!jQuery.fn.drag) {
 			$secondaryHeaderScroller.slideUp('fast', resizeCanvas);
 		} //END FUNCTION
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// Rendering / Scrolling
 
 		function scrollTo(y) {
@@ -1623,7 +1611,7 @@ if(!jQuery.fn.drag) {
 			}
 		} //END FUNCTION
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// Interactivity
 
 		function getSiblingIndex(node) {
@@ -1909,7 +1897,7 @@ if(!jQuery.fn.drag) {
 			};
 		} //END FUNCTION
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// Cell switching
 
 		function resetCurrentCell() {
@@ -2284,7 +2272,7 @@ if(!jQuery.fn.drag) {
 			gotoDir(0, 1, true);
 		} //END FUNCTION
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// IEditor implementation for the editor lock
 
 		function commitCurrentEdit() {
@@ -2352,7 +2340,7 @@ if(!jQuery.fn.drag) {
 		} //END FUNCTION
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// Debug
 
 		this.debug = function() {
@@ -2377,7 +2365,7 @@ if(!jQuery.fn.drag) {
 		init();
 
 
-		//////////////////////////////////////////////////////////////////////////////////////////////
+		//============================================================================================
 		// Public API
 
 		$.extend(this, {

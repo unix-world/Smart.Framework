@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 // NOTES ABOUT REUSING CONNECTIONS:
 //		* BY DEFAULT the PHP PgSQL driver reuses connections if the same host:port@dbname#username are used
@@ -67,7 +69,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @hints		This class have no catcheable exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just exception, so will raise a fatal error !
  *
  * @depends 	extensions: PHP PostgreSQL ; classes: Smart, SmartEnvironment, SmartHashCrypto, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260728
+ * @version 	v.20260807
  * @package 	Plugins:Database:PostgreSQL
  *
  */
@@ -127,7 +129,7 @@ final class SmartPgsqlDb {
 
 		//--
 		if(defined('SMART_FRAMEWORK_SQL_CHARSET')) {
-			if((string)SMART_FRAMEWORK_SQL_CHARSET != 'UTF8') {
+			if((string)SMART_FRAMEWORK_SQL_CHARSET !== 'UTF8') {
 				self::error('[PRE-CONNECT]', 'PHP-PgSQL', 'Check App Configuration', 'The SMART_FRAMEWORK_SQL_CHARSET must be set as: UTF8', 'Invalid INI Settings');
 				return null;
 			} //end if
@@ -147,7 +149,7 @@ final class SmartPgsqlDb {
 			ini_set('pgsql.ignore_notice', '0'); // this is REQUIRED to be set to 0 in order to work with advanced PostgreSQL Notifications (example: write ignores)
 			self::$ini_set = true;
 		} //end if
-		if((string)ini_get('pgsql.ignore_notice') != '0') { // {{{SYNC-PGSQL-NOTIF-CHECK}}}
+		if((string)ini_get('pgsql.ignore_notice') !== '0') { // {{{SYNC-PGSQL-NOTIF-CHECK}}}
 			self::error('[PRE-CONNECT]', 'PHP-Inits-PgSQL', 'Check PgSQL PHP.INI Settings', 'SETTINGS: PostgreSQL Notifications need to be ENABLED in PHP.INI !', 'SET in PHP.INI this: pgsql.ignore_notice = 0');
 			return null;
 		} //end if
@@ -198,7 +200,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)$ypass != '') {
+		if((string)$ypass !== '') {
 			$password = (string) Smart::b64_dec((string)$ypass, true); // STRICT
 		} else {
 			$password = '';
@@ -206,7 +208,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if(((string)$yhost == '') OR ((int)$yport <= 0) OR ((string)$ydb == '') OR ((string)$yuser == '')) { // {{{SYNC-PGSQL-CFG-PARAMS-CHECK}}}
+		if(((string)$yhost === '') OR ((int)$yport <= 0) OR ((string)$ydb === '') OR ((string)$yuser === '')) { // {{{SYNC-PGSQL-CFG-PARAMS-CHECK}}}
 			self::error('[PRE-CONNECT]', 'Config Params Check', 'The Default PostgreSQL Configs are not complete !', 'Some of the configs[pgsql] parameters are missing !', 'Can not connect to PostgreSQL Server');
 			return null;
 		} //end if
@@ -256,7 +258,7 @@ final class SmartPgsqlDb {
 			return null;
 		} //end if
 		$server_encoding = @pg_fetch_row($result);
-		if((!is_array($server_encoding)) OR ((string)trim((string)$server_encoding[0]) != (string)trim((string)SMART_FRAMEWORK_SQL_CHARSET))) {
+		if((!is_array($server_encoding)) OR ((string)trim((string)$server_encoding[0]) !== (string)trim((string)SMART_FRAMEWORK_SQL_CHARSET))) {
 			self::error($connection, 'Encoding-Get-Charset', 'Wrong Server Encoding on PgSQL Server', 'Server='.$server_encoding[0], 'Client='.SMART_FRAMEWORK_SQL_CHARSET);
 			return null;
 		} //end if
@@ -266,9 +268,9 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		$encoding = @pg_set_client_encoding($connection, (string)SMART_FRAMEWORK_SQL_CHARSET);
+		$encoding = (int) @pg_set_client_encoding($connection, (string)SMART_FRAMEWORK_SQL_CHARSET);
 		//--
-		if(($encoding < 0) OR ((string)@pg_client_encoding($connection) != (string)SMART_FRAMEWORK_SQL_CHARSET)) {
+		if(((int)$encoding < 0) OR ((string)@pg_client_encoding($connection) !== (string)SMART_FRAMEWORK_SQL_CHARSET)) {
 			self::error($connection, 'Encoding-Check-Charset', 'Failed to set Client Encoding on PgSQL Server', 'Server='.SMART_FRAMEWORK_SQL_CHARSET, 'Client='.@pg_client_encoding($connection));
 			return null;
 		} //end if
@@ -301,7 +303,7 @@ final class SmartPgsqlDb {
 				//--
 				$result = @pg_query($connection, 'SHOW transaction_isolation');
 				$chk = @pg_fetch_row($result);
-				if((!is_array($chk)) OR ((string)trim((string)$chk[0]) == '') OR ((string)$transact != (string)strtoupper((string)trim((string)$chk[0])))) {
+				if((!is_array($chk)) OR ((string)trim((string)$chk[0]) === '') OR ((string)$transact !== (string)strtoupper((string)trim((string)$chk[0])))) {
 					self::error($connection, 'Check-Session-Transaction-Level', 'Failed to Set Session Transaction Level as '.$transact, 'Error='.@pg_last_error($connection), 'DB='.$ydb);
 					return null;
 				} //end if
@@ -345,7 +347,7 @@ final class SmartPgsqlDb {
 	 */
 	public static function quote_likes(?string $y_string) : string {
 		//--
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			return '';
 		} //end if
 		//--
@@ -365,7 +367,7 @@ final class SmartPgsqlDb {
 	 */
 	public static function quote_regex(?string $y_string) : string {
 		//--
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			return '';
 		} //end if
 		//--
@@ -393,7 +395,7 @@ final class SmartPgsqlDb {
 		//==
 
 		//--
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			return '';
 		} //end if
 		//--
@@ -404,9 +406,9 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)$y_mode == 'likes') { // escape for LIKE / ILIKE / SIMILAR: extra special escape: \ = \\ ; _ = \_ ; % = \%
+		if((string)$y_mode === 'likes') { // escape for LIKE / ILIKE / SIMILAR: extra special escape: \ = \\ ; _ = \_ ; % = \%
 			$y_string = (string) self::quote_likes((string)$y_string);
-		} elseif((string)$y_mode == 'regex') { // escape for regex: ~ ~* !~ !~*
+		} elseif((string)$y_mode === 'regex') { // escape for regex: ~ ~* !~ !~*
 			$y_string = (string) self::quote_regex((string)$y_string);
 		} //end if else
 		//--
@@ -440,7 +442,7 @@ final class SmartPgsqlDb {
 		//==
 
 		//--
-		if((string)$y_string == '') {
+		if((string)$y_string === '') {
 			(string) @pg_escape_literal($y_connection, ''); // [CONN] ; bug fix: MUST NOT RETUN EMPTY STRING here, PostgreSQL Escape Literal adds single quotes arround empty string
 		} //end if
 		//--
@@ -451,9 +453,9 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)$y_mode == 'likes') { // escape for LIKE / ILIKE / SIMILAR: extra special escape: \ = \\ ; _ = \_ ; % = \%
+		if((string)$y_mode === 'likes') { // escape for LIKE / ILIKE / SIMILAR: extra special escape: \ = \\ ; _ = \_ ; % = \%
 			$y_string = (string) self::quote_likes((string)$y_string);
-		} elseif((string)$y_mode == 'regex') { // escape for regex: ~ ~* !~ !~*
+		} elseif((string)$y_mode === 'regex') { // escape for regex: ~ ~* !~ !~*
 			$y_string = (string) self::quote_regex((string)$y_string);
 		} //end if else
 		//--
@@ -486,7 +488,7 @@ final class SmartPgsqlDb {
 		//==
 
 		//--
-		if((string)$y_identifier == '') { // this is ERROR, an identifier can not be empty
+		if((string)$y_identifier === '') { // this is ERROR, an identifier can not be empty
 			self::error($y_connection, 'ESCAPE-IDENTIFIER', 'Identifier string is Empty');
 			return (string) @pg_escape_identifier($y_connection, ''); // [CONN] ; bug fix: MUST NOT RETURN EMPTY STRING HERE, PostgreSQL Escape Identifier adds double quotes arround empty string
 		} //end if
@@ -559,7 +561,7 @@ final class SmartPgsqlDb {
 		} //end if
 		//--
 		$json = (string) @json_encode($y_mixed_content, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE, (int)$y_depth); // Fix: must return a string ; depth was added in PHP 5.5 only !
-		if((string)$json == '') {
+		if((string)$json === '') {
 			Smart::log_warning('Invalid Encoded Json in '.__METHOD__.'() for input: '.print_r($y_mixed_content,1)); // this should not happen except if PHP's json encode fails !!!
 			$json = '[]'; // FIX: in PostgreSQL JSON/JSON-B fields cannot be empty, thus consider empty array
 		} //end if
@@ -587,7 +589,7 @@ final class SmartPgsqlDb {
 
 		//--
 		$y_schema = (string) trim((string)$y_schema);
-		if((string)$y_schema == '') {
+		if((string)$y_schema === '') {
 			return 0;
 		} //end if
 		//--
@@ -600,7 +602,7 @@ final class SmartPgsqlDb {
 		$out = 0;
 		//--
 		$arr_data = (array) self::read_data('SELECT "nspname" FROM "pg_namespace" WHERE ("nspname" = \''.self::escape_str((string)$y_schema, '', $y_connection).'\')', 'Check if Schema Exists', $y_connection);
-		if(isset($arr_data[0]) AND ((string)$arr_data[0] == (string)$y_schema)) {
+		if(isset($arr_data[0]) AND ((string)$arr_data[0] === (string)$y_schema)) {
 			$out = 1;
 		} //end if
 		//--
@@ -631,12 +633,12 @@ final class SmartPgsqlDb {
 
 		//--
 		$y_table = (string) trim((string)$y_table);
-		if((string)$y_table == '') {
+		if((string)$y_table === '') {
 			return 0;
 		} //end if
 		//--
 		$y_schema = (string) trim((string)$y_schema);
-		if((string)$y_schema == '') {
+		if((string)$y_schema === '') {
 			return 0;
 		} //end if
 		//--
@@ -645,7 +647,7 @@ final class SmartPgsqlDb {
 		$y_table = (string) str_replace('"', '', (string)$y_table); // remove quotes if any
 		//--
 		$arr_data = self::read_data('SELECT "tablename", "schemaname" FROM "pg_tables" WHERE (("schemaname" = \''.self::escape_str((string)$y_schema, '', $y_connection).'\') AND ("tablename" = \''.self::escape_str((string)$y_table, '', $y_connection).'\'))', 'Check if Table Exists', $y_connection);
-		if(array_key_exists(0, $arr_data) AND ((string)$arr_data[0] == (string)$y_table)) {
+		if(array_key_exists(0, $arr_data) AND ((string)$arr_data[0] === (string)$y_table)) {
 			return 1;
 		} //end if else
 		//--
@@ -679,7 +681,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)trim((string)$queryval) == '') {
+		if((string)trim((string)$queryval) === '') {
 			self::error($y_connection, 'COUNT-DATA', 'Query string is Empty', $queryval, $params_or_title);
 			return 0;
 		} //end if
@@ -737,7 +739,7 @@ final class SmartPgsqlDb {
 
 		//--
 		$pgsql_result_count = 0; // store COUNT data
-		if((string)$error == '') {
+		if((string)$error === '') {
 			if($result) {
 				$record = @pg_fetch_row($result);
 				if(is_array($record)) {
@@ -774,7 +776,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//-- init vars
-		if((string)$error != '') {
+		if((string)$error !== '') {
 			//--
 			self::error($y_connection, 'COUNT-DATA', $error, $queryval, $params_or_title);
 			return 0;
@@ -817,7 +819,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)trim((string)$queryval) == '') {
+		if((string)trim((string)$queryval) === '') {
 			self::error($y_connection, 'READ-DATA', 'Query string is Empty', $queryval, $params_or_title);
 			return [];
 		} //end if
@@ -876,7 +878,7 @@ final class SmartPgsqlDb {
 		//--
 		$number_of_rows = 0;
 		$number_of_fields = 0;
-		if((string)$error == '') {
+		if((string)$error === '') {
 			if($result) {
 				$number_of_rows = @pg_num_rows($result);
 				$number_of_fields = @pg_num_fields($result);
@@ -913,7 +915,7 @@ final class SmartPgsqlDb {
 		//-- init vars
 		$pgsql_result_arr = array(); // store SELECT data
 		//--
-		if((string)$error != '') {
+		if((string)$error !== '') {
 			//--
 			self::error($y_connection, 'READ-DATA', $error, $queryval, $params_or_title);
 			return [];
@@ -974,7 +976,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)trim((string)$queryval) == '') {
+		if((string)trim((string)$queryval) === '') {
 			self::error($y_connection, 'READ-aDATA', 'Query string is Empty', $queryval, $params_or_title);
 			return [];
 		} //end if
@@ -1033,7 +1035,7 @@ final class SmartPgsqlDb {
 		//--
 		$number_of_rows = 0;
 		$number_of_fields = 0;
-		if((string)$error == '') {
+		if((string)$error === '') {
 			if($result) {
 				$number_of_rows = @pg_num_rows($result);
 				$number_of_fields = @pg_num_fields($result);
@@ -1070,7 +1072,7 @@ final class SmartPgsqlDb {
 		//-- init vars
 		$pgsql_result_arr = array(); // store SELECT data
 		//--
-		if((string)$error != '') {
+		if((string)$error !== '') {
 			//--
 			self::error($y_connection, 'READ-aDATA', $error, $queryval, $params_or_title);
 			return [];
@@ -1148,7 +1150,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)trim((string)$queryval) == '') {
+		if((string)trim((string)$queryval) === '') {
 			self::error($y_connection, 'READ-asDATA', 'Query string is Empty', $queryval, $params_or_title);
 			return [];
 		} //end if
@@ -1207,7 +1209,7 @@ final class SmartPgsqlDb {
 		//--
 		$number_of_rows = 0;
 		$number_of_fields = 0;
-		if((string)$error == '') {
+		if((string)$error === '') {
 			if($result) {
 				$number_of_rows = @pg_num_rows($result);
 				$number_of_fields = @pg_num_fields($result);
@@ -1244,14 +1246,14 @@ final class SmartPgsqlDb {
 		//-- init vars
 		$pgsql_result_arr = array(); // store SELECT data
 		//--
-		if((string)$error != '') {
+		if((string)$error !== '') {
 			//--
 			self::error($y_connection, 'READ-asDATA', $error, $queryval, $params_or_title);
 			return [];
 			//--
 		} else {
 			//--
-			if((int)$number_of_rows == 1) {
+			if((int)$number_of_rows === 1) {
 				//--
 				$record = @pg_fetch_array($result, 0, PGSQL_ASSOC);
 				//--
@@ -1315,7 +1317,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)trim((string)$queryval) == '') {
+		if((string)trim((string)$queryval) === '') {
 			self::error($y_connection, 'WRITE-DATA', 'Query string is Empty', $queryval, $params_or_title);
 			return [ 'erroremptyquerystring: '.'Query string is Empty', 0, null ];
 		} //end if
@@ -1449,7 +1451,7 @@ final class SmartPgsqlDb {
 		//--
 		$record = null;
 		//--
-		if((string)$error != '') {
+		if((string)$error !== '') {
 			//--
 			$message = 'errorsqlwriteoperation: '.$error;
 			//--
@@ -1523,7 +1525,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)trim((string)$queryval) == '') {
+		if((string)trim((string)$queryval) === '') {
 			self::error($y_connection, 'WRITE-IG-DATA', 'Query string is Empty', $queryval, $params_or_title);
 			return [ 'erroremptyquerystring: '.'Query string is Empty', 0, null ];
 		} //end if
@@ -1578,7 +1580,7 @@ final class SmartPgsqlDb {
 		} else {
 		*/
 		//--
-		if((string)ini_get('pgsql.ignore_notice') != '0') { // {{{SYNC-PGSQL-NOTIF-CHECK}}}
+		if((string)ini_get('pgsql.ignore_notice') !== '0') { // {{{SYNC-PGSQL-NOTIF-CHECK}}}
 			self::error($y_connection, 'WRITE-IG-DATA', 'Check PgSQL PHP.INI Settings', 'SETTINGS: PostgreSQL Notifications need to be ENABLED in PHP.INI !', 'SET in PHP.INI this: pgsql.ignore_notice = 0');
 			return [ 'errorinits: PostgreSQL Notifications need to be ENABLED in PHP.INI', 0, null ];
 		} //end if
@@ -1621,7 +1623,7 @@ final class SmartPgsqlDb {
 		if(!$result) {
 			$error = 'Query FAILED:'."\n".@pg_last_error($y_connection);
 		} else {
-			//if((string)$xmode == 'notice') {
+			//if((string)$xmode === 'notice') {
 			$affected = (int) self::extract_affected_rows_from_notice((string)@pg_last_notice($y_connection, PGSQL_NOTICE_LAST)); // in this case we can only monitor affected rows via a custom notice (the only possible way to return something from anonymous pgsql functions ...)
 			//} else { // affected
 			//	$affected = @pg_affected_rows($result); // for PostgreSQL >= 9.5
@@ -1691,7 +1693,7 @@ final class SmartPgsqlDb {
 		//--
 		$record = null;
 		//--
-		if((string)$error != '') {
+		if((string)$error !== '') {
 			//--
 			$message = 'errorsqlwriteoperation: '.$error;
 			//--
@@ -1790,7 +1792,7 @@ final class SmartPgsqlDb {
 			//-- check for SQL INJECTION
 			$key = (string) trim((string)str_replace(array('`', "'", '"'), array('', '', ''), (string)$key));
 			//-- except [ in-select | 'data-array' ], do not allow invalid keys as they represent the field names ; valid fields must contain only the following chars [A..Z][a..z][0..9][_]
-			if(((string)$mode == 'in-select') OR ((string)$mode == 'data-array')) { // in-select, data-array
+			if(((string)$mode === 'in-select') OR ((string)$mode === 'data-array')) { // in-select, data-array
 				$key = (int) $key; // force int keys
 			} elseif(!self::validate_table_and_fields_names((string)$key)) { // no unicode modifier
 				self::error($y_connection, 'PREPARE-STATEMENT', 'Invalid KEY', '', (string)$key);
@@ -1821,9 +1823,9 @@ final class SmartPgsqlDb {
 				//--
 			} //end if else
 			//--
-			if(((string)$mode == 'in-select') OR ((string)$mode == 'data-array')) { // in-select, data-array
+			if(((string)$mode === 'in-select') OR ((string)$mode === 'data-array')) { // in-select, data-array
 				$tmp_query_w .= $val_x.',';
-			} elseif((string)$mode == 'update') { // update
+			} elseif((string)$mode === 'update') { // update
 				$tmp_query_x .= self::escape_identifier((string)$key, $y_connection).'='.$val_x.',';
 			} else { // insert, insert-subselect
 				$tmp_query_y .= self::escape_identifier((string)$key, $y_connection).',';
@@ -1834,9 +1836,9 @@ final class SmartPgsqlDb {
 		//--
 
 		//-- eliminate last comma
-		if(((string)$mode == 'in-select') OR ((string)$mode == 'data-array')) { // in-select, data-array
+		if(((string)$mode === 'in-select') OR ((string)$mode === 'data-array')) { // in-select, data-array
 			$tmp_query_w = rtrim($tmp_query_w, ' ,');
-		} elseif((string)$mode == 'update') { // update
+		} elseif((string)$mode === 'update') { // update
 			$tmp_query_x = rtrim($tmp_query_x, ' ,');
 		} else { // insert, insert-subselect
 			$tmp_query_y = rtrim($tmp_query_y, ' ,');
@@ -1845,13 +1847,13 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if((string)$mode == 'in-select') { // in-select
+		if((string)$mode === 'in-select') { // in-select
 			$tmp_query = ' IN ('.$tmp_query_w.') ';
-		} elseif((string)$mode == 'data-array') { // data-array
+		} elseif((string)$mode === 'data-array') { // data-array
 			$tmp_query = ' ARRAY ['.$tmp_query_w.'] ';
-		} elseif((string)$mode == 'update') { // update
+		} elseif((string)$mode === 'update') { // update
 			$tmp_query = ' SET '.$tmp_query_x.' ';
-		} elseif((string)$mode == 'insert-subselect') { // (upsert) insert-subselect
+		} elseif((string)$mode === 'insert-subselect') { // (upsert) insert-subselect
 			$tmp_query = ' ('.$tmp_query_y.') SELECT '.$tmp_query_z.' ';
 		} else { // (new) insert
 			$tmp_query = ' ('.$tmp_query_y.') VALUES ('.$tmp_query_z.') ';
@@ -1886,7 +1888,7 @@ final class SmartPgsqlDb {
 		//==
 
 		//--
-		if((string)trim((string)$query) == '') {
+		if((string)trim((string)$query) === '') {
 			self::error($y_connection, 'PREPARE-PARAM-QUERY', 'Query string is empty !', (string)$query, $replacements_arr);
 			return ''; // empty query not allowed
 		} //end if
@@ -1918,7 +1920,7 @@ final class SmartPgsqlDb {
 				return ''; // regex failed
 			} //end if
 			//print_r($expr_arr); die();
-			$expr_count = Smart::array_size($expr_arr);
+			$expr_count = (int) Smart::array_size($expr_arr);
 			//--
 			for($i=0; $i<$expr_count; $i++) {
 				//--
@@ -2040,7 +2042,7 @@ final class SmartPgsqlDb {
 				self::write_data((string)self::schema_safe_id_records_table(), 'Initialize SafeID Table', $y_connection);
 			} //end if
 			//--
-			if((int)Smart::random_number(0,99) == 1) { // 1% chance to run it for cleanup records older than 24 hours
+			if((int)Smart::random_number(0,99) === 1) { // 1% chance to run it for cleanup records older than 24 hours
 				self::write_data('DELETE FROM "smart_runtime"."_safe_id_records" WHERE ("date_time" < \''.self::escape_str((string)date('Y-m-d H:i:s', @strtotime('-1 day')), '', $y_connection).'\')', 'Safe ID Records Cleanup (OLDs)', $y_connection); // cleanup olds
 			} //end if
 			//--
@@ -2061,7 +2063,7 @@ final class SmartPgsqlDb {
 				return '';
 			} //end if
 			//--
-			if((int)((int)$counter % 500) == 0) {
+			if((int)((int)$counter % 500) === 0) {
 				sleep(1); // sleep 1 second for each 500 cycles
 			} //end if
 			//--
@@ -2114,7 +2116,7 @@ final class SmartPgsqlDb {
 			} //end if
 			$result_arr = array();
 			//--
-			if((string)$tmp_result == '') {
+			if((string)$tmp_result === '') {
 				//--
 				if($use_safe_id_record === true) { // with safety check against safe ID records table
 					//-- reserve this ID to bse sure will not be assigned to another instance
@@ -2194,7 +2196,7 @@ final class SmartPgsqlDb {
 
 		//--
 		if($y_revalidate !== true) {
-			if((string)self::$server_version[(string)$conn_hash] != '') {
+			if((string)self::$server_version[(string)$conn_hash] !== '') {
 				return (string) self::$server_version[(string)$conn_hash];
 			} //end if
 		} //end if
@@ -2209,7 +2211,7 @@ final class SmartPgsqlDb {
 			$error = 'CHECK PgSQL Version FAILED:'."\n".@pg_last_error($y_connection);
 		} //end if else
 		//--
-		if((string)$error != '') {
+		if((string)$error !== '') {
 			//--
 			self::error($y_connection, 'CHECK-SERVER-VERSION', $error, $queryval, '');
 			return '';
@@ -2246,7 +2248,7 @@ final class SmartPgsqlDb {
 		//--
 
 		//--
-		if(((string)$pgsql_txt_version != 'POSTGRESQL') OR (version_compare((string)self::major_version(self::minVersionServer), (string)self::major_version($pgsql_num_version)) > 0)) {
+		if(((string)$pgsql_txt_version !== 'POSTGRESQL') OR (version_compare((string)self::major_version(self::minVersionServer), (string)self::major_version($pgsql_num_version)) > 0)) {
 			self::error($y_connection, 'Server-Version', 'PgSQL Server Version not supported', $pgsql_txt_version.' '.$pgsql_num_version, 'PgSQL.version='.self::major_version(self::minVersionServer).' or later is required to run this software !');
 			return '';
 		} //end if
@@ -2356,7 +2358,7 @@ final class SmartPgsqlDb {
 	private static function extract_affected_rows_from_notice(?string $y_pgsql_notice) : int {
 		//--
 		$y_pgsql_notice = (string) trim((string)$y_pgsql_notice);
-		if((string)$y_pgsql_notice == '') {
+		if((string)$y_pgsql_notice === '') {
 			return 0;
 		} //end if
 		//--
@@ -2394,14 +2396,14 @@ final class SmartPgsqlDb {
 			//--
 			if(!self::$default_connection) { // PostgreSQL default connection check to avoid re-connection which can break transactions
 				//--
-				if(Smart::array_size($cfg) <= 0) {
+				if((int)Smart::array_size($cfg) <= 0) {
 					self::error('', 'CHECK-DEFAULT-PGSQL-CONFIGS', 'The Default PostgreSQL Configs not detected !', 'The configs[pgsql] is not an array or not set correctly !', (string)$y_description);
 					return null;
 				} //end if
 				//--
 				$cfg = (array) self::conform_config_array((array)$cfg);
 				//--
-				if(((string)$cfg['server-host'] == '') OR ((int)$cfg['server-port'] <= 0) OR ((string)$cfg['dbname'] == '') OR ((string)$cfg['username'] == '')) { // {{{SYNC-PGSQL-CFG-PARAMS-CHECK}}}
+				if(((string)$cfg['server-host'] === '') OR ((int)$cfg['server-port'] <= 0) OR ((string)$cfg['dbname'] === '') OR ((string)$cfg['username'] === '')) { // {{{SYNC-PGSQL-CFG-PARAMS-CHECK}}}
 					self::error('', 'CHECK-DEFAULT-PGSQL-CONFIGS', 'The Default PostgreSQL Configs are not complete !', 'Some of the configs[pgsql] parameters are missing !', (string)$y_description);
 					return null;
 				} //end if
@@ -2460,7 +2462,7 @@ final class SmartPgsqlDb {
 			//--
 		} //end if
 		//--
-		if(@pg_connection_status($y_connection) != PGSQL_CONNECTION_OK) {
+		if(@pg_connection_status($y_connection) !== PGSQL_CONNECTION_OK) {
 			//--
 			$re_connect = @pg_ping($y_connection);
 			//--
@@ -2480,7 +2482,7 @@ final class SmartPgsqlDb {
 	//======================================================
 	private static function validate_table_and_fields_names(?string $y_table_or_field) : bool {
 		//--
-		if((string)trim((string)$y_table_or_field) == '') {
+		if((string)trim((string)$y_table_or_field) === '') {
 			return false;
 		} //end if
 		//--
@@ -2499,7 +2501,7 @@ final class SmartPgsqlDb {
 	private static function major_version(?string $y_version) : string {
 		//--
 		$y_version = (string) trim((string)$y_version);
-		if((string)$y_version == '') {
+		if((string)$y_version === '') {
 			return '0.0.x';
 		} //end if
 		//--
@@ -2577,13 +2579,13 @@ final class SmartPgsqlDb {
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
 			if(is_array($y_params_or_title)) {
 				$the_params = '*** Params ***'."\n".print_r($y_params_or_title, 1);
-			} elseif((string)$y_params_or_title != '') {
+			} elseif((string)$y_params_or_title !== '') {
 				$the_params = '[ Reference Title ]: '.$y_params_or_title;
 			} else {
 				$the_params = '- No Params or Reference Title -';
 			} //end if
 			$the_query_info = (string) trim((string)$y_query);
-			if((string)$the_query_info == '') {
+			if((string)$the_query_info === '') {
 				$the_query_info = '-'; // query cannot e empty in this case (templating enforcement)
 			} //end if
 		} else {
@@ -2595,7 +2597,7 @@ final class SmartPgsqlDb {
 		} //end if else
 		//--
 		$out = '';
-		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+		if((string)SMART_FRAMEWORK_LIB_PATH !== '') {
 			$out = (string) SmartFramework::app_error_message(
 				'PgSQL Client',
 				'PostgreSQL',
@@ -2694,7 +2696,7 @@ SQL;
  * @hints		This class have no catcheable exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just exception, so will raise a fatal error !
  *
  * @depends 	extensions: PHP PostgreSQL ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260728
+ * @version 	v.20260807
  * @package 	Plugins:Database:PostgreSQL
  *
  */
@@ -2725,10 +2727,10 @@ final class SmartPgsqlExtDb {
 		$the_conn_key = (string) $y_configs_arr['server-host'].':'.$y_configs_arr['server-port'].'@'.$y_configs_arr['dbname'].'#'.$y_configs_arr['username'];
 		if(
 			( // {{{SYNC-PGSQL-CFG-PARAMS-CHECK}}}
-				((string)$y_configs_arr['server-host'] != '') AND
+				((string)$y_configs_arr['server-host'] !== '') AND
 				((int)$y_configs_arr['server-port'] > 0) AND
-				((string)$y_configs_arr['dbname'] != '') AND
-				((string)$y_configs_arr['username'] != '')
+				((string)$y_configs_arr['dbname'] !== '') AND
+				((string)$y_configs_arr['username'] !== '')
 			) AND
 			(array_key_exists('pgsql', (array)SmartEnvironment::$Connections)) AND
 			(array_key_exists((string)$the_conn_key, (array)SmartEnvironment::$Connections['pgsql']))

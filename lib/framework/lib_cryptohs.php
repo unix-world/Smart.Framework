@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Hash Crypto Support
@@ -45,7 +46,7 @@ if((!function_exists('hash_algos')) OR (!function_exists('hash_hmac_algos'))) {
  *
  * @access      PUBLIC
  * @depends     PHP hash_algos() / hash() ; classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE
- * @version     v.20260221
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -91,15 +92,15 @@ final class SmartHashCrypto {
 		// time execution ~ 0.07s .. 0.08s
 		//--
 		$custom_salt = (string) trim((string)$custom_salt);
-		if((string)$custom_salt == '') {
+		if((string)$custom_salt === '') {
 			$custom_salt = (string) self::SALT_PREFIX.' '.self::SALT_SEPARATOR.' '.self::SALT_SUFFIX;
-			if((defined('SMART_SOFTWARE_NAMESPACE')) AND ((string)trim((string)SMART_SOFTWARE_NAMESPACE) != '')) {
+			if((defined('SMART_SOFTWARE_NAMESPACE')) AND ((string)trim((string)SMART_SOFTWARE_NAMESPACE) !== '')) {
 				$custom_salt .= (string) ' '.SMART_SOFTWARE_NAMESPACE;
 			} else {
 				Smart::raise_error(__METHOD__.' SMART_SOFTWARE_NAMESPACE is not defined or empty !');
 				return '';
 			} //end if else
-			if((defined('SMART_FRAMEWORK_SECURITY_KEY')) AND ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) != '')) {
+			if((defined('SMART_FRAMEWORK_SECURITY_KEY')) AND ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) !== '')) {
 				$custom_salt .= (string) ' '.SMART_FRAMEWORK_SECURITY_KEY;
 			} else {
 				Smart::raise_error(__METHOD__.' SMART_FRAMEWORK_SECURITY_KEY is not defined or empty !');
@@ -158,11 +159,11 @@ final class SmartHashCrypto {
 		// for checksuming is better to append the salt to avoid the length extension attack # https://en.wikipedia.org/wiki/Length_extension_attack
 		// ex: azA-Z09 pass, prepend needs 26^6 permutations while append 26^10, so append adds more complexity
 		//--
-		if((string)trim((string)$plainpass) == '') {
+		if((string)trim((string)$plainpass) === '') {
 			Smart::log_notice(__METHOD__.' # Password is Empty !'); // this is ok, in prod env notices are not logged
 			return ''; // avoid hash an empty password
 		} //end if
-		if((string)trim((string)$salt) == '') {
+		if((string)trim((string)$salt) === '') {
 			Smart::log_notice(__METHOD__.' # Salt is Empty !'); // this is ok, in prod env notices are not logged
 			return ''; // avoid hash an empty password
 		} //end if
@@ -219,9 +220,9 @@ final class SmartHashCrypto {
 		$hash = (string) substr((string)$hash.'!', 0, 128); // terminator character
 		//--
 		if(
-			((string)trim((string)$hash) == '')
+			((string)trim((string)$hash) === '')
 			OR
-			((string)trim((string)$hash) != (string)$hash)
+			((string)trim((string)$hash) !== (string)$hash)
 			OR
 			((int)strlen((string)$hash) !== (int)self::PASSWORD_HASH_LENGTH)
 		) {
@@ -253,10 +254,10 @@ final class SmartHashCrypto {
 	 */
 	public static function validatepasshashformat(string $passhash) : bool { // {{{SYNC-HASH-PASSWORD}}} ; {{{SYNC-AUTH-HASHPASS-FORMAT}}}
 		//--
-		if((string)trim((string)$passhash) == '') {
+		if((string)trim((string)$passhash) === '') {
 			return false;
 		} //end if
-		if((string)trim((string)$passhash) != (string)$passhash) {
+		if((string)trim((string)$passhash) !== (string)$passhash) {
 			return false;
 		} //end if
 		//--
@@ -290,16 +291,16 @@ final class SmartHashCrypto {
 	 */
 	public static function checkpassword(string $plainpass, string $passhash, string $salt) : bool { // {{{SYNC-HASH-PASSWORD}}}
 		//--
-		if((string)trim((string)$plainpass) == '') {
+		if((string)trim((string)$plainpass) === '') {
 			return false;
 		} //end if
 		//--
 		$passhash = (string) trim((string)$passhash); // for check, this is OK, to trim !
-		if((string)$passhash == '') {
+		if((string)$passhash === '') {
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$salt) == '') {
+		if((string)trim((string)$salt) === '') {
 			return false;
 		} //end if
 		//--
@@ -308,7 +309,7 @@ final class SmartHashCrypto {
 		} //end if
 		//--
 		$hash = (string) self::password((string)$plainpass, (string)$salt);
-		if(((string)trim((string)$hash) == '') OR ((int)strlen((string)$hash) !== (int)self::PASSWORD_HASH_LENGTH)) { // {{{SYNC-AUTHADM-PASS-PADD}}}
+		if(((string)trim((string)$hash) === '') OR ((int)strlen((string)$hash) !== (int)self::PASSWORD_HASH_LENGTH)) { // {{{SYNC-AUTHADM-PASS-PADD}}}
 			return false;
 		} //end if
 		if((string)$hash === (string)$passhash) {
@@ -335,13 +336,13 @@ final class SmartHashCrypto {
 	 */
 	public static function safesuffix(string $area) : string {
 		//--
-		if((!defined('SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) == '')) {
+		if((!defined('SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) === '')) {
 			Smart::raise_error(__METHOD__.' SMART_FRAMEWORK_SECURITY_KEY is not defined or empty !');
 			return '';
 		} //end if
 		//--
 		$area = (string) trim((string)$area);
-		if((string)$area == '') {
+		if((string)$area === '') {
 			Smart::raise_error(__METHOD__.' Area is empty !');
 			return '';
 		} //end if
@@ -399,11 +400,11 @@ final class SmartHashCrypto {
 		$preKey = (string) trim((string)Smart::dataRRot13((string)substr((string)str_pad((string)trim((string)$b92), (int)self::DERIVE_PREKEY_LEN, "'", STR_PAD_RIGHT), 0, (int)self::DERIVE_PREKEY_LEN))); // 80 chars fixed length, B92+
 		//--
 		if(
-			((string)trim((string)$preKey) == '') // avoid being empty
+			((string)trim((string)$preKey) === '') // avoid being empty
 			OR
-			((string)trim((string)$preKey, "'") == '') // avoid being all '
+			((string)trim((string)$preKey, "'") === '') // avoid being all '
 			OR
-			((int)strlen((string)$preKey) != (int)self::DERIVE_PREKEY_LEN)
+			((int)strlen((string)$preKey) !== (int)self::DERIVE_PREKEY_LEN)
 		) {
 			Smart::raise_error(__METHOD__.' # The B92 PBKDF2 Pre-Derived Key is empty or does not match the expected size ; required size is: '.(int)self::DERIVE_PREKEY_LEN.' bytes ; but the actual size is: '.(int)strlen((string)$preKey).' bytes');
 			return ''; //  must be empty string, on err
@@ -443,11 +444,11 @@ final class SmartHashCrypto {
 		$derived_key = (string) trim((string)substr((string)str_pad((string)$b92, (int)$len, "'", STR_PAD_RIGHT), 0, (int)$len)); // fixed length, as required, B92+
 		//--
 		if(
-			((string)trim((string)$derived_key) == '') // avoid being empty
+			((string)trim((string)$derived_key) === '') // avoid being empty
 			OR
-			((string)trim((string)$derived_key, "'") == '') // avoid being all '
+			((string)trim((string)$derived_key, "'") === '') // avoid being all '
 			OR
-			((int)strlen((string)$derived_key) != (int)$len)
+			((int)strlen((string)$derived_key) !== (int)$len)
 		) {
 			Smart::raise_error(__METHOD__.' # The B92 PBKDF2 Derived Key is empty or does not match the expected size ; required size is: '.(int)$len.' bytes ; but the actual size is: '.(int)strlen((string)$derived_key).' bytes');
 			return ''; //  must be empty string, on err
@@ -522,11 +523,11 @@ final class SmartHashCrypto {
 		} //end try catch
 		//--
 		if(
-			((string)trim((string)$derived_key) == '') // avoid being empty
+			((string)trim((string)$derived_key) === '') // avoid being empty
 			OR
-			((string)trim((string)$derived_key, '0') == '') // avoid being all zeroes
+			((string)trim((string)$derived_key, '0') === '') // avoid being all zeroes
 			OR
-			((int)strlen((string)$derived_key) != (int)$len)
+			((int)strlen((string)$derived_key) !== (int)$len)
 		) {
 			Smart::raise_error(__METHOD__.' # The HEX PBKDF2 Derived Key is empty or does not match the expected size ; required size is: '.(int)$len.' bytes ; but the actual size is: '.(int)strlen((string)$derived_key).' bytes');
 			return ''; //  must be empty string, on err
@@ -838,7 +839,7 @@ final class SmartHashCrypto {
 		//--
 		$algo = (string) strtolower((string)trim((string)$algo));
 		//--
-		if((string)$algo == '') {
+		if((string)$algo === '') {
 			Smart::raise_error(__METHOD__.' # ERROR: Smart.Framework Crypto Hmac Hash :: Algo parameter is Empty');
 			return '';
 		} //end if
@@ -936,7 +937,7 @@ final class SmartHashCrypto {
 	 */
 	public static function poly1305(?string $key, ?string $str, bool $b64=false) : string { // execution cost: 0.21
 		//--
-		if((int)strlen((string)$key) != 32) {
+		if((int)strlen((string)$key) !== 32) {
 			Smart::raise_error(__METHOD__.' # Key length is invalid, must be 32 bytes !');
 			return '';
 		} //end if
@@ -1100,7 +1101,7 @@ final class SmartHashCrypto {
  *
  * @access      PUBLIC
  * @depends     classes: Smart
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -1134,11 +1135,11 @@ final class SmartHashPoly1305 {
 	public function __construct(string $key) {
 		//--
 		if(
-			((string)trim((string)$key) == '')
+			((string)trim((string)$key) === '')
 			OR
-			((int)strlen((string)trim((string)$key)) != 32)
+			((int)strlen((string)trim((string)$key)) !== 32)
 			OR
-			((int)strlen((string)$key) != 32)
+			((int)strlen((string)$key) !== 32)
 		) {
 			Smart::raise_error(__METHOD__.' # ERROR: The Poly1305 Key must be 32 bytes, exactly !');
 			return;
@@ -1259,7 +1260,7 @@ final class SmartHashPoly1305 {
 			return;
 		} //end if
 		//--
-		if((string)$this->buffer != '') {
+		if((string)$this->buffer !== '') {
 			$str = (string) $this->buffer.$str;
 			$this->buffer = '';
 		} //end if

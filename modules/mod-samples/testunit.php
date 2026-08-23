@@ -38,7 +38,7 @@ if((SmartEnvironment::isAdminArea() === true) OR (SmartEnvironment::isTaskArea()
  */
 class SmartAppAdminController extends SmartAbstractAppController {
 
-	// r.20260717
+	// r.20260808
 
 
 	public function Initialize() {
@@ -360,6 +360,8 @@ class SmartAppAdminController extends SmartAbstractAppController {
 				break;
 			case 'test.markdown':
 				//--
+				$markdownTitle = 'Markdown Syntax Render Test';
+				$validatehtml = $this->RequestVarGet('validatehtml', '', 'string');
 				$main = '';
 				$semaphores[] = 'load:code-highlight-js';
 			//	if(rand(0,1) == 1) {
@@ -369,13 +371,17 @@ class SmartAppAdminController extends SmartAbstractAppController {
 					$semaphores[] = 'theme:light'; // {{{SYNC-DEMO-UI-THEME}}}
 			//	} //end if else
 				$semaphores[] = 'load:math-latex-js';
-				$mkdw_options = '<allow:marker-tpl>,<use:js-unveil>'; //,<validate:html>';
-				$main .= '<h1 style="background: #2F3448; color: #FFFFFF; padding: 8px;">Markdown Syntax Render Test</h1><hr>';
+				$mkdw_options = '<allow:marker-tpl>,<use:js-unveil>';
+				if((string)$validatehtml === 'yes') {
+					$mkdw_options .= ',<validate:html:any>';
+					$markdownTitle .= ' + HtmlValidate';
+				} //end if
+				$main .= '<h1 style="background: #2F3448; color: #FFFFFF; padding: 8px;">'.Smart::escape_html((string)$markdownTitle).'</h1><hr>';
 				$main .= (string) SmartMarkersTemplating::render_template(
 					(string) (new SmartMarkdownToHTML(true, true, false, (string)$mkdw_options, null, true, null, true))->parse((string)SmartFileSysUtils::readStaticFile((string)$this->ControllerGetParam('module-view-path').'markdown-test.md')), // C:1
 					[
 						'semaphore' => (string) $this->PageViewCreateSemaphores((array)$semaphores),
-						'TITLE' 	=> 'Markdown <tpl> demo',
+						'TITLE' 	=> (string) 'Markdown <tpl> demo',
 					]
 				);
 				$main .= '<hr>';
@@ -404,6 +410,7 @@ class SmartAppAdminController extends SmartAbstractAppController {
 				$main .= '<h5 id="qunit-test-result">Test OK: PHP JSON Encode/Decode.</h5>';
 				//--
 				break;
+/* moved to modules
 			case 'test.calendar':
 				//--
 				$main = SmartCalendarComponent::display_html_calendar(
@@ -418,6 +425,7 @@ class SmartAppAdminController extends SmartAbstractAppController {
 				$main .= SmartCalendarComponent::display_html_minicalendar();
 				//--
 				break;
+*/
 			case 'test.http-post-preview':
 				//--
 				$this->PageViewSetCfg('rawpage', true);
@@ -525,15 +533,15 @@ class SmartAppAdminController extends SmartAbstractAppController {
 				} //end if else
 				//--
 				break;
-			case 'test.http-redir':
+			case 'test.load-redir-url':
 				//--
-				$browser = new SmartHttpClient('1.0');
+				$browser = new SmartHttpClient('1.1');
 				$result = (array) $browser->browse_url('http://w3soft.org/', 'GET', '', '', '', 1); // should allow max one redirect, will be redirected from HTTP to HTTPS
 				$browser = null; // free mem
 				if(($result['result'] != 1) OR ($result['code'] != 200)) {
-					$main = (string) '<h1>Load URL: FAILED Fo Follow Redirect '.$result['code'].'</h1><pre style="background:#ED2839; color:#FFFFFF; padding:8px;">'.Smart::escape_html((string)$result['log']).'</pre>'.'<br>'.'<pre style="background:#E3E1D9;">'.Smart::escape_html((string)$result['headers']).'</pre>';
+					$main = (string) '<h1>Load Redirect URL: FAILED Follow Redirect '.$result['code'].'</h1><pre style="background:#ED2839; color:#FFFFFF; padding:8px;">'.Smart::escape_html((string)$result['log']).'</pre>'.'<br>'.'<pre style="background:#E3E1D9;">'.Smart::escape_html((string)$result['headers']).'</pre>';
 				} else {
-					$main = (string) '<h1>Load URL: OK '.$result['code'].'</h1>'.'<pre style="background:#DDEEFF;">'.Smart::escape_html((string)$result['log']).'</pre>'.'<br>'.'<pre style="background:#E3E1D9;">'.Smart::escape_html((string)$result['headers']).'</pre>'.'<br>'.'<pre style="background:#ECECEC;">'.Smart::escape_html((string)$result['content']).'</pre>';
+					$main = (string) '<h1>Load Redirect URL: OK '.$result['code'].'</h1>'.'<pre style="background:#DDEEFF;">'.Smart::escape_html((string)$result['log']).'</pre>'.'<br>'.'<pre style="background:#E3E1D9;">'.Smart::escape_html((string)$result['headers']).'</pre>'.'<br>'.'<pre style="background:#ECECEC;">'.Smart::escape_html((string)$result['content']).'</pre>';
 				} //end if else
 				$result = null; // free mem
 				//--
@@ -563,7 +571,13 @@ class SmartAppAdminController extends SmartAbstractAppController {
 		//#####
 			default:
 				//--
-				$this->PageViewSetErrorStatus(400, [ 'Invalid TestUnit Operation ! ...', '<div title="Extra Message HTML"><b><i>You must select a valid TestUnit Operation</i></b></div>' ]);
+				$this->PageViewSetErrorStatus(
+					400,
+					[
+						'Invalid TestUnit Operation ! ...', //message
+						'<div title="Extra Message HTML"><b><i>You must select a valid TestUnit Operation</i></b></div>', //html-message
+					]
+				);
 				return;
 				//--
 		} //end switch

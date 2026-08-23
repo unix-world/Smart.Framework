@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Asymmetric Crypto Support # r.20260116
@@ -51,7 +52,7 @@ if(!function_exists('gmp_export')) { // most recent GMP method in PHP used by Sm
  *
  * @depends 	PHP GMP extension, classes: Smart, SmartHashCrypto
  *
- * @version 	v.20260128
+ * @version 	v.20260816
  * @package 	Application
  *
  */
@@ -64,7 +65,25 @@ final class SmartCsrf {
 	// this is intended to store in a private session ; if need to be exposed in a cookie (public) it have to be encrypted, ex: Blowfish !
 	public static function newPrivateKey() : string {
 		//--
-		return (string) Smart::int10_to_base62_str((int)time()).'#'.Smart::uuid_35(); // case sensitive ; bind the key with a date/day prefix, will be checked in verify ; this way a key cannot be reused more than max 24 hours !
+		$b62 = (string) trim((string)Smart::int10_to_base62_str((int)time()));
+		if((string)$b62 === '') {
+			Smart::log_warning(__METHOD__.' # Private Key Failed, B62 Part is Empty');
+			return '';
+		} //end if
+		//--
+		$uuid = (string) trim((string)Smart::uuid_35());
+		if((string)$uuid === '') {
+			Smart::log_warning(__METHOD__.' # Private Key Failed, UUID Part is Empty');
+			return '';
+		} //end if
+		//--
+		$privKey = (string) $b62.'#'.$uuid;
+		if((int)strlen((string)$privKey) > 1024) { // {{{SYNC-CSRF-PRIVKEY-MAX-LEN}}}
+			Smart::log_warning(__METHOD__.' # Private Key Failed, Key is Too Long');
+			return '';
+		} //end if
+		//--
+		return (string) $privKey; // case sensitive ; bind the key with a date/day prefix, will be checked in verify ; this way a key cannot be reused more than max 24 hours !
 		//--
 	} //END FUNCTION
 	//==============================================================
@@ -75,45 +94,96 @@ final class SmartCsrf {
 	public static function getPublicKey(string $privKey, string $secret) : string {
 		//--
 		$privKey = (string) trim((string)$privKey); // the unencrypted private key
-		if((string)$privKey == '') {
+		if((string)$privKey === '') {
+			Smart::log_warning(__METHOD__.' # Private Key is Empty');
+			return '';
+		} //end if
+		if((int)strlen((string)$privKey) > 1024) { // {{{SYNC-CSRF-PRIVKEY-MAX-LEN}}}
+			Smart::log_warning(__METHOD__.' # Private Key is Too Long');
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$secret) == '') { // a secret
+		if((string)trim((string)$secret) === '') { // the secret, do not trim secret, use trim only on compare
+			Smart::log_warning(__METHOD__.' # Secret is Empty');
+			return '';
+		} //end if
+		if((int)strlen((string)$secret) > 4096) { // {{{SYNC-CSRF-SECRET-MAX-LEN}}}
+			Smart::log_warning(__METHOD__.' # Secret is Too Long');
 			return '';
 		} //end if
 		//--
-		return SmartHashCrypto::checksum((string)$secret.chr(0).$privKey); // B62, SHA3-384
+		$pubKey = trim((string)SmartHashCrypto::checksum((string)$secret.chr(0).$privKey)); // B62, SHA3-384
+		if((string)$pubKey === '') {
+			Smart::log_warning(__METHOD__.' # Public Key Failed, Key is Empty');
+			return '';
+		} //end if
+		if((int)strlen((string)$pubKey) > 255) { // {{{SYNC-CSRF-PUBKEY-MAX-LEN}}}
+			Smart::log_warning(__METHOD__.' # Public Key Failed, Key is Too Long');
+			return '';
+		} //end if
+		//--
+		return (string) $pubKey;
 		//--
 	} //END FUNCTION
 	//==============================================================
 
 
 	//==============================================================
-	// will check if the keys match
-	public static function verifyKeys(string $pubKey, string $privKey, string $secret) : bool {
+	// will check if the keys match ; default expire time is 1 hour (3600 seconds)
+	public static function verifyKeys(string $pubKey, string $privKey, string $secret, int $expireSeconds=3600) : bool {
 		//--
 		if(!function_exists('gmp_init')) {
-			Smart::raise_error(__METHOD__.' # PHP GMP Extension is required');
+			Smart::log_warning(__METHOD__.' # Verify Failed, PHP GMP Extension is missing');
+			return false;
+		} //end if
+		//--
+		if((int)$expireSeconds < 60) { // min 60 seconds
+			return false;
+		} elseif((int)$expireSeconds > 7200) { // max 2 hours
+			return false;
+		} //end if
+		//--
+		$pubKey = (string) trim((string)$pubKey);
+		if((string)$pubKey == '') {
+			return false;
+		} //end if
+		if((int)strlen((string)$pubKey) > 255) { // {{{SYNC-CSRF-PUBKEY-MAX-LEN}}}
 			return false;
 		} //end if
 		//--
 		$privKey = (string) trim((string)$privKey);
+		if((string)$privKey == '') {
+			return false;
+		} //end if
+		if((int)strlen((string)$privKey) > 1024) { // {{{SYNC-CSRF-PRIVKEY-MAX-LEN}}}
+			return false;
+		} //end if
+		//--
+		if((string)trim((string)$secret) == '') { // do not trim secret, use trim only on compare
+			return false;
+		} //end if
+		if((int)strlen((string)$secret) > 4096) { // {{{SYNC-CSRF-SECRET-MAX-LEN}}}
+			return false;
+		} //end if
+		//-- #end set limits
 		if(strpos((string)$privKey, '#') === false) {
 			return false;
 		} //end if
-		$arr = (array) explode('#', $privKey, 2);
+		$arr = (array) explode('#', (string)$privKey, 2);
 		$b62 = (string) trim((string)($arr[0] ?? null));
 		$arr = null;
-		if((string)$b62 == '') {
+		if((string)$b62 === '') {
 			return false;
 		} //end if
 		if((int)strlen((string)$b62) !== (int)strspn((string)$b62, (string)Smart::CHARSET_BASE_62)) {
 			return false;
 		} //end if
-		$hex = (string) Smart::base_to_hex_convert((string)$b62, 62);
+		$hex = (string) trim((string)Smart::base_to_hex_convert((string)$b62, 62));
 		$b62 = null;
-		if((string)trim((string)$hex) == '') {
+		if((string)$hex === '') {
+			return false;
+		} //end if
+		if((int)strlen((string)$hex) !== (int)strspn((string)$hex, (string)Smart::CHARSET_BASE_16)) {
 			return false;
 		} //end if
 		//--
@@ -127,20 +197,18 @@ final class SmartCsrf {
 			return false;
 		} //end if
 		//--
-		if((int)gmp_cmp('3600', (string)$diff10N) <= 0) { // the difference in seconds must not be more than 3600 (1 hour) ; must be positive
+		if((int)gmp_cmp((string)$expireSeconds, (string)$diff10N) <= 0) { // the difference in seconds must not be more than $expireSeconds ; must be positive
 			return false;
 		} //end if
-		//--
-		$pubKey = (string) trim((string)$pubKey);
 		//--
 		$ok = false;
 		//--
 		if(
-			((string)$pubKey != '')
+			((string)$pubKey !== '')
 			AND
-			((string)$privKey != '')
+			((string)$privKey !== '')
 			AND
-			((string)trim((string)$secret) != '')
+			((string)trim((string)$secret) !== '')
 		) {
 			//--
 			if((string)$pubKey === (string)self::getPublicKey((string)$privKey, (string)$secret)) {
@@ -176,7 +244,7 @@ final class SmartCsrf {
  *
  * @depends 	extensions: PHP LibSodium ; classes: Smart
  *
- * @version 	v.20260128
+ * @version 	v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -255,7 +323,7 @@ final class SmartCryptoEddsaSodium {
 				$arr['err'] = 'Random KeyPair Generation Failed: # '.$e->getMessage();
 				return (array) $arr;
 			} //end try catch
-		} else if((int)strlen((string)$secret) == (int)self::ED25519_SECRET_SEED_LEN) {
+		} else if((int)strlen((string)$secret) === (int)self::ED25519_SECRET_SEED_LEN) {
 			$arr['secret'] = 'Seeded';
 			try {
 				$keyPair = (string) sodium_crypto_sign_seed_keypair((string)$secret);
@@ -267,7 +335,7 @@ final class SmartCryptoEddsaSodium {
 			$arr['err'] = 'Secret must be exact 32 bytes';
 			return (array) $arr;
 		} //end if
-		if((string)trim((string)$keyPair) == '') {
+		if((string)trim((string)$keyPair) === '') {
 			$arr['err'] = 'Key Pair generation Failed: Empty';
 			return (array) $arr;
 		} //end if
@@ -279,11 +347,11 @@ final class SmartCryptoEddsaSodium {
 			$arr['err'] = 'Private Key Generation Failed: # '.$e->getMessage();
 			return (array) $arr;
 		} //end try catch
-		if((string)trim((string)$privateKey) == '') {
+		if((string)trim((string)$privateKey) === '') {
 			$arr['err'] = 'Private Key generation Failed: Empty';
 			return (array) $arr;
 		} //end if
-		if((int)strlen((string)$privateKey) != (int)self::ED25519_PRIVATE_KEY_LEN) { // SODIUM_CRYPTO_SIGN_BYTES
+		if((int)strlen((string)$privateKey) !== (int)self::ED25519_PRIVATE_KEY_LEN) { // SODIUM_CRYPTO_SIGN_BYTES
 			$arr['err'] = 'Private Key generation Failed: Invalid Length';
 			return (array) $arr;
 		} //end if
@@ -299,23 +367,23 @@ final class SmartCryptoEddsaSodium {
 				return (array) $arr;
 			} //end try catch
 		} //end try catch
-		if((string)trim((string)$publicKey) == '') {
+		if((string)trim((string)$publicKey) === '') {
 			$arr['err'] = 'Public Key generation Failed: Empty';
 			return (array) $arr;
 		} //end if
-		if((int)strlen((string)$publicKey) != (int)self::ED25519_PUBLIC_KEY_LEN) { // SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
+		if((int)strlen((string)$publicKey) !== (int)self::ED25519_PUBLIC_KEY_LEN) { // SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
 			$arr['err'] = 'Public Key generation Failed: Invalid Length';
 			return (array) $arr;
 		} //end if
 		//--
 		$privateKey = (string) trim((string)Smart::b64_enc((string)$privateKey));
-		if((string)$privateKey == '') {
+		if((string)$privateKey === '') {
 			$arr['err'] = 'B64 Private Key is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$publicKey = (string) trim((string)Smart::b64_enc((string)$publicKey));
-		if((string)$publicKey == '') {
+		if((string)$publicKey === '') {
 			$arr['err'] = 'B64 Public Key is Empty';
 			return (array) $arr;
 		} //end if
@@ -357,38 +425,38 @@ final class SmartCryptoEddsaSodium {
 		} //end if
 		//--
 		$privateKey = (string) trim((string)$privateKey);
-		if((string)$privateKey == '') {
+		if((string)$privateKey === '') {
 			$arr['err'] = 'B64 Private Key is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$rawPrivKey = (string) Smart::b64_dec((string)$privateKey, true); // strict
-		if((string)$rawPrivKey == '') { // do not trim !
+		if((string)$rawPrivKey === '') { // do not trim !
 			$arr['err'] = 'Private Key is Empty';
 			return (array) $arr;
 		} //end if
-		if((int)strlen((string)$rawPrivKey) != (int)self::ED25519_PRIVATE_KEY_LEN) { // SODIUM_CRYPTO_SIGN_BYTES
+		if((int)strlen((string)$rawPrivKey) !== (int)self::ED25519_PRIVATE_KEY_LEN) { // SODIUM_CRYPTO_SIGN_BYTES
 			$arr['err'] = 'Private Key Invalid Size';
 			return (array) $arr;
 		} //end if
 		//--
 		$publicKey = (string) trim((string)$publicKey);
-		if((string)$publicKey == '') {
+		if((string)$publicKey === '') {
 			$arr['err'] = 'B64 Public Key is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$rawPubKey = (string) Smart::b64_dec((string)$publicKey, true); // strict
-		if((string)$rawPubKey == '') { // do not trim !
+		if((string)$rawPubKey === '') { // do not trim !
 			$arr['err'] = 'Public Key is Empty';
 			return (array) $arr;
 		} //end if
-		if((int)strlen((string)$rawPubKey) != (int)self::ED25519_PUBLIC_KEY_LEN) { // SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
+		if((int)strlen((string)$rawPubKey) !== (int)self::ED25519_PUBLIC_KEY_LEN) { // SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
 			$arr['err'] = 'Public Key Invalid Size';
 			return (array) $arr;
 		} //end if
 		//--
-		if((string)$message == '') { // do not trim !
+		if((string)$message === '') { // do not trim !
 			$arr['err'] = 'Message is Empty';
 			return (array) $arr;
 		} //end if
@@ -400,19 +468,19 @@ final class SmartCryptoEddsaSodium {
 			$arr['err'] = 'Signature Generation Failed: # '.$e->getMessage();
 			return (array) $arr;
 		} //end try catch
-		if((string)$signature == '') {
+		if((string)$signature === '') {
 			$arr['err'] = 'Signature generation Failed: Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$signatureB64 = (string) trim((string)Smart::b64_enc((string)$signature));
-		if((string)trim((string)$signatureB64) == '') {
+		if((string)trim((string)$signatureB64) === '') {
 			$arr['err'] = 'B64 Signature is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$arrVfy = (array) self::ed25519VerifySignedData((string)Smart::b64_enc((string)$rawPubKey), (string)$signatureB64, (string)$message);
-		if((string)$arrVfy['err'] != '') {
+		if((string)$arrVfy['err'] !== '') {
 			$arr['err'] = 'Verification Failed: '.$arrVfy['err'];
 			return (array) $arr;
 		} //end if
@@ -454,38 +522,38 @@ final class SmartCryptoEddsaSodium {
 		} //end if
 		//--
 		$publicKey = (string) trim((string)$publicKey);
-		if((string)$publicKey == '') {
+		if((string)$publicKey === '') {
 			$arr['err'] = 'B64 Public Key is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$rawPubKey = (string) Smart::b64_dec((string)$publicKey, true); // strict
-		if((string)$rawPubKey == '') { // do not trim !
+		if((string)$rawPubKey === '') { // do not trim !
 			$arr['err'] = 'Public Key is Empty';
 			return (array) $arr;
 		} //end if
-		if((int)strlen((string)$rawPubKey) != (int)self::ED25519_PUBLIC_KEY_LEN) { // SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
+		if((int)strlen((string)$rawPubKey) !== (int)self::ED25519_PUBLIC_KEY_LEN) { // SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES
 			$arr['err'] = 'Public Key Invalid Size';
 			return (array) $arr;
 		} //end if
 		//--
 		$signatureB64 = (string) trim((string)$signatureB64);
-		if((string)$signatureB64 == '') {
+		if((string)$signatureB64 === '') {
 			$arr['err'] = 'B64 Signature is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$signature = (string) Smart::b64_dec((string)$signatureB64, true); // strict
-		if((string)$signature == '') { // do not trim !
+		if((string)$signature === '') { // do not trim !
 			$arr['err'] = 'Signature is Empty';
 			return (array) $arr;
 		} //end if
-		if((int)strlen((string)$signature) != (int)self::ED25519_PRIVATE_KEY_LEN) { // SODIUM_CRYPTO_SIGN_BYTES
+		if((int)strlen((string)$signature) !== (int)self::ED25519_PRIVATE_KEY_LEN) { // SODIUM_CRYPTO_SIGN_BYTES
 			$arr['err'] = 'Signature Invalid Size';
 			return (array) $arr;
 		} //end if
 		//--
-		if((string)$message == '') { // do not trim, must be preserved exactly how it is
+		if((string)$message === '') { // do not trim, must be preserved exactly how it is
 			$arr['err'] = 'Message is Empty';
 			return (array) $arr;
 		} //end if
@@ -536,7 +604,7 @@ final class SmartCryptoEddsaSodium {
  * @access 		private
  * @internal
  *
- * @version 	v.20260129
+ * @version 	v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -592,7 +660,7 @@ interface SmartInterfaceCryptoAsOpenSSL {
  * @access 		private
  * @internal
  *
- * @version 	v.20260129
+ * @version 	v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -797,7 +865,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 	final public static function parsePemCertificate(string $theCertificate, bool $shortNames=true) : array {
 		//--
 		$theCertificate = (string) trim((string)$theCertificate);
-		if((string)$theCertificate == '') {
+		if((string)$theCertificate === '') {
 			return [];
 		} //end if
 		//--
@@ -817,7 +885,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 		} //end if
 		//-- safe array conversion, OpenSSL may include weird characters from certificate parsing, fix this via JSON encode/decode
 		$jsonInf = (string) trim((string)Smart::json_encode((array)$arrInf, true, false, false));
-		if((string)$jsonInf == '') {
+		if((string)$jsonInf === '') {
 			return [];
 		} //end if
 		$arrInf  = Smart::json_decode((string)$jsonInf);
@@ -876,7 +944,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 		} //end if
 		//print_r($detailsPrivKey); die();
 		$thePubKey = (string) trim((string)($detailsPrivKey['key'] ?? null));
-		if((string)$thePubKey == '') {
+		if((string)$thePubKey === '') {
 			$arr['err'] = 'Public Key PEM is Empty';
 			return (array) $arr;
 		} //end if
@@ -928,7 +996,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 			return (array) $arr;
 		} //end if
 		//--
-		if((string)$privKeyPassword == '') {
+		if((string)$privKeyPassword === '') {
 			$arr['err'] = 'PassPhrase is Empty';
 			return (array) $arr;
 		} //end if
@@ -948,7 +1016,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 			return (array) $arr;
 		} //end if
 		$thePrivKey = (string) trim((string)$thePrivKey);
-		if((string)$thePrivKey == '') {
+		if((string)$thePrivKey === '') {
 			$arr['err'] = 'Plain Private Key PEM is Empty';
 			return (array) $arr;
 		} //end if
@@ -1001,7 +1069,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 			return (array) $arr;
 		} //end if
 		//--
-		if((string)$privKeyPassword == '') {
+		if((string)$privKeyPassword === '') {
 			$arr['err'] = 'PassPhrase is Empty';
 			return (array) $arr;
 		} //end if
@@ -1021,7 +1089,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 			return (array) $arr;
 		} //end if
 		$thePrivKey = (string) trim((string)$thePrivKey);
-		if((string)$thePrivKey == '') {
+		if((string)$thePrivKey === '') {
 			$arr['err'] = 'Encrypted Private Key PEM is Empty';
 			return (array) $arr;
 		} //end if
@@ -1072,7 +1140,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 	final public static function isValidPrivateKeyPEM(?string $thePrivKey) : bool {
 		//--
 		$thePrivKey = (string) trim((string)$thePrivKey);
-		if((string)$thePrivKey == '') {
+		if((string)$thePrivKey === '') {
 			return false;
 		} //end if
 		//--
@@ -1130,7 +1198,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 	final public static function isValidPlainPrivateKeyPEM(?string $plainPrivKeyPem) : bool {
 		//--
 		$plainPrivKeyPem = (string) trim((string)$plainPrivKeyPem);
-		if((string)$plainPrivKeyPem == '') {
+		if((string)$plainPrivKeyPem === '') {
 			return false;
 		} //end if
 		//--
@@ -1172,7 +1240,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 	final public static function isValidEncryptedPrivateKeyPEM(?string $encryptedPrivKeyPem) : bool {
 		//--
 		$encryptedPrivKeyPem = (string) trim((string)$encryptedPrivKeyPem);
-		if((string)$encryptedPrivKeyPem == '') {
+		if((string)$encryptedPrivKeyPem === '') {
 			return false;
 		} //end if
 		//--
@@ -1225,7 +1293,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 	final public static function isValidPublicKeyPEM(?string $thePubKey) : bool {
 		//--
 		$thePubKey = (string) trim((string)$thePubKey);
-		if((string)$thePubKey == '') {
+		if((string)$thePubKey === '') {
 			return false;
 		} //end if
 		//--
@@ -1258,7 +1326,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
 	final public static function isValidCertificatePEM(?string $theCertPem) : bool {
 		//--
 		$theCertPem = (string) trim((string)$theCertPem);
-		if((string)$theCertPem == '') {
+		if((string)$theCertPem === '') {
 			return false;
 		} //end if
 		//--
@@ -1387,7 +1455,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
  *
  * @depends 	extensions: PHP OpenSSL ; classes: Smart, SmartFileSysUtils, SmartCryptoEcdsaAsn1Sig
  *
- * @version 	v.20260129
+ * @version 	v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -1425,12 +1493,12 @@ final class SmartCryptoEcdsaOpenSSL
 	public static function getCurveForAlgo(string $algo) : string {
 		//--
 		$algo = (string) trim((string)$algo);
-		if((string)$algo == '') {
+		if((string)$algo === '') {
 			return '';
 		} //end if
 		//--
 		foreach(self::ALGOS as $key => $val) {
-			if((string)$key == (string)$algo) {
+			if((string)$key === (string)$algo) {
 				return (string) $val;
 			} //end if
 		} //end foreach
@@ -1503,9 +1571,9 @@ final class SmartCryptoEcdsaOpenSSL
 			return (array) $arr;
 		} //end if
 		//--
-		if((string)$privKeyPassword != '') {
+		if((string)$privKeyPassword !== '') {
 			$arrDecrypt = (array) self::decryptPrivateKeyPem((string)$eccPrivKey, (string)$privKeyPassword);
-			if((string)$arrDecrypt['err'] != '') {
+			if((string)$arrDecrypt['err'] !== '') {
 				$arr['err'] = 'Private Key Decription Failed: '.$arrDecrypt['err'];
 				return (array) $arr;
 			} //end if
@@ -1516,7 +1584,7 @@ final class SmartCryptoEcdsaOpenSSL
 			} //end if
 		} //end if
 		//--
-		if((string)$data == '') {
+		if((string)$data === '') {
 			$arr['err'] = 'Data is Empty';
 			return (array) $arr;
 		} //end if
@@ -1526,31 +1594,31 @@ final class SmartCryptoEcdsaOpenSSL
 			$arr['err'] = 'Failed to Sign Data';
 			return (array) $arr;
 		} //end if
-		if((string)$rawSignature == '') {
+		if((string)$rawSignature === '') {
 			$arr['err'] = 'Data Signature is Empty';
 			return (array) $arr;
 		} //end if
 		$arr['signatureB64'] = (string) trim((string)Smart::b64_enc((string)$rawSignature));
-		if((string)$arr['signatureB64'] == '') {
+		if((string)$arr['signatureB64'] === '') {
 			$arr['err'] = 'Data B64 Signature is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		if($useASN1 === false) {
 			$arrAsn1Conv = (array) SmartCryptoEcdsaAsn1Sig::fromAsn1((string)$arr['signatureB64'], (int)$hashLen);
-			if((string)$arrAsn1Conv['err'] != '') {
+			if((string)$arrAsn1Conv['err'] !== '') {
 				$arr['err'] = 'Non-ASN1 Signature Conversion Failed: '.$arrAsn1Conv['err'];
 				return (array) $arr;
 			} //end if
 			$arr['signatureB64'] = (string) trim((string)($arrAsn1Conv['sig'] ?? null));
-			if((string)$arr['signatureB64'] == '') {
+			if((string)$arr['signatureB64'] === '') {
 				$arr['err'] = 'Non-ASN1 Data B64 Signature is Empty';
 				return (array) $arr;
 			} //end if
 		} //end if
 		//--
 		$vfyArr = (array) self::verifySignedData((string)$eccPubKey, (string)$data, (string)$arr['signatureB64'], (string)$algo, (bool)$useASN1);
-		if((string)$vfyArr['err'] != '') {
+		if((string)$vfyArr['err'] !== '') {
 			$arr['err'] = 'Sign Verification Failed: '.$vfyArr['err'];
 			return (array) $arr;
 		} //end if
@@ -1624,32 +1692,32 @@ final class SmartCryptoEcdsaOpenSSL
 			return (array) $arr;
 		} //end if
 		//--
-		if((string)$data == '') {
+		if((string)$data === '') {
 			$arr['err'] = 'Data is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$signatureB64 = (string) trim((string)$signatureB64);
-		if((string)$signatureB64 == '') {
+		if((string)$signatureB64 === '') {
 			$arr['err'] = 'Signed B64 Data is Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		if($useASN1 === false) {
 			$arrAsn1Conv = (array) SmartCryptoEcdsaAsn1Sig::toAsn1((string)$signatureB64, (int)$hashLen);
-			if((string)$arrAsn1Conv['err'] != '') {
+			if((string)$arrAsn1Conv['err'] !== '') {
 				$arr['err'] = 'Non-ASN1 Signature Conversion Failed: '.$arrAsn1Conv['err'];
 				return (array) $arr;
 			} //end if
 			$signatureB64 = (string) trim((string)($arrAsn1Conv['sig'] ?? null));
-			if((string)$signatureB64 == '') {
+			if((string)$signatureB64 === '') {
 				$arr['err'] = 'Non-ASN1 Signed B64 Data is Empty';
 				return (array) $arr;
 			} //end if
 		} //end if
 		//--
 		$rawSignature = (string) Smart::b64_dec((string)$signatureB64, true); // strict
-		if((string)$rawSignature == '') {
+		if((string)$rawSignature === '') {
 			$arr['err'] = 'Signed Data is Empty';
 			return (array) $arr;
 		} //end if
@@ -1721,7 +1789,7 @@ final class SmartCryptoEcdsaOpenSSL
 			$arr['err'] = 'D-Names are OverSized';
 			return (array) $arr;
 		} //end if
-		if((int)Smart::array_type_test($dNames) != 2) { // associative
+		if((int)Smart::array_type_test($dNames) !== 2) { // associative
 			$arr['err'] = 'D-Names have an Invalid Format'; // TODO, check keys ...
 			return (array) $arr;
 		} //end if
@@ -1823,7 +1891,7 @@ final class SmartCryptoEcdsaOpenSSL
 			return (array) $arr;
 		} //end if
 		$eccCertPem = (string) trim((string)$eccCertPem);
-		if((string)$eccCertPem == '') {
+		if((string)$eccCertPem === '') {
 			$arr['err'] = 'Certificate PEM is Empty';
 			return (array) $arr;
 		} //end if
@@ -1842,7 +1910,7 @@ final class SmartCryptoEcdsaOpenSSL
 			return (array) $arr;
 		} //end if
 		$eccPrivKey = (string) trim((string)$eccPrivKey);
-		if((string)$eccPrivKey == '') {
+		if((string)$eccPrivKey === '') {
 			$arr['err'] = 'Private Key PEM is Empty';
 			return (array) $arr;
 		} //end if
@@ -1853,19 +1921,19 @@ final class SmartCryptoEcdsaOpenSSL
 		$arr['privKey'] = (string) $eccPrivKey;
 		//--
 		$arrGetPubKey = (array) self::getPemPublicKeyFromPemPrivateKeyOrPemCertificate((string)$eccPrivKey, $privKeyPassword);
-		if((string)$arrGetPubKey['err'] != '') {
+		if((string)$arrGetPubKey['err'] !== '') {
 			$arr['err'] = 'Failed to get the Public Key: '.$arrGetPubKey['err'];
 			return (array) $arr;
 		} //end if
 		//--
 		$arr['pubKey'] = (string) trim((string)($arrGetPubKey['pubKey'] ?? null));
-		if((string)$arr['pubKey'] == '') {
+		if((string)$arr['pubKey'] === '') {
 			$arr['err'] = 'Failed to get the Public Key: Empty';
 			return (array) $arr;
 		} //end if
 		//--
 		$keyVersion = (string) trim((string)($arrGetPubKey['version'] ?? null));
-		if((string)$keyVersion != '3') { // expects version 3 ; {{{SYNC-OPENSSL-V3}}}
+		if((string)$keyVersion !== '3') { // expects version 3 ; {{{SYNC-OPENSSL-V3}}}
 			$arr['err'] = 'Invalid Private Key Version: `'.$keyVersion.'`';
 			return (array) $arr;
 		} //end if
@@ -1914,7 +1982,7 @@ final class SmartCryptoEcdsaOpenSSL
  *
  * @depends 	extensions: PHP GMP extension, classes: Smart
  *
- * @version 	v.20260129
+ * @version 	v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -1938,12 +2006,12 @@ final class SmartCryptoEcdsaAsn1Sig {
 		];
 		//--
 		$signature = (string) trim((string)$signature);
-		if((string)$signature == '') {
+		if((string)$signature === '') {
 			$arr['err'] = 'B64 Signature is Empty';
 			return (array) $arr;
 		} //end if
 		$signature = (string) Smart::b64_dec((string)$signature, true); // strict
-		if((string)$signature == '') {
+		if((string)$signature === '') {
 			$arr['err'] = 'Signature is Empty';
 			return (array) $arr;
 		} //end if
@@ -1951,18 +2019,18 @@ final class SmartCryptoEcdsaAsn1Sig {
 		$signature = (string) bin2hex((string)$signature);
 		//--
 		$lenSgn = (int) self::octetLength((string)$signature);
-		if((int)$lenSgn != (int)$length) {
+		if((int)$lenSgn !== (int)$length) {
 			$arr['err'] = 'Invalid signature length, having: '.$lenSgn.', but expects: '.$length;
 			return (array) $arr;
 		} //end if
 		//-- OK
 		$pointR = (string) self::preparePositiveInteger((string)substr((string)$signature, 0, (int)$length));
 		$pointS = (string) self::preparePositiveInteger((string)substr((string)$signature, (int)$length));
-		if((string)$pointR == '') {
+		if((string)$pointR === '') {
 			$arr['err'] = 'R is empty';
 			return (array) $arr;
 		} //end if
-		if((string)$pointS == '') {
+		if((string)$pointS === '') {
 			$arr['err'] = 'S is empty';
 			return (array) $arr;
 		} //end if
@@ -1987,7 +2055,7 @@ final class SmartCryptoEcdsaAsn1Sig {
 			false,   // do not ignore case
 			true     // log notice if invalid
 		);
-		if((string)$bin == '') {
+		if((string)$bin === '') {
 			$arr['err'] = 'Unable to decode HEX data, is invalid';
 			return (array) $arr;
 		} //end if
@@ -2009,12 +2077,12 @@ final class SmartCryptoEcdsaAsn1Sig {
 		];
 		//--
 		$signature = (string) trim((string)$signature);
-		if((string)$signature == '') {
+		if((string)$signature === '') {
 			$arr['err'] = 'B64 Signature is Empty';
 			return (array) $arr;
 		} //end if
 		$signature = (string) Smart::b64_dec((string)$signature, true); // strict
-		if((string)$signature == '') {
+		if((string)$signature === '') {
 			$arr['err'] = 'Signature is Empty';
 			return (array) $arr;
 		} //end if
@@ -2063,7 +2131,7 @@ final class SmartCryptoEcdsaAsn1Sig {
 			false,   // do not ignore case
 			true     // log notice if invalid
 		);
-		if((string)$bin == '') {
+		if((string)$bin === '') {
 			$arr['err'] = 'Unable to decode HEX data, is invalid';
 			return (array) $arr;
 		} //end if
@@ -2116,16 +2184,16 @@ final class SmartCryptoEcdsaAsn1Sig {
 		return (string) $data;
 		*/
 		//-- github.com/sop/asn1/lib/ASN1/Util/BigInt.php # _signedPositiveOctets()
-		if((string)$data == '') {
+		if((string)$data === '') {
 			return '';
 		} //end if
 		$abs = (string) gmp_abs('0x'.$data);
-		if((string)$abs == '') {
+		if((string)$abs === '') {
 			return '';
 		} //end if
 		//--
 		$exp = (string) gmp_export((string)$abs, 1, GMP_MSW_FIRST | GMP_BIG_ENDIAN);
-		if((string)$exp == '') {
+		if((string)$exp === '') {
 			return '';
 		} //end if
 		if(ord($exp[0]) & 0x80) {

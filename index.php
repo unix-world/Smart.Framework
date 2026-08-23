@@ -3,11 +3,13 @@
 // (c) 2006-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 
+// [===]+[!==] ready
+
 //##### WARNING: #####
 // Changing the code below is on your own risk and may lead to severe disrupts in the execution of this software !
 //####################
 
-//== v.20260129
+//== v.20260807
 //--
 ini_set('display_errors', '1'); 																							// temporary enable this to display bootstrap errors if any ; will be managed later by Smart Error Handler
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); 																		// on bootstrap show real-time errors (sync with Smart Error Handler)
@@ -45,19 +47,19 @@ require('lib/run/middleware-index.php'); 																					// Index Service H
 //--
 //==
 //--
-if((string)SMART_FRAMEWORK_RELEASE_MIDDLEWARE != '[I]@'.SMART_FRAMEWORK_RELEASE_TAGVERSION) {
+if((string)SMART_FRAMEWORK_RELEASE_MIDDLEWARE !== '[I]@'.SMART_FRAMEWORK_RELEASE_TAGVERSION) {
 	@http_response_code(500);
 	die('Smart.Framework // App [I] Service: Middleware service validation Failed ... Invalid Version !');
 } //end if
 //--
-if((string)get_parent_class('SmartAppIndexMiddleware') != 'SmartAbstractAppMiddleware') {
+if((string)get_parent_class('SmartAppIndexMiddleware') !== 'SmartAbstractAppMiddleware') {
 	@http_response_code(500);
 	die('Smart.Framework // App [I] Service: the Class SmartAppIndexMiddleware must be extended from the Class SmartAbstractAppMiddleware ...');
 } //end if
 //--
 $output = ob_get_contents();
 ob_end_clean();
-if((string)$output != '') {
+if((string)$output !== '') {
 	Smart::log_warning('The middleware service [I] detected an illegal output in initialize'."\n".'The result of this output is: '.$output);
 } //end if
 $output = '';
@@ -73,12 +75,12 @@ if(SmartEnvironment::ifDebug()) {
 } //end if
 $output = ob_get_contents();
 ob_end_clean();
-if((string)$output != '') {
+if((string)$output !== '') {
 	Smart::log_warning('The middleware service [I] detected an illegal output in shutdown'."\n".'The result of this output is: '.$output);
 } //end if
 $output = '';
 //--
-if((string)setlocale(LC_ALL, 0) != 'C') { // {{{SYNC-LOCALES-CHECK}}}
+if((string)setlocale(LC_ALL, 0) !== 'C') { // {{{SYNC-LOCALES-CHECK}}}
 	trigger_error(
 		'#SMART-FRAMEWORK-LOCALES-NOTICE#'."\n".
 		'Invalid PHP Locales (other than C) detected: ['.setlocale(LC_ALL, 0).'].'."\n".

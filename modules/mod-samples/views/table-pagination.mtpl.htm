@@ -1,0 +1,29 @@
+<h1>[###TITLE###]</h1>
+<table id="sample-tbl" class="ux-table ux-table-striped" style="width:640px; display:none;">
+	<thead>
+		<tr style="text-align:center; background:#ED2559; color:#FFFFFF;">
+			<th>Id</th>
+			<th>Name</th>
+			<th>Date</th>
+		</tr>
+	</thead>
+	<tbody>
+[%%%LOOP:ARR-TABLE-ROWS%%%]
+		<tr>
+			<td style="text-align:right;">[###ARR-TABLE-ROWS.ID|int###].</td>
+			<td style="text-align:left;">[###ARR-TABLE-ROWS.NAME|html###]</td>
+			<td style="text-align:center;">[###ARR-TABLE-ROWS.DATE|html###]</td>
+		</tr>
+[%%%/LOOP:ARR-TABLE-ROWS%%%]
+	</tbody>
+</table>
+<script>
+const $tbl = jQuery('table#sample-tbl');
+$tbl.createTablePagination({
+	currentPage: [###CRR-PAGE|int###],
+	rowPerPage: [###ROWS-PER-PAGE|int###],
+});
+setTimeout(() => { $tbl.show(); }, 1);
+</script>
+<br>
+<br>

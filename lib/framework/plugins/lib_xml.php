@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - XMLToArray / ArrayToXML
@@ -41,7 +42,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access      PUBLIC
  * @depends     extensions: PHP XML ; classes: Smart
- * @version     v.20260803
+ * @version     v.20260807
  * @package     Plugins:ConvertersAndParsers
  *
  */
@@ -58,9 +59,9 @@ final class SmartXmlParser {
 	//===============================
 	public function __construct(?string $mode='simple', ?string $encoding='') {
 		//--
-		if((string)$encoding == '') {
+		if((string)$encoding === '') {
 			if(defined('SMART_FRAMEWORK_CHARSET')) {
-				if((string)SMART_FRAMEWORK_CHARSET != '') {
+				if((string)SMART_FRAMEWORK_CHARSET !== '') {
 					$this->encoding = (string) SMART_FRAMEWORK_CHARSET;
 				} //end if
 			} //end if
@@ -88,7 +89,7 @@ final class SmartXmlParser {
 
 		//--
 		$xml_str = (string) trim((string)$xml_str);
-		if((string)$xml_str == '') {
+		if((string)$xml_str === '') {
 			return '';
 		} //end if
 		//--
@@ -99,7 +100,7 @@ final class SmartXmlParser {
 
 		//--
 		$validate_mode = 'simplexml'; // 'simple' | 'extended'
-		if((string)$this->mode == 'domxml') {
+		if((string)$this->mode === 'domxml') {
 			if(class_exists('DOMDocument')) {
 				$validate_mode = 'domxml'; // 'domxml'
 			} elseif($use_strict_validation === true) {
@@ -107,7 +108,7 @@ final class SmartXmlParser {
 			} //end if
 		} //end if
 		//--
-		if((string)$validate_mode == 'simplexml') {
+		if((string)$validate_mode === 'simplexml') {
 			if(!function_exists('simplexml_load_string')) {
 				Smart::raise_error(
 					__METHOD__.' :: Missing PHP SimpleXML Extension'
@@ -123,7 +124,7 @@ final class SmartXmlParser {
 		//--
 
 		//--
-		if((string)$validate_mode == 'domxml') {
+		if((string)$validate_mode === 'domxml') {
 			//--
 			$dom = new DOMDocument('1.0', (string)SMART_FRAMEWORK_CHARSET);
 			$dom->encoding = (string) SMART_FRAMEWORK_CHARSET;
@@ -150,14 +151,14 @@ final class SmartXmlParser {
 		//-- log errors if any
 		if((SmartEnvironment::ifDebug()) OR ($log_parse_err_warns === true)) { // log errors if set
 			$errors = (array) @libxml_get_errors();
-			if(Smart::array_size($errors) > 0) {
+			if((int)Smart::array_size($errors) > 0) {
 				$notice_log = '';
 				foreach($errors as $z => $error) {
 					if(is_object($error)) {
 						$notice_log .= 'FORMAT-ERROR: ['.$error->code.'] / Level: '.$error->level.' / Line: '.$error->line.' / Column: '.$error->column.' / Message: '.trim((string)$error->message)."\n";
 					} //end if
 				} //end foreach
-				if((string)$notice_log != '') {
+				if((string)$notice_log !== '') {
 					Smart::log_notice(__METHOD__.' # NOTICE [XML-Format('.$this->mode.') / Encoding: '.$this->encoding.']:'."\n".$notice_log."\n".'#END'."\n");
 				} //end if
 				if(SmartEnvironment::ifDebug()) {
@@ -168,11 +169,11 @@ final class SmartXmlParser {
 		//--
 
 		//--
-		if((string)$validate_mode == 'domxml') {
+		if((string)$validate_mode === 'domxml') {
 			if(is_object($dom)) {
 				$xml_str = (string) @$dom->saveXML();
 				$xml_str = (string) trim((string)$xml_str);
-				if((string)$xml_str != '') {
+				if((string)$xml_str !== '') {
 					$xml_str .= "\n".'<!-- SafeFilter: SmartFramework.XML.Format(Validate:DomXML) -->';
 				} //end if
 			} else {
@@ -187,7 +188,7 @@ final class SmartXmlParser {
 					$xml_str = '';
 				} //end try catch
 				$xml_str = (string) trim((string)$xml_str);
-				if((string)$xml_str != '') {
+				if((string)$xml_str !== '') {
 					$xml_str .= "\n".'<!-- SafeFilter: SmartFramework.XML.Format(Validate:SimpleXML) -->';
 				} //end if
 			} else {
@@ -221,7 +222,7 @@ final class SmartXmlParser {
 
 		//--
 		$xml_str = (string) trim((string)$xml_str);
-		if((string)$xml_str == '') {
+		if((string)$xml_str === '') {
 			return array();
 		} //end if
 		//--
@@ -232,7 +233,7 @@ final class SmartXmlParser {
 		//--
 
 		//-- convert
-		if((string)$this->mode == 'domxml') {
+		if((string)$this->mode === 'domxml') {
 			//--
 			$arr = (array) $this->DomXML2Array((string)$xml_str);
 			//--
@@ -256,14 +257,14 @@ final class SmartXmlParser {
 		//-- log errors if any
 		if((SmartEnvironment::ifDebug()) OR ($log_parse_err_warns === true)) { // log errors if set
 			$errors = (array) @libxml_get_errors();
-			if(Smart::array_size($errors) > 0) {
+			if((int)Smart::array_size($errors) > 0) {
 				$notice_log = '';
 				foreach($errors as $z => $error) {
 					if(is_object($error)) {
 						$notice_log .= 'PARSE-ERROR: ['.$error->code.'] / Level: '.$error->level.' / Line: '.$error->line.' / Column: '.$error->column.' / Message: '.$error->message."\n";
 					} //end if
 				} //end foreach
-				if((string)$notice_log != '') {
+				if((string)$notice_log !== '') {
 					Smart::log_notice(__METHOD__.' # NOTICE [XML-Process('.$this->mode.') / Encoding: '.$this->encoding.']:'."\n".$notice_log."\n".'#END'."\n");
 				} //end if
 				if(SmartEnvironment::ifDebug()) {
@@ -279,7 +280,7 @@ final class SmartXmlParser {
 		//--
 
 		//--
-		if(Smart::array_size($arr) <= 0) {
+		if((int)Smart::array_size($arr) <= 0) {
 			$arr = array('XML@PARSER:ERROR' => __CLASS__.' # No XML Data or Invalid Data'); // in case of error, return this
 		} //end if
 		//--
@@ -380,7 +381,7 @@ final class SmartXmlParser {
 		//-- only for: simple or simple+attributes ; it does convert empty sub-arrays as empty strings to easy operations ; for simple mode also removes the @attributes
 		foreach($arr as $key => $val) {
 			if(is_array($val)) {
-				if(((string)$this->mode === 'simple') AND ((string)$key == '@attributes')) {
+				if(((string)$this->mode === 'simple') AND ((string)$key === '@attributes')) {
 					unset($arr[$key]); // not for: 'simple+attributes' ; unset just for 'simple' mode ...
 				} else {
 					if(count($val) <= 0) {
@@ -473,7 +474,7 @@ final class SmartXmlParser {
 	private function FixXmlHeader(string $xml_str) : string {
 		//--
 		$xml_str = (string) trim((string)$xml_str);
-		if((string)$xml_str == '') {
+		if((string)$xml_str === '') {
 			return '';
 		} //end if
 		//--
@@ -600,7 +601,7 @@ final class SmartXmlParser {
  *
  * @access      PUBLIC
  * @depends     classes: Smart
- * @version     v.20260128
+ * @version     v.20260807
  * @package     Plugins:ConvertersAndParsers
  *
  */
@@ -616,9 +617,9 @@ final class SmartXmlComposer {
 	//===============================
 	public function __construct(?string $encoding='') {
 		//--
-		if((string)$encoding == '') {
+		if((string)$encoding === '') {
 			if(defined('SMART_FRAMEWORK_CHARSET')) {
-				if((string)SMART_FRAMEWORK_CHARSET != '') {
+				if((string)SMART_FRAMEWORK_CHARSET !== '') {
 					$this->encoding = (string) SMART_FRAMEWORK_CHARSET;
 				} //end if
 			} //end if
@@ -634,7 +635,7 @@ final class SmartXmlComposer {
 	public function transform(array $y_array, ?string $xmlroot='xml') : string {
 		//--
 		$xmlroot = (string) trim((string)$xmlroot);
-		if((string)$xmlroot == '') {
+		if((string)$xmlroot === '') {
 			$xml_tag_start = '';
 			$xml_tag_end = '';
 		} else {
@@ -664,12 +665,12 @@ final class SmartXmlComposer {
 		//--
 		$out = '';
 		//--
-		$arrtype = Smart::array_type_test($y_array); // 0: not an array ; 1: non-associative ; 2: associative
+		$arrtype = (int) Smart::array_type_test($y_array); // 0: not an array ; 1: non-associative ; 2: associative
 		//--
 		foreach($y_array as $key => $val) {
 			//--
 			if($arrtype === 2) { // fix keys for associative array
-				if((is_bool($key)) OR (is_numeric($key)) OR ((string)$key == '')) {
+				if((is_bool($key)) OR (is_numeric($key)) OR ((string)$key === '')) {
 					$key = (string) '_'.$key; // boolean, numeric or empty keys are not xml compliant, will be converted to string and prefixed with an underscore: _
 				} //end if
 			} //end if
@@ -681,7 +682,7 @@ final class SmartXmlComposer {
 					$out .= '<'.Smart::escape_html((string)$key).'>'."\n".$this->CreateFromArr((array)$val).'</'.Smart::escape_html((string)$key).'>'."\n";
 				} //end if else
 			} elseif(Smart::is_nscalar($val)) {
-				if((string)trim((string)$val) != '') {
+				if((string)trim((string)$val) !== '') {
 					$out .= '<'.Smart::escape_html((string)$key).'>'.Smart::escape_html((string)$val).'</'.Smart::escape_html((string)$key).'>'."\n";
 				} else {
 					$out .= '<'.Smart::escape_html((string)$key).' />'."\n";
@@ -719,7 +720,7 @@ final class SmartXmlComposer {
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260807
  *
  */
 final class SmartDomUtils {
@@ -734,7 +735,7 @@ final class SmartDomUtils {
 			return array();
 		} //end if
 		//--
-		if((string)trim((string)$source) == '') { // the html source
+		if((string)trim((string)$source) === '') { // the html source
 			return array();
 		} //end if
 		//--
@@ -775,7 +776,7 @@ final class SmartDomUtils {
 		if(!is_array($output)) {
 			$output = array();
 		} //end if
-		if((string)$mode != 'ordered') {
+		if((string)$mode !== 'ordered') {
 			if($root->tagName) {
 				$output['@root'] = (string) $root->tagName;
 			} //end if
@@ -791,7 +792,7 @@ final class SmartDomUtils {
 	// EX: $root = $dom->documentElement; print_r(SmartDomUtils::DomNode2Array($root));
 	public static function DomNode2Array($node, ?string $mode='grouped') {
 		//--
-		if((string)$mode == 'ordered') {
+		if((string)$mode === 'ordered') {
 			return self::DomNode2OrderedArray($node); // mixed
 		} else {
 			return self::DomNode2GroupedArray($node); // mixed
@@ -816,7 +817,7 @@ final class SmartDomUtils {
 			case XML_TEXT_NODE:
 				//--
 				$output = '';
-				if((string)trim((string)$node->textContent) != '') {
+				if((string)trim((string)$node->textContent) !== '') {
 					$output = (string) $node->textContent; // FIX: to preserve text node exact as it is ...
 				} //end if
 				//--
@@ -854,7 +855,7 @@ final class SmartDomUtils {
 							$output['@attributes'] = $a;
 						} //end if
 						foreach($output as $t => $v) {
-							if(is_array($v) && (count($v) == 1) && ((string)$t != '@attributes')) {
+							if(is_array($v) && ((int)count($v) === 1) && ((string)$t !== '@attributes')) {
 								$output[(string)$t] = ($v[0] ?? null);
 							} //end if
 						} //end foreach
@@ -888,7 +889,7 @@ final class SmartDomUtils {
 			case XML_TEXT_NODE:
 				//--
 				$output = '';
-				if((string)trim((string)$node->textContent) != '') {
+				if((string)trim((string)$node->textContent) !== '') {
 					$output = (string) $node->textContent; // FIX: to preserve text node exact as it is ...
 				} //end if
 				//--
@@ -920,7 +921,7 @@ final class SmartDomUtils {
 							$output['@attributes'] = $a;
 						} //end if
 						foreach($output as $t => $v) {
-							if(is_array($v) && (count($v) == 1) && ((string)$t != '@attributes')) {
+							if(is_array($v) && ((int)count($v) === 1) && ((string)$t !== '@attributes')) {
 								$output[] = [
 									(string) $t => ($v[0] ?? null)
 								];

@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Environment and Security Compliance
@@ -36,7 +37,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access      PUBLIC
  * @depends     optional-constants: SMART_FRAMEWORK_DEBUG_MODE, SMART_FRAMEWORK_INTERNAL_DEBUG, SMART_FRAMEWORK_ENV, SMART_FRAMEWORK_ADMIN_AREA, SMART_FRAMEWORK_RUNTIME_MODE
- * @version     v.20260218
+ * @version     v.20260807
  * @package     @Core
  *
  */
@@ -87,18 +88,18 @@ final class SmartEnvironment { //  This class have to be able to run before load
 			$is_atk_enabled = 3;
 		} //end if
 		//--
-		if((int)$is_atk_enabled == 0) { // 0: no area
+		if((int)$is_atk_enabled === 0) { // 0: no area
 			return false;
 		} //end if
 		//--
-		if((int)$is_atk_enabled == 2) { // 2: all areas
+		if((int)$is_atk_enabled === 2) { // 2: all areas
 			return true;
 		} //end if
 		//--
 		if((self::isAdminArea() === true) || (self::isTaskArea() === true)) {
-			return (bool) ((int)$is_atk_enabled == 1); // 1: only for adm/tsk area
+			return (bool) ((int)$is_atk_enabled === 1); // 1: only for adm/tsk area
 		} else {
-			return (bool) ((int)$is_atk_enabled == 3); // 3: only for idx area
+			return (bool) ((int)$is_atk_enabled === 3); // 3: only for idx area
 		} //end if else
 		//--
 		return false;
@@ -127,18 +128,18 @@ final class SmartEnvironment { //  This class have to be able to run before load
 			$is_2fa_enabled = 3;
 		} //end if
 		//--
-		if((int)$is_2fa_enabled == 0) { // 0: no area
+		if((int)$is_2fa_enabled === 0) { // 0: no area
 			return false;
 		} //end if
 		//--
-		if((int)$is_2fa_enabled == 2) { // 2: all areas
+		if((int)$is_2fa_enabled === 2) { // 2: all areas
 			return true;
 		} //end if
 		//--
 		if((self::isAdminArea() === true) || (self::isTaskArea() === true)) {
-			return (bool) ((int)$is_2fa_enabled == 1); // 1: only for adm/tsk area
+			return (bool) ((int)$is_2fa_enabled === 1); // 1: only for adm/tsk area
 		} else {
-			return (bool) ((int)$is_2fa_enabled == 3); // 3: only for idx area
+			return (bool) ((int)$is_2fa_enabled === 3); // 3: only for idx area
 		} //end if else
 		//--
 		return false;
@@ -171,18 +172,18 @@ final class SmartEnvironment { //  This class have to be able to run before load
 			$is_2fa_required = 3;
 		} //end if
 		//--
-		if((int)$is_2fa_required == 0) { // 0: no area
+		if((int)$is_2fa_required === 0) { // 0: no area
 			return false;
 		} //end if
 		//--
-		if((int)$is_2fa_required == 2) { // 2: all areas
+		if((int)$is_2fa_required === 2) { // 2: all areas
 			return true;
 		} //end if
 		//--
 		if((self::isAdminArea() === true) || (self::isTaskArea() === true)) {
-			return (bool) ((int)$is_2fa_required == 1); // 1: only for adm/tsk area
+			return (bool) ((int)$is_2fa_required === 1); // 1: only for adm/tsk area
 		} else {
-			return (bool) ((int)$is_2fa_required == 3); // 3: only for idx area
+			return (bool) ((int)$is_2fa_required === 3); // 3: only for idx area
 		} //end if else
 		//--
 		return false;
@@ -392,7 +393,7 @@ final class SmartEnvironment { //  This class have to be able to run before load
 			$subcontext = (string) trim((string)($arr[1] ?? ''));
 			$arr = null;
 		} //end if
-		if((string)$context == '') {
+		if((string)$context === '') {
 			$context = '-UNDEFINED-CONTEXT-';
 		} //end if
 		//--
@@ -422,7 +423,7 @@ final class SmartEnvironment { //  This class have to be able to run before load
 				self::$DebugMessages['extra'][(string)$context][] = $dbgmsg;
 				break;
 			case 'db': // can have sub-context
-				if((string)$subcontext == '') {
+				if((string)$subcontext === '') {
 					$subcontext = '-UNDEFINED-SUBCONTEXT-'; // db must have always a sub-context
 				} //end if
 				if((!array_key_exists('db', self::$DebugMessages)) OR (!is_array(self::$DebugMessages['db']))) {
@@ -571,7 +572,7 @@ final class SmartEnvironment { //  This class have to be able to run before load
  *
  * @depends 	SmartUnicode
  *
- * @version 	v.20260128
+ * @version 	v.20260807
  * @package 	Application
  *
  */
@@ -604,7 +605,7 @@ final class SmartFrameworkSecurity {
 		//-- init
 		$out = 0;
 		//-- validate characters (variable must not be empty, must not start with an underscore or a number
-		if(((string)$var_name != '') AND (preg_match((string)$regex_var_name, (string)$var_name))) {
+		if(((string)$var_name !== '') AND (preg_match((string)$regex_var_name, (string)$var_name))) {
 			$out = 1;
 		} //end if else
 		//-- corrections (variable name must be between 1 char and 128 chars)
@@ -653,7 +654,7 @@ final class SmartFrameworkSecurity {
 		//-- init
 		$out = 0;
 		//-- validate characters (variable must not be empty, must not start with an underscore or a number
-		if(((string)$y_varname != '') AND ((string)$y_varname != '_') AND (preg_match((string)$regex_var_name, (string)$y_varname)) AND (!preg_match((string)$regex_only_number, (string)substr((string)$y_varname, 0, 1)))) {
+		if(((string)$y_varname !== '') AND ((string)$y_varname !== '_') AND (preg_match((string)$regex_var_name, (string)$y_varname)) AND (!preg_match((string)$regex_only_number, (string)substr((string)$y_varname, 0, 1)))) {
 			$out = 1;
 		} //end if else
 		//-- corrections (variable name must be between 1 char and 255 chars)
@@ -816,7 +817,7 @@ final class SmartFrameworkSecurity {
 	public static function PrepareSafeHeaderValue(?string $value) : string {
 		//--
 		$value = (string) trim((string)$value);
-		if((string)$value == '') {
+		if((string)$value === '') {
 			return '';
 		} //end if
 		//--

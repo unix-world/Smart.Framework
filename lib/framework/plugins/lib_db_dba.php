@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - DBA Database Client
@@ -47,7 +48,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	extensions: PHP DBA Extension ; classes: Smart, SmartEnvironment, SmartHashCrypto, SmartFileSysUtils, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260128
+ * @version 	v.20260807
  * @package 	Application:Plugins:Database:Dba
  *
  */
@@ -107,14 +108,14 @@ final class SmartDbaDb {
 				return;
 		} //end switch
 		//--
-		if(((string)trim((string)$file) == '') OR ((string)substr((string)$file, -4, 4) != '.dba')) {
+		if(((string)trim((string)$file) === '') OR ((string)substr((string)$file, -4, 4) !== '.dba')) {
 			$this->fatal_err = true; // raise fatal error
 			$this->error('DBA INIT', 'ERROR: DB Path must end with .dba file extension !', 'Original DB Path: '.$file);
 			return;
 		} //end if
 		//--
 		$this->file = (string) $this->fixDbFileExtensionByHandler($file, $hext);
-		if((string)trim((string)$this->file) == '') {
+		if((string)trim((string)$this->file) === '') {
 			$this->fatal_err = true; // raise fatal error
 			$this->error('DBA INIT', 'ERROR: DB path is empty or invalid !');
 			return;
@@ -215,7 +216,7 @@ final class SmartDbaDb {
 			return true;
 		} //end if
 		//--
-		if((string)$this->handler == '') {
+		if((string)$this->handler === '') {
 			return false;
 		} //end if
 		//--
@@ -652,7 +653,7 @@ final class SmartDbaDb {
 		} //end if
 		//--
 		if($randomly === true) {
-			if(Smart::random_number(0, 1000) != 501) {
+			if((int)Smart::random_number(0, 1000) !== 501) {
 				return false; // stop running optimize ... probabilistic !
 			} //end if
 		} //end if
@@ -899,8 +900,8 @@ final class SmartDbaDb {
 		//--
 		$xarr = [];
 		//--
-		if(Smart::array_size($arr) > 0) {
-			for($i=0; $i<Smart::array_size($arr); $i++) {
+		if((int)Smart::array_size($arr) > 0) {
+			for($i=0; $i<(int)Smart::array_size($arr); $i++) {
 				$op = @dba_fetch((string)$arr[$i], $this->dba);
 				if($op !== false) {
 					//--
@@ -916,7 +917,7 @@ final class SmartDbaDb {
 					//--
 				} //end if
 			} //end for
-			if(Smart::array_size($xarr) !== Smart::array_size($arr)) {
+			if((int)Smart::array_size($xarr) !== (int)Smart::array_size($arr)) {
 				@dba_optimize($this->dba); // optimize DB
 			} //end if
 		} //end if
@@ -1036,7 +1037,7 @@ final class SmartDbaDb {
 	//======================================================
 	private function check_key(?string $key) : bool|string {
 		//--
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			return 'The Key is Empty';
 		} //end if
 		if(strlen((string)$key) > 255) {
@@ -1076,15 +1077,15 @@ final class SmartDbaDb {
 		$staticRootPath = (string) SmartFileSysUtils::getSmartFsRootPath();
 		//--
 		$deny_absolute_path = true;
-		if((string)$staticRootPath != '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+		if((string)$staticRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
 			$deny_absolute_path = false;
 		} //end if
 		//--
-		if(SmartFileSysUtils::checkIfSafePath((string)$this->file, true, true) != 1) { // deny absolute path access ; allow protected path access (starting with #)
+		if((int)SmartFileSysUtils::checkIfSafePath((string)$this->file, true, true) !== 1) { // deny absolute path access ; allow protected path access (starting with #)
 			$this->error('OPEN', 'ERROR: DB path is invalid !');
 			return false;
 		} //end if
-		if(SmartFileSysUtils::checkIfSafePath((string)$staticRootPath.$this->file, (bool)$deny_absolute_path, true) != 1) { // allow absolute path access ; allow protected path access (starting with #)
+		if((int)SmartFileSysUtils::checkIfSafePath((string)$staticRootPath.$this->file, (bool)$deny_absolute_path, true) !== 1) { // allow absolute path access ; allow protected path access (starting with #)
 			$this->error('OPEN', 'ERROR: DB full path is invalid !');
 			return false;
 		} //end if
@@ -1097,28 +1098,28 @@ final class SmartDbaDb {
 		$file_of_db = (string) SmartFileSysUtils::extractPathFileName((string)$this->file);
 		$dir_of_db  = (string) Smart::dir_name((string)$this->file); // sync with SQLite, this method is better as if empty, the checks are below in create
 		//--
-		if(SmartFileSysUtils::checkIfSafeFileOrDirName((string)$file_of_db, true, true) != 1) {
+		if((int)SmartFileSysUtils::checkIfSafeFileOrDirName((string)$file_of_db, true, true) !== 1) {
 			$this->error('OPEN', 'ERROR: DB file name is unsafe !');
 			return false;
 		} //end if
 		//--
 		$err = (string) SmartFileSysUtils::createProtectedDir((string)$dir_of_db, false); // {{{SYNC-APP-DB-FOLDER}}} ; do not force htAccess ; this checks also if safe path of dir
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			$this->error('OPEN', 'ERROR: DB path creation failed # '.$err);
 			return false;
 		} //end if
 		//--
 		$dir_of_db = (string) SmartFileSysUtils::addPathTrailingSlash((string)$dir_of_db);
-		if(SmartFileSysUtils::checkIfSafePath((string)$dir_of_db, true, true) != 1) {
+		if((int)SmartFileSysUtils::checkIfSafePath((string)$dir_of_db, true, true) !== 1) {
 			$this->error('OPEN', 'ERROR: DB folder path is unsafe !');
 			return false;
 		} //end if
 		//--
 		$the_abs_path_to_db = (string) $this->file; // will not work, requires absolute, but avoid be empty
-		if((string)$staticRootPath != '') {
+		if((string)$staticRootPath !== '') {
 			$the_abs_path_to_db = (string) $staticRootPath.$this->file;
 		} else {
-			$the_abs_path_to_db = (string) rtrim((string)Smart::real_path((string)$dir_of_db), '/').'/'.$file_of_db; // on Windows requires an absolute path to work ; detect as: ((string)DIRECTORY_SEPARATOR == '\\')
+			$the_abs_path_to_db = (string) rtrim((string)Smart::real_path((string)$dir_of_db), '/').'/'.$file_of_db; // on Windows requires an absolute path to work ; detect as: ((string)DIRECTORY_SEPARATOR === '\\')
 		} //end if
 		if(!SmartFileSysUtils::checkIfSafePath((string)$the_abs_path_to_db, false, true)) { // allow both: absolute and protected paths here
 			$this->error('OPEN', 'ERROR: DB unsafe absolute path: `'.$the_abs_path_to_db.'`'); // this will be an absolute path, bust still must be safe
@@ -1174,7 +1175,7 @@ final class SmartDbaDb {
 		$file = (string) trim((string)$file);
 		$file = (string) trim((string)$file, '.');
 		$file = (string) trim((string)$file);
-		if((string)$file == '') {
+		if((string)$file === '') {
 			return '';
 		} //end if
 		//--
@@ -1182,15 +1183,15 @@ final class SmartDbaDb {
 		$hext = (string) trim((string)$hext, '.');
 		$hext = (string) trim((string)$hext);
 		//--
-		if((string)$hext != '') {
-			if((string)substr((string)$file, -4, 4) == '.dba') {
+		if((string)$hext !== '') {
+			if((string)substr((string)$file, -4, 4) === '.dba') {
 				if(strlen((string)$file) > 4) {
-					if((string)substr((string)$file, 0, 1) != '.') {
+					if((string)substr((string)$file, 0, 1) !== '.') {
 						$file = (string) substr((string)$file, 0, -4);
 						$file = (string) trim((string)$file);
 						$file = (string) trim((string)$file, '.');
 						$file = (string) trim((string)$file);
-						if((string)$file == '') {
+						if((string)$file === '') {
 							return '';
 						} //end if
 						$file .= '.'.$hext.'.dba';
@@ -1241,7 +1242,7 @@ final class SmartDbaDb {
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
 			$the_params = '- '.$this->description.' -';
 			$the_query_info = (string) $y_key;
-			if((string)$the_query_info == '') {
+			if((string)$the_query_info === '') {
 				$the_query_info = '-'; // query cannot e empty in this case (templating enforcement)
 			} else {
 				$the_query_info = 'Key: '.$the_query_info;
@@ -1255,7 +1256,7 @@ final class SmartDbaDb {
 		} //end if else
 		//--
 		$out = '';
-		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+		if((string)SMART_FRAMEWORK_LIB_PATH !== '') {
 			$out = (string) SmartFramework::app_error_message(
 				'Dba Client',
 				'Dba',
@@ -1300,7 +1301,7 @@ final class SmartDbaDb {
  * @usage 		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	extensions: PHP DBA Extension ; classes: Smart
- * @version 	v.20260128
+ * @version 	v.20260807
  * @package 	Application:Plugins:Database:Dba
  *
  */
@@ -1320,15 +1321,15 @@ final class SmartDbaUtilDb {
 	 */
 	public static function isDbaAndHandlerAvailable(?string $handler='') : bool {
 		//--
-		if((string)$handler == '') {
+		if((string)$handler === '') {
 			$handler = (string) self::getCfgHandler();
-			if((string)$handler == '') {
+			if((string)$handler === '') {
 				return false;
 			} //end if
 		} //end if
 		//--
 		$handlers = (array) self::getDbaHandlers();
-		if(Smart::array_size($handlers) <= 0) {
+		if((int)Smart::array_size($handlers) <= 0) {
 			return false;
 		} //end if
 		//--
@@ -1351,7 +1352,7 @@ final class SmartDbaUtilDb {
 		$handler = (string) self::getCfgHandler();
 		//--
 		$handlers = (array) self::getDbaHandlers();
-		if(Smart::array_size($handlers) <= 0) {
+		if((int)Smart::array_size($handlers) <= 0) {
 			return '';
 		} //end if
 		//--
@@ -1441,12 +1442,12 @@ final class SmartDbaUtilDb {
 		$arr = (array) Smart::get_from_config('dba', 'array');
 		//--
 		if(is_array($arr)) {
-			if((string)($arr['handler'] ?? null) == '@autoselect') {
+			if((string)($arr['handler'] ?? null) === '@autoselect') {
 				self::$handler = '';
 				$handlers = (array) self::getDbaHandlers();
 				$safehanders = (array) self::allowedSafeHandlers();
-				if((Smart::array_size($handlers) > 0) AND (Smart::array_size($safehanders) > 0)) {
-					for($i=0; $i<Smart::array_size($safehanders); $i++) { // {{{SYNC-DBA-HANDLER-AVAIL-CHECK}}}
+				if(((int)Smart::array_size($handlers) > 0) AND ((int)Smart::array_size($safehanders) > 0)) {
+					for($i=0; $i<(int)Smart::array_size($safehanders); $i++) { // {{{SYNC-DBA-HANDLER-AVAIL-CHECK}}}
 						if(in_array((string)$safehanders[$i], (array)$handlers)) { // {{{SYNC-DBA-HANDLER-AVAIL-CHECK}}}
 							self::$handler = (string) $safehanders[$i];
 							break;

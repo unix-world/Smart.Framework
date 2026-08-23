@@ -35,7 +35,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartPersistentCache, SmartAdapterTextTranslations, SmartFrameworkRegistry
- * @version 	v.20260128
+ * @version 	v.20260821
  * @package 	Application:Translations
  *
  */
@@ -646,12 +646,11 @@ final class SmartTextTranslations {
 		$separator_dec = (string) Smart::get_from_config('regional.decimal-separator');
 		$separator_thd = (string) Smart::get_from_config('regional.thousands-separator');
 		//-- test if zero
-		$tmp_number = str_replace(['.', ',', ' ', $separator_dec, $separator_thd], ['', '', '', '', ''], (string)$y_number); // remove garbage characters
-		if((float)$tmp_number == 0) {
+		$tmp_number = trim((string)str_replace(['.', ',', ' ', $separator_dec, $separator_thd], ['', '', '', '', ''], (string)$y_number)); // remove garbage characters
+		if((string)$tmp_number === '0') { // must compare as string, as if the number is 00 is not the same as 0
 			return (string) $y_number; // it is zero, so no sign should be used
 		} //end if
 		//-- inverse the sign
-		$y_number = (string) trim((string)$y_number);
 		if((string)substr((string)$y_number, 0, 1) == '-') {
 			$y_number = (string) trim((string)substr((string)$y_number, 1)); // remove the minus sign -
 		} else {
@@ -989,7 +988,7 @@ final class SmartTextTranslations {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartTextTranslations, SmartFrameworkRegistry
- * @version 	v.20260128
+ * @version 	v.20260821
  * @package 	Application:Translations
  *
  */
@@ -1117,7 +1116,7 @@ final class SmartTextTranslator {
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260821
  * @package 	development:Application
  *
  */

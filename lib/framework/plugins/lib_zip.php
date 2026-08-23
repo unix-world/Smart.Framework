@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // ZIP Archive and UnArchive
@@ -27,7 +28,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	extensions: PHP ZLIB
- * @version 	v.20260716
+ * @version 	v.20260807
  * @package 	extralibs:Archivers
  *
  */
@@ -101,7 +102,7 @@ final class SmartZipArchive {
 
 		//--
 		$name = (string) trim((string)$name);
-		if((string)$name == '') {
+		if((string)$name === '') {
 			if($this->log_errors === true) {
 				Smart::log_warning(__METHOD__.'() / FileName: is Empty ! ...');
 			} //end if
@@ -321,7 +322,7 @@ echo $zip->output();
  * @usage       static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	extensions: PHP ZLIB
- * @version 	v.20260716
+ * @version 	v.20260807
  * @package 	extralibs:Archivers
  *
  */
@@ -389,10 +390,10 @@ final class SmartZipUnArchive {
 			if(is_string($unzipped)) {
 				$flen = (int) intval((string)($fileInfo['rawSize'] ?? null));
 				if((int)$flen >= 0) {
-					if((int)strlen((string)$unzipped) == (int)$flen) { // check uncompressed file size
+					if((int)strlen((string)$unzipped) === (int)$flen) { // check uncompressed file size
 						$crc32 = (string) trim((string)($fileInfo['crc'] ?? null));
-						if((string)$crc32 != '') {
-							if((string)$crc32 == (string)crc32((string)$unzipped)) { // check crc32 of uncompressed file
+						if((string)$crc32 !== '') {
+							if((string)$crc32 === (string)crc32((string)$unzipped)) { // check crc32 of uncompressed file
 								$result[(string)$filename] = (string) $unzipped;
 							} //end if
 						} //end if
@@ -416,7 +417,7 @@ final class SmartZipUnArchive {
 	 */
 	private static function getZippedFilesInfoFromCentralDirectoryRecords(string $zippedContent): array {
 		//--
-		if((string)$zippedContent == '') {
+		if((string)$zippedContent === '') {
 			return [];
 		} //end if
 		//--

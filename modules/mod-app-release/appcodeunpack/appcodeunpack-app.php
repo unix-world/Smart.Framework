@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [AppCodeUnpack / APP] v.20260129 s.20260129.2358
+// [AppCodeUnpack / APP] v.20260807 s.20260807.2358
 // (c) 2008-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 
@@ -94,9 +94,9 @@ function AppCodeUnpackIncludeUpgradeScript(string $path_to_upgrade_script) : voi
 final class AppCodeUnpack {
 
 	// ::
-	// v.20260129
+	// v.20260807
 
-	private const APPCODEUNPACK_VERSION = 's.20260129.2358';
+	private const APPCODEUNPACK_VERSION = 's.20260807.2358';
 	private const APPCODEUNPACK_SCRIPT = 'appcodeunpack.php';
 	private const APPCODEUNPACK_TITLE = 'AppCodeUnpack';
 
@@ -1115,8 +1115,8 @@ final class AppCodeUnpack {
 			//-- NOT OK, display the Login Form and Exit
 			if(!headers_sent()) {
 				self::outputSafeHttpHeader('WWW-Authenticate: Basic realm="'.self::APPCODEUNPACK_TITLE.'"');
+				http_response_code(401); // PHP 8.5: must be before the HTTP/* header, otherwise has no effect ; {{{SYNC-HTTP-401-MIXED-HEADERS}}}
 				self::outputSafeHttpHeader('HTTP/1.0 401 Authorization Required');
-				http_response_code(401);
 			} else {
 				Smart::log_warning(__METHOD__.' # Headers Already Sent before prompt 401 ...');
 			} //end if else

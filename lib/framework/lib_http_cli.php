@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - HTTP(S) Client w. (TLS/SSL)
@@ -84,7 +85,7 @@ array_map(function($const){ if(!defined((string)$const)) { @http_response_code(5
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	extensions: PHP OpenSSL (optional, just for HTTPS) ; classes: Smart, SmartFrameworkSecurity, SmartFileSysUtils, SmartHttpUtils ; constants: SMART_FRAMEWORK_SSL_MODE, SMART_FRAMEWORK_SSL_CIPHERS, SMART_FRAMEWORK_SSL_VFY_HOST, SMART_FRAMEWORK_SSL_VFY_PEER, SMART_FRAMEWORK_SSL_VFY_PEER_NAME, SMART_FRAMEWORK_SSL_ALLOW_SELF_SIGNED, SMART_FRAMEWORK_SSL_DISABLE_COMPRESS ; optional-constant: SMART_FRAMEWORK_SSL_CA_FILE
- * @version 	v.20260128
+ * @version 	v.20260808
  * @package 	@Core:Network
  *
  */
@@ -242,6 +243,8 @@ final class SmartHttpClient {
 		'MOVE',
 		'COPY'
 	];
+	//--
+	private $chunkedTransfer = false; 						// register content chunked
 	//-- special
 	private $redirects = 0; 								// Redirects Counter
 	private const MAX_REDIRECTS = 10; 						// The hardcoded max redirects value
@@ -347,7 +350,7 @@ final class SmartHttpClient {
 		//--
 		$result = (array) $this->browse_noredirect_url((string)$url, (string)$method, (string)$ssl_version, (string)$user, (string)$pwd); // {{{SYNC-HTTP-CLI-BROWSE-PARAMS}}}
 		//--
-		$slog = 'StatusCode: ['.(int)$result['code'].'] :: `'.$url.'`'."\n";
+		$slog = 'HTTP '.$this->protocol.' / StatusCode: ['.(int)$result['code'].'] :: ('.$this->method.') `'.$url.'`'."\n";
 		$rlog = '';
 		//--
 		if(
@@ -360,12 +363,12 @@ final class SmartHttpClient {
 			AND
 			//--
 			(
-				((string)$result['code'] == '301')
+				((string)$result['code'] === '301')
 				OR
-				((string)$result['code'] == '302')
+				((string)$result['code'] === '302')
 			)
 			AND
-			((string)trim((string)$result['redirect-url']) != '')
+			((string)trim((string)$result['redirect-url']) !== '')
 			//--
 		) {
 			//--
@@ -380,12 +383,12 @@ final class SmartHttpClient {
 				if((int)$this->redirects >= (int)$redirects) {
 					if(
 						(
-							((string)$this->status == '301')
+							((string)$this->status === '301')
 							OR
-							((string)$this->status == '302')
+							((string)$this->status === '302')
 						)
 						AND
-						((string)trim((string)$this->redirect_url) != '')
+						((string)trim((string)$this->redirect_url) !== '')
 					) {
 						$rlog = 'Info: No more Redirects Followed :: SKIP ['.(int)$this->status.'] redirect to `'.$this->redirect_url.'` :: Allowed Redirects max value is: '.(int)$redirects."\n";
 					} //end if else
@@ -424,6 +427,8 @@ final class SmartHttpClient {
 		$this->socket = false;
 		//-- log
 		$this->log = '';
+		//--
+		$this->chunkedTransfer = false;
 		//-- set | special
 		// DO NOT RESET Variables in the `set` or `special` sections !
 		//--
@@ -444,11 +449,15 @@ final class SmartHttpClient {
 		$log = 'Action: HTTP(S) Client Browser :: Browse URL: `'.$url.'` @ Auth-User: `'.$user.'` # Auth-Pass-Length: ('.(int)strlen((string)$pwd).') :: Method: `'.$method.'` :: SSLVersion: `'.$ssl_version.'`'."\n";
 		//--
 		$errmsg = '';
-		if((string)$url == '') {
+		if((string)$url === '') {
 			$errmsg = 'URL is empty';
 			$result = -1;
-		} elseif((int)strlen((string)$url) <= 4096) {
-			if(((string)substr((string)$url, 0, 7) == 'http://') OR ((string)substr((string)$url, 0, 8) == 'https://')) { // {{{SYNC-URL-TEST-HTTP-HTTPS}}}
+		} elseif((int)strlen((string)$url) <= 4096) { // {{{SYNC-MAX-URL-LENGTH}}}
+			if(
+				(strpos((string)$url, 'http://') === 0) // starts with http://
+				OR
+				(strpos((string)$url, 'https://') === 0) // starts with https://
+			) { // {{{SYNC-URL-TEST-HTTP-HTTPS}}}
 				$result = (int) $this->get_answer((string)$url, (string)$user, (string)$pwd, (string)$method, (string)$ssl_version);
 			} else {
 				$errmsg = 'URL must start with a `http://` or `https://` prefix';
@@ -459,40 +468,46 @@ final class SmartHttpClient {
 			$result = -2;
 		} //end if else
 		//--
+		$arrHeaders = (array) SmartHttpUtils::parse_http_headers((string)$this->header);
+		//--
 		$redirect_url = '';
-		if((int)$result == 1) {
-			if(((int)$this->status == 301) OR ((int)$this->status == 302)) {
-				if((string)$this->header != '') {
-					if(strpos((string)$this->header, 'Location:') !== false) {
-						$redirect_url = (string) $this->header;
-						$redirect_url = (array)  explode('Location:', (string)$redirect_url);
-						$redirect_url = (string) ($redirect_url[1] ?? '');
-						$redirect_url = (array)  explode("\n", (string)$redirect_url);
-						$redirect_url = (string) ($redirect_url[0] ?? '');
-						$redirect_url = (string) trim((string)$redirect_url);
-						if((string)$redirect_url != '') {
-							if(((string)substr((string)$redirect_url, 0, 7) == 'http://') OR ((string)substr((string)$redirect_url, 0, 8) == 'https://')) { // {{{SYNC-URL-TEST-HTTP-HTTPS}}}
-								//-- OK
-								$this->redirect_url = (string) $redirect_url;
-								//--
-							} else {
-								//-- NOT OK, reset (malformed redirect URL)
-								$redirect_url = '';
-								//--
-							} //end if else
-						} //end if
+		if((int)$result === 1) {
+			if(((string)$this->status === '301') OR ((string)$this->status === '302')) {
+				if(isset($arrHeaders['location'])) {
+					if(is_array($arrHeaders['location'])) {
+						$redirect_url = (string) trim((string)($arrHeaders['location'][0] ?? null)); // get first, in the case of redirection
+					} else {
+						$redirect_url = (string) trim((string)($arrHeaders['location'] ?? null));
 					} //end if
+				} //end if
+				if((string)$redirect_url !== '') {
+					if(
+						((int)strlen((string)$redirect_url) <= 4096) // {{{SYNC-MAX-URL-LENGTH}}}
+						AND
+						(
+							(strpos((string)$redirect_url, 'http://') === 0) // starts with http://
+							OR
+							(strpos((string)$redirect_url, 'https://') === 0) // starts with https://
+						)
+					) { // {{{SYNC-URL-TEST-HTTP-HTTPS}}}
+						//-- OK
+						$this->redirect_url = (string) $redirect_url;
+						//--
+					} else {
+						//-- NOT OK, reset (malformed redirect URL)
+						$redirect_url = '';
+						//--
+					} //end if else
 				} //end if
 			} //end if
 		} //end if
 		//--
 		$ctype = '';
-		$arrHeaders = (array) SmartHttpUtils::parse_http_headers((string)$this->header);
 		if(isset($arrHeaders['content-type'])) {
 			if(is_array($arrHeaders['content-type'])) {
-				$ctype = (string) ($arrHeaders['content-type'][0] ?? null);
+				$ctype = (string) trim((string)($arrHeaders['content-type'][0] ?? null)); // get first in the case of content type, other values may add later such as chunked ...
 			} else {
-				$ctype = (string) ($arrHeaders['content-type'] ?? null);
+				$ctype = (string) trim((string)($arrHeaders['content-type'] ?? null));
 			} //end if
 		} //end if
 		$ctype = (string) strtolower((string)trim((string)$ctype));
@@ -524,7 +539,7 @@ final class SmartHttpClient {
 			'code' 				=> (string) $this->status, // return as string, the init value is empty string
 			'headers' 			=> (string) $this->header,
 			'content' 			=> (string) $this->body,
-			'log' 				=> (string) 'User-Agent: '.$this->useragent."\n".$log, // this is reserved for calltime functions
+			'log' 				=> (string) (($this->chunkedTransfer === true) ? 'Transfer Encoding: Chunked'."\n" : '').'User-Agent: '.$this->useragent."\n".$log, // this is reserved for calltime functions
 			'debuglog' 			=> (string) $this->log, // this is for internal use
 		];
 		//--
@@ -562,7 +577,7 @@ final class SmartHttpClient {
 			foreach($this->rawheaders as $key => $val) {
 				$key = (string) strtolower((string)SmartFrameworkSecurity::PrepareSafeHeaderValue((string)$key));
 				$key = (string) trim((string)strtr((string)ucwords((string)trim((string)strtr((string)$key, [ '-' => ' ' ]))), [ ' ' => '-' ]));
-				if((string)$key != '') {
+				if((string)$key !== '') {
 					$this->raw_headers[(string)$key] = (string) SmartFrameworkSecurity::PrepareSafeHeaderValue((string)$val);
 				} //end if
 			} //end foreach
@@ -572,13 +587,13 @@ final class SmartHttpClient {
 		$this->raw_headers['User-Agent'] = (string) SmartFrameworkSecurity::PrepareSafeHeaderValue((string)$this->useragent); // rewrite
 		//-- manage connection close header
 		$this->raw_headers['Connection'] = 'close'; // fix for HTTP 1.1: by default on HTTP 1.1 connection is: keep-alive and must be set to explicit: close
-		if((string)$this->protocol == '1.0') {
+		if((string)$this->protocol === '1.0') {
 			unset($this->raw_headers['Connection']); //on HTTP 1.0 this should not be present
 		} //end if
 		//--
 
 		//-- check if url supplied
-		if((string)$url == '') {
+		if((string)$url === '') {
 			$this->log .= '[ERR] URL to browse is missing !'."\n";
 			Smart::log_warning(__METHOD__.' # GetAnswer // URL to browse is empty ...');
 			return 0;
@@ -619,7 +634,7 @@ final class SmartHttpClient {
 		if(!$this->debug) {
 			Smart::restoreErrLog(); // restore the original log handlers
 		} //end if
-		if((!$this->socket) OR ((string)trim((string)$this->header) == '')) {
+		if((!$this->socket) OR ((string)trim((string)$this->header) === '')) {
 			$this->log .= '[ERR] Preliminary Handshake Failed'."\n";
 			$this->close_connection();
 			return 0;
@@ -627,11 +642,11 @@ final class SmartHttpClient {
 		$this->status = (string) trim((string)substr((string)trim((string)$this->header), 9, 3));
 		//--
 		$is_unauth = false;
-		if(((string)$this->status == '401') AND (stripos((string)$this->header, ' 401 Unauthorized') !== false)) {
+		if(((string)$this->status === '401') AND (stripos((string)$this->header, ' 401 Unauthorized') !== false)) {
 			//--
 			$is_unauth = true;
 			//--
-			if((string)$user != '') {
+			if((string)$user !== '') {
 				$this->log .= '[ERR] HTTP Authentication Failed for URL: [User='.$user.']: '.$url."\n";
 				if($this->debug) {
 					Smart::log_notice(__METHOD__.' # GetAnswer // HTTP Authentication Failed for URL: [User='.$user.']: '.$url);
@@ -649,7 +664,13 @@ final class SmartHttpClient {
 			Smart::disableErrLog(); // skip log, except debug, HTTP connection errors
 		} //end if
 		$errPrematureReadEnd = false;
-		while(($this->socket) && ((string)trim((string)($line = @fgets($this->socket, 4096))) != '') && (!feof($this->socket))) {
+		while(
+			($this->socket)
+			&&
+			((string)trim((string)($line = @fgets($this->socket, 4096))) !== '')
+			&&
+			(!feof($this->socket))
+		) {
 			//--
 			$this->header .= (string) $line;
 			//--
@@ -691,7 +712,7 @@ final class SmartHttpClient {
 		//--
 
 		//-- Get response body
-		if((string)$method == 'HEAD') { // avoid get body if HEAD method
+		if((string)$method === 'HEAD') { // avoid get body if HEAD method
 			//--
 			$this->body = 'Response Headers:'."\n".'Method HEAD'."\n".$this->header;
 			//--
@@ -723,14 +744,40 @@ final class SmartHttpClient {
 				return 0;
 			} //end if
 			//-- if HTTP 1.1 Transfer Chunked, try to parse the chunked body
-			if((string)$this->protocol == '1.1') {
-				if((string)trim((string)$this->header) != '') {
-					if(stripos((string)$this->header, 'Transfer-Encoding: chunked') !== false) {
-						if((string)trim((string)$this->body) != '') {
-							$this->body = (string) SmartHttpUtils::chunked_part_decode((string)$this->body);
+			if((string)$this->protocol === '1.1') {
+				$arrHeaders = (array) SmartHttpUtils::parse_http_headers((string)$this->header);
+				$is_transfer_chunked = false;
+				if(isset($arrHeaders['transfer-encoding'])) {
+					if(is_array($arrHeaders['transfer-encoding'])) {
+						$transfer_lastval_encoding = '';
+						for($hi=0; $hi<Smart::array_size($arrHeaders['transfer-encoding']); $hi++) {
+							$transfer_encoding = (string) strtolower((string)trim((string)($arrHeaders['transfer-encoding'][$hi] ?? null))); // get  the last one
+							if((string)$transfer_encoding !== '') { // skip empty values
+								$transfer_lastval_encoding = (string) $transfer_encoding;
+								if($this->debug) {
+									$this->log .= '[INF] Detected Chunked Transfer in Multiple Header Values, #'.(int)$hi."\n";
+								} //end if
+							} //end if
+						} //end for
+						if((string)$transfer_lastval_encoding === 'chunked') {
+							$is_transfer_chunked = true;
+						} //end if
+					} else {
+						if((string)strtolower((string)trim((string)($arrHeaders['transfer-encoding'] ?? null))) === 'chunked') {
+							$is_transfer_chunked = true;
+							if($this->debug) {
+								$this->log .= '[INF] Detected Chunked Transfer in Single Header Value'."\n";
+							} //end if
 						} //end if
 					} //end if
 				} //end if
+				if($is_transfer_chunked === true) {
+					$this->chunkedTransfer = true;
+					$this->log .= '[INF] Decoding Chunked Transfer Body'."\n";
+					if((string)$this->body !== '') {
+						$this->body = (string) SmartHttpUtils::chunked_part_decode((string)$this->body);
+					} //end if
+				} //end if else
 			} //end if
 			//--
 		} //end if
@@ -822,7 +869,7 @@ final class SmartHttpClient {
 		//--
 
 		//--
-		if((string)$host == '') {
+		if((string)$host === '') {
 			if($this->debug) {
 				$this->log .= '[ERR] Invalid Server to Browse'."\n";
 			} //end if
@@ -834,7 +881,7 @@ final class SmartHttpClient {
 		//--
 		$browser_protocol = '';
 		//--
-		if((string)$protocol == 'https://') {
+		if((string)$protocol === 'https://') {
 			//--
 			switch((string)strtolower((string)$ssl_version)) {
 				//--
@@ -870,7 +917,7 @@ final class SmartHttpClient {
 				return 0;
 			} //end if
 			//--
-		} elseif((string)$protocol == 'http://') {
+		} elseif((string)$protocol === 'http://') {
 			//--
 			// OK
 			//--
@@ -903,7 +950,7 @@ final class SmartHttpClient {
 		//--
 		$have_post_vars = false;
 		$have_post_files = false;
-		if(((string)$this->poststring != '') OR ((int)Smart::array_size($this->postvars) > 0)) {
+		if(((string)$this->poststring !== '') OR ((int)Smart::array_size($this->postvars) > 0)) {
 			$have_post_vars = true;
 		} elseif((int)Smart::array_size($this->postfiles) > 0) {
 			$have_post_files = true;
@@ -918,18 +965,18 @@ final class SmartHttpClient {
 		} //end if
 		//--
 		$stream_context = @stream_context_create();
-		if((string)$browser_protocol != '') {
+		if((string)$browser_protocol !== '') {
 			//--
 			$cafile = '';
-			if((string)$this->cafile != '') {
+			if((string)$this->cafile !== '') {
 				$cafile = (string) $this->cafile;
 			} elseif(defined('SMART_FRAMEWORK_SSL_CA_FILE')) {
-				if((string)SMART_FRAMEWORK_SSL_CA_FILE != '') {
+				if((string)SMART_FRAMEWORK_SSL_CA_FILE !== '') {
 					$cafile = (string) SMART_FRAMEWORK_SSL_CA_FILE;
 				} //end if
 			} //end if
 			//--
-			if((string)$cafile != '') {
+			if((string)$cafile !== '') {
 				@stream_context_set_option($stream_context, 'ssl', 'cafile', (string)Smart::real_path((string)$cafile));
 			} //end if
 			//--
@@ -978,7 +1025,7 @@ final class SmartHttpClient {
 
 		//-- avoid connect normally if SSL/TLS was explicit required
 		$chk_crypto = (array) @stream_get_meta_data($this->socket);
-		if((string)$browser_protocol != '') {
+		if((string)$browser_protocol !== '') {
 			if(stripos((string)$chk_crypto['stream_type'], '/ssl') === false) { // will return something like: tcp_socket/ssl
 				if($this->debug) {
 					$this->log .= '[ERR] Connection CRYPTO CHECK Failed ...'."\n";
@@ -990,7 +1037,7 @@ final class SmartHttpClient {
 		//--
 
 		//-- auth
-		if(((string)$user != '') AND ((string)$pwd != '')) {
+		if(((string)$user !== '') AND ((string)$pwd !== '')) {
 			//--
 			if($this->debug) {
 				$this->log .= '[INF] Authentication will be attempted for USERNAME = \''.$user.'\' ; PASSWORD('.strlen($pwd).') *****'."\n";
@@ -1018,8 +1065,8 @@ final class SmartHttpClient {
 			//--
 			if(is_array($this->cookies)) {
 				foreach($this->cookies as $key => $value) {
-					if((string)$key != '') {
-						if((string)$value != '') {
+					if((string)$key !== '') {
+						if((string)$value !== '') {
 							$send_cookies .= (string) SmartHttpUtils::encode_var_cookie((string)$key, (string)$value);
 						} //end if
 					} //end if
@@ -1027,7 +1074,7 @@ final class SmartHttpClient {
 			} //end if
 			//--
 			$send_cookies = (string) trim((string)$send_cookies);
-			if((string)$send_cookies != '') {
+			if((string)$send_cookies !== '') {
 				$this->raw_headers['Cookie'] = (string) SmartFrameworkSecurity::PrepareSafeHeaderValue((string)$send_cookies);
 				if($this->debug) {
 					$this->log .= '[INF] Cookies will be SET: '.$send_cookies."\n";
@@ -1049,11 +1096,11 @@ final class SmartHttpClient {
 			$header_form_type = '';
 			$post_string = '';
 			$type_post_content = '';
-			if((string)$this->poststring != '') {
-				if((string)$this->posttype != '') {
+			if((string)$this->poststring !== '') {
+				if((string)$this->posttype !== '') {
 					$type_post_content = (string) Smart::normalize_spaces((string)SmartUnicode::fix_charset((string)trim((string)$this->posttype)));
 				} //end if
-				if((string)$type_post_content != '') {
+				if((string)$type_post_content !== '') {
 					$header_form_type = (string) $type_post_content;
 				} else {
 					$header_form_type = 'application/x-www-form-urlencoded';
@@ -1076,19 +1123,19 @@ final class SmartHttpClient {
 				} //end foreach
 			} //end if else
 			//--
-			if(((string)$post_string != '') AND ((string)$header_form_type != '')) {
-				if((string)$this->method == 'GET') {
+			if(((string)$post_string !== '') AND ((string)$header_form_type !== '')) {
+				if((string)$this->method === 'GET') {
 					$this->method = 'POST'; // FIX: if GET Method is used instead of POST fix this ; (have post vars)
 				} //end if
 			} else {
-				if((string)$this->method == 'POST') {
+				if((string)$this->method === 'POST') {
 					$this->method = 'GET'; // FIX: if POST Method is used instead of GET fix this ; (have no post vars)
 				} //end if
 			} //end if else
 			//--
 			$request = (string) $this->method.' '.$path.' HTTP/'.$this->protocol."\r\n";
 			//--
-			if(((string)$post_string != '') AND ((string)$header_form_type != '')) {
+			if(((string)$post_string !== '') AND ((string)$header_form_type !== '')) {
 			//	$this->raw_headers['content-type']   = 'text/html; charset=UTF-8'; // trick: to add duplicate header values the keys can be lowercase
 			//	$this->raw_headers[' Content-Type']  = 'text/html; charset=UTF-8'; // trick: to add duplicate header values the keys can be preceded by one or more spaces
 				$this->raw_headers['Content-Type']   = (string) SmartFrameworkSecurity::PrepareSafeHeaderValue((string)$header_form_type);
@@ -1097,7 +1144,7 @@ final class SmartHttpClient {
 			//--
 		} else { // other request: HEAD / GET / PUT ...
 			//--
-			if((string)$this->method == 'POST') {
+			if((string)$this->method === 'POST') {
 				$this->method = 'GET'; // FIX: if POST Method is used instead of GET fix this (have no post vars) ; this should not be fixed for other methods like: HEAD, PUT, DELETE ...
 			} //end if
 			//--
@@ -1107,7 +1154,7 @@ final class SmartHttpClient {
 			//--
 			if(in_array((string)strtoupper((string)$this->method), (array)self::PUTBODY_METHODS)) {
 				$this->raw_headers['Accept'] = '*/*';
-				if((string)$this->putbodymode == 'file') {
+				if((string)$this->putbodymode === 'file') {
 					if((SmartFileSysUtils::checkIfSafePath((string)$this->putbodyres) === 1) AND (SmartFileSysUtils::isFile((string)$this->putbodyres) === true)) {
 						$this->put_body_len = (int) SmartFileSysUtils::fileSize((string)$this->putbodyres); // avoid use smart file system class just for this ...
 						if($this->debug) {
@@ -1119,7 +1166,7 @@ final class SmartHttpClient {
 						return 0;
 					} //end if else
 				} else { // string
-					$this->putbodymode == 'string';
+					$this->putbodymode = 'string';
 					$this->put_body_len = (int) strlen((string)$this->putbodyres);
 					if($this->debug) {
 						$this->log .= '[INF] '.$this->method.' resource string @ Length: '.$this->put_body_len."\n";
@@ -1147,7 +1194,7 @@ final class SmartHttpClient {
 		//--
 
 		//--
-		if((string)$request == '') {
+		if((string)$request === '') {
 			//--
 			$this->log .= '[ERR] Request is Empty (1.1)'."\n";
 			if($this->debug) {
@@ -1177,18 +1224,18 @@ final class SmartHttpClient {
 		$hdr_host = (string) $host;
 		if(
 			(
-				((string)$protocol == 'http://')
+				((string)$protocol === 'http://')
 				AND
-				((int)$port === 80)
+				((string)$port === '80')
 			)
 			OR
 			(
-				((string)$protocol == 'https://')
+				((string)$protocol === 'https://')
 				AND
-				((int)$port === 443)
+				((string)$port === '443')
 			)
 		) {
-			// bug fix: skip port ; ex: linkedin oauth2 if host:port returns 404
+			// standard port, skip ; bug fix: linkedin oauth2 if host:port returns 404
 		} else {
 			$hdr_host .= (string) ':'.$port;
 		} //end if
@@ -1300,7 +1347,7 @@ final class SmartHttpClient {
 			} //end if
 			//--
 			//Smart::log_notice('Path: '.$path."\n".'Method: '.$this->method);
-			if((string)$this->protocol == '1.1') { // on HTTP 1.1 will get an earlier header as: HTTP/1.1 100 Continue
+			if((string)$this->protocol === '1.1') { // on HTTP 1.1 will get an earlier header as: HTTP/1.1 100 Continue
 				if((int)$this->put_body_len > 0) { // this comes ONLY if file or string to put is non-empty !!!
 					if(!$this->debug) {
 						Smart::disableErrLog(); // skip log, except debug, HTTP connection errors
@@ -1311,12 +1358,18 @@ final class SmartHttpClient {
 					} //end if
 					$this->pre_status = (string) trim((string)substr((string)trim((string)$this->pre_header), 9, 3));
 					//Smart::log_notice('Status: '.$this->pre_status.' @ Header: '."\n".$this->pre_header);
-					if(((string)$this->pre_status == '100') AND ((string)$this->pre_header != '')) {
+					if(((string)$this->pre_status === '100') AND ((string)$this->pre_header !== '')) {
 						if(!$this->debug) {
 							Smart::disableErrLog(); // skip log, except debug, HTTP connection errors
 						} //end if
 						$errPrematureReadEnd = false;
-						while(($this->socket) && ((string)trim((string)($line = @fgets($this->socket, 4096))) != '') && (!feof($this->socket))) {
+						while(
+							($this->socket)
+							&&
+							((string)trim((string)($line = @fgets($this->socket, 4096))) !== '')
+							&&
+							(!feof($this->socket))
+						) {
 							$this->pre_header .= (string) $line; // this is required after 100-continue !!!
 							if(!$this->socket) {
 								$errPrematureReadEnd = true;
@@ -1343,7 +1396,7 @@ final class SmartHttpClient {
 				} //end if
 			} //end if
 			//--
-			if((string)$this->putbodymode == 'file') {
+			if((string)$this->putbodymode === 'file') {
 				//--
 				if((SmartFileSysUtils::checkIfSafePath((string)$this->putbodyres) === 1) AND (SmartFileSysUtils::isFile((string)$this->putbodyres) === true)) {
 					//--
@@ -1458,7 +1511,7 @@ final class SmartHttpClient {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartHashCrypto, SmartFrameworkSecurity
- * @version 	v.20260128
+ * @version 	v.20260808
  * @package 	@Core:Network
  *
  */
@@ -1477,7 +1530,7 @@ final class SmartHttpUtils {
 	public static function parse_http_headers(?string $raw_headers) : array {
 		//--
 		$raw_headers = (string) trim((string)$raw_headers);
-		if((string)$raw_headers == '') {
+		if((string)$raw_headers === '') {
 			return [];
 		} //end if
 		//--
@@ -1489,10 +1542,10 @@ final class SmartHttpUtils {
 		$arr = (array) explode("\n", (string)$raw_headers);
 		foreach($arr as $k => $v) {
 			$v = (string) trim((string)$v);
-			if(((string)$v != '') AND (strpos((string)$v, ':') !== false)) {
+			if(((string)$v !== '') AND (strpos((string)$v, ':') !== false)) {
 				$h = (array) explode(':', (string)$v, 2);
 				$h[0] = (string) strtolower((string)trim((string)$h[0]));
-				if((string)$h[0] != '') {
+				if((string)$h[0] !== '') {
 					$h[1] = (string) trim((string)($h[1] ?? null));
 					if(strpos((string)$h[1], ';') === false) {
 						$headers[(string)$h[0]] = (string) $h[1];
@@ -1501,7 +1554,7 @@ final class SmartHttpUtils {
 						$h[1] = [];
 						foreach($hh as $kk => $vv) {
 							$vv = (string) trim((string)$vv);
-							if((string)$vv != '') {
+							if((string)$vv !== '') {
 								$h[1][] = (string) $vv;
 							} //end if
 						} //end foreach
@@ -1522,7 +1575,7 @@ final class SmartHttpUtils {
 		//--
 		$name = (string) trim((string)$name);
 		//--
-		if(((string)$name == '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$name))) { // {{{SYNC-REQVARS-VALIDATION}}}
+		if(((string)$name === '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$name))) { // {{{SYNC-REQVARS-VALIDATION}}}
 			return '';
 		} //end if
 		//--
@@ -1544,7 +1597,7 @@ final class SmartHttpUtils {
 		//--
 		$out = (string) Smart::url_build_query([ (string)$name => (string)$value ], false); // {{{SYNC-URL-REQ-LAST-AMPERSTAND}}}
 		//--
-		if((string)$out != '') {
+		if((string)$out !== '') {
 			$out .= '&'; // {{{SYNC-URL-REQ-LAST-AMPERSTAND}}}
 		} //end if
 		//--
@@ -1631,7 +1684,7 @@ final class SmartHttpUtils {
 				$filename = (string) trim((string)$arr_file['filename']);
 				$content  = (string) $arr_file['content']; // do not trim !
 				//--
-				if(((string)$filename !== '') AND ((string)$content != '')) {
+				if(((string)$filename !== '') AND ((string)$content !== '')) {
 					//--
 					$data .= '--'.$delimiter."\r\n";
 					//--
@@ -1665,7 +1718,7 @@ final class SmartHttpUtils {
 	public static function chunked_part_decode(?string $chunk) : string {
 		//--
 		$chunk = (string) trim((string)$chunk);
-		if((string)$chunk == '') {
+		if((string)$chunk === '') {
 			return (string) $chunk;
 		} //end if
 		//--
@@ -1743,7 +1796,7 @@ final class SmartHttpUtils {
 		//--
 		/*
 		$dec = (int) hexdec($hex);
-		return (bool) ((string)$hex == (string)dechex((int)$dec));
+		return (bool) ((string)$hex === (string)dechex((int)$dec));
 		*/
 		if((int)strlen((string)$hex) === (int)strspn((string)$hex, (string)Smart::CHARSET_BASE_16)) { // check, case sensitive ; if ignore case was set to TRUE the hex str must be previous converted to all lower characters
 			return true;

@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - MongoDB Client
@@ -54,7 +56,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	extensions: PHP MongoDB ; classes: Smart, SmartEnvironment, SmartFramework ; constants: SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260228
+ * @version 	v.20260807
  * @package 	Plugins:Database:MongoDB
  *
  * @throws 		Exception : Depending how this class it is constructed it may throw Exception or Raise Fatal Error
@@ -134,7 +136,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			$y_configs_arr = [];
 		} //end if
 		//--
-		if(Smart::array_size($y_configs_arr) <= 0) { // if not from constructor, try to use the default
+		if((int)Smart::array_size($y_configs_arr) <= 0) { // if not from constructor, try to use the default
 			$y_configs_arr = (array) Smart::get_from_config('mongodb', 'array');
 		} //end if
 		//--
@@ -149,7 +151,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		$timeslow 	= 0;
 	//	$transact 	= '';
 		//--
-		if(Smart::array_size($y_configs_arr) > 0) {
+		if((int)Smart::array_size($y_configs_arr) > 0) {
 			$type 		= (string) ($y_configs_arr['type']        ?? null);
 			$db 		= (string) ($y_configs_arr['dbname']      ?? null);
 			$host 		= (string) ($y_configs_arr['server-host'] ?? null);
@@ -167,11 +169,11 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		//--
 		$this->connex_typ = (string) $type;
 		//--
-		if((string)$password != '') {
+		if((string)$password !== '') {
 			$password = (string) Smart::b64_dec((string)$password, true); // STRICT
 		} //end if
 		//--
-		if(((string)$host == '') OR ((string)$port == '') OR ((string)$db == '') OR ((string)$timeout == '')) {
+		if(((string)$host === '') OR ((string)$port === '') OR ((string)$db === '') OR ((string)$timeout === '')) {
 			$this->error('[CHECK-CONFIGS]', 'MongoDB Configuration Init', 'CHECK Connection Params: '.$host.':'.$port.'@'.$db, 'Some Required Parameters are Empty');
 			return;
 		} //end if
@@ -182,20 +184,20 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			$tmp_arr_hosts = (array) explode(',', (string)$host);
 			$arr_hosts = [];
 			$host = '';
-			for($i=0; $i<Smart::array_size($tmp_arr_hosts); $i++) {
+			for($i=0; $i<(int)Smart::array_size($tmp_arr_hosts); $i++) {
 				$tmp_arr_hosts[$i] = (string) trim((string)$tmp_arr_hosts[$i]);
-				if((string)$tmp_arr_hosts[$i] != '') {
+				if((string)$tmp_arr_hosts[$i] !== '') {
 					$arr_hosts[(string)$tmp_arr_hosts[$i]] = (string) $tmp_arr_hosts[$i];
 				} //end if
 			} //end if
 			$tmp_arr_hosts = array();
 			$arr_hosts = (array) array_values((array)$arr_hosts);
-			if(Smart::array_size($arr_hosts) <= 0) {
+			if((int)Smart::array_size($arr_hosts) <= 0) {
 				$this->error('[CHECK-CONFIGS]', 'MongoDB Configuration Init', 'CHECK Connection Param Multi-Hosts: '.$host.':'.$port.'@'.$db, 'Invalid Multi-Hosts Parameter');
 				return;
 			} //end if
 			$host = (string) implode(',', (array)$arr_hosts);
-			for($i=0; $i<Smart::array_size($arr_hosts); $i++) {
+			for($i=0; $i<(int)Smart::array_size($arr_hosts); $i++) {
 				$arr_hosts[$i] = (string) $arr_hosts[$i].':'.(int)$port;
 			} //end if
 			$this->server = (string) implode(',', (array)$arr_hosts);
@@ -294,7 +296,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 	public function assign_uuid() : string {
 
 		//--
-		if((string)$this->connex_typ == 'mongo-cluster') { // {{{SYNC-MONGODB-CONN-CLUSTER}}}
+		if((string)$this->connex_typ === 'mongo-cluster') { // {{{SYNC-MONGODB-CONN-CLUSTER}}}
 			$uuid = (string) Smart::uuid_34();
 		} else {
 			$uuid = (string) Smart::uuid_32();
@@ -332,7 +334,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 	public function get_server_version() : string {
 
 		//--
-		if((string)$this->srvver == '') {
+		if((string)$this->srvver === '') {
 			//--
 			$arr_build_info = $this->igcommand(['buildinfo' => true]); // fix: ignore command, not command, no need to try/catch here
 			//--
@@ -346,7 +348,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			//--
 		} //end if
 		//--
-		if((string)$this->srvver == '') {
+		if((string)$this->srvver === '') {
 			$this->srvver = '0.0'; // avoid requery
 		} //end if
 		//--
@@ -398,7 +400,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 	public function getObjectId(string $id) : string|object { // : MIXED
 		//--
 		$id = (string) trim((string)$id);
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return '';
 		} //end if
 		//--
@@ -419,7 +421,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		} else {
 			$err = 'MongoDB ObjectId Class not found ...';
 		} //end if else
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			Smart::log_notice('#MongoDB# :: Get ObjectID Failed: '.$err);
 		} //end if
 		//--
@@ -509,7 +511,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		//--
 		$text = (string) trim((string)$text);
 		//--
-		return (bool) ((strpos((string)$text, '"') === 0) && ((string)substr((string)$text, -1, 1) == '"'));
+		return (bool) ((strpos((string)$text, '"') === 0) && ((string)substr((string)$text, -1, 1) === '"'));
 		//--
 	} //END FUNCTION
 	//======================================================
@@ -539,7 +541,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			$text = [];
 			for($i=0; $i<count($arr); $i++) {
 				$arr[$i] = (string) trim((string)$arr[$i]);
-				if((string)$arr[$i] != '') {
+				if((string)$arr[$i] !== '') {
 					$text[] = '"'.$arr[$i].'"';
 				} //end if
 			} //end for
@@ -553,7 +555,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			//--
 		} else {
 			//--
-			if((string)$text != '') {
+			if((string)$text !== '') {
 				//--
 				$text = '"'.$text.'"';
 			} else {
@@ -613,7 +615,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 
 	//======================================================
 	/**
-	 * Test if a command output is OK compliant (will check if result[0][ok] == 1)
+	 * Test if a command output is OK compliant (will check if (string)result[0][ok] === '1')
 	 * Notice: not all MongoDB commands will return this standard answer, but majority
 	 *
 	 * @param MIXED result							:: result output from a mongodb command
@@ -628,7 +630,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		if(is_array($result)) {
 			if(array_key_exists(0, $result)) {
 				if(is_array($result[0])) {
-					if((int)($result[0]['ok'] ?? null) == 1) {
+					if((string)($result[0]['ok'] ?? null) === '1') { // {{{SYNC-MONGODB-RESULT-OK}}}
 						$is_ok = true;
 					} //end if
 				} //end if
@@ -851,14 +853,14 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				$dcmd = 'count';
 				//--
 				$this->collection = (string) trim((string)($args[0] ?? null)); // strCollection
-				if((string)trim((string)$this->collection) == '') {
+				if((string)trim((string)$this->collection) === '') {
 					$this->error((string)$this->connex_key, 'MongoDB Count', 'MongoDB->'.$method.'()', 'ERROR: Empty Collection name ...', $args);
 					return 0;
 				} //end if
 				//--
 				$qry = (array) ($args[1] ?? null); // arrQuery
 				//--
-				if(Smart::array_size($qry) <= 0) { // fix for: BSON field 'count.query' is the wrong type 'array', expected type 'object' when query array is empty
+				if((int)Smart::array_size($qry) <= 0) { // fix for: BSON field 'count.query' is the wrong type 'array', expected type 'object' when query array is empty
 					$command = new \MongoDB\Driver\Command([
 						'count' => (string) $this->collection
 					]);
@@ -891,7 +893,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 					if(is_array($tmp_obj[0])) {
 						$tmp_obj = (array) $tmp_obj[0];
 						if(array_key_exists('n', (array)$tmp_obj)) {
-							if((int)($tmp_obj['ok'] ?? null) == 1) {
+							if((string)($tmp_obj['ok'] ?? null) === '1') { // {{{SYNC-MONGODB-RESULT-OK}}}
 								$obj = (int) $tmp_obj['n'];
 								$drows = (int) $obj;
 							} //end if
@@ -911,7 +913,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				$dcmd = 'read';
 				//--
 				$this->collection = (string) trim((string)($args[0] ?? null)); // strCollection
-				if((string)trim((string)$this->collection) == '') {
+				if((string)trim((string)$this->collection) === '') {
 					$this->error((string)$this->connex_key, 'MongoDB Read', 'MongoDB->'.$method.'()', 'ERROR: Empty Collection name ...', $args);
 					return array();
 				} //end if
@@ -922,17 +924,17 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 					$opts = (array) $args[3]; // arrOptions
 				} //end if
 				//-- fix: find one must have limit 1, offset 0
-				if((string)$method == 'findone') {
+				if((string)$method === 'findone') {
 					$opts['limit'] = 1; // limit
 					$opts['skip'] = 0; // offset
 				} //end if
 				//-- fix: select just particular fields
 				$opts['projection'] = array(); // arrProjFields
-				if(array_key_exists(2, $args) AND (Smart::array_size($args[2]) > 0)) {
-					if(Smart::array_type_test($args[2]) === 2) { // associative
+				if(array_key_exists(2, $args) AND ((int)Smart::array_size($args[2]) > 0)) {
+					if((int)Smart::array_type_test($args[2]) === 2) { // associative
 						foreach((array)$args[2] as $key => $val) {
 							$key = (string) trim((string)$key);
-							if((string)$key != '') {
+							if((string)$key !== '') {
 								if(\is_array($val)) {
 									$opts['projection'][(string)$key] = (array) $val;
 								} else {
@@ -940,10 +942,10 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 								} //end if else
 							} //end if
 						} //end foreach
-					} elseif(Smart::array_type_test($args[2]) === 1) { // non-associative
-						for($i=0; $i<Smart::array_size($args[2]); $i++) {
+					} elseif((int)Smart::array_type_test($args[2]) === 1) { // non-associative
+						for($i=0; $i<(int)Smart::array_size($args[2]); $i++) {
 							$key = (string) trim((string)$args[2][$i]);
-							if((string)$key != '') {
+							if((string)$key !== '') {
 								$opts['projection'][(string)$key] = 1; // must be 1 here
 							} //end if
 						} //end for
@@ -988,7 +990,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 						$obj = array();
 					} //end if
 					$drows = (int) Smart::array_size($obj);
-					if((string)$method == 'findone') {
+					if((string)$method === 'findone') {
 						if(array_key_exists(0, $obj) AND is_array($obj[0])) {
 							$obj = (array) $obj[0];
 							$drows = 1;
@@ -1014,7 +1016,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				$dcmd = 'write';
 				//--
 				$this->collection = (string) trim((string)($args[0] ?? null)); // strCollection
-				if((string)trim((string)$this->collection) == '') {
+				if((string)trim((string)$this->collection) === '') {
 					$this->error((string)$this->connex_key, 'MongoDB Write', 'MongoDB->'.$method.'()', 'ERROR: Empty Collection name ...', $args);
 					return array();
 				} //end if
@@ -1031,12 +1033,12 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				//--
 				$num_docs = 0;
 				//--
-				if((string)$method == 'bulkinsert') {
-					if(Smart::array_type_test($args[1]) === 1) { // 1: non-associative array of multi docs
-						$qry = 'bulkinsert['.Smart::array_size($args[1]).']';
+				if((string)$method === 'bulkinsert') {
+					if((int)Smart::array_type_test($args[1]) === 1) { // 1: non-associative array of multi docs
+						$qry = 'bulkinsert['.(int)Smart::array_size($args[1]).']';
 						$opts = [];
-						for($i=0; $i<Smart::array_size($args[1]); $i++) {
-							if(Smart::array_size($args[1][$i]) > 0) {
+						for($i=0; $i<(int)Smart::array_size($args[1]); $i++) {
+							if((int)Smart::array_size($args[1][$i]) > 0) {
 								$write->insert(
 									(array) $args[1][$i] // doc
 								);
@@ -1051,10 +1053,10 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 						$this->error((string)$this->connex_key, 'MongoDB Write', 'MongoDB->'.$method.'() :: '.$this->collection, 'ERROR: Invalid Multi-Document structure ...', $args);
 						return array();
 					} //end if else
-				} elseif((string)$method == 'insert') {
+				} elseif((string)$method === 'insert') {
 					$qry = 'insert';
 					$opts = [];
-					if(Smart::array_size($args[1]) > 0) {
+					if((int)Smart::array_size($args[1]) > 0) {
 						$write->insert(
 							(array) $args[1] // doc
 						);
@@ -1064,13 +1066,13 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 						return array();
 						break;
 					} //end if
-				} elseif(((string)$method == 'update') OR ((string)$method == 'upsert')) {
+				} elseif(((string)$method === 'update') OR ((string)$method === 'upsert')) {
 					if(!is_array($args[1])) {
 						$this->error((string)$this->connex_key, 'MongoDB Write', 'MongoDB->'.$method.'() :: '.$this->collection, 'ERROR: Invalid Filter provided ...', $args);
 						return array();
 					} //end if
 					$qry = (string) $method.':'.(is_array($args[2]) ? (string)implode(',', array_keys($args[2])) : (string)$args[2]);
-					if((string)$method == 'upsert') {
+					if((string)$method === 'upsert') {
 						$opts = [ // update options for upsert
 							'multi' 	=> true, // update all the matching documents
 							'upsert' 	=> true // if filter does not match an existing document, do insert a single document
@@ -1081,7 +1083,15 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 							'upsert' 	=> false // if filter does not match an existing document, do not insert a single document and do no update
 						];
 					} //end if else
-					if((Smart::array_size($args[2]) == 1) AND (Smart::array_type_test($args[2]) == 1) AND (Smart::array_size($args[2][0]) > 0) AND (Smart::array_type_test($args[2][0]) == 2)) { // expects non-associative array with first key [0] as an associative array and the 3rd param as empty
+					if(
+						((int)Smart::array_size($args[2]) === 1)
+						AND
+						((int)Smart::array_type_test($args[2]) === 1)
+						AND
+						((int)Smart::array_size($args[2][0]) > 0)
+						AND
+						((int)Smart::array_type_test($args[2][0]) === 2)
+					) { // expects non-associative array with first key [0] as an associative array and the 3rd param as empty
 						$opts['multi'] = false; // this is a requirement for this case to avoid Exception: `Replacement document conflicts with true "multi" option`
 						if(!empty($args[3])) {
 							$this->error((string)$this->connex_key, 'MongoDB Write', 'MongoDB->'.$method.'() :: '.$this->collection, 'ERROR: Too many parameters for Update Replace ...', $args);
@@ -1099,7 +1109,11 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 							(array) $opts										// options
 						);
 						$num_docs++;
-					} elseif((Smart::array_size($args[2]) > 0) AND (Smart::array_type_test($args[2]) == 2)) { // expects associative array and the 3rd param as empty
+					} elseif(
+						((int)Smart::array_size($args[2]) > 0)
+						AND
+						((int)Smart::array_type_test($args[2]) === 2)
+					) { // expects associative array and the 3rd param as empty
 						if(!empty($args[3])) {
 							$this->error((string)$this->connex_key, 'MongoDB Write', 'MongoDB->'.$method.'() :: '.$this->collection, 'ERROR: Document must be combined with Operation if the associative array is passed as operation ...', $args);
 							return array();
@@ -1111,7 +1125,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 							(array) $opts										// options
 						);
 						$num_docs++;
-					} elseif(Smart::array_size($args[3]) > 0) { // non-associative array mapped to $args[2] operation
+					} elseif((int)Smart::array_size($args[3]) > 0) { // non-associative array mapped to $args[2] operation
 						$write->update( // only update fields from $doc
 							(array) $args[1], 									// filter
 							(array) [ (string)$args[2] => (array)$args[3] ], 	// must be in format: [ '$set|$inc|$mul|...' => (array)$doc ]
@@ -1133,7 +1147,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				try {
 					$result = $this->mongodbclient->executeBulkWrite($this->db.'.'.$this->collection, $write);
 				} catch(Exception $err) {
-					if((string)$method == 'upsert') {
+					if((string)$method === 'upsert') {
 						if(stripos((string)trim((string)$err->getMessage()), 'E11000 duplicate key error') === 0) { // avoid log upsert duplicate key errors which may occur in high concurrency when multiple processes try to update the same record exactly in the same time ; if upsert we assume that any process can do insert or update (order can be random)
 							if(SmartEnvironment::ifDebug()) {
 								Smart::log_notice('#MongoDB# :: Ignoring Upsert Duplicate Key: '.$err->getMessage());
@@ -1152,19 +1166,19 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				if($result instanceof \MongoDB\Driver\WriteResult) {
 					$msg = (string) implode("\n", (array)$result->getWriteErrors());
 					$msg = (string) trim((string)$msg);
-					if((string)$msg == '') {
+					if((string)$msg === '') {
 						$msg = 'oknosqlwriteoperation';
 					} //end if
 					$obj[0] = (string) $msg; // ok / error message
 					$obj[1] = 0; // affected
-					if(((string)$method == 'insert') OR ((string)$method == 'bulkinsert')) {
+					if(((string)$method === 'insert') OR ((string)$method === 'bulkinsert')) {
 						$obj[1] = (int) $result->getInsertedCount();
-					} elseif(((string)$method == 'upsert') OR ((string)$method == 'update')) {
+					} elseif(((string)$method === 'upsert') OR ((string)$method === 'update')) {
 						$obj[1] = (int) ((int)$result->getUpsertedCount() + (int)$result->getModifiedCount());
 					} //end if else
 					$obj[2] = (string) $qry; // query
 					$obj[3] = []; // return extra messages
-					if((string)$method == 'upsert') {
+					if((string)$method === 'upsert') {
 						$obj[3] = [
 							'upserted-ids' => (array) $result->getUpsertedIds() // this is returned only on INSERT
 						];
@@ -1190,7 +1204,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				$dcmd = 'write';
 				//--
 				$this->collection = (string) trim((string)($args[0] ?? null)); // strCollection
-				if((string)trim((string)$this->collection) == '') {
+				if((string)trim((string)$this->collection) === '') {
 					$this->error((string)$this->connex_key, 'MongoDB Write', 'MongoDB->'.$method.'()', 'ERROR: Empty Collection name ...', $args);
 					return array();
 				} //end if
@@ -1227,7 +1241,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				if($result instanceof \MongoDB\Driver\WriteResult) {
 					$msg = (string) implode("\n", (array)$result->getWriteErrors());
 					$msg = (string) trim((string)$msg);
-					if((string)$msg == '') {
+					if((string)$msg === '') {
 						$msg = 'oknosqlwriteoperation';
 					} //end if
 					$obj[0] = (string) $msg;
@@ -1255,9 +1269,9 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				//-- dbg types: 'count', 'read', 'write', 'special', 'transaction', 'set', 'metainfo'
 				$qry = (array) ($args[0] ?? null); // arrQuery
 				foreach($qry as $kk => $vv) {
-					if((string)strtolower((string)$kk) == 'buildinfo') {
+					if((string)strtolower((string)$kk) === 'buildinfo') {
 						$dcmd = (string) 'metainfo';
-					} elseif((string)strtolower((string)$kk) == 'count') {
+					} elseif((string)strtolower((string)$kk) === 'count') {
 						$dcmd = (string) 'count';
 					} elseif(in_array((string)strtolower((string)$kk), ['find', 'findone', 'aggregate', 'distinct', 'mapreduce', 'geosearch'])) {
 						$dcmd = (string) 'read';
@@ -1265,7 +1279,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 						$dcmd = (string) 'write';
 					} elseif(in_array((string)strtolower((string)$kk), ['create', 'createindexes', 'drop', 'dropindexes'])) {
 						$dcmd = (string) 'special';
-					} elseif((string)strtolower((string)$kk) == 'ping') {
+					} elseif((string)strtolower((string)$kk) === 'ping') {
 						$dcmd = (string) 'set';
 					} //end if
 					$dmethod = (string) str_replace(':', '-', (string)$kk).'::'.$method; // subname
@@ -1282,7 +1296,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				try {
 					$cursor = $this->mongodbclient->executeCommand($this->db, $command);
 				} catch(Exception $err) {
-					if((string)$method == 'igcommand') {
+					if((string)$method === 'igcommand') {
 						$igerr = (string) $err->getMessage(); // must be type string
 					} else {
 						$this->error((string)$this->connex_key, 'MongoDB Command Execute', 'MongoDB->'.$dmethod.'()', 'ERROR: '.$err->getMessage(), $args);
@@ -1290,7 +1304,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 					} //end if else
 				} //end try
 				$obj = array();
-				if(((string)$method == 'command') OR ($igerr === false)) {
+				if(((string)$method === 'command') OR ($igerr === false)) {
 					if(!is_object($cursor)) {
 						$this->error((string)$this->connex_key, 'MongoDB Command Cursor', 'MongoDB->'.$dmethod.'()', 'ERROR: Cursor Object is null ...', $args);
 						return array();
@@ -1394,7 +1408,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 
 		//--
 		$replica = false;
-		if((string)$type == 'mongo-cluster') { // cluster (sharding) ; {{{SYNC-MONGODB-CONN-CLUSTER}}}
+		if((string)$type === 'mongo-cluster') { // cluster (sharding) ; {{{SYNC-MONGODB-CONN-CLUSTER}}}
 			$concern_rd = 'majority'; // requires the servers to be started with --enableMajorityReadConcern
 			$concern_wr = 'majority'; // make sense if with a sharding cluster
 		} elseif(strpos((string)$type, 'mongo-replica-set:') !== false) { // replica set
@@ -1428,9 +1442,9 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 			$nfo_replica = '';
 		} //end if
 		//--
-		if((string)$username != '') {
+		if((string)$username !== '') {
 			$options['username'] = (string) $username;
-			if((string)$password != '') {
+			if((string)$password !== '') {
 				$options['password'] = (string) $password;
 				$options['authMechanism'] = (string) $authmet; // default is 'MONGODB-CR'
 			} //end if
@@ -1482,7 +1496,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 				return false;
 			} //end if
 			//--
-			if(((string)$this->srvver == '') OR (version_compare((string)self::minVersionServer, (string)$this->srvver) > 0)) {
+			if(((string)$this->srvver === '') OR (version_compare((string)self::minVersionServer, (string)$this->srvver) > 0)) {
 				$this->mongodbclient = null;
 				$this->error((string)$this->connex_key, 'MongoDB Manager', 'Invalid MongoDB Server Version on '.$this->server, 'ERROR: Minimum MongoDB supported Server version is: '.self::minVersionServer.' but this Server version is: '.$this->srvver);
 				return false;
@@ -1591,7 +1605,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		if(SmartEnvironment::ifDebug()) {
 			$width = 750;
 			$the_area = (string) $y_area;
-			if((string)$y_warning == '') {
+			if((string)$y_warning === '') {
 				$y_warning = (string) $def_warn;
 			} //end if
 			$the_error_message = 'Operation FAILED: '.$def_warn."\n".$y_error_message;
@@ -1607,7 +1621,7 @@ final class SmartMongoDb { // !!! Use no paranthesis after magic methods doc to 
 		} //end if else
 		//--
 		$out = '';
-		if((string)SMART_FRAMEWORK_LIB_PATH != '') {
+		if((string)SMART_FRAMEWORK_LIB_PATH !== '') {
 			$out = (string) SmartFramework::app_error_message(
 				'MongoDB Manager',
 				'MongoDB',

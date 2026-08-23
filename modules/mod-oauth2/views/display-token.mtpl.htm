@@ -1,4 +1,4 @@
-<!-- View: display-record v.20260306 -->
+<!-- View: display-record v.20260814 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
 #area-token {
@@ -56,26 +56,36 @@ const copyElemToClipboard = () => {
 <div>
 	<h3 style="display:inline;">[###TXT-STATUS|html###]:&nbsp;[&nbsp;[###STATUS|html###]&nbsp;]</h3>
 	<br>
-	<img width="64" height="64" src="[###IMG|html###]" alt="svg">
+	<img width="64" height="64" src="[###IMG|html###]" alt="svg" style="margin-top:10px;">
 </div>
 <br>
 <div style="max-width:820px!important;">
 	<h6 style="color:#777788;">[###TXT-ID|html###]: `[###ID|html###]`</h6>
 	<h6 style="color:#888888;">[###TXT-TOKEN|html###]:</h6>
+[%%%IF:TOKEN:!=;%%%]
 	<h6 id="area-token" style="background:#F7F7F7; color:#448FCE">[###TOKEN|html###]</h6>
+[%%%ELSE:TOKEN%%%]
+	<h6>[###TOKEN|emptyna|html###]</h6>
+[%%%/IF:TOKEN%%%]
 </div><br>
 [%%%IF:DISPLAY-RESTRICT:!=yes;%%%]
-<button class="ux-button ux-button-details" style="cursor:cell;" onClick="copyElemToClipboard(); return false;">[###TXT-CLIPBOARD|html###] &nbsp; <i class="sfi sfi-lg sfi-stack" style="color:#FFCC00;"></i></button>
+[%%%IF:TOKEN:!=;%%%]
+<button class="ux-button" style="cursor:cell;" onClick="copyElemToClipboard(); return false;">[###TXT-CLIPBOARD|html###] &nbsp; <i class="sfi sfi-stack" style="color:#ED2559;"></i></button>
+[%%%ELSE:TOKEN%%%]
+<!-- no copy to clipboard button, token is empty -->
+[%%%/IF:TOKEN%%%]
 [%%%ELSE:DISPLAY-RESTRICT%%%]
 <!-- display:restricted:btn -->
 [%%%/IF:DISPLAY-RESTRICT%%%]
-<button class="ux-button ux-button-dark" onClick="self.location='[###URL-BACK|js|html###]'; return false;">[###TXT-GO-BACK|html###] &nbsp; <i class="sfi sfi-lg sfi-spinner11"></i></button>
+<button class="ux-button ux-button-dark" onClick="self.location='[###URL-BACK|js|html###]'; return false;">[###TXT-GO-BACK|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
 [%%%IF:JWT:!=;%%%]
 [###HTML-HLJS###]
 <br>
 <br>
-<h4>JWT Token: Data</h4>
-<div class="hilite"><pre><code data-syntax="json">[###JWT|html###]</code></pre></div>
+<div style="max-width:820px!important;">
+	<h4>JWT Token: Data</h4>
+	<div class="hilite"><pre><code data-syntax="json">[###JWT|html###]</code></pre></div>
+</div>
 [%%%/IF:JWT%%%]
 <br>
 <br>

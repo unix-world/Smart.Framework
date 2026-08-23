@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart.Framework - Lib Runtime
@@ -30,7 +31,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY !!!
  *
  * @depends 	classes: SmartFrameworkSecurity, SmartFrameworkRegistry, SmartUnicode, Smart, SmartHashCrypto, SmartFileSysUtils, SmartFileSystem, SmartUtils, SmartComponents ; constants: SMART_FRAMEWORK_NETSERVER_MAXLOAD, SMART_SOFTWARE_URL_ALLOW_PATHINFO, SMART_FRAMEWORK_SEMANTIC_URL_DISABLE, SMART_FRAMEWORK_VERSION, SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME, SMART_FRAMEWORK_UUID_COOKIE_NAME, SMART_FRAMEWORK_UUID_COOKIE_SKIP, SMART_FRAMEWORK_INFO_DIR_LOG
- * @version		v.20260128
+ * @version		v.20260807
  * @package 	Application
  *
  */
@@ -53,7 +54,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function GetStatusMessageByStatusCode(int $y_http_status_code) {
+	public static function GetStatusMessageByStatusCode(int $y_http_status_code) : string {
 		//--
 		$status_code_msg = 'Unknown';
 		//--
@@ -165,7 +166,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise200Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') {
+	public static function Raise200Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -180,7 +181,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise201Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') {
+	public static function Raise201Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -195,7 +196,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise202Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') {
+	public static function Raise202Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -210,7 +211,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise203Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') {
+	public static function Raise203Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -225,7 +226,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise204NoContentStatus() {
+	public static function Raise204NoContentStatus() : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -240,7 +241,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise208Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') {
+	public static function Raise208Status(?string $y_msg, ?string $y_title='', ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -255,7 +256,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise3xxRedirect(int $y_code, string $y_location) {
+	public static function Raise3xxRedirect(int $y_code, string $y_location) : void {
 		//--
 		$y_location = (string) trim((string)$y_location);
 		//--
@@ -274,7 +275,7 @@ final class SmartFrameworkRuntime {
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
 			http_response_code((int)$y_code); // redirect
-			if((string)$y_location != '') {
+			if((string)$y_location !== '') {
 				self::outputHttpSafeHeader('Location: '.$y_location); // force redirect
 			} else {
 				Smart::log_warning(__METHOD__.' # Empty 3xx Location ...');
@@ -289,7 +290,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise400Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise400Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -304,12 +305,12 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise401Prompt(?string $y_msg, ?string $y_htmlmsg, ?string $y_realm, bool $y_head_auth) {
+	public static function Raise401Prompt(?string $y_msg, ?string $y_htmlmsg, ?string $y_realm, bool $y_head_auth) : void {
 		//--
 		$y_realm = (string) trim((string)$y_realm);
 		$y_realm = (string) str_replace(['"', "'", '`'], ' ', (string)$y_realm);
 		$y_realm = (string) trim((string)$y_realm);
-		if((string)$y_realm == '') {
+		if((string)$y_realm === '') {
 			$y_realm = 'Default (Private Area)';
 		} //end if
 		//--
@@ -318,13 +319,13 @@ final class SmartFrameworkRuntime {
 			if($y_head_auth !== false) {
 				self::outputHttpSafeHeader('WWW-Authenticate: Basic realm="'.self::outputHttpSafeHeader((string)$y_realm).'"');
 			} //end if
+			http_response_code(401); // PHP 8.5: must be before the HTTP/* header, otherwise has no effect ; {{{SYNC-HTTP-401-MIXED-HEADERS}}}
 			self::outputHttpSafeHeader('HTTP/1.0 401 Authorization Required');
-			http_response_code(401);
 		} else {
 			Smart::log_warning(__METHOD__.' # Headers Already Sent before prompt 401 ...');
 		} //end if else
 		//--
-		if((string)trim((string)$y_htmlmsg) != '') {
+		if((string)trim((string)$y_htmlmsg) !== '') {
 			die((string)$y_htmlmsg."\n".'<!-- 401 Message: '.Smart::escape_html((string)$y_msg).' -->');
 		} //end if
 		die((string)SmartComponents::http_message_401_unauthorized((string)$y_msg, (string)$y_htmlmsg));
@@ -334,7 +335,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise401Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise401Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -349,7 +350,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise402Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise402Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -364,7 +365,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise403Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise403Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -379,7 +380,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise404Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise404Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -394,7 +395,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise405Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise405Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -409,7 +410,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise406Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise406Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -424,7 +425,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise408Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise408Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -439,7 +440,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise409Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise409Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -454,7 +455,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise410Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise410Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -469,7 +470,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise415Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise415Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -484,7 +485,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise422Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise422Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -499,7 +500,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise423Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise423Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -514,7 +515,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise424Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise424Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -529,7 +530,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise429Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise429Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -544,7 +545,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise500Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise500Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -559,7 +560,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise501Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise501Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -574,7 +575,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise502Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise502Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -589,7 +590,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise503Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise503Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -604,7 +605,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise504Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise504Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -619,7 +620,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function Raise507Error(?string $y_msg, ?string $y_htmlmsg='') {
+	public static function Raise507Error(?string $y_msg, ?string $y_htmlmsg='') : void {
 		//--
 		if(!headers_sent()) {
 			self::outputHttpHeadersCacheControl();
@@ -635,7 +636,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// Include with Require a PHP Script (script must end with .php, be a safe relative path and cannot be includded more than once) ; $area must be a description in case of error
-	public static function requirePhpScript(string $script, ?string $area) {
+	public static function requirePhpScript(string $script, ?string $area) : void {
 		//--
 		global $configs; // req. by transl custom adapters
 		//--
@@ -654,7 +655,7 @@ final class SmartFrameworkRuntime {
 			$err = 'was not found';
 		} //end if
 		//--
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			Smart::raise_error('ERROR: Cannot Include a PHP Script for the area: `'.$area.'` ; script is: `'.$script.'` ; reason: the file '.$err);
 			return;
 		} //end if
@@ -667,13 +668,13 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// security: use this instead of header() to filter out unsafe and dangerous header characters
-	public static function outputHttpSafeHeader($value) {
+	public static function outputHttpSafeHeader(?string $value) : void {
 		//--
 		$original_value = (string) $value;
 		//--
 		$value = (string) SmartFrameworkSecurity::PrepareSafeHeaderValue((string)$value);
 		//--
-		if((string)$value == '') {
+		if((string)$value === '') {
 			trigger_error(__CLASS__.'::'.__FUNCTION__.'() # '.'Trying to set an empty header (after filtering the value) with original value of: '.$original_value, E_USER_WARNING);
 			return;
 		} //end if
@@ -690,7 +691,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// for Advanced use Only :: this function outputs !!! the HTTP NoCache / Expire Headers
-	public static function outputHttpHeadersCacheControl($expiration=-1, $modified=-1, $control='private') {
+	public static function outputHttpHeadersCacheControl(int $expiration=-1, int $modified=-1, string $control='private') : void {
 		//--
 		if(self::$NoCacheHeadersSent !== false) {
 			return; // this function can be called more than once per execution ; thus if so stop it here ; no log required ...
@@ -749,7 +750,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// the the array list with OK HTTP Status Codes (only codes that smart framework middlewares will handle)
-	public static function getHttpStatusCodesOK() {
+	public static function getHttpStatusCodesOK() : array {
 		//--
 		return (array) self::$HttpStatusCodesOK;
 		//--
@@ -759,7 +760,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// the the array list with REDIRECT HTTP Status Codes (only codes that smart framework middlewares will handle)
-	public static function getHttpStatusCodesRDR() {
+	public static function getHttpStatusCodesRDR() : array {
 		//--
 		return (array) self::$HttpStatusCodesRDR;
 		//--
@@ -769,7 +770,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// the the array list with ERROR HTTP Status Codes (only codes that smart framework middlewares will handle)
-	public static function getHttpStatusCodesERR() {
+	public static function getHttpStatusCodesERR() : array {
 		//--
 		return (array) self::$HttpStatusCodesERR;
 		//--
@@ -779,7 +780,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// the the array list with ALL(OK,ERROR) HTTP Status Codes (only codes that smart framework middlewares will handle)
-	public static function getHttpStatusCodesOKandERR() {
+	public static function getHttpStatusCodesOKandERR() : array {
 		//--
 		return (array) array_merge(self::getHttpStatusCodesOK(), self::getHttpStatusCodesERR());
 		//--
@@ -789,7 +790,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// the the array list with ALL(OK,REDIRECT,ERROR) HTTP Status Codes (only codes that smart framework middlewares will handle)
-	public static function getHttpStatusCodesALL() {
+	public static function getHttpStatusCodesALL() : array {
 		//--
 		return (array) array_merge(self::getHttpStatusCodesOK(), self::getHttpStatusCodesRDR(), self::getHttpStatusCodesERR());
 		//--
@@ -799,7 +800,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// check if pathInfo is enabled (allowed)
-	public static function PathInfo_Enabled() {
+	public static function PathInfo_Enabled() : bool {
 		//--
 		// this does not apply to standalone apps ; STANDALONE APPS MUST NOT USE THIS LIBRARY
 		//--
@@ -837,7 +838,7 @@ final class SmartFrameworkRuntime {
 	//======================================================================
 	// Avoid run this function before Smart.Framework was loaded, it depends on it
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
-	public static function Redirection_Monitor() {
+	public static function Redirection_Monitor() : void {
 		//--
 		if(self::$RedirectionMonitorOn !== false) {
 			return; // avoid run after it was used by runtime
@@ -862,19 +863,19 @@ final class SmartFrameworkRuntime {
 			return;
 		} //end if
 
-		if(($is_disabled_frontent === true) AND ((string)$the_current_script == 'index.php')) {
+		if(($is_disabled_frontent === true) AND ((string)$the_current_script === 'index.php')) {
 			if($is_disabled_backend === true) {
 				$url_redirect = $the_current_url.'task.php';
 			} else {
 				$url_redirect = $the_current_url.'admin.php';
 			} //end if else
-		} elseif(($is_disabled_backend === true) AND ((string)$the_current_script == 'admin.php')) {
+		} elseif(($is_disabled_backend === true) AND ((string)$the_current_script === 'admin.php')) {
 			if($is_disabled_task === true) {
 				$url_redirect = $the_current_url.'index.php';
 			} else {
 				$url_redirect = $the_current_url.'task.php';
 			} //end if else
-		} elseif(($is_disabled_task === true) AND ((string)$the_current_script == 'task.php')) {
+		} elseif(($is_disabled_task === true) AND ((string)$the_current_script === 'task.php')) {
 			if($is_disabled_backend === true) {
 				$url_redirect = $the_current_url.'index.php';
 			} else {
@@ -891,16 +892,16 @@ final class SmartFrameworkRuntime {
 		//--
 
 		//--
-		if(((string)$url_redirect == '') AND ((string)$pathinfo != '')) {
+		if(((string)$url_redirect === '') AND ((string)$pathinfo !== '')) {
 			$fix_pathinfo = (string) SmartFrameworkSecurity::FilterRequestPath((string)$pathinfo); // variables from PathInfo are already URL Decoded, so must be ONLY Filtered ; actually they are filtered + trim when registered in Server's registry but in future the method FilterRequestPath may apply extra filters (currently only maps to filter string + trim)
-			if((string)$fix_pathinfo != '') {
+			if((string)$fix_pathinfo !== '') {
 				if(self::PathInfo_Enabled() === true) {
-					if(((string)$fix_pathinfo != '/') AND (strpos((string)$fix_pathinfo, '/~') !== false)) { // avoid common mistake to use just a / after script.php + detect tilda path
+					if(((string)$fix_pathinfo !== '/') AND (strpos((string)$fix_pathinfo, '/~') !== false)) { // avoid common mistake to use just a / after script.php + detect tilda path
 						return;
 					} //end if
 				} //end if
 				$query_url = (string) ltrim((string)SmartUtils::get_server_current_queryurl(true), '?');
-				if((string)$query_url != '') {
+				if((string)$query_url !== '') {
 					$url_params = (array) Smart::url_parse_query((string)$query_url);
 					if(array_key_exists('page', (array)$url_params)) {
 						if(strpos((string)$fix_pathinfo, '/page/') !== false) {
@@ -910,14 +911,14 @@ final class SmartFrameworkRuntime {
 					} //end if
 					$url_params = [];
 				} //end if
-				if((string)$query_url != '') {
+				if((string)$query_url !== '') {
 					$query_url = '&'.$query_url;
 				} //end if
 				$url_redirect = (string) $the_current_url.$the_current_script.'?'.$fix_pathinfo.$query_url;
 			} //end if
 		} //end if
 		//--
-		if((string)$url_redirect != '') {
+		if((string)$url_redirect !== '') {
 			//--
 			self::Raise3xxRedirect(302, (string)$url_redirect);
 			die('Redirect 302 to: '.$url_redirect);
@@ -930,7 +931,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// Create a Download Link for the Download Handler
-	public static function Decode_Download_Link(?string $y_encrypted_link) {
+	public static function Decode_Download_Link(?string $y_encrypted_link) : string {
 		//--
 		return (string) trim((string)SmartCipherCrypto::decrypt(
 			(string) $y_encrypted_link,
@@ -943,7 +944,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// Create a Download Link for the Download Handler
-	public static function Create_Download_Link(?string $y_file, ?string $y_ctrl_key) {
+	public static function Create_Download_Link(?string $y_file, ?string $y_ctrl_key) : string {
 		//--
 		// TODO: see: {{{TODO-DOWNLOADS-HANDLER-REFACTORING}}}
 		// 		* move this and Decode_Download_Link() to lib utils
@@ -954,7 +955,7 @@ final class SmartFrameworkRuntime {
 		// 		* add to Middleware DownloadsHandler() the option to handle also download URLs via SmartRobot !?? (... not sure)
 		//--
 		$y_file = (string) trim((string)$y_file);
-		if((string)$y_file == '') {
+		if((string)$y_file === '') {
 			Smart::log_warning('Utils / Create Download Link: Empty File Path has been provided. This means the download link will be unavaliable (empty) to assure security protection.');
 			return '';
 		} //end if
@@ -964,7 +965,7 @@ final class SmartFrameworkRuntime {
 		} //end if
 		//--
 		$y_ctrl_key = (string) trim((string)$y_ctrl_key);
-		if((string)$y_ctrl_key == '') {
+		if((string)$y_ctrl_key === '') {
 			Smart::log_warning('Utils / Create Download Link: Empty Controller Key has been provided. This means the download link will be unavaliable (empty) to assure security protection.');
 			return '';
 		} //end if
@@ -1001,10 +1002,10 @@ final class SmartFrameworkRuntime {
 	 *
 	 * @return 	STRING						:: The semantic URL, depends on SMART_FRAMEWORK_SEMANTIC_URL_USE_REWRITE ( '' | 'standard' | 'semantic' ) ; 'standard' and 'semantic' requires Apache Rewrite ; Examples: '' -> (script.php)?/page/(my-module.)my-page/param1/value1/Param2/Value2 ; 'standard' -> (my-module.)my-page.html?param1=value1&Param2=Value2 ; 'semantic' -> (my-module.)my-page.html?/param1/value1/Param2/Value2
 	 */
-	public static function Create_Semantic_URL($y_url) { // v.20210429
+	public static function Create_Semantic_URL(?string $y_url) : string { // v.20210429
 		//--
 		$y_url = (string) trim((string)$y_url);
-		if((string)$y_url == '') {
+		if((string)$y_url === '') {
 			return ''; // if URL is empty nothing to do ...
 		} //end if
 		//--
@@ -1044,30 +1045,30 @@ final class SmartFrameworkRuntime {
 		$arr['path'] 	= (string) trim((string)$arr['path']); 		// /some/path
 		$arr['query'] 	= (string) trim((string)$arr['query']);		// page=some&op=other
 		//--
-		if((string)$arr['query'] == '') {
+		if((string)$arr['query'] === '') {
 			return (string) $y_url; // there is no query string to format as semantic
 		} //end if
 		//--
 		$semantic_url = '';
 		//--
-		if((string)$arr['host'] != '') {
-			if((string)$arr['scheme'] != '') {
+		if((string)$arr['host'] !== '') {
+			if((string)$arr['scheme'] !== '') {
 				$semantic_url .= (string) $arr['scheme'].':';
 			} //end if
 			$semantic_url .= (string) '//'.$arr['host'];
-			if(((string)$arr['port'] != '') AND ((string)$arr['port'] != '80') AND ((string)$arr['port'] != '443')) {
+			if(((string)$arr['port'] !== '') AND ((string)$arr['port'] !== '80') AND ((string)$arr['port'] !== '443')) {
 				$semantic_url .= (string) ':'.$arr['port'];
 			} //end if
 		} //end if
 		//--
-		if((string)$ignore_script != '') {
+		if((string)$ignore_script !== '') {
 			$len = (int) strlen((string)$ignore_script);
 			if((int)$len > 0) {
-				if((string)$arr['path'] == (string)$ignore_script) {
+				if((string)$arr['path'] === (string)$ignore_script) {
 					$arr['path'] = '';
-				} elseif((string)substr((string)$arr['path'], (-1*(int)$len), (int)$len) == (string)$ignore_script) {
-					$len = (int)strlen((string)$arr['path']) - (int)$len;
-					if($len > 0) {
+				} elseif((string)substr((string)$arr['path'], (-1*(int)$len), (int)$len) === (string)$ignore_script) {
+					$len = (int) ((int)strlen((string)$arr['path']) - (int)$len);
+					if((int)$len > 0) {
 						$arr['path'] = (string) substr((string)$arr['path'], 0, (int)$len);
 					} //end if
 				} //end if
@@ -1079,9 +1080,9 @@ final class SmartFrameworkRuntime {
 		$use_rfc_params = false;
 		if(SmartEnvironment::isAdminArea() !== true) { // not for admin !
 			if(defined('SMART_FRAMEWORK_SEMANTIC_URL_USE_REWRITE')) {
-				if((string)SMART_FRAMEWORK_SEMANTIC_URL_USE_REWRITE == 'semantic') {
+				if((string)SMART_FRAMEWORK_SEMANTIC_URL_USE_REWRITE === 'semantic') {
 					$use_rewrite = true;
-				} elseif((string)SMART_FRAMEWORK_SEMANTIC_URL_USE_REWRITE == 'standard') {
+				} elseif((string)SMART_FRAMEWORK_SEMANTIC_URL_USE_REWRITE === 'standard') {
 					$use_rewrite = true;
 					$use_rfc_params = true;
 				} //end switch
@@ -1102,7 +1103,7 @@ final class SmartFrameworkRuntime {
 				$pair[1] = null;
 			} //end if
 			//--
-			if(((string)trim((string)$pair[0]) == '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$pair[0])) OR ((string)$pair[1] == '')) { // {{{SYNC-REQVARS-VALIDATION}}}
+			if(((string)trim((string)$pair[0]) === '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$pair[0])) OR ((string)$pair[1] === '')) { // {{{SYNC-REQVARS-VALIDATION}}}
 				$parsing_ok = false;
 				break;
 			} //end if
@@ -1130,7 +1131,7 @@ final class SmartFrameworkRuntime {
 		$have_semantic_separator = false;
 		$page_rewrite_ok = false;
 		//--
-		if((string)$detected_page != '') {
+		if((string)$detected_page !== '') {
 			//--
 			if(strpos((string)$detected_page, '.') !== false) {
 				$arr_pg = (array) explode('.', (string)$detected_page);
@@ -1154,15 +1155,15 @@ final class SmartFrameworkRuntime {
 			} //end if else
 			//--
 			$pg_link = '';
-			if(((string)$the_pg_mod == '') OR ((string)$the_pg_mod == (string)$ignore_module)) {
+			if(((string)$the_pg_mod === '') OR ((string)$the_pg_mod === (string)$ignore_module)) {
 				$pg_link .= (string) $the_pg_ctrl;
 			} else {
 				$pg_link .= (string) $the_pg_mod.'.'.$the_pg_ctrl;
 			} //end if
 			//--
-			if(($use_rewrite === true) AND (((string)$semantic_url == '') OR ((string)substr((string)$semantic_url, -1, 1) == '/'))) { // PAGE (with REWRITE)
+			if(($use_rewrite === true) AND (((string)$semantic_url === '') OR ((string)substr((string)$semantic_url, -1, 1) === '/'))) { // PAGE (with REWRITE)
 				//--
-				if((string)$the_pg_ext == '') {
+				if((string)$the_pg_ext === '') {
 					$the_pg_ext = 'html';
 				} //end if
 				//--
@@ -1203,7 +1204,7 @@ final class SmartFrameworkRuntime {
 			//--
 		} //end if
 		//--
-		if((string)$semantic_suffix == '') {
+		if((string)$semantic_suffix === '') {
 			return (string) $y_url; // something get wrong with the conversion, maybe the URL query is formatted in a different way that could not be understood
 		} //end if
 		//--
@@ -1217,7 +1218,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
-	public static function Parse_Semantic_URL() {
+	public static function Parse_Semantic_URL() : void {
 
 		// PARSE SEMANTIC URL VIA GET
 		// it limits the URL to 8192 and vars to 1000
@@ -1241,7 +1242,7 @@ final class SmartFrameworkRuntime {
 			$pathinfo = (string) SmartFrameworkRegistry::getServerVar('PATH_INFO'); // is already trimmed
 		} //end if
 		//--
-		if((self::PathInfo_Enabled() === true) AND ((string)$pathinfo != '')) {
+		if((self::PathInfo_Enabled() === true) AND ((string)$pathinfo !== '')) {
 			$semantic_url = '';
 			$fix_pathinfo = (string) SmartFrameworkSecurity::FilterRequestPath((string)$pathinfo); // variables from PathInfo are already URL Decoded, so must be ONLY Filtered ; actually they are filtered + trim when registered in Server's registry but in future the method FilterRequestPath may apply extra filters (currently only maps to filter string + trim)
 			$sem_path_pos = strpos((string)$fix_pathinfo, '/~');
@@ -1273,7 +1274,7 @@ final class SmartFrameworkRuntime {
 		//--
 
 		//--
-		if((string)$location_str != '') {
+		if((string)$location_str !== '') {
 			//--
 			$location_arx = (array) explode('/', (string)$location_str, 1001); // max is 1000, so separe them from the rest
 			$cnt_arx = (int) count($location_arx);
@@ -1284,7 +1285,7 @@ final class SmartFrameworkRuntime {
 			$location_arr = array();
 			if(is_array($location_arx)) {
 				for($i=0; $i<$cnt_arx; $i++) {
-					if(((string)trim((string)$location_arx[$i]) != '') AND (array_key_exists($i+1, $location_arx)) AND ((string)trim((string)$location_arx[$i+1]) != '')) {
+					if(((string)trim((string)$location_arx[$i]) !== '') AND (array_key_exists($i+1, $location_arx)) AND ((string)trim((string)$location_arx[$i+1]) !== '')) {
 						$location_arx[$i+1] = (string) SmartFrameworkSecurity::DecodeAndFilterUrlVarString((string)$location_arx[$i+1], false); // do not filter here, will filter later when exracting to avoid double filtering !
 						$location_arx[$i+1] = (string) str_replace((string)rawurlencode('/'), '/', (string)$location_arx[$i+1]);
 						$location_arr[(string)$location_arx[$i]] = (string) $location_arx[$i+1];
@@ -1308,7 +1309,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
-	public static function Extract_Filtered_Server_Vars($arr) {
+	public static function Extract_Filtered_Server_Vars(?array $arr) : void {
 		//-- check if can run
 		if(self::$ServerProcessed !== false) {
 			trigger_error(__CLASS__.'::'.__FUNCTION__.'() # '.'Cannot Register Server Vars, Registry is already locked !', E_USER_WARNING);
@@ -1323,7 +1324,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
-	public static function Extract_Filtered_Request_Get_Post_Vars($arr, $info) {
+	public static function Extract_Filtered_Request_Get_Post_Vars(?array $arr, ?string $info) : void {
 		//-- check if can run
 		if(self::$RequestProcessed !== false) {
 			trigger_error(__CLASS__.'::'.__FUNCTION__.'() # '.'Cannot Register Request/'.$info.' Vars, Registry is already locked !', E_USER_WARNING);
@@ -1339,7 +1340,7 @@ final class SmartFrameworkRuntime {
 	//======================================================================
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
 	// FILTER AND REGISTER THE INPUT COOKIES VARIABLES
-	public static function Extract_Filtered_Cookie_Vars($arr) {
+	public static function Extract_Filtered_Cookie_Vars(?array $arr) : void {
 		//-- check if can run
 		if(self::$RequestProcessed !== false) {
 			trigger_error(__CLASS__.'::'.__FUNCTION__.'() # '.'Cannot Register Cookie Vars, Registry is already locked !', E_USER_WARNING);
@@ -1354,7 +1355,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// After all Server vars are processed this have to be called to lock and avoid re-processing the Server variables
-	public static function Lock_Server_Processing() {
+	public static function Lock_Server_Processing() : void {
 		//--
 		if(self::$ServerProcessed !== false) {
 			trigger_error(__CLASS__.'::'.__FUNCTION__.'() # '.'Registry is already locked !', E_USER_WARNING);
@@ -1371,7 +1372,7 @@ final class SmartFrameworkRuntime {
 
 	//======================================================================
 	// After all Request vars are processed this have to be called to lock and avoid re-processing the Request variables
-	public static function Lock_Request_Processing() {
+	public static function Lock_Request_Processing() : void {
 		//--
 		if(self::$RequestProcessed !== false) {
 			trigger_error(__CLASS__.'::'.__FUNCTION__.'() # '.'Registry is already locked !', E_USER_WARNING);
@@ -1389,14 +1390,14 @@ final class SmartFrameworkRuntime {
 	//======================================================================
 	// Avoid run this function before Smart.Framework was loaded, it depends on it
 	// THIS FUNCTION MUST RUN AFTER AUTHENTICATION COMPLETED TO BE ABLE TO CHECK ALSO THE LOGIN ID ; IF SINGLE USER MODE IS ENABLED WILL CHECK IF CAN BYPASS IT OR IF NOT WILL STOP HERE !
-	public static function SingleUser_Mode_AuthBreakPoint() {
+	public static function SingleUser_Mode_AuthBreakPoint() : void {
 		//--
 		if( // single user login hook by user account {{{SYNC-SINGLE-USER-LOGIN-HOOK}}}
 			defined('SMART_FRAMEWORK_SINGLEUSER_LOCK_FILE') AND
 			defined('SMART_FRAMEWORK_SINGLEUSER_LOCK_MESSAGE') AND
 			defined('SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID')
 		) {
-			if((string)SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID != '') {
+			if((string)SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID !== '') {
 				if((string)SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID !== (string)SmartAuth::get_auth_id()) {
 					self::Raise503Error(
 						(string) SMART_FRAMEWORK_SINGLEUSER_LOCK_MESSAGE,
@@ -1414,7 +1415,7 @@ final class SmartFrameworkRuntime {
 	//======================================================================
 	// Avoid run this function before Smart.Framework was loaded, it depends on it
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
-	public static function SingleUser_Mode_Monitor() {
+	public static function SingleUser_Mode_Monitor() : void {
 		//--
 		if(defined('SMART_FRAMEWORK_SINGLEUSER_LOCK_FILE') OR defined('SMART_FRAMEWORK_SINGLEUSER_LOCK_MESSAGE') OR defined('SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID')) {
 			self::Raise500Error('Single User Monitor requires exclusive management of the following constants which should not be defined before: SMART_FRAMEWORK_SINGLEUSER_LOCK_FILE, SMART_FRAMEWORK_SINGLEUSER_LOCK_MESSAGE, SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID');
@@ -1465,7 +1466,7 @@ final class SmartFrameworkRuntime {
 							$now_time = (int) time();
 							if((int)$now_time < (int)$exp_time) {
 								$retry_seconds = (int) ((int)$exp_time - (int)$now_time);
-								if($retry_seconds > 0) {
+								if((int)$retry_seconds > 0) {
 									$is_lock = true; // lock with expire, lifetime is positive integer
 								} //end if
 							} //end if
@@ -1483,8 +1484,8 @@ final class SmartFrameworkRuntime {
 							$can_unlock_by_area = false;
 							//--
 							if(
-								(((string)$unlock_for_ip != '') AND ((string)SmartUtils::get_ip_client() === (string)$unlock_for_ip)) OR
-								((string)$unlock_for_ip == '')
+								(((string)$unlock_for_ip !== '') AND ((string)SmartUtils::get_ip_client() === (string)$unlock_for_ip)) OR
+								((string)$unlock_for_ip === '')
 							) {
 								$can_unlock_by_ip = true;
 							} //end if
@@ -1492,7 +1493,7 @@ final class SmartFrameworkRuntime {
 								(((string)$arr['SINGLE-USER-LOCK']['area'] === 'idx') AND (SmartEnvironment::isAdminArea() !== true)) OR
 								(((string)$arr['SINGLE-USER-LOCK']['area'] === 'adm') AND (SmartEnvironment::isAdminArea() === true) AND (SmartEnvironment::isTaskArea() !== true)) OR
 								(((string)$arr['SINGLE-USER-LOCK']['area'] === 'tsk') AND (SmartEnvironment::isAdminArea() === true) AND (SmartEnvironment::isTaskArea() === true)) OR
-								((string)$arr['SINGLE-USER-LOCK']['area'] == '')
+								((string)$arr['SINGLE-USER-LOCK']['area'] === '')
 							) {
 								$can_unlock_by_area = true;
 							} //end if
@@ -1515,11 +1516,11 @@ final class SmartFrameworkRuntime {
 			//--
 		} //end if
 		//--
-		define('SMART_FRAMEWORK_SINGLEUSER_LOCK_MESSAGE', (string)'The Service is under Maintenance (SingleUser Mode), try again later ...'.(($retry_seconds > 0) ? "\n".'Retry in: '.(int)$retry_seconds.' seconds' : ''));
+		define('SMART_FRAMEWORK_SINGLEUSER_LOCK_MESSAGE', (string)'The Service is under Maintenance (SingleUser Mode), try again later ...'.(((int)$retry_seconds > 0) ? "\n".'Retry in: '.(int)$retry_seconds.' seconds' : ''));
 		define('SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID', (string)$special_unlock_by_username);
 		//--
 		if($have_valid_lockfile === true) {
-			if($retry_seconds > 0) {
+			if((int)$retry_seconds > 0) {
 				self::outputHttpSafeHeader('Retry-After: '.(int)$retry_seconds);
 			} //end if
 			self::outputHttpSafeHeader('Y-Single-User-Id: '.SMART_FRAMEWORK_SINGLEUSER_LOCK_ACCOUNT_ID);
@@ -1541,7 +1542,7 @@ final class SmartFrameworkRuntime {
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
 	// If RUN 1st time will handle OVERLOAD PROTECTION if the
 	// IF RUN 2nd time will return the values of load avgs
-	public static function High_Load_Monitor() {
+	public static function High_Load_Monitor() : ?array {
 		//--
 		if(is_array(self::$HighLoadMonitorStats)) {
 			return (array) self::$HighLoadMonitorStats; // avoid re-run and serve from cache
@@ -1586,22 +1587,24 @@ final class SmartFrameworkRuntime {
 			die('HighLoadMonitor:TooBusy');
 		} //end if
 		//--
+		return null;
+		//--
 	} //END FUNCTION
 	//======================================================================
 
 
 	//======================================================================
-	public static function IsVisitorEntropyIDCookieAvaliable() {
+	public static function IsVisitorEntropyIDCookieAvaliable() : bool {
 		//--
 		$is_available = false;
 		//--
 		if(defined('SMART_FRAMEWORK_UUID_COOKIE_NAME')) {
 			if( // {{{SYNC-SF-UID-SESS-COOKIE-NAME-LENGTH}}}
-				((string)SMART_FRAMEWORK_UUID_COOKIE_NAME != '')
+				((string)SMART_FRAMEWORK_UUID_COOKIE_NAME !== '')
 				AND
-				(strlen((string)SMART_FRAMEWORK_UUID_COOKIE_NAME) >= 7)
+				((int)strlen((string)SMART_FRAMEWORK_UUID_COOKIE_NAME) >= 7)
 				AND
-				(strlen((string)SMART_FRAMEWORK_UUID_COOKIE_NAME) <= 25)
+				((int)strlen((string)SMART_FRAMEWORK_UUID_COOKIE_NAME) <= 25)
 			) {
 				if(SmartFrameworkSecurity::ValidateVariableName((string)SMART_FRAMEWORK_UUID_COOKIE_NAME)) { // {{{SYNC-VALIDATE-UID-COOKIE-NAME}}}
 					if(
@@ -1631,16 +1634,16 @@ final class SmartFrameworkRuntime {
 	//======================================================================
 	// Avoid run this function before Smart.Framework was loaded, it depends on it
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
-	public static function SetVisitorEntropyIDCookie() {
+	public static function SetVisitorEntropyIDCookie() : bool {
 		//--
 		if(!defined('SMART_FRAMEWORK_VERSION')) {
 			self::Raise500Error('Smart Runtime // Set Visitor Entropy ID Cookie :: Requires Smart.Framework to be loaded ...');
-			return;
+			return false;
 		} //end if
 		//--
 		if(defined('SMART_APP_VISITOR_COOKIE')) {
 			self::Raise500Error('SetVisitorEntropyIDCookie :: SMART_APP_VISITOR_COOKIE must not be re-defined ...');
-			return;
+			return false;
 		} //end if
 		//--
 		$cookie = '';
@@ -1658,7 +1661,7 @@ final class SmartFrameworkRuntime {
 			} //end if
 			//--
 			$cookie = (string) trim((string)SmartFrameworkRegistry::getCookieVar((string)SMART_FRAMEWORK_UUID_COOKIE_NAME));
-			if(((string)$cookie == '') OR ((int)strlen((string)$cookie) < 34) OR ((int)strlen((string)$cookie) > 52) OR (!preg_match('/^[A-Za-z0-9]+$/', (string)$cookie))) { // if sh3a224 (b62) is mostly ~ 38 characters ; be flexible as +/- 4 characters (34..52 bytes)
+			if(((string)$cookie === '') OR ((int)strlen((string)$cookie) < 34) OR ((int)strlen((string)$cookie) > 52) OR (!preg_match('/^[A-Za-z0-9]+$/', (string)$cookie))) { // if sh3a224 (b62) is mostly ~ 38 characters ; be flexible as +/- 4 characters (34..52 bytes)
 				$entropy = (string) Smart::base_from_hex_convert((string)SmartHashCrypto::sh3a224((string)Smart::unique_entropy('uuid-cookie')), 62); // generate a random unique key ; cookie was not yet set or is invalid ; use B62 to avoid re-encode as url encode which will raise the size as encoding %xy non-letter or non-numeric chars ...
 				SmartUtils::set_cookie((string)SMART_FRAMEWORK_UUID_COOKIE_NAME, (string)$entropy, (int)$expire);
 				$cookie = (string) $entropy;
@@ -1670,7 +1673,7 @@ final class SmartFrameworkRuntime {
 			//--
 		} //end if
 		//-- #end# sync
-		define('SMART_APP_VISITOR_COOKIE', (string)$cookie); // empty or cookie ID
+		return (bool) define('SMART_APP_VISITOR_COOKIE', (string)$cookie); // empty or cookie ID
 		//--
 	} //END FUNCTION
 	//======================================================================
@@ -1680,7 +1683,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function DebugRequestLog($y_message) {
+	public static function DebugRequestLog(?string $y_message) : void {
 		//--
 		if(!SmartEnvironment::ifDebug()) {
 			return;
@@ -1690,10 +1693,14 @@ final class SmartFrameworkRuntime {
 			return;
 		} //end if
 		//--
+		if((string)$y_message === '') {
+			return;
+		} //end if
+		//--
 		$the_log = SMART_FRAMEWORK_INFO_DIR_LOG.'debug-requests-'.date('Y-m-d@H').'.log';
 		//--
 		if(is_dir((string)SMART_FRAMEWORK_INFO_DIR_LOG)) { // here must be is_dir() and file_put_contents() as the smart framework libs are not yet initialized in this phase ...
-			@file_put_contents((string)$the_log, $y_message."\n", FILE_APPEND | LOCK_EX); // init
+			@file_put_contents((string)$the_log, (string)$y_message."\n", FILE_APPEND | LOCK_EX); // init
 		} //end if
 		//--
 	} //END FUNCTION

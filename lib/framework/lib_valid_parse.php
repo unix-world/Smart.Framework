@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Validators and Parsers
@@ -33,7 +34,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access      PUBLIC
  * @depends     classes: Smart, SmartUnicode
- * @version     v.20260804
+ * @version     v.20260807
  * @package     @Core:Extra
  *
  */
@@ -249,13 +250,32 @@ final class SmartValidator {
 	 * @param 	STRING		$val				:: The string or number to be validated
 	 * @return 	BOOL							:: TRUE if Integer or Decimal (positive / negative) ; FALSE if not
 	 */
-	public static function validate_numeric_integer_or_decimal_values(?string $val) : bool { // {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
+	public static function validate_numeric_integer_or_decimal_values(?string $val, bool $checkIfSafeToPassAsNumeric=false) : bool { // {{{SYNC-DETECT-PURE-NUMERIC-INT-OR-DECIMAL-VALUES}}}
 		//--
 		$val = (string) $val; // do not use TRIM as it may strip out null or weird characters that may inject security issues if not trimmed outside (MUST VALIDATE THE REAL STRING !!!)
 		//--
+		if($checkIfSafeToPassAsNumeric === true) {
+			$testVal = (string) \trim((string)$val); // this needs to be trimmed in order to test
+			if((string)$testVal !== '0') {
+				if( // integer or decimal, keep leading zeroes ; ex: 00000000, -00000000, 001, ..., 010 ; all these needs to be kept as strings if need to be passed
+					Smart::str_startswith((string)$testVal, '0')
+					OR
+					Smart::str_startswith((string)$testVal, '-0')
+					OR
+					( // decimal, keep trailing zeroes ; ex: -0.10, -1.10, 0.10, 1.10, ...
+						Smart::str_contains((string)$testVal, '.')
+						AND
+						Smart::str_endswith((string)$testVal, '0')
+					)
+				) { // ex: 00000000 if passed as numeric will be zero ; also 1.10 passed as numeric will be 1.1. thus if check if safe pass as numeric is turned on then will validate as string not as numeric
+					return false; // NOT VALID because in this case will be UNSAFE TO PASS IT AS NUMERIC, ex SQL statements
+				} //end if
+			} //end if
+		} //end if
+		//--
 		$regex_decimal = (string) self::regex_stringvalidation_expression('number-decimal', 'full');
 		//--
-		if(((string)$val != '') AND (is_numeric((string)$val)) AND (preg_match((string)$regex_decimal, (string)$val))) { // detect numbers: 0..9 - .
+		if(((string)$val !== '') AND (is_numeric((string)$val)) AND (preg_match((string)$regex_decimal, (string)$val))) { // detect numbers: 0..9 - .
 			return true; // VALID
 		} //end if
 		//--
@@ -274,7 +294,15 @@ final class SmartValidator {
 	 */
 	public static function validate_numeric_pure_valid_values(?string $val) : bool {
 		//--
-		if((self::validate_numeric_integer_or_decimal_values((string)$val)) AND (!is_nan(floatval((string)$val))) AND (!is_infinite(floatval((string)$val))) AND ((string)$val == (string)(float)$val)) {
+		if(
+			self::validate_numeric_integer_or_decimal_values((string)$val, true) // check if safe to pass as numeric
+			AND
+			!is_nan(floatval((string)$val))
+			AND
+			!is_infinite(floatval((string)$val))
+			AND
+			((string)$val === (string)(float)floatval((string)$val))
+		) {
 			return true;
 		} //end if
 		//--
@@ -293,7 +321,15 @@ final class SmartValidator {
 	 */
 	public static function validate_integer_pure_valid_values(?string $val) : bool {
 		//--
-		if((self::validate_numeric_pure_valid_values((string)$val)) AND (intval((string)$val) >= PHP_INT_MIN) AND (intval((string)$val) <= PHP_INT_MAX)) {
+		if(
+			self::validate_numeric_pure_valid_values((string)$val) // must be pure numeric
+			AND
+			!Smart::str_contains((string)$val, '.') // must be not a decimal number
+			AND
+			(intval((string)$val) >= PHP_INT_MIN)
+			AND
+			(intval((string)$val) <= PHP_INT_MAX)
+		) {
 			return true;
 		} //end if
 		//--
@@ -325,8 +361,8 @@ final class SmartValidator {
 		//-- build regex syntax
 		$regex_match_tag = '#'.$expr_tag_start.$regex_part_tag_name.$expr_tag_simple_end.'|'.$expr_tag_start.$regex_part_tag_name.$expr_tag_complex_end.'#si';
 		//-- evaluate
-		//if(((string)$y_html_or_xml_code != '') AND (strpos((string)$y_html_or_xml_code, '<') !== false) AND (strpos((string)$y_html_or_xml_code, '>') !== false) AND ((string)$y_html_or_xml_code != (string)strip_tags((string)$y_html_or_xml_code))) {
-		if(((string)$y_html_or_xml_code != '') AND (strpos((string)$y_html_or_xml_code, '<') !== false) AND (strpos((string)$y_html_or_xml_code, '>') !== false) AND (preg_match((string)$regex_match_tag, (string)$y_html_or_xml_code))) {
+		//if(((string)$y_html_or_xml_code !== '') AND (strpos((string)$y_html_or_xml_code, '<') !== false) AND (strpos((string)$y_html_or_xml_code, '>') !== false) AND ((string)$y_html_or_xml_code !== (string)strip_tags((string)$y_html_or_xml_code))) {
+		if(((string)$y_html_or_xml_code !== '') AND (strpos((string)$y_html_or_xml_code, '<') !== false) AND (strpos((string)$y_html_or_xml_code, '>') !== false) AND (preg_match((string)$regex_match_tag, (string)$y_html_or_xml_code))) {
 			return true;
 		} //end if
 		//--
@@ -367,7 +403,7 @@ final class SmartValidator {
 	public static function validate_mime_disposition(?string $y_disp) : string {
 		//--
 		$y_disp = (string) trim((string)$y_disp);
-		if((string)$y_disp == '') {
+		if((string)$y_disp === '') {
 			return '';
 		} //end if
 		//--
@@ -392,7 +428,7 @@ final class SmartValidator {
 	public static function validate_mime_type(?string $y_type) : string {
 		//--
 		$y_type = (string) strtolower((string)trim((string)$y_type));
-		if((string)$y_type == '') {
+		if((string)$y_type === '') {
 			return '';
 		} //end if
 		//--
@@ -433,7 +469,7 @@ final class SmartValidator {
  *
  * @access      PUBLIC
  * @depends     classes: Smart, SmartUnicode, SmartValidator ; constants: SMART_FRAMEWORK_ERR_PCRE_SETTINGS
- * @version     v.20260804
+ * @version     v.20260807
  * @package     @Core:Extra
  *
  */
@@ -446,7 +482,7 @@ final class SmartParser {
 	public static function extract_base_domain_from_domain(?string $domain) : string {
 		//--
 		$domain = (string) strtolower((string)trim((string)$domain));
-		if((string)$domain == '') {
+		if((string)$domain === '') {
 			return '';
 		} //end if
 		//--
@@ -455,7 +491,7 @@ final class SmartParser {
 			OR
 			(strpos((string)$domain, ':') !== false)
 		) { // IPv6
-			if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$domain)) != '') { // if IP address
+			if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$domain)) !== '') { // if IP address
 				return (string) $domain; // domain is IP v4/v6, return as it is
 			} //end if
 		} //end if
@@ -518,7 +554,7 @@ final class SmartParser {
 		return (string) preg_replace_callback(
 			(string) $regex,
 			function($matches) use ($ytarget, $ypict, $y_lentrim) {
-				if((string)trim((string)$ypict) == '') {
+				if((string)trim((string)$ypict) === '') {
 					return '<a title="URL" data-parse-type="url" href="'.Smart::escape_html((string)$matches[0]).'" target="'.Smart::escape_html((string)$ytarget).'">'.Smart::escape_html((string)Smart::text_cut_by_limit((string)$matches[0], (int)$y_lentrim)).'</a>';
 				} else {
 					return '<a title="URL" data-parse-type="url" href="'.Smart::escape_html((string)$matches[0]).'" target="'.Smart::escape_html((string)$ytarget).'"><img class="url-recognition" src="'.Smart::escape_html((string)trim((string)$ypict)).'" alt="'.Smart::escape_html((string)$matches[0]).'"></a>&nbsp;'.Smart::escape_html((string)Smart::text_cut_by_limit((string)$matches[0], (int)$y_lentrim)).'<br>';

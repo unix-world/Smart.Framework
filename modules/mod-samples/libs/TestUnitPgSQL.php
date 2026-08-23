@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260728
+ * @version 	v.20260807
  *
  */
 final class TestUnitPgSQL {
@@ -92,6 +92,20 @@ final class TestUnitPgSQL {
 
 		//--
 		$tests[] = 'PostgreSQL Server Version: '.\SmartPgsqlDb::check_server_version();
+		//--
+
+		//--
+		if((string)$err == '') {
+			$tests[] = 'Escape Literal Numbers';
+			$testIntNums = [ 0, 1, '0', 0.1, '0.1', -2, '-2', '-02', '1', 10, '10', 10.5, '10.5', '10.50', '00000000', '000001', '10000', 10000 ];
+			foreach($testIntNums as $kkkKey => $testNum) {
+				$testEscNum = (string) \SmartPgsqlDb::escape_literal($testNum);
+				if("'".$testNum."'" !== (string)$testEscNum) {
+					$err = 'Escape Literal Number Test Failed, expects `\''.$testNum.'\'` but have `'.$testEscNum.'`';
+					break;
+				} //end if
+			} //end foreach
+		} //end if
 		//--
 
 		//--

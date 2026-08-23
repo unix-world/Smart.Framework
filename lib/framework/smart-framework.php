@@ -9,15 +9,16 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 	die('Invalid Runtime Status in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
-// Smart-Framework v.8.7 # r.20260806
+// Smart-Framework v.8.7 # r.20260821
 //======================================================
 // Preferred:     PHP 8.4
 // Stable with:   PHP 8.4, PHP 8.3, PHP 8.2, PHP 8.1
@@ -60,12 +61,12 @@ require('lib/framework/extras/autoload.php'); 		// auto load framework extras
 
 
 //--
-if((string)trim((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH) == '') {
+if((string)trim((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH) === '') {
 	@http_response_code(500);
 	die('Empty value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
-if((string)DIRECTORY_SEPARATOR != '\\') { // do not test on windows, will fail, path may start with c: which is unsafe ...
-	if(SmartFileSysUtils::checkIfSafePath((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH, false, true) != 1) {
+if((string)DIRECTORY_SEPARATOR !== '\\') { // do not test on windows, will fail, path may start with c: which is unsafe ...
+	if((int)SmartFileSysUtils::checkIfSafePath((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH, false, true) !== 1) {
 		@http_response_code(500);
 		die('Invalid value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected in PHP Script: '.@basename(__FILE__).' ...');
 	} //end if
@@ -83,7 +84,7 @@ if((string)DIRECTORY_SEPARATOR != '\\') { // do not test on windows, will fail, 
  * @usage 		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	extensions: classes: Smart, SmartFileSysUtils, SmartMarkersTemplating ; constants: SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260129
+ * @version 	v.20260807
  * @package 	Application
  *
  */
@@ -109,7 +110,7 @@ final class SmartFramework { // this class should not depend of plugins, just th
 				self::$tpl_err_msg_app = (string) SmartFileSysUtils::readStaticFile((string)SMART_FRAMEWORK_LIB_PATH.'templates/app-error-message.inc.htm'); // from 'lib/framework/'
 			} //end if
 		} //end if
-		if((string)trim((string)self::$tpl_err_msg_app) == '') {
+		if((string)trim((string)self::$tpl_err_msg_app) === '') {
 			return (string) 'Smart.Framework App Error Message # TPL is Empty or Not Found: `app-error-message.inc.htm`';
 		} //end if
 		//--
@@ -132,8 +133,8 @@ final class SmartFramework { // this class should not depend of plugins, just th
 		} //end if else
 		//--
 		$y_svg_logo = (string) trim((string)$y_svg_logo);
-		if((string)$y_svg_logo != '') { // do not warn if empty, to support vendoring
-			if((string)substr((string)$y_svg_logo, -4, 4) == '.svg') {
+		if((string)$y_svg_logo !== '') { // do not warn if empty, to support vendoring
+			if((string)substr((string)$y_svg_logo, -4, 4) === '.svg') {
 				if(SmartFileSysUtils::isFile((string)$y_svg_logo, true)) { // use cached result ; do not warn if not found, to support vendoring
 					$y_svg_logo = (string) SmartFileSysUtils::readStaticFile((string)$y_svg_logo);
 				} else {

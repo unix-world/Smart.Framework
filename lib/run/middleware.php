@@ -9,12 +9,13 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 	die('Invalid Runtime Status in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //##### WARNING: #####
 // Changing the code below is on your own risk and may lead to severe disrupts in the execution of this software !
@@ -46,7 +47,7 @@ define('SMART_APP_TEMPLATES_DIR', 'etc/templates/'); // App Templates Dir
  * @internal
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
  *
- * @version		20260218
+ * @version		20260807
  * @package 	Application
  *
  */
@@ -83,7 +84,7 @@ abstract class SmartAbstractAppMiddleware {
 			//--
 			foreach($headers as $key => $val) {
 				//--
-				if(((string)$key != '') AND ((string)$val != '')) {
+				if(((string)$key !== '') AND ((string)$val !== '')) {
 					$hdr = (string) trim((string)$key.': '.(string)$val);
 					SmartFrameworkRuntime::outputHttpSafeHeader((string)$hdr); // set raw header key => value
 				} //end if
@@ -115,8 +116,8 @@ abstract class SmartAbstractAppMiddleware {
 		//--
 		if(
 			(!defined('SMART_FRAMEWORK_URL_PARAM_LANGUAGE')) OR
-			((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE == '') OR // this is the default case
-			((string)trim((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE) == '') OR // this if was wrong set
+			((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE === '') OR // this is the default case
+			((string)trim((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE) === '') OR // this if was wrong set
 			(!preg_match('/^[a-z]{1,10}$/', (string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE)) // {{{SYNC-APP-URL-LANG-PARAM}}} ; if not empty may contain only characters: [a-z]
 		) {
 			self::$LANGUAGE_DETECTED = false;
@@ -125,30 +126,30 @@ abstract class SmartAbstractAppMiddleware {
 		//-- prefer from URL
 		$lang = (string) trim((string)SmartUnicode::utf8_to_iso((string)SmartFrameworkRegistry::getRequestVar((string)SMART_FRAMEWORK_URL_PARAM_LANGUAGE, '', (array)SmartTextTranslations::getAvailableLanguages())));
 		//-- if not from URL, try cookie
-		if((string)$lang == '') {
+		if((string)$lang === '') {
 			if(!defined('SMART_APP_LANG_COOKIE')) {
 				self::$LANGUAGE_DETECTED = false;
 				return (bool) self::$LANGUAGE_DETECTED;
 			} //end if
-			if((string)trim((string)SMART_APP_LANG_COOKIE) == '') {
+			if((string)trim((string)SMART_APP_LANG_COOKIE) === '') {
 				self::$LANGUAGE_DETECTED = false;
 				return (bool) self::$LANGUAGE_DETECTED;
 			} //end if
 			$lang = (string) trim((string)SmartUnicode::utf8_to_iso((string)SmartFrameworkRegistry::getCookieVar((string)SMART_APP_LANG_COOKIE)));
-			if((string)$lang != '') {
+			if((string)$lang !== '') {
 				if(!in_array((string)$lang, (array)SmartTextTranslations::getAvailableLanguages())) {
 					$lang = ''; // allow from subset as get request var
 				} //end if
 			} //end if
 		} //end if
 		//--
-		if((string)$lang != '') {
+		if((string)$lang !== '') {
 			if(SmartTextTranslations::validateLanguage($lang) !== true) {
 				$lang = ''; // dissalow invalid languages
 			} //end if
 		} //end if
 		//--
-		if((string)$lang != '') {
+		if((string)$lang !== '') {
 			self::$LANGUAGE_DETECTED = (bool) SmartTextTranslations::setLanguage((string)$lang);
 		} else {
 			self::$LANGUAGE_DETECTED = false;
@@ -176,7 +177,7 @@ abstract class SmartAbstractAppMiddleware {
 		//--
 		$client_signature = (string) SmartUtils::get_visitor_signature();
 		//--
-		if((string)SMART_APP_VISITOR_COOKIE == '') {
+		if((string)SMART_APP_VISITOR_COOKIE === '') {
 			Smart::log_info('File Download', 'Failed: 400 / Invalid Visitor Cookie'.' on Client: '.$client_signature);
 			SmartFrameworkRuntime::Raise400Error('ERROR: Invalid Visitor UUID. Cookies must be enabled to enable this feature !');
 			return '';
@@ -186,7 +187,7 @@ abstract class SmartAbstractAppMiddleware {
 		//--
 		$decoded_download_packet = (string) SmartFrameworkRuntime::Decode_Download_Link((string)$encrypted_download_pack);
 		//--
-		if((string)$decoded_download_packet != '') { // if data is corrupted, decrypt checksum does not match, will return an empty string
+		if((string)$decoded_download_packet !== '') { // if data is corrupted, decrypt checksum does not match, will return an empty string
 			//--
 			$controller_key = (string) (defined('SMART_ERROR_AREA') ? SMART_ERROR_AREA : '').'/'.$controller_key; // {{{SYNC-DWN-CTRL-PREFIX}}}
 			//-- {{{SYNC-DOWNLOAD-ENCRYPT-ARR}}}
@@ -223,13 +224,13 @@ abstract class SmartAbstractAppMiddleware {
 				} //end if
 			} //end if
 			//--
-			if((string)$access_key != (string)SmartHashCrypto::checksum('DownloadLink:'.SMART_SOFTWARE_NAMESPACE.'-'.SMART_FRAMEWORK_SECURITY_KEY.'-'.SMART_APP_VISITOR_COOKIE.':'.$filepath.'^'.$controller_key)) {
+			if((string)$access_key !== (string)SmartHashCrypto::checksum('DownloadLink:'.SMART_SOFTWARE_NAMESPACE.'-'.SMART_FRAMEWORK_SECURITY_KEY.'-'.SMART_APP_VISITOR_COOKIE.':'.$filepath.'^'.$controller_key)) {
 				Smart::log_info('File Download', 'Failed: 403 / Invalid Access Key for: '.$filepath.' on Client: '.$client_signature);
 				SmartFrameworkRuntime::Raise403Error('ERROR: Invalid Access Key for this Download !');
 				return '';
 			} //end if
 			//--
-			if((string)$unique_key != (string)SmartHashCrypto::checksum('Time='.$crrtime.'#'.SMART_SOFTWARE_NAMESPACE.'-'.SMART_FRAMEWORK_SECURITY_KEY.'-'.$access_key.'-'.SmartUtils::unique_auth_client_private_key().':'.$filepath.'+'.$controller_key)) {
+			if((string)$unique_key !== (string)SmartHashCrypto::checksum('Time='.$crrtime.'#'.SMART_SOFTWARE_NAMESPACE.'-'.SMART_FRAMEWORK_SECURITY_KEY.'-'.$access_key.'-'.SmartUtils::unique_auth_client_private_key().':'.$filepath.'+'.$controller_key)) {
 				Smart::log_info('File Download', 'Failed: 403 / Invalid Client (Unique) Key for: '.$filepath.' on Client: '.$client_signature);
 				SmartFrameworkRuntime::Raise403Error('ERROR: Invalid Client Key to Access this Download !');
 				return '';
@@ -252,13 +253,13 @@ abstract class SmartAbstractAppMiddleware {
 				$tmp_arr_paths = (array) explode('/', $filepath, 2); // only need 1st part for testing
 				//-- allow file downloads just from specific folders like wpub/ or wsys/ (this is a very important security fix to dissalow any downloads that are not in the specific folders)
 				if(
-					((string)substr((string)$filepath, 0, 1) != '/')
+					((string)substr((string)$filepath, 0, 1) !== '/')
 					AND
 					(
 						( // only: task.php, using tmp/ as prefix
 							(SmartEnvironment::isAdminArea() AND SmartEnvironment::isTaskArea()) // is task
 							AND
-							((string)substr((string)$filepath, 0, 4) == 'tmp/') // and the folder starts with tmp/
+							((string)substr((string)$filepath, 0, 4) === 'tmp/') // and the folder starts with tmp/
 						)
 						OR
 						( // all the rest of cases: index.php, admin.php or task.php
@@ -306,7 +307,7 @@ abstract class SmartAbstractAppMiddleware {
 							//--
 						} //end if else
 						//--
-						if((string)$skip_log != 'yes') {
+						if((string)$skip_log !== 'yes') {
 							//--
 							$downloaded_file = (string) $filepath; // return the file name to be logged
 							//--
@@ -383,7 +384,7 @@ abstract class SmartAbstractAppMiddleware {
 			return false;
 		} //end if
 		//--
-		if((string)self::$DEBUG_COOKIE_DATA != '') {
+		if((string)self::$DEBUG_COOKIE_DATA !== '') {
 			return true;
 		} //end if
 		//--
@@ -402,7 +403,7 @@ abstract class SmartAbstractAppMiddleware {
 			default:
 				return false;
 		} //end switch
-		if((string)$cookie_name == '') {
+		if((string)$cookie_name === '') {
 			return false;
 		} //end if
 		//--
@@ -436,12 +437,12 @@ abstract class SmartAbstractAppMiddleware {
 			default:
 				return null;
 		} //end switch
-		if((string)$cookie_name == '') {
+		if((string)$cookie_name === '') {
 			return '';
 		} //end if
 		//--
 		$cookie_data = (string) trim((string)SmartUtils::get_cookie((string)$cookie_name));
-		if((string)$cookie_data == '') {
+		if((string)$cookie_data === '') {
 			return '';
 		} //end if
 		//--
@@ -480,14 +481,14 @@ abstract class SmartAbstractAppMiddleware {
 			default:
 				return false;
 		} //end switch
-		if((string)$cookie_name == '') {
+		if((string)$cookie_name === '') {
 			return false;
 		} //end if
 		//--
 		$cookie_data = (string) self::$DEBUG_COOKIE_DATA;
-		if((string)$cookie_data == '') {
+		if((string)$cookie_data === '') {
 			$cookie_data = (string) SmartUtils::get_cookie((string)$cookie_name);
-			if((string)$cookie_data == '') {
+			if((string)$cookie_data === '') {
 				return false;
 			} //end if
 		} //end if

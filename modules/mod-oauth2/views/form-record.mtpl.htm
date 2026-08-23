@@ -1,9 +1,10 @@
-<!-- View: form-record v.20260306 -->
+<!-- View: form-record v.20260817 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
 label {
 	font-weight: bold !important;
 	color: #555555 !important;
+	width: 14rem !important;
 }
 div#form-container {
 	max-width: 870px !important;
@@ -28,6 +29,7 @@ div.form-step2 {
 <!-- default translation `[###LANG|html###]` -->
 [%%%/IF:LANG%%%]
 <script src="modules/mod-oauth2/views/js/form-record.js"></script>
+<!-- js v.20260817 -->
 <script>
 jQuery(() => {
 	oauth2FormHandler.initForm(
@@ -71,9 +73,9 @@ const btnCustomHandlerCancel = () => {
 	<input type="hidden" name="template" value="[###FORM-TEMPLATE|html###]">
 	<legend><h1>[%%%IF:IS-EDIT-FORM:==yes;%%%][###FORM-TTL-REINIT|html###][%%%ELSE:IS-EDIT-FORM%%%][###FORM-TTL-NEW|html###][%%%/IF:IS-EDIT-FORM%%%]</h1></legend>
 	<div id="template-title"></div>
-	<div class="ux-control-group form-step1" id="oauth2-area-id">
+	<div class="ux-control-group form-step1" id="oauth2-area-id" title="[###TXT-VALID-REGEX|html###]: `[###REGEX-VALID-ID|nobackslash|html###]`">
 		<label>[###LABEL-ID|html###]</label>
-		<input id="api_id" type="text" autocomplete="off" spellcheck="false" name="frm[id]" placeholder="[###HINT-ID|html###]: [###REGEX-VALID-ID|nobackslash|html###]" pattern="[###PATTERN-VALID-ID|rxpattern|html###]" title=" [%%%|N%%%][###TXT-VALID-PATERN|html###]: `[###PATTERN-VALID-ID|nobackslash|html###]`[%%%|N%%%][%%%|N%%%][###TXT-VALID-REGEX|html###]: `[###REGEX-VALID-ID|nobackslash|html###]`[%%%|N%%%] " maxlength="127" class="ux-input-1-2" value="[###FORM-ID|html###]" required[%%%IF:IS-EDIT-FORM:==yes;%%%] readonly[%%%/IF:IS-EDIT-FORM%%%]>
+		<input id="api_id" type="text" autocomplete="off" spellcheck="false" name="frm[id]" placeholder="[###HINT-ID|html###]: [###PATTERN-VALID-ID|nobackslash|html###]" pattern="[###PATTERN-VALID-ID|rxpattern|html###]" title="[###TXT-VALID-PATERN|html###]: `[###PATTERN-VALID-ID|nobackslash|html###]`" maxlength="127" class="ux-input-1-2" value="[###FORM-ID|html###]" required[%%%IF:IS-EDIT-FORM:==yes;%%%] readonly[%%%/IF:IS-EDIT-FORM%%%]>
 	</div>
 	<div class="ux-control-group form-step1" id="oauth2-area-desc">
 		<label>[###LABEL-DESCRIPTION|html###]</label>

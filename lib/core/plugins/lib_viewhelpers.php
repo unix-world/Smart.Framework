@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - View HTML Helpers
@@ -41,13 +42,67 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20260128
+ * @version 	v.20260816
  * @package 	Application:Plugins:ViewComponents
  *
  */
 final class SmartViewHtmlHelpers {
 
 	// ::
+
+
+	//================================================================
+	public static function html_css_links(array $arrCss) : string {
+		//--
+		if((int)Smart::array_size($arrCss) <= 0) {
+			return '';
+		} //end if
+		//--
+		$html = [];
+		foreach($arrCss as $key => $val) {
+			$val = (string) trim((string)strval($val));
+			if((string)$val !== '') {
+				if((strlen((string)$val) > 3) AND (Smart::str_endswith((string)$val, '.css'))) {
+					$html[] = '<link rel="stylesheet" type="text/css" href="'.Smart::escape_html((string)$val).'" media="all">';
+				} //end if
+			} //end if
+		} //end foreach
+		//--
+		if((int)Smart::array_size($html) <= 0) {
+			return '';
+		} //end if
+		//--
+		return (string) trim((string)implode("\n", (array)$html));
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	public static function html_js_scripts(array $arrJs) : string {
+		//--
+		if((int)Smart::array_size($arrJs) <= 0) {
+			return '';
+		} //end if
+		//--
+		$html = [];
+		foreach($arrJs as $key => $val) {
+			$val = (string) trim((string)strval($val));
+			if((string)$val !== '') {
+				if((strlen((string)$val) > 3) AND (Smart::str_endswith((string)$val, '.js'))) {
+					$html[] = '<script src="'.Smart::escape_html((string)$val).'"></script>';
+				} //end if
+			} //end if
+		} //end foreach
+		//--
+		if((int)Smart::array_size($html) <= 0) {
+			return '';
+		} //end if
+		//--
+		return (string) trim((string)implode("\n", (array)$html));
+		//--
+	} //END FUNCTION
+	//================================================================
 
 
 	//================================================================
@@ -135,15 +190,15 @@ final class SmartViewHtmlHelpers {
 		if(!is_array($custom_themes)) {
 			$custom_themes = array();
 		} //end if
-		if(Smart::array_size($custom_themes) > 0) {
-			if(Smart::array_type_test($custom_themes) != 1) {
+		if((int)Smart::array_size($custom_themes) > 0) {
+			if((int)Smart::array_type_test($custom_themes) !== 1) {
 				$custom_themes = array();
 			} //end if
 		} //end if
 		//--
 		$arr_available_themes = [ 'ambiance', 'elegant', 'mdn-like', 'neo' ]; // already loaded: [ 'uxm', 'uxw', 'oceanic-next', 'zenburn' ]
 		$arr_load_themes = [];
-		for($i=0; $i<Smart::array_size($custom_themes); $i++) {
+		for($i=0; $i<(int)Smart::array_size($custom_themes); $i++) {
 			if(in_array('', (array)$arr_available_themes)) {
 				$arr_load_themes[] = (string) $custom_themes[$i];
 			} //end if
@@ -245,7 +300,7 @@ final class SmartViewHtmlHelpers {
 		//--
 		$arr_available_themes = [ 'ambiance', 'elegant', 'mdn-like', 'neo', 'uxm', 'uxw', 'oceanic-next', 'zenburn' ];
 		//--
-		if((string)$custom_theme != '') {
+		if((string)$custom_theme !== '') {
 			if(in_array((string)$custom_theme, (array)$arr_available_themes)) {
 				$theme = (string) $custom_theme;
 			} //end if
@@ -259,7 +314,7 @@ final class SmartViewHtmlHelpers {
 				'HEIGHT' 			=> (string) $y_height,
 				'SHOW-LINE-NUM' 	=> (bool)   $y_line_numbers,
 				'READ-ONLY' 		=> (bool)   $is_readonly,
-				'BLINK-CURSOR' 		=> (int)    Smart::format_number_int($cursor_blinking, '+'),
+				'BLINK-CURSOR' 		=> (int)    Smart::format_number_int((int)$cursor_blinking, '+'),
 				'CODE-TYPE' 		=> (string) $the_mode,
 				'THEME' 			=> (string) $theme,
 				'TXT-AREA-VAR-NAME' => (string) $yvarname,
@@ -289,9 +344,9 @@ final class SmartViewHtmlHelpers {
 		//--
 		$navpager_mode = (string) Smart::get_from_config('nav.pager');
 		//--
-		if(((string)$navpager_mode == 'arrows') OR (strpos((string)$navpager_mode, 'arrows:') === 0)) {
+		if(((string)$navpager_mode === 'arrows') OR (strpos((string)$navpager_mode, 'arrows:') === 0)) {
 			//--
-			if((string)$navpager_mode != 'arrows') { // arrows:path/to/navpager-arrows.inc.htm
+			if((string)$navpager_mode !== 'arrows') { // arrows:path/to/navpager-arrows.inc.htm
 				$tpl = trim((string)substr((string)$navpager_mode, 7));
 			} else { // arrows
 				$styles = '<!-- require: navpager.css -->'."\n";
@@ -325,14 +380,14 @@ final class SmartViewHtmlHelpers {
 		//--
 		$tpl = (string) $tpl;
 		$link = (string) $link;
-		$total = Smart::format_number_int($total, '+');
-		$limit = Smart::format_number_int($limit, '+');
-		$current = Smart::format_number_int($current, '+');
+		$total = (int) Smart::format_number_int((int)$total, '+');
+		$limit = (int) Smart::format_number_int((int)$limit, '+');
+		$current = (int) Smart::format_number_int((int)$current, '+');
 		$display_if_empty = (bool) $display_if_empty;
-		$adjacents = Smart::format_number_int($adjacents, '+');
+		$adjacents = (int) Smart::format_number_int((int)$adjacents, '+');
 		$options = (array) $options;
 		//--
-		if($limit <= 0) {
+		if((int)$limit <= 0) {
 			Smart::log_warning('NavBox ERROR: Limit is ZERO in: '.__CLASS__.'::'.__FUNCTION__.'()');
 			return (string) '<!-- Navigation Pager (1) -->[ ERROR: Invalid Navigation Pager: Limit is ZERO ]<!-- #END# Navigation Pager -->';
 		} //end if
@@ -340,15 +395,15 @@ final class SmartViewHtmlHelpers {
 		$is_paging = false;
 		$orig_total = $total;
 		$orig_limit = $limit;
-		if(isset($options['nav-mode']) AND ((string)$options['nav-mode'] == 'pages')) { // navigate by page number instead of offset
+		if(isset($options['nav-mode']) AND ((string)$options['nav-mode'] === 'pages')) { // navigate by page number instead of offset
 			$is_paging = true;
-			$total = Smart::format_number_int(Smart::ceil_number($total / $limit), '+');
-			$current = Smart::format_number_int(Smart::ceil_number($current / $limit), '+');
+			$total = (int) Smart::format_number_int(Smart::ceil_number((int)$total / (int)$limit), '+');
+			$current = (int) Smart::format_number_int(Smart::ceil_number((int)$current / (int)$limit), '+');
 			$limit = (int) 1;
 		} //end if
 		$opt_zerolink = '';
-		if(isset($options['zero-link']) AND ((string)$options['zero-link'] != '')) {
-			if((string)$options['zero-link'] == '@') {
+		if(isset($options['zero-link']) AND ((string)$options['zero-link'] !== '')) {
+			if((string)$options['zero-link'] === '@') {
 				$options['zero-link'] = (string) str_replace('{{{offset}}}', '', (string)$link);
 			} //end if
 			$opt_zerolink = (string) $options['zero-link'];
@@ -368,7 +423,7 @@ final class SmartViewHtmlHelpers {
 		//--
 		if($display_if_empty !== true) {
 			if(($total <= 0) OR ($total <= $limit)) {
-				return (string) '<!-- Navigation Pager (1) '.'T='.Smart::escape_html($total).' ; '.'L='.Smart::escape_html($limit).' ; '.'C='.Smart::escape_html($current).' -->'.$opt_emptydiv.'<!-- hidden, all results are shown (just one page) --><!-- #END# Navigation Pager -->'; // total is zero or lower than limit ; no pagination in this case
+				return (string) '<!-- Navigation Pager (1) '.'T='.Smart::escape_html((string)$total).' ; '.'L='.Smart::escape_html((string)$limit).' ; '.'C='.Smart::escape_html((string)$current).' -->'.$opt_emptydiv.'<!-- hidden, all results are shown (just one page) --><!-- #END# Navigation Pager -->'; // total is zero or lower than limit ; no pagination in this case
 			} //end if
 		} //end if
 		//--
@@ -391,40 +446,40 @@ final class SmartViewHtmlHelpers {
 			$dys_next = (int) $current + $limit;
 			$dys_prev = (int) $current - $limit;
 			//--
-			if($dys_prev < 0) {
+			if((int)$dys_prev < 0) {
 				$dys_prev = 0;
 			} //end if
-			if($dys_prev > $total) {
+			if((int)$dys_prev > (int)$total) {
 				$dys_prev = (int) $total;
 			} //end if
 			//--
-			if($dys_next < 0) {
+			if((int)$dys_next < 0) {
 				$dys_next = 0;
 			} //end if
-			if($dys_next > $total) {
+			if((int)$dys_next > (int)$total) {
 				$dys_next = (int) $total;
 			} //end if
-			if($dys_next == 0) {
+			if((int)$dys_next === 0) {
 				$dys_prev = 0;
 				$tmp_lst_min = 0;
 				$tmp_lst_max = 0;
 			} //end if
 			//-- Fix max nav
-			if($tmp_lst_max > $total) {
+			if((int)$tmp_lst_max > (int)$total) {
 				$tmp_lst_max = (int) $total;
 			} //end if
 			//-- FFW
-			$tmp_last_calc_pages = (int) Smart::floor_number((($total - 1) / $limit));
+			$tmp_last_calc_pages = (int) Smart::floor_number((int)((int)$total - 1) / (int)$limit);
 			$tmp_lastpage = (int) $tmp_last_calc_pages * $limit;
 			//-- REW
 			$tmp_firstpage = 0;
 			//--
-			if((string)$opt_zerolink != '') {
+			if((string)$opt_zerolink !== '') {
 				$tmp_link_nav_start = (string) $opt_zerolink;
 			} else {
 				$tmp_link_nav_start = (string) str_replace('{{{offset}}}', $tmp_firstpage, $link);
 			} //end if else
-			if(((string)$opt_zerolink != '') AND ($dys_prev <= 0)) {
+			if(((string)$opt_zerolink !== '') AND ((int)$dys_prev <= 0)) {
 				$tmp_link_nav_prev = (string) $opt_zerolink;
 			} else {
 				$tmp_link_nav_prev = (string) str_replace('{{{offset}}}', $dys_prev, $link);
@@ -446,15 +501,15 @@ final class SmartViewHtmlHelpers {
 				$tmp_box_nav_end = '';
 			} //end if
 			//--
-			$tmp_pg_min = Smart::ceil_number($tmp_lst_max / $limit);
-			$tmp_pg_max = Smart::ceil_number($total / $limit);
+			$tmp_pg_min = (int) Smart::ceil_number((int)$tmp_lst_max / (int)$limit);
+			$tmp_pg_max = (int) Smart::ceil_number((int)$total / (int)$limit);
 			//--
 			if($is_paging) {
 				$tmp_res_total 	= (int) $orig_total;
 				$tmp_res_min 	= (int) (($tmp_lst_min - 1) * $orig_limit) + 1;
 				$tmp_res_max 	= (int) $tmp_lst_min * $orig_limit;
-				if($tmp_res_max > $tmp_res_total) {
-					$tmp_res_max = $tmp_res_total;
+				if((int)$tmp_res_max > (int)$tmp_res_total) {
+					$tmp_res_max = (int) $tmp_res_total;
 				} //end if
 			} else {
 				$tmp_res_total 	= (int) $total;
@@ -537,26 +592,26 @@ final class SmartViewHtmlHelpers {
 		//--
 		$tpl = (string) $tpl;
 		$link = (string) $link;
-		$total = Smart::format_number_int($total, '+');
-		$limit = Smart::format_number_int($limit, '+');
-		$current = Smart::format_number_int($current, '+');
+		$total = (int) Smart::format_number_int((int)$total, '+');
+		$limit = (int) Smart::format_number_int((int)$limit, '+');
+		$current = (int) Smart::format_number_int((int)$current, '+');
 		$display_if_empty = (bool) $display_if_empty;
-		$adjacents = Smart::format_number_int($adjacents, '+');
+		$adjacents = (int) Smart::format_number_int((int)$adjacents, '+');
 		$options = (array) $options;
 		//--
-		if($limit <= 0) {
+		if((int)$limit <= 0) {
 			Smart::log_warning('NavBox ERROR: Limit is ZERO in: '.__CLASS__.'::'.__FUNCTION__.'()');
 			return (string) '<!-- Navigation Pager (2) -->[ ERROR: Invalid Navigation Pager: Limit is ZERO ]<!-- #END# Navigation Pager -->';
 		} //end if
 		//--
-		if(isset($options['nav-mode']) AND ((string)$options['nav-mode'] == 'pages')) { // navigate by page number instead of offset
-			$total = Smart::format_number_int(Smart::ceil_number($total / $limit), '+');
-			$current = Smart::format_number_int(Smart::ceil_number($current / $limit), '+');
+		if(isset($options['nav-mode']) AND ((string)$options['nav-mode'] === 'pages')) { // navigate by page number instead of offset
+			$total = (int) Smart::format_number_int(Smart::ceil_number((int)$total / (int)$limit), '+');
+			$current = (int) Smart::format_number_int(Smart::ceil_number((int)$current / (int)$limit), '+');
 			$limit = (int) 1;
 		} //end if
 		$opt_zerolink = '';
-		if(isset($options['zero-link']) AND ((string)$options['zero-link'] != '')) {
-			if((string)$options['zero-link'] == '@') {
+		if(isset($options['zero-link']) AND ((string)$options['zero-link'] !== '')) {
+			if((string)$options['zero-link'] === '@') {
 				$options['zero-link'] = (string) str_replace('{{{offset}}}', '', (string)$link);
 			} //end if
 			$opt_zerolink = (string) $options['zero-link'];
@@ -576,53 +631,53 @@ final class SmartViewHtmlHelpers {
 		//--
 		if($display_if_empty !== true) {
 			if(($total <= 0) OR ($total <= $limit)) {
-				return (string) '<!-- Navigation Pager (2) '.'T='.Smart::escape_html($total).' ; '.'L='.Smart::escape_html($limit).' ; '.'C='.Smart::escape_html($current).' -->'.$opt_emptydiv.'<!-- hidden, all results are shown (just one page) --><!-- #END# Navigation Pager -->'; // total is zero or lower than limit ; no pagination in this case
+				return (string) '<!-- Navigation Pager (2) '.'T='.Smart::escape_html((string)$total).' ; '.'L='.Smart::escape_html((string)$limit).' ; '.'C='.Smart::escape_html((string)$current).' -->'.$opt_emptydiv.'<!-- hidden, all results are shown (just one page) --><!-- #END# Navigation Pager -->'; // total is zero or lower than limit ; no pagination in this case
 			} //end if
 		} //end if
 		//--
 		$translator_core_nav_texts = SmartTextTranslations::getTranslator('@core', 'nav_texts'); // OK.rev2
 		//--
-		if($total > 0) {
+		if((int)$total > 0) {
 			//--
-			if($adjacents <= 0) {
+			if((int)$adjacents <= 0) {
 				$adjacents = 2; // fix
 			} //end if
 			//--
 			$min = 1;
 			//--
-			$max = Smart::ceil_number($total / $limit);
-			if($max < 1) {
+			$max = (int) Smart::ceil_number((int)$total / (int)$limit);
+			if((int)$max < 1) {
 				$max = 1;
 			} //end if
 			//--
-			$info_current = $current;
-			$info_max = ($current + $limit);
-			if($info_max > $total) {
-				$info_max = $total;
+			$info_current = (int) $current;
+			$info_max = (int) ((int)$current + (int)$limit);
+			if((int)$info_max > (int)$total) {
+				$info_max = (int) $total;
 			} //end if
 			//--
 			$crr = (int) (Smart::ceil_number($current / $limit) + 1);
-			if($crr < $min) {
-				$crr = $min;
+			if((int)$crr < (int)$min) {
+				$crr = (int) $min;
 			} //end if
-			if($crr > $max) {
-				$crr = $max;
+			if((int)$crr > (int)$max) {
+				$crr = (int) $max;
 			} //end if
 			//--
-			$prev = $crr - 1;
+			$prev = (int) ((int)$crr - 1);
 			if($prev <= 0) {
 				$txt_prev = '';
 				$lnk_prev = '';
 			} else {
 				$txt_prev = (string) $translator_core_nav_texts->text('prev');
-				if(((string)$opt_zerolink != '') AND (((int)(($prev-1)*$limit)) <= 0)) {
+				if(((string)$opt_zerolink !== '') AND ((int)((int)((int)$prev - 1) * (int)$limit) <= 0)) {
 					$lnk_prev = (string) $opt_zerolink;
 				} else {
 					$lnk_prev = (string) str_replace('{{{offset}}}', (int)(($prev-1)*$limit), (string)$link);
 				} //end if else
 			} //end if
-			$next = $crr + 1;
-			if($next > $max) {
+			$next = (int) ((int)$crr + 1);
+			if((int)$next > (int)$max) {
 				$txt_next = '';
 				$lnk_next = '';
 			} else {
@@ -630,33 +685,32 @@ final class SmartViewHtmlHelpers {
 				$lnk_next = (string) str_replace('{{{offset}}}', (int)(($next-1)*$limit), (string)$link);
 			} //end if
 			//--
-			$backmin = $crr - $adjacents;
-			if($backmin < $min) {
-				$backmin = $min;
+			$backmin = (int) ((int)$crr - (int)$adjacents);
+			if((int)$backmin < (int)$min) {
+				$backmin = (int) $min;
 			} //end if
-			$backmax = $crr + $adjacents;
-			if($backmax > $max) {
-				$backmax = $max;
+			$backmax = (int) ((int)$crr + (int)$adjacents);
+			if((int)$backmax > (int)$max) {
+				$backmax = (int) $max;
 			} //end if
 			//--
-			$arr = array();
+			$arr = [];
 			for($i=($backmin+1); $i<$backmax; $i++) {
 				$arr[(string)$i] = $i;
 			} //end for
 			//--
-			$data = array();
-			//--
-			if((!isset($arr[(string)$min])) OR ((string)$arr[(string)$min] == '')) {
+			$data = [];
+			if((!isset($arr[(string)$min])) OR ((string)$arr[(string)$min] === '')) {
 				if((int)$min === (int)$crr) {
 					$data[(string)$min] = 'SELECTED';
 				} else {
-					if((string)$opt_zerolink != '') {
+					if((string)$opt_zerolink !== '') {
 						$data[(string)$min] = (string) $opt_zerolink;
 					} else {
 						$data[(string)$min] = (string) str_replace('{{{offset}}}', (int)(($min-1)*$limit), (string)$link);
 					} //end if else
 				} //end if else
-				if(($max > ($adjacents + 1)) AND ((!isset($arr[(string)($min+1)])) OR ((string)$arr[(string)($min+1)] == ''))) {
+				if(((int)$max > (int)((int)$adjacents + 1)) AND ((!isset($arr[(string)($min+1)])) OR ((string)$arr[(string)($min+1)] === ''))) {
 					$data['.'] = 'DOTS';
 				} //end if else
 			} //end if
@@ -669,8 +723,8 @@ final class SmartViewHtmlHelpers {
 				} //end if else
 			} //end foreach
 			//--
-			if((!isset($arr[(string)$max])) OR ((string)$arr[(string)$max] == '')) {
-				if(($max > ($adjacents + 1)) AND ((!isset($arr[(string)($max-1)])) OR ((string)$arr[(string)($max-1)] == ''))) {
+			if((!isset($arr[(string)$max])) OR ((string)$arr[(string)$max] === '')) {
+				if(((int)$max > (int)((int)$adjacents + 1)) AND ((!isset($arr[(string)($max-1)])) OR ((string)$arr[(string)($max-1)] === ''))) {
 					$data['..'] = 'DOTS';
 				} else {
 					$showlast = true; // fix if on last pages !!
@@ -722,7 +776,7 @@ final class SmartViewHtmlHelpers {
 			//--
 		} //end if else
 		//--
-		return (string) '<!-- Navigation Pager (2) '.'T='.Smart::escape_html($total).' ; '.'L='.Smart::escape_html($limit).' ; '.'C='.Smart::escape_html($current).' -->'.$html.'<!-- #END# Navigation Pager -->';
+		return (string) '<!-- Navigation Pager (2) '.'T='.Smart::escape_html((string)$total).' ; '.'L='.Smart::escape_html((string)$limit).' ; '.'C='.Smart::escape_html((string)$current).' -->'.$html.'<!-- #END# Navigation Pager -->';
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -735,19 +789,19 @@ final class SmartViewHtmlHelpers {
 	 */
 	public static function html_js_limited_text_area(?string $y_field_id, ?string $y_var_name, ?string $y_var_value, ?string $y_limit, ?string $y_css_w='125px', ?string $y_css_h='50px', ?string $y_placeholder='', ?string $y_wrap='physical', ?string $y_rawval='no') : string {
 		//--
-		$y_limit = (int) $y_limit; // max characters :: between 100 and 99999
+		$y_limit = (int) intval($y_limit); // max characters :: between 100 and 99999
 		//--
-		if($y_limit < 50) {
+		if((int)$y_limit < 50) {
 			$y_limit = 50;
-		} elseif($y_limit > 99999) {
+		} elseif((int)$y_limit > 99999) {
 			$y_limit = 99999;
 		} //end if
 		//--
-		if($y_rawval != 'yes') {
+		if((string)$y_rawval !== 'yes') {
 			$y_var_value = (string) SmartMarkersTemplating::prepare_nosyntax_html_template((string)Smart::escape_html((string)$y_var_value));
 		} //end if
 		//--
-		if((string)$y_field_id != '') {
+		if((string)$y_field_id !== '') {
 			$field = (string) $y_field_id;
 		} else { //  no ID, generate a hash
 			$fldhash = (string) sha1('Limited Text Area :: '.$y_var_name.' @@ '.$y_limit.' #').'_'.Smart::uuid_10_str();
@@ -755,7 +809,7 @@ final class SmartViewHtmlHelpers {
 		} //end if else
 		//--
 		$placeholder = '';
-		if((string)$y_placeholder != '') {
+		if((string)$y_placeholder !== '') {
 			$placeholder = (string) ' placeholder="'.Smart::escape_html((string)$y_placeholder).'"';
 		} //end if
 		//--
@@ -800,16 +854,16 @@ final class SmartViewHtmlHelpers {
 		$code = '?';
 		$sel_y = '';
 		$sel_n = '';
-		if((string)$y_val == '1') {
-			$code = (string) Smart::escape_html($txt_y);
+		if((string)$y_val === '1') {
+			$code = (string) Smart::escape_html((string)$txt_y);
 			$sel_y = ' checked';
 		} else{ // '0' | ''
-			$code = (string) Smart::escape_html($txt_n);
+			$code = (string) Smart::escape_html((string)$txt_n);
 			$sel_n = ' checked';
 		} //end if
 		//--
-		if((string)$y_var != '') { // if var is non empty, show radio buttons else show just Yes or No
-			$code = SmartMarkersTemplating::render_file_template(
+		if((string)$y_var !== '') { // if var is non empty, show radio buttons else show just Yes or No
+			$code = (string) SmartMarkersTemplating::render_file_template(
 				'lib/core/plugins/templates/html-selector-yntf.inc.htm',
 				[
 					'TXT-YES' 	=> (string) $txt_y,
@@ -852,16 +906,16 @@ final class SmartViewHtmlHelpers {
 		$code = '?';
 		$sel_y = '';
 		$sel_n = '';
-		if((string)$y_val == 'y') {
-			$code = (string) Smart::escape_html($txt_y);
+		if((string)$y_val === 'y') {
+			$code = (string) Smart::escape_html((string)$txt_y);
 			$sel_y = ' checked';
 		} else{ // 'n' | ''
-			$code = (string) Smart::escape_html($txt_n);
+			$code = (string) Smart::escape_html((string)$txt_n);
 			$sel_n = ' checked';
 		} //end if
 		//--
-		if((string)$y_var != '') { // if var is non empty, show radio buttons else show just Yes or No
-			$code = SmartMarkersTemplating::render_file_template(
+		if((string)$y_var !== '') { // if var is non empty, show radio buttons else show just Yes or No
+			$code = (string) SmartMarkersTemplating::render_file_template(
 				'lib/core/plugins/templates/html-selector-yntf.inc.htm',
 				[
 					'TXT-YES' 	=> (string) $txt_y,
@@ -913,9 +967,7 @@ final class SmartViewHtmlHelpers {
 	 */
 	public static function js_code_wnd_refresh_parent(?string $y_redir_url='') : string {
 		//--
-		$y_redir_url = (string) $y_redir_url;
-		//--
-		if((string)$y_redir_url != '') {
+		if((string)$y_redir_url !== '') {
 			return 'smartJ$Browser.RefreshParent(\''.Smart::escape_js((string)$y_redir_url).'\');';
 		} else {
 			return 'smartJ$Browser.RefreshParent();';
@@ -960,16 +1012,16 @@ final class SmartViewHtmlHelpers {
 	 */
 	public static function js_code_notification_add(?string $y_title, ?string $y_text, ?string $y_image, ?string $y_time='5000', ?string $y_sticky='false', ?string $y_class='') : string {
 		//--
-		if((string)$y_sticky != 'true') {
+		if((string)$y_sticky !== 'true') {
 			$y_sticky = 'false';
 		} //end if
 		//--
 		$y_time = (int) $y_time;
-		if($y_time < 1) {
+		if((int)$y_time < 1) {
 			$y_time = 1; // miliseconds
 		} //end if
 		//--
-		return 'smartJ$Browser.GrowlNotificationAdd('.Smart::escape_js(Smart::escape_html($y_title)).', '.Smart::escape_js($y_text).', \''.Smart::escape_js($y_image).'\', '.(int)$y_time.', '.(string)$y_sticky.', \''.Smart::escape_js((string)$y_class).'\');';
+		return 'smartJ$Browser.GrowlNotificationAdd('.Smart::escape_js((string)Smart::escape_html((string)$y_title)).', '.Smart::escape_js((string)$y_text).', \''.Smart::escape_js((string)$y_image).'\', '.(int)$y_time.', '.(string)$y_sticky.', \''.Smart::escape_js((string)$y_class).'\');';
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1008,15 +1060,15 @@ final class SmartViewHtmlHelpers {
 	public static function js_code_ui_confirm_dialog(?string $y_question_html, ?string $y_ok_jscript_function='', ?string $y_width='', ?string $y_height='', ?string $y_title='', ?string $y_type='auto') : string {
 		//--
 		$y_title = (string) trim((string)$y_title);
-		if((string)$y_title == '') {
+		if((string)$y_title === '') {
 			$y_title = '?';
 		} //end if
 		//--
-		if((string)$y_type != 'alertable') {
+		if((string)$y_type !== 'alertable') {
 			$y_type = 'auto';
 		} //end if
 		//--
-		return 'smartJ$Browser.ConfirmDialog(\''.Smart::escape_js($y_question_html).'\', \''.Smart::escape_js($y_ok_jscript_function).'\', \''.Smart::escape_js(Smart::escape_html($y_title)).'\', '.(int)$y_width.', '.(int)$y_height.', \''.Smart::escape_js($y_type).'\');';
+		return 'smartJ$Browser.ConfirmDialog(\''.Smart::escape_js((string)$y_question_html).'\', \''.Smart::escape_js((string)$y_ok_jscript_function).'\', \''.Smart::escape_js((string)Smart::escape_html((string)$y_title)).'\', '.(int)$y_width.', '.(int)$y_height.', \''.Smart::escape_js((string)$y_type).'\');';
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1034,15 +1086,15 @@ final class SmartViewHtmlHelpers {
 	public static function js_code_ui_alert_dialog(?string $y_message, ?string $y_ok_jscript_function='', ?string $y_width='', ?string $y_height='', ?string $y_title='', ?string $y_type='auto') : string {
 		//--
 		$y_title = (string) trim((string)$y_title);
-		if((string)$y_title == '') {
+		if((string)$y_title === '') {
 			$y_title = '!';
 		} //end if
 		//--
-		if((string)$y_type != 'alertable') {
+		if((string)$y_type !== 'alertable') {
 			$y_type = 'auto';
 		} //end if
 		//--
-		return 'smartJ$Browser.AlertDialog(\''.Smart::escape_js($y_message).'\', \''.Smart::escape_js($y_ok_jscript_function).'\', \''.Smart::escape_js(Smart::escape_html($y_title)).'\', '.(int)$y_width.', '.(int)$y_height.', \''.Smart::escape_js($y_type).'\');';
+		return 'smartJ$Browser.AlertDialog(\''.Smart::escape_js((string)$y_message).'\', \''.Smart::escape_js((string)$y_ok_jscript_function).'\', \''.Smart::escape_js((string)Smart::escape_html((string)$y_title)).'\', '.(int)$y_width.', '.(int)$y_height.', \''.Smart::escape_js((string)$y_type).'\');';
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1070,10 +1122,9 @@ final class SmartViewHtmlHelpers {
 		//--
 		$tmp_use_growl = 'auto';
 		//--
-		$js_post = 'smartJ$Browser.SubmitFormByAjax(\''.Smart::escape_js($y_form_id).'\', \''.Smart::escape_js($y_script_url).'\', \''.Smart::escape_js($tmp_use_growl).'\', \''.Smart::escape_js($y_js_evcode).'\', \''.Smart::escape_js($y_js_everrcode).'\', \''.Smart::escape_js($y_js_evfailcode).'\', '.($y_failalertable === true ? 'true' : 'false').');';
-		//--
-		if((string)$y_confirm_question != '') {
-			$js_post = (string) self::js_code_ui_confirm_dialog($y_confirm_question, (string)$js_post);
+		$js_post = 'smartJ$Browser.SubmitFormByAjax(\''.Smart::escape_js((string)$y_form_id).'\', \''.Smart::escape_js((string)$y_script_url).'\', \''.Smart::escape_js((string)$tmp_use_growl).'\', \''.Smart::escape_js((string)$y_js_evcode).'\', \''.Smart::escape_js((string)$y_js_everrcode).'\', \''.Smart::escape_js((string)$y_js_evfailcode).'\', '.($y_failalertable === true ? 'true' : 'false').');';
+		if((string)$y_confirm_question !== '') {
+			$js_post = (string) self::js_code_ui_confirm_dialog((string)$y_confirm_question, (string)$js_post);
 		} else {
 			$js_post = (string) $js_post;
 		} //end if else
@@ -1122,16 +1173,17 @@ final class SmartViewHtmlHelpers {
 			case 'ERROR':
 			case 'FAIL':
 			case 'FAILED':
-			case 'FATAL':
 				break;
+			case 'FATAL':
 			case '':
-				$y_status = 'UNKNOWN'; // cannot be empty ...
+			default:
+				$y_status = 'FATAL'; // cannot be empty or anything else
 		} //end switch
 		//--
-		if((string)$y_status == 'OK') {
-			$button_text = $translator_core_messages->text('ok');
+		if((string)$y_status === 'OK') {
+			$button_text = (string) $translator_core_messages->text('ok');
 		} else {
-			$button_text = $translator_core_messages->text('cancel');
+			$button_text = (string) $translator_core_messages->text('cancel');
 		} //end if else
 		//--
 		return (string) Smart::json_encode([
@@ -1162,20 +1214,20 @@ final class SmartViewHtmlHelpers {
 	 */
 	public static function js_code_confirm_form_submit(?string $y_question, ?string $y_popuptarget='', ?string $y_width='', ?string $y_height='', ?string $y_force_popup='', ?string $y_force_dims='') : string {
 		//--
-		if((string)$y_width != '') {
-			$y_width = Smart::format_number_int($y_width, '+');
+		if((string)$y_width !== '') {
+			$y_width = (int) Smart::format_number_int((string)$y_width, '+');
 		} //end if
-		if((string)$y_height != '') {
-			$y_height = Smart::format_number_int($y_height, '+');
+		if((string)$y_height !== '') {
+			$y_height = (int) Smart::format_number_int((string)$y_height, '+');
 		} //end if
-		if((string)$y_force_popup != '') {
-			$y_force_popup = Smart::format_number_int($y_force_popup); // this can be -1, 0, 1
+		if((string)$y_force_popup !== '') {
+			$y_force_popup = (int) Smart::format_number_int((string)$y_force_popup); // this can be -1, 0, 1
 		} //end if
-		if((string)$y_force_dims != '') {
-			$y_force_dims = Smart::format_number_int($y_force_dims, '+'); // 0 or 1
+		if((string)$y_force_dims !== '') {
+			$y_force_dims = (int) Smart::format_number_int((string)$y_force_dims, '+'); // 0 or 1
 		} //end if
 		//--
-		return 'smartJ$Browser.confirmSubmitForm(\''.Smart::escape_js($y_question).'\', this.form, \''.Smart::escape_js($y_popuptarget).'\', \''.$y_width.'\', \''.$y_height.'\', \''.$y_force_popup.'\', \''.$y_force_dims.'\'); return false;';
+		return 'smartJ$Browser.confirmSubmitForm(\''.Smart::escape_js((string)$y_question).'\', this.form, \''.Smart::escape_js((string)$y_popuptarget).'\', \''.(int)$y_width.'\', \''.(int)$y_height.'\', \''.(int)$y_force_popup.'\', \''.(int)$y_force_dims.'\'); return false;';
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1194,14 +1246,14 @@ final class SmartViewHtmlHelpers {
 		//--
 		$translator_core_js_messages = SmartTextTranslations::getTranslator('@core', 'js_messages'); // OK.rev2
 		//--
-		if((string)$y_question == '') {
-			$y_question = $translator_core_js_messages->text('page_away');
+		if((string)$y_question === '') {
+			$y_question = (string) $translator_core_js_messages->text('page_away');
 		} //end if else
-		if((string)$y_question == '') {
+		if((string)$y_question === '') {
 			$y_question = 'Do you want to leave this page ?';
 		} //end if else
 		//--
-		return 'smartJ$Browser.PageAwayControl(\''.Smart::escape_js($y_question).'\');';
+		return 'smartJ$Browser.PageAwayControl(\''.Smart::escape_js((string)$y_question).'\');';
 		//--
 	} //END FUNCTION
 	//================================================================

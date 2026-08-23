@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Registry (Data Records):
@@ -31,7 +32,7 @@ array_map(function($const){ if(!defined((string)$const)) { @http_response_code(5
  *
  * @depends 	classes: SmartFrameworkSecurity, SmartEnvironment, Smart
  *
- * @version 	v.20260228
+ * @version 	v.20260807
  * @package 	Application
  *
  */
@@ -69,11 +70,11 @@ final class SmartFrameworkRegistry {
 		} //end if
 		//--
 		$key = (string) strtoupper((string)trim((string)$key)); // the keys in $_SERVER can contain other characters than valid variable names, do not validate as variable name !
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return false;
 		} //end if
 		//--
-		if((string)$key == 'PHP_AUTH_PW') {
+		if((string)$key === 'PHP_AUTH_PW') {
 			self::$ServerVars[(string)$key] = (string) base64_encode((string)$value); // preserve as is, encode as base64 to prevent display in clear !!!
 		} else {
 			self::$ServerVars[(string)$key] = (string) trim((string)SmartFrameworkSecurity::FilterUnsafeString((string)$value)); // only strings are supported
@@ -94,7 +95,7 @@ final class SmartFrameworkRegistry {
 	public static function issetServerVar(?string $key) : bool {
 		//--
 		$key = (string) strtoupper((string)trim((string)$key));
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return false;
 		} //end if
 		//--
@@ -117,7 +118,7 @@ final class SmartFrameworkRegistry {
 	public static function getServerVar(?string $key) : ?string {
 		//--
 		$key = (string) strtoupper((string)trim((string)$key));
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return null;
 		} //end if
 		//--
@@ -169,7 +170,7 @@ final class SmartFrameworkRegistry {
 		$value = (string) SmartFrameworkSecurity::FilterRequestPath((string)$value);
 		//--
 		$path_url = '';
-		if(((string)$value != '')) {
+		if(((string)$value !== '')) {
 			$fix_pathinfo = (string) $value; // variables from PathInfo are already URL Decoded, so must be ONLY Filtered !
 			$sem_path_pos = strpos((string)$fix_pathinfo, '/~');
 			if(($sem_path_pos !== false) AND ((int)$sem_path_pos >= 0)) {
@@ -178,7 +179,7 @@ final class SmartFrameworkRegistry {
 		} //end if
 		$path_url = (string) trim((string)$path_url);
 		//--
-		self::$RequestPath = (string) (((string)$path_url != '') ? $path_url : '/');
+		self::$RequestPath = (string) (((string)$path_url !== '') ? $path_url : '/');
 		//--
 		return true; // OK
 		//--
@@ -232,7 +233,7 @@ final class SmartFrameworkRegistry {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if(((string)$key == '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
+		if(((string)$key === '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
 			return false;
 		} //end if
 		//--
@@ -253,11 +254,11 @@ final class SmartFrameworkRegistry {
 	public static function issetRequestVar(?string $key) : bool {
 		//--
 		$key = (string) trim((string)$key);
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return false;
 		} //end if
 		//--
-		if((array_key_exists((string)$key, self::$RequestVars)) AND (isset(self::$RequestVars[(string)$key])) AND ((is_array(self::$RequestVars[(string)$key])) OR ((string)self::$RequestVars[(string)$key] != ''))) { // if is set and (array or non-empty string) ; numbers from request comes as string too
+		if((array_key_exists((string)$key, self::$RequestVars)) AND (isset(self::$RequestVars[(string)$key])) AND ((is_array(self::$RequestVars[(string)$key])) OR ((string)self::$RequestVars[(string)$key] !== ''))) { // if is set and (array or non-empty string) ; numbers from request comes as string too
 			return true;
 		} //end if
 		//--
@@ -293,7 +294,7 @@ final class SmartFrameworkRegistry {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return null;
 		} //end if
 		//--
@@ -305,11 +306,11 @@ final class SmartFrameworkRegistry {
 		//--
 		if(is_array($type)) { // # if $type is array, then cast is ENUM LIST, it must contain an array with all allowed values as strings #
 			//--
-			if((int)Smart::array_type_test($type) != 1) { // must be list not associative
+			if((int)Smart::array_type_test($type) !== 1) { // must be list not associative
 				$type = [];
 			} //end if
 			//--
-			if(((string)$val != '') AND (in_array((string)$val, (array)$type))) {
+			if(((string)$val !== '') AND (in_array((string)$val, (array)$type))) {
 				$val = (string) strval($val); // force string
 			} else {
 			//	$val = ''; // set as empty string
@@ -341,9 +342,9 @@ final class SmartFrameworkRegistry {
 					break;
 				case 'boolean':
 					$val = (string) strtolower((string)strval($val)); // {{{SYNC-SMART-BOOL-GET-EXT}}}
-					if(((string)$val == 'true') OR ((string)$val == 't')) {
+					if(((string)$val === 'true') OR ((string)$val === 't')) {
 						$val = true;
-					} elseif(((string)$val == 'false') OR ((string)$val == 'f')) {
+					} elseif(((string)$val === 'false') OR ((string)$val === 'f')) {
 						$val = false;
 					} else {
 						$val = (bool) $val;
@@ -432,7 +433,7 @@ final class SmartFrameworkRegistry {
 		// do not check if request is locked ; cookies must be set if needed later into this registry by Smart.Framework internal methods only ...
 		//--
 		$key = (string) trim((string)$key);
-		if(((string)$key == '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
+		if(((string)$key === '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
 			return false;
 		} //end if
 		//--
@@ -457,7 +458,7 @@ final class SmartFrameworkRegistry {
 	public static function issetCookieVar(?string $key) : bool {
 		//--
 		$key = (string) trim((string)$key);
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return false;
 		} //end if
 		//--
@@ -485,7 +486,7 @@ final class SmartFrameworkRegistry {
 	public static function getCookieVar(?string $key) : ?string {
 		//--
 		$key = (string) trim((string)$key);
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return null;
 		} //end if
 		//--
@@ -552,7 +553,7 @@ final class SmartFrameworkRegistry {
 				//--
 				$key = (string) $key; // force string
 				//--
-				if((string)trim((string)$key) != '') { // {{{SYNC-REQVARS-VALIDATION}}}
+				if((string)trim((string)$key) !== '') { // {{{SYNC-REQVARS-VALIDATION}}}
 					//--
 					if(Smart::is_nscalar($val)) { // this is a fix for caddy/franken: some values are array, ex: argv
 						self::setServerVar(
@@ -600,7 +601,7 @@ final class SmartFrameworkRegistry {
 				//--
 				$key = (string) $key; // force string
 				//--
-				if(((string)trim((string)$key) != '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
+				if(((string)trim((string)$key) !== '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
 					//--
 					if(is_array($val)) { // array
 						//--
@@ -658,7 +659,7 @@ final class SmartFrameworkRegistry {
 				//--
 				$key = (string) $key; // force string
 				//--
-				if(((string)trim((string)$key) != '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
+				if(((string)trim((string)$key) !== '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
 					//--
 					self::setCookieVar(
 						(string) $key,

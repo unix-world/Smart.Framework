@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Symmetric Crypto Ciphers # r.20260114
@@ -63,7 +64,7 @@ if(!function_exists('gmp_binomial')) { // test the newest method from GMP ; req.
  *
  * @depends     classes: Smart, SmartEnvironment, SmartHashCrypto, SmartCryptoCiphersTwofishCBC, SmartCryptoCiphersBlowfishCBC, SmartCryptoCiphersOpenSSL, SmartCryptoCiphersHashCryptOFB, SmartDhKx ; constants: (optional) SMART_FRAMEWORK_SECURITY_CRYPTO
  *
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -176,12 +177,12 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//--
 		// do not trim data, preserve original ; only test with trim !
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		//--
@@ -190,7 +191,7 @@ final class SmartCipherCrypto {
 			$sig = 'fb2kD';
 			$data = (string) self::tf_encrypt((string)$data, (string)$key, true, (bool)$randomize);
 			if(
-				((string)trim((string)$data) == '')
+				((string)trim((string)$data) === '')
 				OR
 				(strpos((string)$data, 'v1'.'!') === false) // allow just tf+bf v1
 			) { // trim OK, expects B64s PKG + Signature
@@ -227,7 +228,7 @@ final class SmartCipherCrypto {
 			return ''; // oversized
 		} //end if
 		$data = (string) trim((string)$data);
-		if((string)$data == '') {
+		if((string)$data === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		if(!preg_match((string)self::REGEX_SAFE_CRYPTO_PACKAGE_STR, (string)$data)) {
@@ -235,7 +236,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//--
@@ -258,7 +259,7 @@ final class SmartCipherCrypto {
 		$data = (string) Smart::dataRRot13((string)trim((string)($data[1] ?? null)));
 		//--
 		$data = (string) self::decrypt_with_version((string)$cipher, (string)$key, (string)$data, 3);
-		if((string)$data == '') { // do not trim !
+		if((string)$data === '') { // do not trim !
 			return '';
 		} //end if
 		//--
@@ -323,12 +324,12 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//--
 		// do not trim data, preserve original ; only test with trim !
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		//--
@@ -337,7 +338,7 @@ final class SmartCipherCrypto {
 			$sig = (string) 'b'.(22*4);
 			$data = (string) self::bf_encrypt((string)$data, (string)$key, (bool)$randomize);
 			if(
-				((string)trim((string)$data) == '')
+				((string)trim((string)$data) === '')
 				OR
 				(strpos((string)$data, 'v3'.'!') === false) // allow just bf v3
 			) { // trim OK, expects B64s PKG + Signature
@@ -374,7 +375,7 @@ final class SmartCipherCrypto {
 			return ''; // oversized
 		} //end if
 		$data = (string) trim((string)$data);
-		if((string)$data == '') {
+		if((string)$data === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		if(!preg_match((string)self::REGEX_SAFE_CRYPTO_PACKAGE_STR, (string)$data)) {
@@ -382,7 +383,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//--
@@ -405,7 +406,7 @@ final class SmartCipherCrypto {
 		$data = (string) Smart::dataRRot13((string)trim((string)($data[1] ?? null)));
 		//--
 		$data = (string) self::decrypt_with_version((string)$cipher, (string)$key, (string)$data, 3);
-		if((string)$data == '') { // do not trim !
+		if((string)$data === '') { // do not trim !
 			return '';
 		} //end if
 		//--
@@ -463,12 +464,12 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//--
 		// do not trim data, preserve original ; only test with trim !
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		//--
@@ -496,7 +497,7 @@ final class SmartCipherCrypto {
 			return ''; // oversized
 		} //end if
 		$data = (string) trim((string)$data);
-		if((string)$data == '') {
+		if((string)$data === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		if(!preg_match((string)self::REGEX_SAFE_CRYPTO_PACKAGE_STR, (string)$data)) {
@@ -504,7 +505,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//--
@@ -565,12 +566,12 @@ final class SmartCipherCrypto {
 		//--
 		$cipher = (string) trim((string)$cipher);
 		//--
-		if((string)$cipher == '') {
+		if((string)$cipher === '') {
 			//--
 			$cipher = (string) self::ALGO_CIPHER_DEFAULT; // default: internal
 			//--
 			if(defined('SMART_FRAMEWORK_SECURITY_CRYPTO')) {
-				if((string)trim((string)SMART_FRAMEWORK_SECURITY_CRYPTO) != '') {
+				if((string)trim((string)SMART_FRAMEWORK_SECURITY_CRYPTO) !== '') {
 					$cipher = (string) trim((string)SMART_FRAMEWORK_SECURITY_CRYPTO);
 				} //end if
 			} //end if
@@ -617,7 +618,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//--
@@ -645,7 +646,7 @@ final class SmartCipherCrypto {
 			return ''; // oversized
 		} //end if
 		$data = (string) trim((string)$data);
-		if((string)$data == '') {
+		if((string)$data === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		if(!preg_match((string)self::REGEX_SAFE_CRYPTO_PACKAGE_STR, (string)$data)) {
@@ -653,7 +654,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			$key = (string) self::default_security_key();
 		} //end if
 		//-- {{{SYNC-ASCRYPTO-SUPPORTED-ALGOS}}} is verified in the below method
@@ -691,9 +692,9 @@ final class SmartCipherCrypto {
 		$cliShad = (string) $dh->getCliShad((string)$cliData['sec'], (string)$srvData['pub']);
 		//--
 		if(
-			((string)trim((string)$srvShad) == '')
+			((string)trim((string)$srvShad) === '')
 			OR
-			((string)trim((string)$cliShad) == '')
+			((string)trim((string)$cliShad) === '')
 			OR
 			((string)$srvShad !== (string)$cliShad)
 		) {
@@ -746,16 +747,16 @@ final class SmartCipherCrypto {
 		//--
 		$err = '';
 		$cliShad = '';
-		if((string)$eidz == '') {
+		if((string)$eidz === '') {
 			$err = 'Empty Idz';
 		} else {
 			$arr = (array) self::dhkx_eidz_dec((string)$eidz, (bool)$dh->useBigInt());
 			$arr['err'] = (string) trim((string)($arr['err'] ?? null));
-			if((string)$arr['err'] != '') {
+			if((string)$arr['err'] !== '') {
 				$err = (string) $arr['err'];
 			} else {
 				$cliShad = (string) trim((string)$dh->getCliShad((string)$arr['csec'], (string)$arr['spub']));
-				if((string)$cliShad == '') {
+				if((string)$cliShad === '') {
 					$err = 'Empty Shad';
 				} //end if
 			} //end if
@@ -787,7 +788,7 @@ final class SmartCipherCrypto {
 	private static function dhkx_eidz_dec(string $eidz, bool $useBigInt) : array {
 		//--
 		$eidz = (string) trim((string)$eidz);
-		if((string)$eidz == '') {
+		if((string)$eidz === '') {
 			return [
 				'err' => 'Invalid IDZ (1)'
 			];
@@ -800,7 +801,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$arr = (array) explode('!', (string)$eidz, 4);
-		if((int)Smart::array_size($arr) != 3) {
+		if((int)Smart::array_size($arr) !== 3) {
 			return [
 				'err' => 'Invalid IDZ (3)'
 			];
@@ -818,14 +819,14 @@ final class SmartCipherCrypto {
 			$mod = '2';
 		} //end if else
 		$arr[0] = (string) trim((string)$arr[0]);
-		if((string)$arr[0] != (string)$pfx.$sig.$ver) {
+		if((string)$arr[0] !== (string)$pfx.$sig.$ver) {
 			return [
 				'err' => 'Invalid IDZ (4.'.$mod.')'
 			];
 		} //end if
 		//--
 		$arr[1] = (string) trim((string)Smart::b64s_dec((string)Smart::dataRRot13((string)$arr[1]), true)); // B64 STRICT
-		if((string)$arr[1] == '') {
+		if((string)$arr[1] === '') {
 			return [
 				'err' => 'Invalid IDZ (5)'
 			];
@@ -835,20 +836,20 @@ final class SmartCipherCrypto {
 			(string) trim((string)Smart::safe_hex_2_bin((string)Smart::base_to_hex_convert((string)Smart::dataRRot13((string)$arr[2]), 62), false, false)),
 			(string) SmartHashCrypto::pbkdf2DerivedB92Key((string)$pfx.$sig, (string)SmartHashCrypto::hmac('sha224', (string)$pfx.$sig, (string)Smart::dataRRot13((string)bin2hex((string)$pfx.$sig))), 56, 14, 'sha3-384')
 		));
-		if((string)$arr[2] == '') {
+		if((string)$arr[2] === '') {
 			return [
 				'err' => 'Invalid IDZ (6)'
 			];
 		} //end if
 		//--
 		$asx = (string) trim((string)Smart::base_to_hex_convert((string)$arr[2], 85));
-		if((string)$asx == '') {
+		if((string)$asx === '') {
 			return [
 				'err' => 'Invalid IDZ (7)'
 			];
 		} //end if
 		$arr[2] = (string) trim((string)substr((string)Smart::safe_hex_2_bin((string)$asx, false, false), 1)); // do not ignore case ; do not log notices, they are logged in base convert
-		if((string)$arr[2] == '') {
+		if((string)$arr[2] === '') {
 			return [
 				'err' => 'Invalid IDZ (8)'
 			];
@@ -858,13 +859,13 @@ final class SmartCipherCrypto {
 			(string) $arr[1],
 			(string) Smart::base_from_hex_convert((string)SmartHashCrypto::hmac('sha3-224', (string)$pfx.$sig, (string)'&='.$asx.'#'), 92)
 		));
-		if((string)$arr[1] == '') {
+		if((string)$arr[1] === '') {
 			return [
 				'err' => 'Invalid IDZ (9)'
 			];
 		} //end if
 		$arr[1] = (string) trim((string)substr((string)Smart::safe_hex_2_bin((string)Smart::dataRRot13((string)trim((string)Smart::base_to_hex_convert((string)$arr[1], 92))), false, false), 1)); // do not ignore case ; do not log notices, they are logged in base convert
-		if((string)$arr[1] == '') {
+		if((string)$arr[1] === '') {
 			return [
 				'err' => 'Invalid IDZ (10)'
 			];
@@ -890,7 +891,7 @@ final class SmartCipherCrypto {
 	 */
 	private static function default_security_key() {
 		//--
-		if((defined('SMART_FRAMEWORK_SECURITY_KEY')) AND ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) != '')) {
+		if((defined('SMART_FRAMEWORK_SECURITY_KEY')) AND ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) !== '')) {
 			return (string) trim((string)SMART_FRAMEWORK_SECURITY_KEY);
 		} //end if
 		//--
@@ -912,13 +913,13 @@ final class SmartCipherCrypto {
 	private static function verify_cipher_with_version(string $cipher, int $ver) : string {
 		//--
 		if( // {{{SYNC-ASCRYPTO-SUPPORTED-ALGOS}}}
-			((string)$cipher != (string)self::ALGO_T3F_CBC_INTERNAL) // threefish . cbc
+			((string)$cipher !== (string)self::ALGO_T3F_CBC_INTERNAL) // threefish . cbc
 			AND
-			((string)$cipher != (string)self::ALGO_TF_CBC_INTERNAL) // twofish . cbc
+			((string)$cipher !== (string)self::ALGO_TF_CBC_INTERNAL) // twofish . cbc
 			AND
-			((string)$cipher != (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
+			((string)$cipher !== (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
 			AND
-			((string)$cipher != (string)self::ALGO_CIPHER_DEFAULT)
+			((string)$cipher !== (string)self::ALGO_CIPHER_DEFAULT)
 			AND
 			(!in_array((string)$cipher, (array)self::ALGO_CIPHERS_HASHCRYPT))
 			AND
@@ -935,7 +936,7 @@ final class SmartCipherCrypto {
 			return 'ERROR: Cipher[ANY] # Invalid Version: '.(int)$ver;
 		} //end if
 		//--
-		if((string)$cipher != (string)self::ALGO_BF_CBC_INTERNAL) {
+		if((string)$cipher !== (string)self::ALGO_BF_CBC_INTERNAL) {
 			if((int)$ver !== 3) {
 				return 'ERROR: Cipher['.$cipher.'] # Invalid Version: '.(int)$ver;
 			} //end if
@@ -960,19 +961,19 @@ final class SmartCipherCrypto {
 	private static function encrypt_with_version(?string $cipher, ?string $key, ?string $data, int $ver, bool $randomize) : string {
 		//--
 		$errCipherVersion = (string) self::verify_cipher_with_version((string)$cipher, (int)$ver);
-		if((string)$errCipherVersion != '') {
+		if((string)$errCipherVersion !== '') {
 			Smart::log_warning(__METHOD__.' # '.$errCipherVersion);
 			return '';
 		} //end if
 		//--
 		// do not trim key, preserve original ; only test with trim !
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			Smart::log_warning(__METHOD__.' # ERROR: Key is Empty');
 			return '';
 		} //end if
 		//--
 		// do not trim data, preserve original ; only test with trim !
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		//--
@@ -1005,19 +1006,19 @@ final class SmartCipherCrypto {
 	private static function decrypt_with_version(?string $cipher, ?string $key, ?string $data, int $ver) : string {
 		//--
 		$errCipherVersion = (string) self::verify_cipher_with_version((string)$cipher, (int)$ver);
-		if((string)$errCipherVersion != '') {
+		if((string)$errCipherVersion !== '') {
 			Smart::log_warning(__METHOD__.' # '.$errCipherVersion);
 			return '';
 		} //end if
 		//--
 		// do not trim key, preserve original ; only test with trim !
-		if((string)trim((string)$key) == '') {
+		if((string)trim((string)$key) === '') {
 			Smart::log_warning(__METHOD__.' # ERROR: Key is Empty');
 			return '';
 		} //end if
 		//--
 		// do not trim data, preserve original ; only test with trim !
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			return ''; // do not log when data is empty ... it may come from external output: ex: URL or Cookie ...
 		} //end if
 		//--
@@ -1032,14 +1033,14 @@ final class SmartCipherCrypto {
 		// START: {{{SYNC-CRYPTO-POST-UNPACK-LOGIC}}}
 		//--
 		$data = (string) trim((string)$data);
-		if((string)$data == '') {
+		if((string)$data === '') {
 			return '';
 		} //end if
 		//--
 		$originalData = (string) $data; // preserve, it is required for the final checksum verification
 		//--
 		$uar = (array) self::dataContainerUnpackAndVerify((string)$data, (int)$ver);
-		if((string)$uar['err'] != '') {
+		if((string)$uar['err'] !== '') {
 			if(
 				($uar['dbg'] !== true)
 				OR
@@ -1059,7 +1060,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$data = (string) $uar['data']; // IMPORTANT ! do not TRIM ... this is RAW CRYPTO DATA
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			Smart::log_notice(__METHOD__.' # ERR-3 [v'.(int)$ver.']: Empty Data after Unpack');
 			return ''; // data is empty or invalid
 		} //end if
@@ -1067,11 +1068,11 @@ final class SmartCipherCrypto {
 		//--
 		$cksumPak = (string) trim((string)$uar['cksm']); // this is HEX (checksum), have to be trimmed !
 		//-- normally it should not get so far, should have already error about this in $uar['err'], but check again
-		if((int)$ver == 3) {
+		if((int)$ver === 3) {
 			if(
 				((int)$uar['clen'] <= 0)
 				OR
-				((string)trim((string)$cksumPak) == '')
+				((string)trim((string)$cksumPak) === '')
 			) {
 				Smart::log_notice(__METHOD__.' # ERR-4 [v'.(int)$ver.']: Empty Checksum after Unpack');
 				return ''; // data is empty or invalid
@@ -1086,7 +1087,7 @@ final class SmartCipherCrypto {
 		//--
 		$data = (string) $crypto->decrypt((string)$data);
 		//--
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			Smart::log_notice(__METHOD__.' # Decrypt Failed, is Empty (v'.(int)$ver.')');
 			return '';
 		} //end if
@@ -1098,7 +1099,7 @@ final class SmartCipherCrypto {
 		$bar = (array) self::dataB64WithChecksumSepareAndVerify((string)$data, (int)$ver);
 		$data = null; // free mem
 		//--
-		if((string)$bar['err'] != '') {
+		if((string)$bar['err'] !== '') {
 			if(
 				($bar['dbg'] !== true)
 				OR
@@ -1118,7 +1119,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$b64data = (string) $bar['data']; // IMPORTANT ! do not TRIM ... this is RAW CRYPTO DATA
-		if((string)trim((string)$b64data) == '') {
+		if((string)trim((string)$b64data) === '') {
 			Smart::log_notice(__METHOD__.' # ERR-13 [v'.(int)$ver.']: Empty Data after Decode');
 			return ''; // B64 data is empty or invalid
 		} //end if
@@ -1129,7 +1130,7 @@ final class SmartCipherCrypto {
 		if(
 			((int)$bar['clen'] <= 0)
 			OR
-			((string)trim((string)$testsum) == '')
+			((string)trim((string)$testsum) === '')
 		) {
 			Smart::log_notice(__METHOD__.' # ERR-14 [v'.(int)$ver.']: Empty Checksum after Decode');
 			return ''; // data is empty or invalid
@@ -1145,7 +1146,7 @@ final class SmartCipherCrypto {
 			//--
 			$rndArr = (array) explode('$', (string)$b64data, 5);
 			//--
-			if((int)Smart::array_size($rndArr) != 4) {
+			if((int)Smart::array_size($rndArr) !== 4) {
 				Smart::log_notice(__METHOD__.' # ERR-21 [v'.(int)$ver.']: Invalid Data Packet RND Segments');
 				return ''; // data is empty or invalid
 			} //end if
@@ -1155,22 +1156,22 @@ final class SmartCipherCrypto {
 			$rndArr[2] = (string) trim(((string)$rndArr[2] ?? null)); // crc32b26
 			$rndArr[3] = (string) trim(((string)$rndArr[3] ?? null)); // random suffix
 			//--
-			if(((string)$rndArr[0] == '') || ((int)strlen((string)$rndArr[0]) != 10)) {
+			if(((string)$rndArr[0] === '') || ((int)strlen((string)$rndArr[0]) !== 10)) {
 				Smart::log_notice(__METHOD__.' # ERR-22 [v'.(int)$ver.']: Invalid Data Packet RND Prefix');
 				return ''; // data is empty or invalid
 			} //end if
 			//--
-			if(((string)$rndArr[1] == '') || (!preg_match((string)Smart::REGEX_SAFE_B64_STR, (string)$rndArr[1]))) {
+			if(((string)$rndArr[1] === '') || (!preg_match((string)Smart::REGEX_SAFE_B64_STR, (string)$rndArr[1]))) {
 				Smart::log_notice(__METHOD__.' # ERR-23 [v'.(int)$ver.']: Invalid Data Packet RND Data');
 				return ''; // data is empty or invalid
 			} //end if
 			//--
-			if(((string)$rndArr[2] == '') || (SmartHashCrypto::crc32b((string)$rndArr[1], true) != (string)$rndArr[2])) {
+			if(((string)$rndArr[2] === '') || ((string)SmartHashCrypto::crc32b((string)$rndArr[1], true) !== (string)$rndArr[2])) {
 				Smart::log_notice(__METHOD__.' # ERR-23 [v'.(int)$ver.']: Invalid Data Packet RND Checksum');
 				return ''; // data is empty or invalid
 			} //end if
 			//--
-			if(((string)$rndArr[3] == '') || ((int)strlen((string)$rndArr[3]) != 10)) {
+			if(((string)$rndArr[3] === '') || ((int)strlen((string)$rndArr[3]) !== 10)) {
 				Smart::log_notice(__METHOD__.' # ERR-25 [v'.(int)$ver.']: Invalid Data Packet RND Suffix');
 				return ''; // data is empty or invalid
 			} //end if
@@ -1202,18 +1203,18 @@ final class SmartCipherCrypto {
 	// Veryfies the Package vs. Plain Data Signature Checksum
 	private static function verifyDecryptedData(string $hexChecksumSh3a224, string $originalCipherTextB64s, string $decryptedPlainText, int $iver) : bool {
 		//--
-		if((int)$iver == 1) { // v1
+		if((int)$iver === 1) { // v1
 			//--
 			// does not support this type of checksum ; should return true
 			//--
-		} elseif((int)$iver == 2) { // v2
+		} elseif((int)$iver === 2) { // v2
 			// does not support this type of checksum ; should return true
 		} else { // v3
 			//--
 			if(
-				((string)trim((string)$hexChecksumSh3a224) == '')
+				((string)trim((string)$hexChecksumSh3a224) === '')
 				OR
-				((int)strlen((string)$hexChecksumSh3a224) != 56) // sh3a224, hex
+				((int)strlen((string)$hexChecksumSh3a224) !== 56) // sh3a224, hex
 				OR
 				((int)strlen((string)$hexChecksumSh3a224) !== (int)strspn((string)$hexChecksumSh3a224, (string)Smart::CHARSET_BASE_16))
 			) {
@@ -1243,16 +1244,16 @@ final class SmartCipherCrypto {
 	// this is the plain data input container, stores data (ex: unsafe UTF-16 ... or even binary data as Base64) before encryption
 	private static function dataB64WithChecksumPrepare(string $plainText, int $iver, bool $randomize) : string {
 		//--
-		if((string)$plainText == '') {
+		if((string)$plainText === '') {
 			return ''; // nothing to prepare or encode ! empty data ...
 		} //end if
 		//--
 		$plainText = (string) Smart::b64_enc((string)$plainText); // b64 because is not UTF-8 safe and may corrupt unicode characters
 		//-- {{{SYNC-BLOWFISH-CHECKSUM}}}
-	//	if((int)$iver == 1) { // v1
+	//	if((int)$iver === 1) { // v1
 	//		$plainText .= (string) self::SEPARATOR_CRYPTO_CHECKSUM_V1.SmartHashCrypto::sha1((string)$plainText); // sha1, hex
-	//	} elseif((int)$iver == 2) { // v2
-		if((int)$iver == 2) { // v2
+	//	} elseif((int)$iver === 2) { // v2
+		if((int)$iver === 2) { // v2
 			$plainText .= (string) self::SEPARATOR_CRYPTO_CHECKSUM_V2.SmartHashCrypto::sha256((string)$plainText, true); // sha256, b64
 		} else { // v3
 			if($randomize !== false) {
@@ -1282,15 +1283,15 @@ final class SmartCipherCrypto {
 		];
 		//--
 		$b64data = (string) trim((string)$b64data); // trim padding spaces, it is known here that should be B64 data ... it is safe !
-		if((string)$b64data == '') {
+		if((string)$b64data === '') {
 			$dec['err'] = 'Data Decode Failed: Empty Data, nothing to decode ... (v'.(int)$iver.')';
 			return (array) $dec;
 		} //end if
 		//-- {{{SYNC-BLOWFISH-CHECKSUM}}}
 		$separator = '########'; // init, fake one !
-		if((int)$iver == 1) { // v1
+		if((int)$iver === 1) { // v1
 			$separator = (string) self::SEPARATOR_CRYPTO_CHECKSUM_V1;
-		} elseif((int)$iver == 2) { // v2
+		} elseif((int)$iver === 2) { // v2
 			$separator = (string) self::SEPARATOR_CRYPTO_CHECKSUM_V2;
 		} else { // v3
 			$separator = (string) self::SEPARATOR_CRYPTO_CHECKSUM_V3;
@@ -1302,7 +1303,7 @@ final class SmartCipherCrypto {
 		} //end if
 		$b64data = (string) trim((string)($arr[0] ?? ''));
 		$checksum = (string) trim((string)($arr[1] ?? ''));
-		if((string)trim((string)$b64data) == '') {
+		if((string)trim((string)$b64data) === '') {
 			$dec['err'] = 'Data Decode Failed: Empty Data, after the checksum separation by `'.$separator.'` ... (v'.(int)$iver.')';
 			return (array) $dec;
 		} //end if
@@ -1311,17 +1312,17 @@ final class SmartCipherCrypto {
 			$dec['err'] = 'Data Decode Failed: Data contains B64 Invalid Characters (v'.(int)$iver.')';
 			return (array) $dec;
 		} //end if
-		if((string)trim((string)$checksum) == '') {
+		if((string)trim((string)$checksum) === '') {
 			$dec['err'] = 'Data Decode Failed: Checksum is Empty (v'.(int)$iver.')';
 			return (array) $dec;
 		} //end if
 		//--
 		$sumver = '';
 		$testsum = '';
-		if((int)$iver == 1) { // v1
+		if((int)$iver === 1) { // v1
 			$sumver = 'SHA1/Hex';
 			$testsum = (string) SmartHashCrypto::sha1((string)$b64data); // sha1 hex
-		} elseif((int)$iver == 2) { // v2
+		} elseif((int)$iver === 2) { // v2
 			$sumver = 'SHA256/B64';
 			$testsum = (string) SmartHashCrypto::sha256((string)$b64data, true); // sha256 b64
 		} else { // v3 ; sh3a512+b62
@@ -1341,7 +1342,7 @@ final class SmartCipherCrypto {
 			$checksum = (string) Smart::base_to_hex_convert((string)trim((string)$checksum), 62); // v3, sh3a512, B62 to HEX ; {{{SYNC-BFCRYPTO-VALIDATE-B62-SH3A512-CALCULATE}}} #2
 		} //end if else
 		//--
-		if(((string)trim((string)$testsum) == '') OR ((string)$testsum !== (string)$checksum)) { // {{{SYNC-VALIDATE-B62-SH3A512-CKSUM}}}
+		if(((string)trim((string)$testsum) === '') OR ((string)$testsum !== (string)$checksum)) { // {{{SYNC-VALIDATE-B62-SH3A512-CKSUM}}}
 			// TODO: for recovery, in debug mode only or by setting a special constant should allow return data in special circumstances only ...
 			$dec['err'] = 'Data Verification FAILED ('.$sumver.'), Invalid Checksum (v'.(int)$iver.')';
 			return (array) $dec; // string is corrupted or checksum is corrupted, avoid to return !
@@ -1367,22 +1368,22 @@ final class SmartCipherCrypto {
 
 	private static function dataContainerPack(string $rawCipherData, string $originalPlainTextUsedJustForChecksum, int $iver) : string {
 		//--
-		if((string)$rawCipherData == '') { // DO NOT TRIM !
+		if((string)$rawCipherData === '') { // DO NOT TRIM !
 			return ''; // cannot create a package without data ...
 		} //end if
 		//--
-	//	if((int)$iver == 1) { // v1
+	//	if((int)$iver === 1) { // v1
 	//		//--
 	//		return (string) strtoupper((string)bin2hex((string)$rawCipherData)); // upper HEX ; no more supported
 	//		//--
-	//	} elseif((int)$iver == 2) { // v2
-	//	if((int)$iver == 2) { // v2
+	//	} elseif((int)$iver === 2) { // v2
+	//	if((int)$iver === 2) { // v2
 	//		//--
 	//		return (string) Smart::b64s_enc((string)$rawCipherData); // B64s from B64
 	//		//--
 	//	} else { // v3
 			//--
-			if((string)$originalPlainTextUsedJustForChecksum == '') { // DO NOT TRIM !
+			if((string)$originalPlainTextUsedJustForChecksum === '') { // DO NOT TRIM !
 				return ''; // cannot create a checksum without this !
 			} //end if
 			//--
@@ -1418,15 +1419,15 @@ final class SmartCipherCrypto {
 		$pcheck = '';
 		//--
 		$cipherText = (string) trim((string)$cipherText);
-		if((string)$cipherText == '') {
+		if((string)$cipherText === '') {
 			$upk['err'] = ''; // clear
 			return (array) $upk; // this should be no error
 		} //end if
 		//--
 		if(
-			((int)$iver != 1)
+			((int)$iver !== 1)
 			AND
-			((int)$iver != 2)
+			((int)$iver !== 2)
 		) { // v3+ only ; not v1, not v2
 			//--
 			if(strpos($cipherText, ';') === false) { // {{{SYNC-CRYPTO-PAK-SIGNATURE-CHECK-SHA224B62}}}
@@ -1440,7 +1441,7 @@ final class SmartCipherCrypto {
 			//--
 		} //end if
 		//--
-		if((int)$iver == 1) { // v1
+		if((int)$iver === 1) { // v1
 			$encmode = 'HEX';
 			$cipherText = (string) strtolower((string)$cipherText);
 			if((int)strlen((string)$cipherText) !== (int)strspn((string)$cipherText, (string)Smart::CHARSET_BASE_16)) {
@@ -1448,7 +1449,7 @@ final class SmartCipherCrypto {
 				return (array) $upk; // data v1 is invalid
 			} //end if
 			$cipherText = (string) Smart::safe_hex_2_bin((string)$cipherText, false, false); // do not ignore case (was made strtolower, hex) ; skip logging (untrusted source)
-		} elseif((int)$iver == 2) { // v2
+		} elseif((int)$iver === 2) { // v2
 			$encmode = 'B64s';
 			if(!preg_match((string)Smart::REGEX_SAFE_B64S_STR, (string)$cipherText)) { // {{{SYNC-BFCRYPTO-VALIDATE-B64-PAK}}}
 				$upk['err'] = 'Unpack: Data v2 contains Invalid B64S Characters (v'.(int)$iver.'/'.$encmode.')';
@@ -1456,7 +1457,7 @@ final class SmartCipherCrypto {
 			} //end if
 			$cipherText = (string) Smart::b64s_dec((string)$cipherText, true); // b64s ; B64 STRICT
 		} else { // v3
-			if((string)trim((string)$pcheck) == '') {
+			if((string)trim((string)$pcheck) === '') {
 				$upk['err'] = 'Unpack: Data v3 Raw Checksum is Empty (v'.(int)$iver.')';
 				return (array) $upk; // checksum v3 is invalid
 			} //end if
@@ -1465,11 +1466,11 @@ final class SmartCipherCrypto {
 				return (array) $upk; // checksum v3 is invalid
 			} //end if
 			$pcheck = (string) trim((string)Smart::base_to_hex_convert((string)$pcheck, 62)); // this should be a sh3a224, HEX, 56 chars length
-			if((string)trim((string)$pcheck) == '') {
+			if((string)trim((string)$pcheck) === '') {
 				$upk['err'] = 'Unpack: Data v3 Checksum is Empty (v'.(int)$iver.')';
 				return (array) $upk; // checksum v3 is invalid
 			} //end if
-			if((int)strlen((string)$pcheck) != 56) {
+			if((int)strlen((string)$pcheck) !== 56) {
 				$upk['err'] = 'Unpack: Data v3 Checksum Length['.(int)strlen((string)$pcheck).'] is invalid, must be 56 (v'.(int)$iver.')';
 				return (array) $upk; // checksum v3 is invalid
 			} //end if
@@ -1485,7 +1486,7 @@ final class SmartCipherCrypto {
 			$cipherText = (string) Smart::b64s_dec((string)$cipherText, true); // b64s // B64 STRICT
 		} //end if else
 		//--
-		if((string)trim((string)$cipherText) == '') {
+		if((string)trim((string)$cipherText) === '') {
 			$upk['err'] = 'Unpack: Decode Failed (v'.(int)$iver.'/'.$encmode.')';
 			return (array) $upk; // this should be no error
 		} //end if
@@ -1520,7 +1521,7 @@ final class SmartCipherCrypto {
 		$err = '';
 		$arr = [];
 		//--
-		if((string)$str != '') {
+		if((string)$str !== '') {
 			$arr = (array) explode('/', (string)$str, 3); // example: 'openssl/aes256/CBC' ; hash/sha3-384 ; blowfish.cbc
 		} else {
 			$err = 'Empty Signautre';
@@ -1556,20 +1557,20 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		if(
-			((int)$smartVerKD != 3)
+			((int)$smartVerKD !== 3)
 			AND
-			((string)$cipher != (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
+			((string)$cipher !== (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
 		) { // only blowfish . cbc cand handle other versions than current (v3)
 			return 'Invalid Smart Version ['.(int)$smartVerKD.'] for Cipher: '.$cipher;
 		} //end if
 		//--
 		$key = (string) trim((string)$key);
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return 'The Key is Empty';
 		} //end if
 		//--
 		$cipherParseArr = (array) self::parseCipherProperties((string)$cipher);
-		if((string)$cipherParseArr['err'] != '') {
+		if((string)$cipherParseArr['err'] !== '') {
 			return 'Cipher Signature Parse Error: '.$cipherParseArr['err'];
 		} //end if
 		//--
@@ -1617,30 +1618,30 @@ final class SmartCipherCrypto {
 				break;
 			case 'openssl': // blowfish, aes256, camellia256 ; modes: CBC / CFB / OFB
 				//--
-				if((int)$smartVerKD != 3) { // needs current version, it does not handle versions ...
+				if((int)$smartVerKD !== 3) { // needs current version, it does not handle versions ...
 					//--
 					return 'OpenSSL Cipher/Algo Version ['.$smartVerKD.'] :: Version is Invalid: `'.$cipher.'` # `'.$cipherParseArr['cipher'].'`';
 					//--
 				} else { // v3 only
 					//--
 					if(
-						((string)$cipherParseArr['cipher'] == 'blowfish') // modes: CBC / CFB / OFB
+						((string)$cipherParseArr['cipher'] === 'blowfish') // modes: CBC / CFB / OFB
 					) {
 						//-- openssl can only v3
 						$kSize  = 448/8; // {{{SYNC-BLOWFISH-KEY}}}
 						$ivSize =  64/8; // {{{SYNC-BLOWFISH-IV}}}
 						//--
 					} elseif(
-						((string)$cipherParseArr['cipher'] == 'aes256')
+						((string)$cipherParseArr['cipher'] === 'aes256')
 						OR // modes: CBC / CFB / OFB
-						((string)$cipherParseArr['cipher'] == 'camellia256')
+						((string)$cipherParseArr['cipher'] === 'camellia256')
 					) {
 						//--
 						$kSize  = 256/8; // {{{SYNC-AES256/CAM256-KEY}}}
 						$ivSize = 128/8; // {{{SYNC-AES256/CAM256-IV}}}
 						//--
 					} elseif(
-						((string)$cipherParseArr['cipher'] == 'idea') // modes: CBC / CFB / OFB
+						((string)$cipherParseArr['cipher'] === 'idea') // modes: CBC / CFB / OFB
 					) {
 						//--
 						$kSize  = 128/8; // {{{SYNC-IDEA-CIPHER-KEY}}}
@@ -1657,29 +1658,29 @@ final class SmartCipherCrypto {
 				break;
 			case 'hash': // {{{SYNC-HASH-ENC/DEC-HASHING}}}
 				//--
-				if((int)$smartVerKD != 3) { // needs current version, it does not handle versions ...
+				if((int)$smartVerKD !== 3) { // needs current version, it does not handle versions ...
 					//--
 					return 'Hash Cipher/Algo Version ['.$smartVerKD.'] :: Version is Invalid: `'.$cipher.'` # `'.$cipherParseArr['cipher'].'`';
 					//--
 				} else { // v3 only
 					//--
 					if(
-						((int)$smartVerKD == 3) // needs current version, it does not handle versions ...
+						((int)$smartVerKD === 3) // needs current version, it does not handle versions ...
 						AND
 						(
-							((string)$cipherParseArr['cipher'] == 'sha3-256')
+							((string)$cipherParseArr['cipher'] === 'sha3-256')
 							OR
-							((string)$cipherParseArr['cipher'] == 'sha384')
+							((string)$cipherParseArr['cipher'] === 'sha384')
 							OR
-							((string)$cipherParseArr['cipher'] == 'sha3-384')
+							((string)$cipherParseArr['cipher'] === 'sha3-384')
 							OR
-							((string)$cipherParseArr['cipher'] == 'sha3-512')
+							((string)$cipherParseArr['cipher'] === 'sha3-512')
 							OR
-							((string)$cipherParseArr['cipher'] == 'sha224')
+							((string)$cipherParseArr['cipher'] === 'sha224')
 							OR
-							((string)$cipherParseArr['cipher'] == 'sha3-224')
+							((string)$cipherParseArr['cipher'] === 'sha3-224')
 							OR
-							((string)$cipherParseArr['cipher'] == '') // default: sha3-224
+							((string)$cipherParseArr['cipher'] === '') // default: sha3-224
 						)
 					) {
 						//--
@@ -1703,7 +1704,7 @@ final class SmartCipherCrypto {
 		//--
 		$isTf = false; // init
 		if(
-			((string)$cipherParseArr['provider'] == (string)self::ALGO_TF_CBC_INTERNAL) // twofish . cbc
+			((string)$cipherParseArr['provider'] === (string)self::ALGO_TF_CBC_INTERNAL) // twofish . cbc
 		) {
 			$isTf = true; // init
 		} //end if
@@ -1714,7 +1715,7 @@ final class SmartCipherCrypto {
 			'iv' 	=> '', // init as empty
 		];
 		//--
-		if((string)$cipherParseArr['provider'] == 'hash') {
+		if((string)$cipherParseArr['provider'] === 'hash') {
 			//--
 			$arr_kiv = [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> '', 				// RESET !
@@ -1725,20 +1726,20 @@ final class SmartCipherCrypto {
 		} else { // twofish . cbc | blowfish . cbc | openssl
 			//--
 			if(
-				((string)$cipherParseArr['provider'] == (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
+				((string)$cipherParseArr['provider'] === (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
 				AND
-				((int)$smartVerKD == 1)
+				((int)$smartVerKD === 1)
 			) { // v1
 				//-- supports only these providers ; no support for openssl to preserve compatibility with v1
 				$arr_kiv = (array) self::v1KeyDerive((string)$key);
 				//--
 			} elseif(
-				((string)$cipherParseArr['provider'] == (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
+				((string)$cipherParseArr['provider'] === (string)self::ALGO_BF_CBC_INTERNAL) // blowfish . cbc
 				AND
 				(
-					((int)$smartVerKD == 2)
+					((int)$smartVerKD === 2)
 					OR
-					((int)$smartVerKD == 3)
+					((int)$smartVerKD === 3)
 				)
 			) { // v2 or v3 blowfish uses only v2 KD (not v3 KD)
 				//-- supports only these providers ; no support for openssl to preserve compatibility with v2
@@ -1748,9 +1749,9 @@ final class SmartCipherCrypto {
 				$arr_kiv['iv'] = (string) substr((string)$arr_kiv['iv'], 0, 64/8); // {{{SYNC-BLOWFISH-IV}}}
 				//-- #end fix
 			} elseif(
-				((string)$cipherParseArr['provider'] == (string)self::ALGO_T3F_CBC_INTERNAL) // threefish . cbc
+				((string)$cipherParseArr['provider'] === (string)self::ALGO_T3F_CBC_INTERNAL) // threefish . cbc
 				AND // v3 ThreeFish
-				((int)$smartVerKD == 3) // v3
+				((int)$smartVerKD === 3) // v3
 			) { // v3
 				//-- current version, v3 extended, with Tweak: based on PBKDF2, the industry standard for key derivation ; supports: threefish
 				$arr_kiv = (array) self::v3T3FKeyDerive(
@@ -1761,7 +1762,7 @@ final class SmartCipherCrypto {
 					(int)    $smartVerKD
 				);
 				//--
-			} elseif((int)$smartVerKD == 3) { // v3: TwoFish or OpenSSL
+			} elseif((int)$smartVerKD === 3) { // v3: TwoFish or OpenSSL
 				//-- current version, v3: based on PBKDF2, the industry standard for key derivation ; supports: twofish . cbc, openssl/{cipher}/{mode}
 				$arr_kiv = (array) self::v3KeyDerive(
 					(string) $key,
@@ -1782,8 +1783,8 @@ final class SmartCipherCrypto {
 				$arr_kiv[':cipher-signature:'] = (string) $cipher;
 				//--
 				if(array_key_exists('#AEAD-TAG#', (array)$arr_kiv)) { // CBC or GCM, AEAD Tag (Data Integrity Tag, Cipher Security)
-					if((string)$arr_kiv['#AEAD-TAG#'] == '') { // based on Poly1305 and random_bytes crypto safe randomization
-						if((string)$arr_kiv['err'] == '') {
+					if((string)$arr_kiv['#AEAD-TAG#'] === '') { // based on Poly1305 and random_bytes crypto safe randomization
+						if((string)$arr_kiv['err'] === '') {
 							$arr_kiv['err'] = 'Empty AEAD Tag: '.$arr_kiv['#AEAD-TAG#'];
 						} //end if
 					} //end if
@@ -1793,9 +1794,9 @@ final class SmartCipherCrypto {
 				//--
 			} //end if else
 			//-- TEST Key and IV !
-			if((string)$arr_kiv['err'] == '') {
+			if((string)$arr_kiv['err'] === '') {
 				if(
-					((string)trim((string)$arr_kiv['key']) == '')
+					((string)trim((string)$arr_kiv['key']) === '')
 					OR
 					((int)strlen((string)trim((string)$arr_kiv['key'])) !== (int)$kSize)
 					OR // test both: trim or not, key length should be both, no prefix/suffix spaces are allowed !
@@ -1803,7 +1804,7 @@ final class SmartCipherCrypto {
 				) {
 					$arr_kiv['err'] = 'Empty or Invalid Key Derivation Length['.(int)strlen((string)$arr_kiv['key']).'] and expects['.(int)$kSize.'], on Provider: `'.$cipherParseArr['provider'].'` ; Cipher: `'.$cipherParseArr['cipher'].'` ; Version: `'.(int)$smartVerKD.'`';
 				} elseif(
-					((string)trim((string)$arr_kiv['iv']) == '')
+					((string)trim((string)$arr_kiv['iv']) === '')
 					OR
 					((int)strlen((string)trim((string)$arr_kiv['iv'])) !== (int)$ivSize)
 					OR // test both: trim or not, iv length should be both, no prefix/suffix spaces are allowed !
@@ -1819,7 +1820,7 @@ final class SmartCipherCrypto {
 			//--
 		} //end if else
 		//--
-		if((string)$arr_kiv['err'] != '') {
+		if((string)$arr_kiv['err'] !== '') {
 			//--
 			Smart::log_notice(__METHOD__.' # Safe Derived Key/Iv/Tweak ERR: '.$arr_kiv['err']);
 			//--
@@ -1833,47 +1834,47 @@ final class SmartCipherCrypto {
 		//--
 		$crypto = 'Not Initialized: ???';
 		//--
-		if((string)$cipher == (string)self::ALGO_T3F_CBC_INTERNAL) { // threefish . cbc
+		if((string)$cipher === (string)self::ALGO_T3F_CBC_INTERNAL) { // threefish . cbc
 			//-- explicit: threefish v3 have support to be encrypted/decrypted only with the internal class SmartCryptoCiphersThreefishCBC ; OpenSSL doesn't yet support for Twofish
 			if(
-				((int)$smartVerKD == 3) // both: encrypt/decrypt
+				((int)$smartVerKD === 3) // both: encrypt/decrypt
 			) {
 				$crypto = new SmartCryptoCiphersThreefishCBC((string)$arr_kiv['key'], (string)$arr_kiv['iv'], (string)$arr_kiv['tk'], 'v'.(int)$smartVerKD);
 			} else {
 				$crypto = 'INVALID Version for T3F Cipher/Algo ['.(int)$smartVerKD.']: `'.$cipher.'`';
 			} //end if else
 			//--
-		} elseif((string)$cipher == (string)self::ALGO_TF_CBC_INTERNAL) { // twofish . cbc
+		} elseif((string)$cipher === (string)self::ALGO_TF_CBC_INTERNAL) { // twofish . cbc
 			//-- explicit: twofish v3 have support to be encrypted/decrypted only with the internal class SmartCryptoCiphersTwofishCBC ; OpenSSL doesn't yet support for Twofish
 			if(
-				((int)$smartVerKD == 3) // both: encrypt/decrypt
+				((int)$smartVerKD === 3) // both: encrypt/decrypt
 			) {
 				$crypto = new SmartCryptoCiphersTwofishCBC((string)$arr_kiv['key'], (string)$arr_kiv['iv'], 'v'.(int)$smartVerKD);
 			} else {
 				$crypto = 'INVALID Version for TF Cipher/Algo ['.(int)$smartVerKD.']: `'.$cipher.'`';
 			} //end if else
 			//--
-		} elseif((string)$cipher == (string)self::ALGO_BF_CBC_INTERNAL) { // blowfish . cbc
+		} elseif((string)$cipher === (string)self::ALGO_BF_CBC_INTERNAL) { // blowfish . cbc
 			//-- explicit: blowfish v1 / v2 have support to only be decrypted with the internal class SmartCryptoCiphersBlowfishCBC as the class SmartCryptoCiphersOpenSSL doesn't have logic for old versions or may be incompatible ...
 			if(
-				((int)$smartVerKD == 1) // only decrypt
+				((int)$smartVerKD === 1) // only decrypt
 				OR // Blowfish CBC should remain at v1 / v2, will not be upgraded to v3+ ; v2 is for current exchanging also with Javascript
-				((int)$smartVerKD == 2) // only decrypt
+				((int)$smartVerKD === 2) // only decrypt
 				OR
-				((int)$smartVerKD == 3) // both: encrypt/decrypt
+				((int)$smartVerKD === 3) // both: encrypt/decrypt
 			) {
 				$crypto = new SmartCryptoCiphersBlowfishCBC((string)$arr_kiv['key'], (string)$arr_kiv['iv'], 'v'.(int)$smartVerKD);
 			} else {
 				$crypto = 'INVALID Version for BF Cipher/Algo ['.(int)$smartVerKD.']: `'.$cipher.'`';
 			} //end if else
 			//--
-		} elseif((int)$smartVerKD == 3) { // for on the fly, support just v3
+		} elseif((int)$smartVerKD === 3) { // for on the fly, support just v3
 			//--
-			if((string)$cipherParseArr['provider'] == 'openssl') {
+			if((string)$cipherParseArr['provider'] === 'openssl') {
 				//-- aes256, camellia256, idea, ... even blowfish (without smartBF signature)
 				$crypto = new SmartCryptoCiphersOpenSSL((string)$cipher, (string)$arr_kiv['key'], (string)$arr_kiv['iv']);
 				//--
-			} elseif((string)substr((string)$cipher, 0, 5) == 'hash/') {
+			} elseif((string)substr((string)$cipher, 0, 5) === 'hash/') {
 				//--
 				$crypto = new SmartCryptoCiphersHashCryptOFB((string)$cipher, (string)$arr_kiv['key']); // key will be derived inside hash object, no IV ...
 				//--
@@ -1912,7 +1913,7 @@ final class SmartCipherCrypto {
 	 */
 	private static function v3T3FKeyDerive(?string $key, int $kSize, int $ivSize, int $tkSize, int $smartVerKD) : array {
 		//--
-		if((int)$smartVerKD != 3) { // v3
+		if((int)$smartVerKD !== 3) { // v3
 			return [
 				'err' 	=> 'Invalid KD Version for ThreeFish v3 Key Derive: `'.(int)$smartVerKD.'`', // ERR
 				'key' 	=> '',
@@ -1947,7 +1948,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key); // {{{SYNC-CRYPTO-KEY-TRIM}}}
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return [
 				'err' 	=> 'T3F Key Derive Input Key is Empty or have an Invalid Length', // ERR
 				'key' 	=> '',
@@ -1958,9 +1959,9 @@ final class SmartCipherCrypto {
 		//--
 		$kSalt = (string) trim((string)SmartHashCrypto::pbkdf2PreDerivedB92Key((string)$key));
 		if(
-			((string)$kSalt == '')
+			((string)$kSalt === '')
 			OR
-			((int)strlen((string)$kSalt) != (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
+			((int)strlen((string)$kSalt) !== (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
 		) {
 			return [
 				'err' 	=> 'Derived T3F v3 Key-Salt is Empty or Length does not match', // ERR
@@ -1972,9 +1973,9 @@ final class SmartCipherCrypto {
 		//--
 		$iSalt = (string) trim((string)SmartHashCrypto::pbkdf2PreDerivedB92Key((string)Smart::dataRRot13((string)Smart::b64s_enc((string)$key))));
 		if(
-			((string)$iSalt == '')
+			((string)$iSalt === '')
 			OR
-			((int)strlen((string)$iSalt) != (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
+			((int)strlen((string)$iSalt) !== (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
 		) {
 			return [
 				'err' 	=> 'Derived T3F v3 Iv-Salt is Empty or Length does not match', // ERR
@@ -1992,9 +1993,9 @@ final class SmartCipherCrypto {
 			(string) 'sha3-512' // a
 		));
 		if(
-			((string)$safeKey == '')
+			((string)$safeKey === '')
 			OR
-			((int)strlen((string)$safeKey) != 128)
+			((int)strlen((string)$safeKey) !== 128)
 		) {
 			return [
 				'err' 	=> 'Derived T3F v3 Safe-Key is Empty or Length does not match', // ERR
@@ -2012,9 +2013,9 @@ final class SmartCipherCrypto {
 			(string) 'sha3-384' // a
 		));
 		if(
-			((string)$safeIv == '')
+			((string)$safeIv === '')
 			OR
-			((int)strlen((string)$safeIv) != (int)(128*2))
+			((int)strlen((string)$safeIv) !== (int)(128 * 2))
 		) {
 			return [
 				'err' 	=> 'Pre-Derived T3F v3 Safe-Iv is Empty or Length does not match', // ERR
@@ -2025,9 +2026,9 @@ final class SmartCipherCrypto {
 		} //end if
 		$safeIv = (string) substr((string)trim((string)Smart::base_from_hex_convert((string)$safeIv, 85)), 0, 128); // B85
 		if(
-			((string)$safeIv == '')
+			((string)$safeIv === '')
 			OR
-			((int)strlen((string)$safeIv) != 128)
+			((int)strlen((string)$safeIv) !== 128)
 		) {
 			return [
 				'err' 	=> 'Derived T3F v3 Safe-Iv is Empty or Length does not match', // ERR
@@ -2043,7 +2044,7 @@ final class SmartCipherCrypto {
 		$ckSumCrc32bDKeyEnc = (string) Smart::base_from_hex_convert((string)$ckSumCrc32bDKeyHex.$ckSumCrc32bKeyHex, 58);
 		$ckSumHash 			= (string) SmartHashCrypto::sh3a512((string)$key.chr(0).SmartHashCrypto::SALT_PREFIX.' '.SmartHashCrypto::SALT_SEPARATOR.' '.SmartHashCrypto::SALT_SUFFIX.chr(0).$ckSumCrc32bKeyEnc.chr(0).$ckSumCrc32bDKeyEnc, true); // b64
 		$poly1305Sum 		= (string) trim((string)SmartHashCrypto::poly1305((string)SmartHashCrypto::md5((string)$ckSumHash), (string)$key, false)); // hex
-		if((string)$poly1305Sum == '') {
+		if((string)$poly1305Sum === '') {
 			return [
 				'err' 	=> 'Pre-Derived (step 1) T3F v3 Safe-Tweak is Empty or Length does not match', // ERR
 				'key' 	=> '',
@@ -2053,7 +2054,7 @@ final class SmartCipherCrypto {
 		} //end if
 		$b92Tweak 			= (string) trim((string)Smart::base_from_hex_convert((string)$poly1305Sum, 92)); // B92
 		if(
-			((string)$b92Tweak == '')
+			((string)$b92Tweak === '')
 			OR
 			((int)strlen((string)$b92Tweak) < 15)
 		) {
@@ -2067,9 +2068,9 @@ final class SmartCipherCrypto {
 		$safeTweak = (string) str_pad((string)substr((string)$b92Tweak, 0, 16), 16, '`', STR_PAD_RIGHT); // 128/8 ; pad with ` as it is only base 92
 		//--
 		if(
-			((string)$safeTweak == '')
+			((string)$safeTweak === '')
 			OR
-			((int)strlen((string)$safeTweak) != 16)
+			((int)strlen((string)$safeTweak) !== 16)
 		) {
 			return [
 				'err' 	=> 'Derived T3F v3 Safe-Tweak is Empty or Length does not match', // ERR
@@ -2111,7 +2112,7 @@ final class SmartCipherCrypto {
 	 */
 	private static function v3KeyDerive(?string $key, int $kSize, int $ivSize, bool $isTf, int $smartVerKD) : array { // {{{SYNC-CRYPTO-KEY-DERIVE}}}
 		//--
-		if((int)$smartVerKD != 3) { // v3
+		if((int)$smartVerKD !== 3) { // v3
 			return [
 				'err' 	=> 'Invalid KD Version for Twofish v3 Key Derive: `'.(int)$smartVerKD.'`', // ERR
 				'key' 	=> '',
@@ -2120,7 +2121,7 @@ final class SmartCipherCrypto {
 		} //end if
 		//--
 		$key = (string) trim((string)$key); // {{{SYNC-CRYPTO-KEY-TRIM}}}
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'v3 Key Derive Input Key is Empty or have an Invalid Length', // ERR
 				'key' 	=> '',
@@ -2157,9 +2158,9 @@ final class SmartCipherCrypto {
 		//--
 		$pbkdf2PreKey = (string) trim((string)SmartHashCrypto::pbkdf2PreDerivedB92Key((string)$key));
 		if(
-			((string)$pbkdf2PreKey == '')
+			((string)$pbkdf2PreKey === '')
 			OR
-			((int)strlen((string)$pbkdf2PreKey) != (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
+			((int)strlen((string)$pbkdf2PreKey) !== (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
 		) {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'Safe Derived v3 Pre-Key is Empty or Length does not match', // ERR
@@ -2170,9 +2171,9 @@ final class SmartCipherCrypto {
 		//--
 		$pbkdf2PreIv = (string) trim((string)SmartHashCrypto::pbkdf2PreDerivedB92Key((string)Smart::dataRRot13((string)Smart::b64s_enc((string)$key)).chr(0).$pbkdf2PreKey));
 		if(
-			((string)$pbkdf2PreIv == '')
+			((string)$pbkdf2PreIv === '')
 			OR
-			((int)strlen((string)$pbkdf2PreIv) != (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
+			((int)strlen((string)$pbkdf2PreIv) !== (int)SmartHashCrypto::DERIVE_PREKEY_LEN)
 		) {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'Safe Derived v3 Pre-IV is Empty or Length does not match', // ERR
@@ -2190,9 +2191,9 @@ final class SmartCipherCrypto {
 			(string) 'sha3-512' // a
 		)); // hex
 		if(
-			((string)$pbkdf2Key == '')
+			((string)$pbkdf2Key === '')
 			OR
-			((int)strlen((string)$pbkdf2Key) != (int)$nkSize)
+			((int)strlen((string)$pbkdf2Key) !== (int)$nkSize)
 		) {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'Safe Derived v3 Key is Empty or Key length does not match after PBKDF2', // ERR
@@ -2211,9 +2212,9 @@ final class SmartCipherCrypto {
 			)); // hex
 		//--
 		if(
-			((string)$pbkdf2Iv == '')
+			((string)$pbkdf2Iv === '')
 			OR
-			((int)strlen((string)$pbkdf2Iv) != (int)$nivSize)
+			((int)strlen((string)$pbkdf2Iv) !== (int)$nivSize)
 		) {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'Safe Derived v3 IV is Empty or IV length does not match after PBKDF2', // ERR
@@ -2224,9 +2225,9 @@ final class SmartCipherCrypto {
 		//--
 		$b92Key = (string) trim((string)Smart::dataRRot13((string)substr((string)trim((string)Smart::base_from_hex_convert((string)$pbkdf2Key, 92)), 0, (int)$kSize)));
 		if(
-			((string)$b92Key == '')
+			((string)$b92Key === '')
 			OR
-			((int)strlen((string)$b92Key) != (int)$kSize)
+			((int)strlen((string)$b92Key) !== (int)$kSize)
 		) {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'Safe Derived v3 Key length does not match after Base Conv', // ERR
@@ -2237,9 +2238,9 @@ final class SmartCipherCrypto {
 		//--
 		$b85Iv  = (string) trim((string)Smart::dataRRot13((string)substr((string)trim((string)Smart::base_from_hex_convert((string)$pbkdf2Iv, 85)), 0, (int)$ivSize)));
 		if(
-			((string)$b85Iv == '')
+			((string)$b85Iv === '')
 			OR
-			((int)strlen((string)$b85Iv) != (int)$ivSize)
+			((int)strlen((string)$b85Iv) !== (int)$ivSize)
 		) {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'Safe Derived v3 IV length does not match after Base Conv', // ERR
@@ -2290,7 +2291,7 @@ final class SmartCipherCrypto {
 	private static function v2KeyDerive(?string $key) : array { // {{{SYNC-CRYPTO-KEY-DERIVE}}}
 		//--
 		$key = (string) trim((string)$key); // {{{SYNC-CRYPTO-KEY-TRIM}}}
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'v3 Key Derive Input Key is Empty or have an Invalid Length', // ERR
 				'key' 	=> '',
@@ -2303,7 +2304,7 @@ final class SmartCipherCrypto {
 		$iv = '';
 		//--
 		$composed_key = (string) self::v2ComposedKey((string)$key); // this is private, because v1/v2 are EOL and this method is being used just for decoding since v3
-		if((string)trim((string)$composed_key) == '') {
+		if((string)trim((string)$composed_key) === '') {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'v2 Key Derive Composed Key is Empty or have an Invalid Length', // ERR
 				'key' 	=> '',
@@ -2315,7 +2316,7 @@ final class SmartCipherCrypto {
 		$len_composed_key = (int) strlen((string)$composed_key);
 		$len_composed_trimmed_key = (int) strlen((string)$composed_trimmed_key);
 		if(
-			((string)$composed_trimmed_key == '')
+			((string)$composed_trimmed_key === '')
 			OR
 			(
 				((int)$len_composed_key !== 553)
@@ -2336,7 +2337,7 @@ final class SmartCipherCrypto {
 			//--
 		} //end if else
 		//--
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			$derived_key = ''; // reset
 			$iv = ''; // reset
 		} //end if
@@ -2431,7 +2432,7 @@ final class SmartCipherCrypto {
 	private static function v1KeyDerive(?string $key) : array { // {{{SYNC-CRYPTO-KEY-DERIVE}}}
 		//--
 		$key = (string) trim((string)$key); // {{{SYNC-CRYPTO-KEY-TRIM}}}
-		if((string)$key == '') {
+		if((string)$key === '') {
 			return [ // {{{SYNC-ASCRYPTO-KEY-DERIVE-ARR-KEYS}}}
 				'err' 	=> 'v1 Key Derive Input Key is Empty or have an Invalid Length', // ERR
 				'key' 	=> '',
@@ -2489,7 +2490,7 @@ final class SmartCipherCrypto {
  * @internal
  *
  * @depends     PHP GMP extension ; classes: Smart
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -2567,15 +2568,15 @@ final class SmartCryptoCiphersThreefishCBC {
 		$this->iv 		= (string) $iv;
 		$this->tweak 	= (string) $tweak;
 		//--
-		if((int)strlen((string)$this->key) != (int)self::BLOCK_SIZE) {
+		if((int)strlen((string)$this->key) !== (int)self::BLOCK_SIZE) {
 			Smart::raise_error(__METHOD__.' # Invalid Key Size, must be 128 bytes (1024 bit)');
 			return; // ERR: key size
 		} //end if
-		if((int)strlen((string)$this->iv) != (int)self::BLOCK_SIZE) {
+		if((int)strlen((string)$this->iv) !== (int)self::BLOCK_SIZE) {
 			Smart::raise_error(__METHOD__.' # Invalid Iv Size, must be 128 bytes (1024 bit)');
 			return; // ERR: iv size
 		} //end if
-		if((int)strlen((string)$this->tweak) != (int)self::TWEAK_SIZE) {
+		if((int)strlen((string)$this->tweak) !== (int)self::TWEAK_SIZE) {
 			Smart::raise_error(__METHOD__.' # Invalid Tweak Size, must be 16 bytes (128 bit)');
 			return; // ERR: tweak size
 		} //end if
@@ -2603,23 +2604,23 @@ final class SmartCryptoCiphersThreefishCBC {
 		// why B64 or package data ? just because safe padding requires a capsule like B64/HEX
 		// why not B64 encode here ? just because it can be a package as B64#signature and don't want to manage signatures here ...
 		//--
-		if((int)strlen((string)trim((string)$this->key)) != 128) {
+		if((int)strlen((string)trim((string)$this->key)) !== 128) {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty or Invalid');
 			return '';
 		} //end if
-		if((int)Smart::array_size($this->expandedKey) != 21) {
+		if((int)Smart::array_size($this->expandedKey) !== 21) {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Not Expanded');
 			return '';
 		} //end if
-		if((int)strlen((string)trim((string)$this->iv)) != 128) {
+		if((int)strlen((string)trim((string)$this->iv)) !== 128) {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty or Invalid');
 			return '';
 		} //end if
-		if((int)strlen((string)trim((string)$this->tweak)) != 16) {
+		if((int)strlen((string)trim((string)$this->tweak)) !== 16) {
 			Smart::log_warning(__METHOD__.' # Crypto Tweak is Empty or Invalid');
 			return '';
 		} //end if
-		if((int)Smart::array_size($this->expandedTweak) != 3) {
+		if((int)Smart::array_size($this->expandedTweak) !== 3) {
 			Smart::log_warning(__METHOD__.' # Crypto Tweak is Not Expanded');
 			return '';
 		} //end if
@@ -2660,23 +2661,23 @@ final class SmartCryptoCiphersThreefishCBC {
 	 */
 	public function decrypt(?string $ciphertext) : string { // CBC mode: decrypts all blocks
 		//--
-		if((int)strlen((string)trim((string)$this->key)) != 128) {
+		if((int)strlen((string)trim((string)$this->key)) !== 128) {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty or Invalid');
 			return '';
 		} //end if
-		if((int)Smart::array_size($this->expandedKey) != 21) {
+		if((int)Smart::array_size($this->expandedKey) !== 21) {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Not Expanded');
 			return '';
 		} //end if
-		if((int)strlen((string)trim((string)$this->iv)) != 128) {
+		if((int)strlen((string)trim((string)$this->iv)) !== 128) {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty or Invalid');
 			return '';
 		} //end if
-		if((int)strlen((string)trim((string)$this->tweak)) != 16) {
+		if((int)strlen((string)trim((string)$this->tweak)) !== 16) {
 			Smart::log_warning(__METHOD__.' # Crypto Tweak is Empty or Invalid');
 			return '';
 		} //end if
-		if((int)Smart::array_size($this->expandedTweak) != 3) {
+		if((int)Smart::array_size($this->expandedTweak) !== 3) {
 			Smart::log_warning(__METHOD__.' # Crypto Tweak is Not Expanded');
 			return '';
 		} //end if
@@ -2716,7 +2717,7 @@ final class SmartCryptoCiphersThreefishCBC {
 		//--
 		$src = (string) $this->tweak;
 		//--
-		if(strlen((string)$src) != (int)self::TWEAK_SIZE) {
+		if((int)strlen((string)$src) !== (int)self::TWEAK_SIZE) {
 			Smart::log_warning(__METHOD__.' # Tweak length must be 16 bytes (128 bit)');
 			return; // ERR: Tweak Size Error
 		} //end if
@@ -2736,13 +2737,13 @@ final class SmartCryptoCiphersThreefishCBC {
 		//--
 		$this->expandedKey = []; // reset
 		//--
-		if((int)strlen((string)$this->key) != (int)self::BLOCK_SIZE) {
+		if((int)strlen((string)$this->key) !== (int)self::BLOCK_SIZE) {
 			Smart::log_warning(__METHOD__.' # Key length must be equal with the Block Size, 128 bytes (1024 bit)');
 			return;
 		} //end if
 		//--
 		$t = (array) $this->expandedTweak;
-		if((int)Smart::array_size($t) != 3) {
+		if((int)Smart::array_size($t) !== 3) {
 			Smart::log_warning(__METHOD__.' # Tweak must be expanded first');
 			return; // invalid tweak
 		} //end if
@@ -2783,7 +2784,7 @@ final class SmartCryptoCiphersThreefishCBC {
 
 	private function encryptBlock(string $src) : string { // encrypts a block
 		//--
-		if(strlen((string)$src) != (int)self::BLOCK_SIZE) {
+		if((int)strlen((string)$src) !== (int)self::BLOCK_SIZE) {
 			Smart::raise_error(__METHOD__.' # Input data must match the Block Size, 128 bytes (1024 bit)');
 			return ''; // ERR: invalid data, must match the blocksize
 		} //end if
@@ -2913,7 +2914,7 @@ final class SmartCryptoCiphersThreefishCBC {
 
 	private function decryptBlock(string $src) : string { // decrypts a block
 		//--
-		if(strlen((string)$src) != (int)self::BLOCK_SIZE) {
+		if((int)strlen((string)$src) !== (int)self::BLOCK_SIZE) {
 			Smart::raise_error(__METHOD__.' # Input data must match the Block Size, 128 bytes (1024 bit)');
 			return ''; // ERR: invalid data, must match the blocksize
 		} //end if
@@ -3117,7 +3118,7 @@ final class SmartCryptoCiphersThreefishCBC {
 		//return (array) $dst; // needs the fix below, for negative values
 		//--
 		$dst = (string) trim((string)implode('', (array)array_values((array)$dst)));
-		if((string)substr((string)$dst, 0, 1) == '-') { // identify negative values
+		if((string)substr((string)$dst, 0, 1) === '-') { // identify negative values
 			$dst = (string) $this->uint64Add((string)$dst, (string)self::UINT64_MAX); // fix negative values from int64 to uint64
 			$dst = (string) $this->uint64Add((string)$dst, '1'); // fix: appear that need to add 1 more ... because negatives int64 reversed start from -1 not from zero !
 		} //end if
@@ -3132,7 +3133,7 @@ final class SmartCryptoCiphersThreefishCBC {
 
 	private function storeWords(array $uint64Arr) : string {
 		//--
-		if((int)Smart::array_size($uint64Arr) != 16) {
+		if((int)Smart::array_size($uint64Arr) !== 16) {
 			Smart::raise_error(__METHOD__.' # Input data array must have exactly 16 entries, each as uint64');
 			return '';
 		} //end if
@@ -3157,7 +3158,7 @@ final class SmartCryptoCiphersThreefishCBC {
 
 	private function storeStr(array $src) : string {
 		//--
-		if((int)Smart::array_size($src) != 1) {
+		if((int)Smart::array_size($src) !== 1) {
 			Smart::raise_error(__METHOD__.' # Input data array must have exactly 1 entrie, as uint64');
 			return ''; // ERR: empty input
 		} //end if
@@ -3271,7 +3272,7 @@ final class SmartCryptoCiphersThreefishCBC {
  * @internal
  *
  * @depends     classes: Smart, SmartEnvironment
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -3321,11 +3322,11 @@ final class SmartCryptoCiphersTwofishCBC { // algo has been adapted to work fast
 		$this->iv  = (string) $iv;
 		//--
 		if(
-			((string)trim((string)$this->key) == '')
+			((string)trim((string)$this->key) === '')
 			OR
-			((int)strlen((string)$this->key) != 32)
+			((int)strlen((string)$this->key) !== 32)
 			OR
-			((int)strlen((string)trim((string)$this->key)) != 32)
+			((int)strlen((string)trim((string)$this->key)) !== 32)
 		) {
 			if(SmartEnvironment::ifInternalDebug()) {
 				if(SmartEnvironment::ifDebug()) {
@@ -3336,11 +3337,11 @@ final class SmartCryptoCiphersTwofishCBC { // algo has been adapted to work fast
 			return;
 		} //end if
 		if(
-			((string)trim((string)$this->iv) == '')
+			((string)trim((string)$this->iv) === '')
 			OR
-			((int)strlen((string)$this->iv) != 16)
+			((int)strlen((string)$this->iv) !== 16)
 			OR
-			((int)strlen((string)trim((string)$this->iv)) != 16)
+			((int)strlen((string)trim((string)$this->iv)) !== 16)
 		) {
 			if(SmartEnvironment::ifInternalDebug()) {
 				if(SmartEnvironment::ifDebug()) {
@@ -3373,17 +3374,17 @@ final class SmartCryptoCiphersTwofishCBC { // algo has been adapted to work fast
 		// why B64 or package data ? just because safe padding requires a capsule like B64/HEX
 		// why not B64 encode here ? just because it can be a package as B64#signature and don't want to manage signatures here ...
 		//--
-		if((string)$this->mver == 'v3') { // v3
+		if((string)$this->mver === 'v3') { // v3
 			// OK
 		} else {
 			return ''; // not supported
 		} //end if else
 		//--
-		if((string)trim((string)$this->key) == '') {
+		if((string)trim((string)$this->key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty ('.$this->mver.'/-)');
 			return '';
 		} //end if
-		if((string)trim((string)$this->iv) == '') {
+		if((string)trim((string)$this->iv) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty ('.$this->mver.'/-)');
 			return '';
 		} //end if
@@ -3424,17 +3425,17 @@ final class SmartCryptoCiphersTwofishCBC { // algo has been adapted to work fast
 	 */
 	public function decrypt(?string $ciphertext) : string {
 		//--
-		if((string)$this->mver == 'v3') { // v3
+		if((string)$this->mver === 'v3') { // v3
 			// OK
 		} else {
 			return ''; // not supported
 		} //end if else
 		//--
-		if((string)trim((string)$this->key) == '') {
+		if((string)trim((string)$this->key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty ('.$this->mver.'/-)');
 			return '';
 		} //end if
-		if((string)trim((string)$this->iv) == '') {
+		if((string)trim((string)$this->iv) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty ('.$this->mver.'/-)');
 			return '';
 		} //end if
@@ -4014,7 +4015,7 @@ die();
  * @internal
  *
  * @depends     classes: Smart, SmartHashCrypto
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -4057,9 +4058,9 @@ final class SmartCryptoCiphersBlowfishCBC {
 		} //end switch
 		$this->_mver = (string) $modever;
 		//-- Blowfish uses 64-bit blocks, a variable key size (ranging from 32 to 448 bits = 4 to 56 bytes[characters]) and an initialization vector (IV, 64bit = 8 bytes[characters])
-		if((string)$this->_mver == 'v1') { // v1 ; will only allow decrypt to support
+		if((string)$this->_mver === 'v1') { // v1 ; will only allow decrypt to support
 			if(
-				((string)trim((string)$key) == '')
+				((string)trim((string)$key) === '')
 				OR
 				((int)strlen((string)$key) !== 48)
 				OR
@@ -4075,12 +4076,12 @@ final class SmartCryptoCiphersBlowfishCBC {
 			} //end if
 		} else { // v2
 			if(
-				((string)trim((string)$key) == '')
+				((string)trim((string)$key) === '')
 				OR
 				((int)strlen((string)$key) !== 56)
 				OR
-				((int)strlen((string)trim((string)$key)
-			) !== 56)) {
+				((int)strlen((string)trim((string)$key)) !== 56)
+			) {
 				if(SmartEnvironment::ifInternalDebug()) {
 					if(SmartEnvironment::ifDebug()) {
 						Smart::log_notice(__METHOD__.' # Key (56) is too short: `'.$key.'`');
@@ -4091,7 +4092,7 @@ final class SmartCryptoCiphersBlowfishCBC {
 			} //end if
 		} //end if
 		if(
-			((string)trim((string)$iv) == '')
+			((string)trim((string)$iv) === '')
 			OR
 			((int)strlen((string)$iv) !== (int)self::BLOCK_SIZE)
 			OR
@@ -4134,7 +4135,7 @@ final class SmartCryptoCiphersBlowfishCBC {
 		//--
 
 		//--
-		if((string)$this->_mver == 'v2') { // v2
+		if((string)$this->_mver === 'v2') { // v2
 			// OK ; this will remain as is at v2 for use with Javascript
 		} else { // v1 is no more supported for encrypt ; v3 will be used for twfish and new generation of ciphers only
 			return ''; // not supported
@@ -4142,11 +4143,11 @@ final class SmartCryptoCiphersBlowfishCBC {
 		//--
 
 		//--
-		if((string)trim((string)$this->_key) == '') {
+		if((string)trim((string)$this->_key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty ('.$this->_mver.'/-)');
 			return '';
 		} //end if
-		if((string)trim((string)$this->_iv) == '') {
+		if((string)trim((string)$this->_iv) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty ('.$this->_mver.'/-)');
 			return '';
 		} //end if
@@ -4163,7 +4164,7 @@ final class SmartCryptoCiphersBlowfishCBC {
 		//--
 
 		//--
-		if((string)$b64DataOrPak == '') { // do not test with trim, can be various data !
+		if((string)$b64DataOrPak === '') { // do not test with trim, can be various data !
 			return '';
 		} //end if
 		//--
@@ -4233,9 +4234,9 @@ final class SmartCryptoCiphersBlowfishCBC {
 
 		//--
 		if(
-			((string)$this->_mver == 'v1') // v1
+			((string)$this->_mver === 'v1') // v1
 			OR
-			((string)$this->_mver == 'v2') // v2
+			((string)$this->_mver === 'v2') // v2
 		) {
 			// OK
 		} else {
@@ -4244,18 +4245,18 @@ final class SmartCryptoCiphersBlowfishCBC {
 		//--
 
 		//--
-		if((string)trim((string)$this->_key) == '') {
+		if((string)trim((string)$this->_key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty ('.$this->_mver.'/-)');
 			return '';
 		} //end if
-		if((string)trim((string)$this->_iv) == '') {
+		if((string)trim((string)$this->_iv) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty ('.$this->_mver.'/-)');
 			return '';
 		} //end if
 		//--
 
 		//--
-		if((string)$cipherText == '') { // do not test with trim, may be binary data !
+		if((string)$cipherText === '') { // do not test with trim, may be binary data !
 			return '';
 		} //end if
 		//--
@@ -4629,7 +4630,7 @@ echo 'plain text: '.$plaintext; // it should be: 'this is some example plain tex
  * @internal
  *
  * @depends     classes: Smart, SmartEnvironment, SmartHashCrypto
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -4657,7 +4658,7 @@ final class SmartCryptoCiphersHashCryptOFB {
 
 		//--
 		$key = (string) trim((string)$key);
-		if((string)$key == '') { // fix for empty key
+		if((string)$key === '') { // fix for empty key
 			Smart::raise_error(__METHOD__.' # Empty Key');
 			return;
 		} //end if
@@ -4684,7 +4685,7 @@ final class SmartCryptoCiphersHashCryptOFB {
 
 		//-- for the case: hash/sha224
 		$mode = (string) trim((string)$mode);
-		if((string)substr((string)$mode, 0, 5) != 'hash/') {
+		if((string)substr((string)$mode, 0, 5) !== 'hash/') {
 			Smart::raise_error(__METHOD__.' # Invalid Mode: '.$mode);
 			return;
 		} //end if
@@ -4744,11 +4745,11 @@ final class SmartCryptoCiphersHashCryptOFB {
 		//--
 
 		//--
-		if((string)trim((string)$this->mode) == '') {
+		if((string)trim((string)$this->mode) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Mode is Not Selected');
 			return '';
 		} //end if
-		if((string)trim((string)$this->hash_key) == '') {
+		if((string)trim((string)$this->hash_key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty');
 			return '';
 		} //end if
@@ -4759,7 +4760,7 @@ final class SmartCryptoCiphersHashCryptOFB {
 		//--
 
 		//--
-		if((string)$b64DataOrPak == '') { // do not test with trim, can be various data !
+		if((string)$b64DataOrPak === '') { // do not test with trim, can be various data !
 			return '';
 		} //end if
 		//--
@@ -4785,11 +4786,11 @@ final class SmartCryptoCiphersHashCryptOFB {
 	public function decrypt(?string $string) : string {
 
 		//--
-		if((string)trim((string)$this->mode) == '') {
+		if((string)trim((string)$this->mode) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Mode is Not Selected');
 			return '';
 		} //end if
-		if((string)trim((string)$this->hash_key) == '') {
+		if((string)trim((string)$this->hash_key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty');
 			return '';
 		} //end if
@@ -4800,7 +4801,7 @@ final class SmartCryptoCiphersHashCryptOFB {
 		//--
 
 		//--
-		if((string)$string == '') { // do not test with trim, may be binary data !
+		if((string)$string === '') { // do not test with trim, may be binary data !
 			return '';
 		} //end if
 		//--
@@ -4829,7 +4830,7 @@ final class SmartCryptoCiphersHashCryptOFB {
 
 	private function _encipher(string $str) : string {
 		//-- test
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//-- Clear output
@@ -4848,7 +4849,11 @@ final class SmartCryptoCiphersHashCryptOFB {
 		//-- Go through input string
 		while((int)$c < (int)strlen((string)$str)) {
 			//-- If we have used all characters of the current key we switch to a new one
-			if(((int)$c != 0) AND ((int)((int)$c % (int)$this->hash_length) == 0)) {
+			if(
+				((int)$c !== 0)
+				AND
+				((int)((int)$c % (int)$this->hash_length) === 0)
+			) {
 				//-- New key is (Last block of plaintext XOR current Key)
 				$key = (string) $this->_hash((string)$key.substr((string)$str, (int)((int)$c - (int)$this->hash_length), (int)$this->hash_length));
 				//--
@@ -4867,7 +4872,7 @@ final class SmartCryptoCiphersHashCryptOFB {
 
 	private function _decipher(string $str) : string {
 		//-- test
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -4891,7 +4896,11 @@ final class SmartCryptoCiphersHashCryptOFB {
 		//-- Loop through the whole input string
 		while((int)$c < (int)strlen((string)$str)) {
 			//-- If we have used all characters of the current key we switch to a new one
-			if(((int)$c != 0) and ((int)$c % (int)$this->hash_length == 0)) {
+			if(
+				((int)$c !== 0)
+				AND
+				((int)((int)$c % (int)$this->hash_length) === 0)
+			) {
 				//-- New key is (Last block of recovered plaintext XOR current Key)
 				$key = $this->_hash((string)$key.substr((string)$out, (int)((int)$c - (int)$this->hash_length), (int)$this->hash_length));
 				//--
@@ -5035,7 +5044,7 @@ final class SmartCryptoCiphersHashCryptOFB {
  * @internal
  *
  * @depends     extensions: PHP OpenSSL ; classes: Smart, SmartHashCrypto
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -5089,7 +5098,7 @@ final class SmartCryptoCiphersOpenSSL {
 		$tmp_expl_algo 		= (string) trim((string)strtolower((string)$tmp_mode_crypto[1]));
 		$tmp_expl_method 	= (string) trim((string)strtoupper((string)$tmp_mode_crypto[2]));
 		//--
-		if((string)$tmp_expl_check != 'openssl') {
+		if((string)$tmp_expl_check !== 'openssl') {
 			Smart::raise_error(__METHOD__.' # Invalid Run Mode: '.$runmode);
 			return;
 		} //end if
@@ -5257,22 +5266,22 @@ final class SmartCryptoCiphersOpenSSL {
 		//--
 
 		//--
-		if((string)trim((string)$this->crypto_key) == '') {
+		if((string)trim((string)$this->crypto_key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty');
 			return '';
 		} //end if
-		if((string)trim((string)$this->crypto_iv) == '') {
+		if((string)trim((string)$this->crypto_iv) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty');
 			return '';
 		} //end if
-		if((string)trim((string)$this->crypto_cipher) == '') {
+		if((string)trim((string)$this->crypto_cipher) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Cipher is Empty');
 			return '';
 		} //end if
 		//--
 
 		//--
-		if((string)$b64DataOrPak == '') { // do not test with trim, can be various data !
+		if((string)$b64DataOrPak === '') { // do not test with trim, can be various data !
 			return '';
 		} //end if
 		//--
@@ -5327,22 +5336,22 @@ final class SmartCryptoCiphersOpenSSL {
 	public function decrypt(?string $cipherText) : string {
 
 		//--
-		if((string)trim((string)$this->crypto_key) == '') {
+		if((string)trim((string)$this->crypto_key) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Key is Empty');
 			return '';
 		} //end if
-		if((string)trim((string)$this->crypto_iv) == '') {
+		if((string)trim((string)$this->crypto_iv) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto iV is Empty');
 			return '';
 		} //end if
-		if((string)trim((string)$this->crypto_cipher) == '') {
+		if((string)trim((string)$this->crypto_cipher) === '') {
 			Smart::log_warning(__METHOD__.' # Crypto Cipher is Empty');
 			return '';
 		} //end if
 		//--
 
 		//--
-		if((string)$cipherText == '') { // do not test with trim, may be binary data !
+		if((string)$cipherText === '') { // do not test with trim, may be binary data !
 			return '';
 		} //end if
 		//--
@@ -5395,7 +5404,7 @@ final class SmartCryptoCiphersOpenSSL {
  * @internal
  *
  * @depends     PHP GMP extension (optional, only if uses BigInt) ; classes: Smart, SmartHashCrypto, SmartCipherCrypto, SmartCryptoCiphersBlowfishCBC
- * @version     v.20260128
+ * @version     v.20260807
  * @package     @Core:Crypto
  *
  */
@@ -5424,12 +5433,12 @@ final class SmartDhKx {
 		} //end if else
 		//--
 		$size = (string) trim((string)$size);
-		if((string)$size != '') {
+		if((string)$size !== '') {
 			$this->size = (string) $size;
 		} //end if
 		//--
 		$prix = (string) trim((string)$prix);
-		if((string)$prix != '') {
+		if((string)$prix !== '') {
 			$this->prix = (string) $prix;
 		} //end if
 		//--
@@ -5533,7 +5542,7 @@ final class SmartDhKx {
 		$len = (int) strlen((string)$shx);
 		if((int)$len <= 0) {
 			$shx = '00'; // this should not happen but anyway, it have to be fixed just in the case
-		} elseif(((int)$len % 2) != 0) {
+		} elseif((int)((int)$len % 2) !== 0) {
 			$shx = '0'.$shx; // even zeros padding
 		} //end if
 		//--
@@ -5603,7 +5612,7 @@ final class SmartDhKx {
 	private function rngInt64(?string $size) : string {
 		//--
 		$size = (string) trim((string)$size);
-		if(((string)$size == '') OR ((string)$size == 'default')) {
+		if(((string)$size === '') OR ((string)$size === 'default')) {
 			$size = 24;
 		} //end if
 		//--
@@ -5626,7 +5635,7 @@ final class SmartDhKx {
 	private function rngBigint(?string $size) : string {
 		//--
 		$size = (string) trim((string)$size);
-		if(((string)$size == '') OR ((string)$size == 'default')) {
+		if(((string)$size === '') OR ((string)$size === 'default')) {
 			$size = 16;
 		} //end if
 		//--
@@ -5749,7 +5758,7 @@ final class SmartDhKx {
 		//--
 		$px = null;
 		$prix = trim((string)$prix);
-		if((string)$prix == '') {
+		if((string)$prix === '') {
 			$prix = 'default';
 		} //end if
 		switch((string)$prix) {

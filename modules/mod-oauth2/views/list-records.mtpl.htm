@@ -1,4 +1,4 @@
-<!-- View: list-records v.20260128 -->
+<!-- View: list-records v.20260815 -->
 [@@@SUB-TEMPLATE:!modules/mod-auth-admins/templates/js-uix.inc.htm!@@@]
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
@@ -25,17 +25,15 @@
 .smartGrid_AlignRight {
 	text-align: right;
 }
-.smartGrid_Highlight {
-	color: #44619D;
-	font-weight: bold;
-}
 .smartGrid_Important {
 	font-weight: bold;
 }
 .smartGrid_Scope {
 	font-size: 0.8125rem !important;
+	color: #3367C2;
 }
 .smartGrid_ID {
+	color: #333333;
 	font-size: 0.875rem !important;
 }
 .smartGrid_Desc {
@@ -89,18 +87,22 @@ jQuery(() => {
 		const active = smartJ$Utils.format_number_int(smartJ$Utils.stringPureVal(dataContext['active']));
 		const isErr  = smartJ$Utils.format_number_int(smartJ$Utils.stringPureVal(dataContext['errs']));
 		let cssClass = 'ux-button-special';
+		let theIcon = 'sfi-cog';
 		if(isErr > 0) {
 			if(active != 1) {
+				theIcon = 'sfi-gear-alt';
+			} else {
 				cssClass = 'ux-button-highlight';
 			}
 		} else {
 			if(active != 1) {
 				cssClass = 'ux-button-info';
+				theIcon = 'sfi-gear-alt';
 			} else {
 				cssClass = 'ux-button-regular';
 			}
 		}
-		jQuery(cellNode).empty().html('<button class="ux-button ' + smartJ$Utils.escape_html(cssClass) + ' ux-button-xsmall" onClick="smartJ$Browser.PopUpLink(\'' + smartJ$Utils.escape_js(itemURL + 'view-data' +'&id=' + smartJ$Utils.escape_url(the_id)) +'\', \'oauth2_list_mod\'); return false;" title="[###HINT-TBL-OP|html|js###]' + ((isErr > 0) ? ' [ [###TXT-ERRORS|html|js###]: ' + smartJ$Utils.escape_html(isErr) + ' ]' : '') + '"><i class="sfi sfi-cog"></i></button>');
+		jQuery(cellNode).empty().html('<button class="ux-button ' + smartJ$Utils.escape_html(cssClass) + ' ux-button-xsmall" onClick="smartJ$Browser.PopUpLink(\'' + smartJ$Utils.escape_js(itemURL + 'view-data' +'&id=' + smartJ$Utils.escape_url(the_id)) +'\', \'oauth2_list_mod\'); return false;" title="[###HINT-TBL-OP|html|js###]' + ((isErr > 0) ? ' [ [###TXT-ERRORS|html|js###]: ' + smartJ$Utils.escape_html(isErr) + ' ]' : '') + '"><i class="sfi ' + smartJ$Utils.escape_html(theIcon) + '"></i></button>');
 	};
 
 	const formatter_Meta = (row, cell, value, columnDef, dataContext) => {
@@ -118,9 +120,9 @@ jQuery(() => {
 	const formatter_refreshToken = (row, cell, value, columnDef, dataContext) => {
 		let html;
 		if(value.length) {
-			html = '<i class="sfi sfi-fa-cogs" style="color:#444444; cursor:help;" title="[###COL-R-TK-TRUE|html|js###]"></i>';
+			html = '<i class="sfi sfi-feed-issue-reopen" style="color:#444444; cursor:help;" title="[###COL-R-TK-TRUE|html|js###]"></i>';
 		} else {
-			html = '<i class="sfi sfi-cogs" style="color:#DEDEDE; cursor:help;" title="[###COL-R-TK-FALSE|html|js###]"></i>';
+			html = '<i class="sfi sfi-nut-fill" style="color:#DEDEDE; cursor:help;" title="[###COL-R-TK-FALSE|html|js###]"></i>';
 		}
 		return String(html);
 	};
@@ -128,9 +130,9 @@ jQuery(() => {
 	const formatter_idToken = (row, cell, value, columnDef, dataContext) => {
 		let html;
 		if(value.length) {
-			html = '<i class="sfi sfi-user-tie" style="color:#444444; cursor:help;" title="[###COL-R-JWTID-TRUE|html|js###]"></i>';
+			html = '<i class="sfi sfi-openid" style="color:#444444; cursor:help;" title="[###COL-R-JWTID-TRUE|html|js###]"></i>';
 		} else {
-			html = '<i class="sfi sfi-blocked" style="color:#DEDEDE; cursor:help;" title="[###COL-R-JWTID-FALSE|html|js###]"></i>';
+			html = '<i class="sfi sfi-dot" style="color:#DEDEDE; cursor:help;" title="[###COL-R-JWTID-FALSE|html|js###]"></i>';
 		}
 		return String(html);
 	};
@@ -174,16 +176,16 @@ jQuery(() => {
 	// Grid Data Defs
 
 	const columns = [
-		{id:'meta', name:'', toolTip:'[###HINT-TBL-OP|js###]', sortable:false, width:60, maxWidth:60, cssClass:'smartGrid_AlignCenter', formatter:formatter_Meta, asyncPostRender:asFormatter_Meta},
-		{id:'id', field:'id', name:'[###LABEL-ID|js###]', toolTip:'[###HINT-ID|js###]', sortable:true, width:185, cssClass:'smartGrid_Highlight smartGrid_ID', editor:TextCellSelector},
-		{id:'active', field:'active', name:'[###LABEL-ACTIVE|js###]', toolTip:'[###HINT-STATUS|js###]', sortable:true, sortNumeric:true, width:70, maxWidth:70, cssClass:'smartGrid_AlignCenter', formatter:formatter_Active, editor:YesNoSelectCellEditor},
-		{id:'scope', field:'scope', name:'[###LABEL-SCOPE|js###]', toolTip:'[###LABEL-SCOPE|js###]', sortable:false, width:125, maxWidth:200, cssClass:'smartGrid_Important smartGrid_Scope', editor:LongTextCellSelector},
-		{id:'description', field:'description', name:'[###LABEL-DESC|js###]', toolTip:'[###LABEL-DESC|js###]', sortable:false, width:150, maxWidth:200, cssClass:'smartGrid_Important smartGrid_Desc', editor:LongTextCellEditor},
-		{id:'refresh_token', field:'refresh_token', name:'Ref-Tk.', toolTip:'[###LABEL-TK-REFRESH|js###]', sortable:false, width:70, maxWidth:70, cssClass:'smartGrid_AlignCenter', formatter:formatter_refreshToken},
-		{id:'id_token', field:'id_token', name:'Id-JWT', toolTip:'[###LABEL-TK-IDJWT|js###]', sortable:false, width:70, maxWidth:70, cssClass:'smartGrid_AlignCenter', formatter:formatter_idToken},
-		{id:'access_expire_seconds', field:'access_expire_seconds', name:'[###LABEL-EXP-SEC|js###]', toolTip:'[###HINT-EXP-SEC|js###]', sortable:true, width:150, maxWidth:150, cssClass:'smartGrid_AlignRight smartGrid_Important', formatter:formatter_ExpSeconds},
-		{id:'access_expire_time', field:'access_expire_time', name:'[###LABEL-EXP-TIME|js###]', toolTip:'[###LABEL-EXP-TIME|js###]', sortable:true, sortNumeric:true, width:150, maxWidth:150, cssClass:'smartGrid_Important smartGrid_ColDate smartGrid_AlignCenter', formatter:formatter_DateTime},
-		{id:'modified', field:'modified', name:'[###LABEL-LAST-UPD|js###]', toolTip:'[###LABEL-LAST-UPD|js###]', sortable:true, sortNumeric:true, width:150, maxWidth:150, cssClass:'smartGrid_ColDate smartGrid_AlignCenter', formatter:formatter_DateTime},
+		{id:'meta', isNameHtml:true, name:'<center><i class="sfi sfi-cog"></i></center>', toolTip:'[###HINT-TBL-OP|js###]', sortable:false, width:60, maxWidth:60, cssClass:'smartGrid_AlignCenter', formatter:formatter_Meta, asyncPostRender:asFormatter_Meta},
+		{id:'id', field:'id', isNameHtml:true, name:'<i class="sfi sfi-webhook"></i> [###LABEL-ID|html|js###]', toolTip:'[###HINT-ID|js###]', sortable:true, width:185, cssClass:'smartGrid_Important smartGrid_ID', editor:TextCellSelector},
+		{id:'active', field:'active', isNameHtml:true, name:'<center>[###LABEL-ACTIVE|html|js###]</center>', toolTip:'[###HINT-STATUS|js###]', sortable:true, sortNumeric:true, width:70, maxWidth:70, cssClass:'smartGrid_AlignCenter', formatter:formatter_Active, editor:YesNoSelectCellEditor},
+		{id:'scope', field:'scope', isNameHtml:true, name:'<i class="sfi sfi-target"></i> [###LABEL-SCOPE|html|js###]', toolTip:'[###LABEL-SCOPE|js###]', sortable:false, width:100, maxWidth:150, cssClass:'smartGrid_Important smartGrid_Scope', editor:LongTextCellSelector},
+		{id:'id_token', field:'id_token', isNameHtml:true, name:'<center>[###LABEL-IDJWT|html|js###]</center>', toolTip:'[###LABEL-TK-IDJWT|js###]', sortable:false, width:70, maxWidth:70, cssClass:'smartGrid_AlignCenter', formatter:formatter_idToken},
+		{id:'refresh_token', field:'refresh_token', isNameHtml:true, name:'<center>[###LABEL-REFRESH|html|js###]</center>', toolTip:'[###LABEL-TK-REFRESH|js###]', sortable:false, width:70, maxWidth:70, cssClass:'smartGrid_AlignCenter', formatter:formatter_refreshToken},
+		{id:'access_expire_seconds', field:'access_expire_seconds', isNameHtml:true, name:'<center><i class="sfi sfi-clock"></i> [###LABEL-EXP-SEC|html|js###]</center>', toolTip:'[###HINT-EXP-SEC|js###]', sortable:false, width:180, maxWidth:180, cssClass:'smartGrid_AlignRight smartGrid_Important', formatter:formatter_ExpSeconds},
+		{id:'access_expire_time', field:'access_expire_time', isNameHtml:true, name:'<center><i class="sfi sfi-clock2"></i> [###LABEL-EXP-TIME|html|js###]</center>', toolTip:'[###LABEL-EXP-TIME|js###]', sortable:true, sortNumeric:true, defaultSortDir:false, width:160, maxWidth:160, cssClass:'smartGrid_Important smartGrid_ColDate smartGrid_AlignCenter', formatter:formatter_DateTime},
+		{id:'modified', field:'modified', isNameHtml:true, name:'<center><i class="sfi sfi-hour-glass"></i> [###LABEL-LAST-UPD|html|js###]</center>', toolTip:'[###LABEL-LAST-UPD|js###]', sortable:true, sortNumeric:true, defaultSortDir:false, width:160, maxWidth:160, cssClass:'smartGrid_ColDate smartGrid_AlignCenter', formatter:formatter_DateTime},
+		{id:'description', field:'description', isNameHtml:true, name:'<i class="sfi sfi-file-text"></i> [###LABEL-DESC|html|js###]', toolTip:'[###LABEL-DESC|js###]', sortable:false, width:125, maxWidth:200, cssClass:'smartGrid_Important smartGrid_Desc', editor:LongTextCellEditor},
 	];
 
 	// Grid Options

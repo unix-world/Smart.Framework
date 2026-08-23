@@ -10,12 +10,14 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX, ADMIN, SHARED
 
 
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// v.20260128
+	// v.20260816
 
 	private ?object $translator = null;
 
@@ -52,7 +54,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 		if(SmartUtils::isset_cookie((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_COOKIE_NAME_CSRF)) { // {{{SYNC-OAUTH2-COOKIE-NAME-CSRF}}}
 			//--
 			$csrf = (string) trim((string)SmartUtils::get_cookie((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_COOKIE_NAME_CSRF));
-			if((string)$csrf != '') {
+			if((string)$csrf !== '') {
 				$csrf = (string) \SmartModExtLib\Oauth2\Oauth2Api::csrfPrivateKeyDecrypt((string)$csrf);
 			} //end if
 			//--
@@ -60,7 +62,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 			//--
 		} //end if
 		//--
-		if((string)trim((string)$csrf) == '') {
+		if((string)trim((string)$csrf) === '') {
 			$this->PageViewSetErrorStatus(403, 'OAuth2 Code Exchange: CSRF Key is empty or invalid ...');
 			return; // dissalow access this page directly
 		} //end if
@@ -77,7 +79,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 			OR
 			(!Smart::is_nscalar($vars['code']))
 			OR
-			((string)trim((string)$vars['code']) == '')
+			((string)trim((string)$vars['code']) === '')
 		) {
 			$this->PageViewSetErrorStatus(400, 'OAuth2 Code Exchange: Code parameter is empty or not provided ...');
 			return;
@@ -89,7 +91,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 			OR
 			(!Smart::is_nscalar($vars['state']))
 			OR
-			((string)trim((string)$vars['state']) == '')
+			((string)trim((string)$vars['state']) === '')
 		) {
 			$this->PageViewSetErrorStatus(400, 'OAuth2 State Exchange: Code parameter is empty or not provided ...');
 			return;
@@ -114,10 +116,9 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 		//--
 
 		//--
-		$isCsrfValid = false;
-		//--
-		if(((string)$csrf != '') AND ((string)$state != '')) {
-			$isCsrfValid = (bool) \SmartModExtLib\Oauth2\Oauth2Api::csrfCheckState((string)$state, (string)$csrf);
+		$isCsrfValid = 0;
+		if(((string)$csrf !== '') AND ((string)$state !== '')) {
+			$isCsrfValid = (int) ((\SmartModExtLib\Oauth2\Oauth2Api::csrfCheckState((string)$state, (string)$csrf) === true) ? 1 : 2);
 		} //end if
 		//--
 
@@ -143,11 +144,12 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							'HTTP-REFERER' 			=> (string) SmartUtils::get_server_current_request_referer(),
 							'CSRF-STATE' 			=> (string) $state,
 							'CSRF-VALUE' 			=> (string) $csrf,
-							'CSRF-VALID' 			=> (string) (!!$isCsrfValid ? 1 : 0),
+							'CSRF-VALID' 			=> (string) (int) $isCsrfValid,
 							//--
 							'TXT-SERVER-DTIME' 		=> (string) $this->translator->text('code-exch-srv-dtime'),
 							'TXT-CSRF-OK' 			=> (string) $this->translator->text('code-exch-csrf-ok'),
 							'TXT-CSRF-ERR' 			=> (string) $this->translator->text('code-exch-csrf-err'),
+							'TXT-CSRF-MISSING' 		=> (string) $this->translator->text('code-exch-csrf-missing'),
 							'TXT-CODE-OAUTH2' 		=> (string) $this->translator->text('code-exch-code-oauth2'),
 							'TXT-BTN-CODE-COPY' 	=> (string) $this->translator->text('code-exch-code-copy-btn'),
 							'TXT-BTN-GO-BACK' 		=> (string) $this->translator->text('code-exch-go-back-btn'),

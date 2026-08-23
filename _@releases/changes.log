@@ -2,6 +2,20 @@
 # CHANGELOG / MIGRATION NOTES :: SMART.FRAMEWORK #
 ## This apply only for for Milestone Releases
 
+August 21, 2026
+	* mod OAuth2 optimizations
+	* fix Lib View Html Helpers Ajax reply
+
+August 15, 2026
+	* sfi font fix
+	* mod OAuth2 refactoring
+	* jQuery Table Pagination
+	* Js SlickGrid fixes
+	* bug fix release, refactoring equalities vs casts for PHP 8.5: [===]+[!==]
+
+August 07, 2026
+	* bug fix release, refactoring equalities vs casts for PHP 8.5: [===]+[!==]
+
 August 06, 2026
 	* bug fix release
 	* lib detect images bug fix

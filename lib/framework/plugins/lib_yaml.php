@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - YAML Parser
@@ -44,7 +45,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20260128
+ * @version 	v.20260807
  * @package 	Plugins:ConvertersAndParsers
  *
  */
@@ -282,7 +283,7 @@ final class SmartYamlConverter {
 				strpos((string)$value, "&") !== false  ||
 				strpos((string)$value, "'") !== false  ||
 				strpos((string)$value, "!") === 0      ||
-				substr((string)$value, -1, 1) == ':'
+				(string)substr((string)$value, -1, 1) === ':'
 			)
 		) {
 			$value = $this->_doLiteralBlock($value, $indent);
@@ -296,7 +297,7 @@ final class SmartYamlConverter {
 		if(in_array($value, array('true', 'TRUE', 'false', 'FALSE', 'y', 'Y', 'n', 'N', 'null', 'NULL'), true)) {
 			$value = $this->_doLiteralBlock($value, $indent);
 		} //end if
-		if((string)trim((string)$value) != (string)$value) {
+		if((string)trim((string)$value) !== (string)$value) {
 			$value = $this->_doLiteralBlock($value, $indent);
 		} //end if
 		if(is_bool($value)) {
@@ -312,7 +313,6 @@ final class SmartYamlConverter {
 		//--
 		$spaces = str_repeat(' ', $indent);
 		//--
-		//if(is_int($key) && $key - 1 == $previous_key && $first_key===0) {
 		if(is_array($source_array) && array_keys($source_array) === range(0, Smart::array_size($source_array) - 1)) {
 			// It's a sequence
 			$string = $spaces.'- '.$value."\n";
@@ -535,13 +535,13 @@ final class SmartYamlConverter {
 		$is_quoted = false;
 		do {
 		//	if(!$value) {
-			if((string)$value == '') {
+			if((string)$value === '') {
 				break;
 			} //end if
-			if(((string)$first_character != '"') && ((string)$first_character != "'")) {
+			if(((string)$first_character !== '"') && ((string)$first_character !== "'")) {
 				break;
 			} //end if
-			if(((string)$last_character != '"') && ((string)$last_character != "'")) {
+			if(((string)$last_character !== '"') && ((string)$last_character !== "'")) {
 				break;
 			} //end if
 			$is_quoted = true;
@@ -559,7 +559,7 @@ final class SmartYamlConverter {
 			$value = (string) str_replace('\n', "\n", (string)$value);
 		} //end if
 		//--
-		if(((string)$first_character == '[') && ((string)$last_character == ']')) {
+		if(((string)$first_character === '[') && ((string)$last_character === ']')) {
 			//-- Take out strings sequences and mappings
 			$innerValue = (string) trim((string)substr((string)$value, 1, -1));
 			if($innerValue === '') {
@@ -576,7 +576,7 @@ final class SmartYamlConverter {
 			//--
 		} //end if
 		//--
-		if((strpos((string)$value, ': ') !== false) && ((string)$first_character != '{')) {
+		if((strpos((string)$value, ': ') !== false) && ((string)$first_character !== '{')) {
 			$array = (array) explode(': ', $value);
 			$key   = (string) trim((string)(isset($array[0]) ? $array[0] : ''));
 			array_shift($array);
@@ -585,7 +585,7 @@ final class SmartYamlConverter {
 			return array($key => $value);
 		} //end ifexplode
 		//--
-		if(((string)$first_character == '{') && ((string)$last_character == '}')) {
+		if(((string)$first_character === '{') && ((string)$last_character === '}')) {
 			$innerValue = (string) trim((string)substr((string)$value, 1, -1));
 			if($innerValue === '') {
 				return array();
@@ -609,17 +609,17 @@ final class SmartYamlConverter {
 			return $array;
 		} //end if
 		//--
-		if((string)$value == '') {
+		if((string)$value === '') {
 			return '';
 		} //end if
 		//--
-		if(((string)strtolower((string)$value) == 'null') || ((string)$value == '~')) {
+		if(((string)strtolower((string)$value) === 'null') || ((string)$value === '~')) {
 			return null;
 		} //end if
 		//--
 		if(is_numeric($value) && preg_match('/^(-|)[1-9]+[0-9]*$/', (string)$value)){
 			$intvalue = (int) $value;
-			if($intvalue != PHP_INT_MAX) {
+			if((int)$intvalue !== (int)PHP_INT_MAX) {
 				$value = $intvalue;
 			} //end if
 			return $value;
@@ -641,7 +641,7 @@ final class SmartYamlConverter {
 		} //end if
 		//--
 		if(is_numeric($value)) {
-			if((string)$value == '0') {
+			if((string)$value === '0') {
 				return 0;
 			} //end if
 			if((string)rtrim((string)$value, 0) === (string)$value) {
@@ -888,7 +888,13 @@ final class SmartYamlConverter {
 			$key = '0';
 		} //end if
 		//--
-		if($incoming_indent == 0 && !$this->yaml_contains_group_alias && !$this->yaml_contains_group_anchor) { // Shortcut for root-level values.
+		if(
+			((string)$incoming_indent === '0')
+			&&
+			!$this->yaml_contains_group_alias
+			&&
+			!$this->yaml_contains_group_anchor
+		) { // Shortcut for root-level values.
 			if($key || $key === '' || $key === '0') {
 				$this->result[$key] = $value;
 			} else {
@@ -912,7 +918,7 @@ final class SmartYamlConverter {
 			$this->yaml_contains_group_alias = false;
 		} //end if
 		//-- Adding string or numeric key to the innermost level or $this->arr.
-		if(is_string($key) && $key == '<<') {
+		if(is_string($key) && ((string)$key === '<<')) {
 			if(!is_array ($tmp_arr)) {
 				$tmp_arr = array ();
 			} //end if
@@ -963,11 +969,11 @@ final class SmartYamlConverter {
 		//--
 		$lastChar = (string) substr((string)trim((string)$line), -1);
 		//--
-		if($lastChar != '>' && $lastChar != '|') {
+		if(((string)$lastChar !== '>') && ((string)$lastChar !== '|')) {
 			return false;
 		} //end if
 		//--
-		if((string)$lastChar == '|') {
+		if((string)$lastChar === '|') {
 			return $lastChar;
 		} //end if
 		//-- HTML tags should not be counted as literal blocks.
@@ -986,17 +992,17 @@ final class SmartYamlConverter {
 		//--
 		$line = (string) trim($line);
 		//--
-		if(!strlen($line)) {
+		if(!strlen((string)$line)) {
 			return false;
 		} //end if
 		//--
-		if((string)substr($line, -1, 1) == ']') {
+		if((string)substr((string)$line, -1, 1) === ']') {
 			return false;
 		} //end if
-		if($line[0] == '[') {
+		if((string)$line[0] === '[') {
 			return true;
 		} //end if
-		if(preg_match('#^[^:]+?:\s*\[#', $line)) {
+		if(preg_match('#^[^:]+?:\s*\[#', (string)$line)) {
 			return true;
 		} //end if
 		//--
@@ -1017,7 +1023,7 @@ final class SmartYamlConverter {
 		//--
 		$line = (string) rtrim($line, "\r\n\t ")."\n";
 		//--
-		if($literalBlockStyle == '|') {
+		if($literalBlockStyle === '|') {
 			return $literalBlock . $line;
 		} //end if
 		//--
@@ -1025,11 +1031,11 @@ final class SmartYamlConverter {
 			return rtrim($literalBlock, ' ')."\n";
 		} //end if
 		//--
-		if($line == "\n" && $literalBlockStyle == '>') {
+		if($line === "\n" && $literalBlockStyle === '>') {
 			return rtrim ($literalBlock, " \t")."\n";
 		} //end if
 		//--
-		if($line != "\n") {
+		if($line !== "\n") {
 			$line = trim ($line, "\r\n ") . " ";
 		} //end if
 		//--
@@ -1045,8 +1051,8 @@ final class SmartYamlConverter {
 		foreach($lineArray as $k => $v) {
 			if(is_array($v)) {
 				$lineArray[$k] = $this->revertLiteralYamlPlaceHolder($v, $literalBlock);
-			} elseif((string)substr($v, -1 * strlen(self::const_YML_LITERAL_PLACEHOLDER)) == (string)self::const_YML_LITERAL_PLACEHOLDER) {
-				$lineArray[$k] = rtrim($literalBlock, " \r\n");
+			} elseif((string)substr((string)$v, -1 * strlen(self::const_YML_LITERAL_PLACEHOLDER)) === (string)self::const_YML_LITERAL_PLACEHOLDER) {
+				$lineArray[$k] = rtrim((string)$literalBlock, " \r\n");
 			} //end if else
 		} //end foreach
 		//--
@@ -1059,11 +1065,11 @@ final class SmartYamlConverter {
 	//================================================================
 	private function stripIndent($line, $indent = -1) {
 		//--
-		if($indent == -1) {
-			$indent = strlen($line) - strlen(ltrim($line));
+		if((int)$indent === -1) {
+			$indent = (int) ((int)strlen($line) - (int)strlen(ltrim($line)));
 		} //end if
 		//--
-		return substr($line, $indent);
+		return (string) substr($line, $indent);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1072,8 +1078,8 @@ final class SmartYamlConverter {
 	//================================================================
 	private function getParentPathByIndent($indent) {
 		//--
-		if($indent == 0) {
-			return array();
+		if($indent === 0) {
+			return [];
 		} //end if
 		//--
 		$linePath = $this->path;
@@ -1095,8 +1101,8 @@ final class SmartYamlConverter {
 	//================================================================
 	private function clearBiggerPathValues($indent) {
 		//--
-		if($indent == 0) {
-			$this->path = array();
+		if($indent === 0) {
+			$this->path = [];
 		} //end if
 		//--
 		if(empty($this->path)) {
@@ -1122,11 +1128,11 @@ final class SmartYamlConverter {
 			return false;
 		} //end if
 		//--
-		if($line[0] == '#') {
+		if($line[0] === '#') {
 			return true;
 		} //end if
 		//--
-		if(trim($line, " \r\n\t") == '---') {
+		if((string)trim($line, " \r\n\t") === '---') {
 			return true;
 		} //end if
 		//--
@@ -1152,12 +1158,12 @@ final class SmartYamlConverter {
 			return false;
 		} //end if
 		//--
-		if($line[0] != '-') {
+		if($line[0] !== '-') {
 			return false;
 		} //end if
 		//--
-		if(strlen($line) > 3) {
-			if(substr($line, 0, 3) == '---') {
+		if((int)strlen($line) > 3) {
+			if((string)substr($line, 0, 3) === '---') {
 				return false;
 			} //end if
 		} //end if
@@ -1203,10 +1209,10 @@ final class SmartYamlConverter {
 		if(!is_string($value)) {
 			return $value;
 		} //end if
-		if($value[0] == '\'') {
+		if($value[0] === '\'') {
 			return trim($value, '\'');
 		} //end if
-		if($value[0] == '"') {
+		if($value[0] === '"') {
 			return trim($value, '"');
 		} //end if
 		//--
@@ -1219,7 +1225,7 @@ final class SmartYamlConverter {
 	//================================================================
 	private function startsMappedSequence($line) {
 		//--
-		return (($line[0] == '-') && (substr($line, -1, 1) == ':'));
+		return (($line[0] === '-') && ((string)substr($line, -1, 1) === ':'));
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1255,7 +1261,7 @@ final class SmartYamlConverter {
 	//================================================================
 	private function startsMappedValue($line) {
 		//--
-		return (substr($line, -1, 1) == ':');
+		return ((string)substr($line, -1, 1) === ':');
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1264,7 +1270,7 @@ final class SmartYamlConverter {
 	//================================================================
 	private function isPlainArray($line) {
 		//--
-		return (($line[0] == '[') && (substr($line, -1, 1) == ']'));
+		return (($line[0] === '[') && ((string)substr($line, -1, 1) === ']'));
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1288,7 +1294,7 @@ final class SmartYamlConverter {
 		if(strpos($line, ':') !== false) {
 			// It's a key/value pair most likely
 			// If the key is in double quotes pull it out
-			if(($line[0] == '"' || $line[0] == "'") && preg_match('/^(["\'](.*)["\'](\s)*:)/', $line, $matches)) {
+			if(($line[0] === '"' || $line[0] === "'") && preg_match('/^(["\'](.*)["\'](\s)*:)/', $line, $matches)) {
 				$value = trim(str_replace($matches[1], '', $line));
 				$key   = $matches[2];
 			} else {
@@ -1340,10 +1346,10 @@ final class SmartYamlConverter {
 		if(strpos($line, '&') === false && strpos($line, '*') === false) {
 			return false; // fast stop
 		} //end if
-		if($line[0] == '&' && preg_match('/^(&['.$symbolsForReference.']+)/', $line, $matches)) {
+		if($line[0] === '&' && preg_match('/^(&['.$symbolsForReference.']+)/', $line, $matches)) {
 			return $matches[1];
 		} //end if
-		if($line[0] == '*' && preg_match('/^(\*['.$symbolsForReference.']+)/', $line, $matches)) {
+		if($line[0] === '*' && preg_match('/^(\*['.$symbolsForReference.']+)/', $line, $matches)) {
 			return $matches[1];
 		} //end if
 		if(preg_match('/(&['.$symbolsForReference.']+)$/', $line, $matches)) {
@@ -1365,10 +1371,10 @@ final class SmartYamlConverter {
 	//================================================================
 	private function addGroup($line, $group) {
 		//--
-		if($group[0] == '&') {
+		if($group[0] === '&') {
 			$this->yaml_contains_group_anchor = substr($group, 1);
 		} //end if
-		if($group[0] == '*') {
+		if($group[0] === '*') {
 			$this->yaml_contains_group_alias = substr($group, 1);
 		} //end if
 		//print_r($this->path);
