@@ -53,7 +53,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartEnvironment, SmartCipherCrypto
- * @version 	v.20260807
+ * @version 	v.20260902
  * @package 	@Core:Authentication
  *
  */
@@ -1593,6 +1593,7 @@ final class SmartAuth {
 				} else {
 					$realm = 'I';
 				} //end if else
+				break;
 			default:
 				$valid['error'] = 'Auth Validation Realm is Invalid: `'.$realm.'`';
 				return (array) $valid;

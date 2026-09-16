@@ -27,7 +27,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @hint This abstract controller can be used to build a DAV Service / WebDAV over the Admin Middleware service
  *
- * @version		20260128
+ * @version		20260903
  * @package 	development:modules:Webdav
  *
  */
@@ -242,28 +242,28 @@ abstract class ControllerAdmDavFs extends \SmartAbstractAppController {
 			case 'POST':
 				$webdav_action = $this->RequestVarGet('webdav_action', '', 'string');
 				$webdav_mode = $this->RequestVarGet('webdav_mode', '', 'string');
+				$webdav_ajax = $this->RequestVarGet('webdav_ajax', '', 'string');
 				$new_dir_name  = $this->RequestVarGet('name', '', 'string');
 				switch((string)$webdav_action) {
 					case 'mkd':
-						if((string)\trim((string)$new_dir_name != '')) {
-							if((int)\SmartModExtLib\Webdav\DavFileSystem::methodPostMkd((string)$this->dav_url, (string)$this->dav_vfs_path, (string)\trim((string)$new_dir_name)) != 200) {
-								return;
-							} //end if
+						if((int)\SmartModExtLib\Webdav\DavFileSystem::methodPostMkd((string)$this->dav_url, (string)$this->dav_vfs_path, (string)\trim((string)$new_dir_name), (bool)((string)$webdav_ajax === 'xhr')) != 200) {
+							return;
 						} //end if
 						break;
 					case 'upf':
-						if(\Smart::array_size($_FILES) > 0) {
-							if((int)\SmartModExtLib\Webdav\DavFileSystem::methodPostUpf((string)$this->dav_url, (string)$this->dav_vfs_path) != 200) {
-								return;
-							} //end if
+						if((int)\SmartModExtLib\Webdav\DavFileSystem::methodPostUpf((string)$this->dav_url, (string)$this->dav_vfs_path, (bool)((string)$webdav_ajax === 'xhr')) != 200) {
+							return;
 						} //end if
 					default:
 						// do nothing
 				} //end switch
 				//--
 				if((string)$webdav_mode == 'bw') { // for browsers only
-					\http_response_code(302); // force redirect to get to avoid refresh post file
-					\header('Location: '.(string)$this->dav_url);
+					if((string)$webdav_ajax !== 'xhr') {
+						\http_response_code(302); // force redirect to get to avoid refresh post file
+						\header('Location: '.(string)$this->dav_url);
+					} //end if
+					return;
 				} //end if
 				break;
 

@@ -2,7 +2,7 @@
 /*
 // Monthly (Events Calendar and Date Picker) 2.2.2 by Kevin Thornbloom # https://github.com/kthornbloom/Monthly
 // License: Creative Commons Attribution-ShareAlike 4.0 International License.
-// with fixes by unixman r.20190412
+// with fixes by unixman r.20260902
 */
 
 /* Overall wrapper */
@@ -13,12 +13,24 @@
 	position: relative;
 }
 
+/* unixman */
+.monthly input.monthly-select {
+	width: 24px !important;
+	font-size: 0.9375rem;
+	display: inline-block;
+	margin-left: 10px;
+	padding: 3px;
+	color: #444444;
+	border: 1px solid #CCCCCC;
+	border-radius: 0.625rem;
+}
+
 /* Top bar containing title, navigation, and buttons */
 .monthly-header {
 	position: relative;
 	text-align: center;
 	padding: 0.5rem;
-	background: #fff;
+	background: #FFFFFF;
 	height: 3rem;
 	box-sizing: border-box;
 }
@@ -31,7 +43,7 @@
 .monthly-header-title a:link,
 .monthly-header-title a:visited {
 	display: inline-block;
-	border: 1px solid #ccc;
+	border: 1px solid #CCCCCC;
 	color: #545454;
 	text-decoration: none;
 	height: 1.75rem;
@@ -52,19 +64,19 @@
 .monthly-header-title a:hover {
 	background: #8b8b8b;
 	border: 1px solid #8b8b8b;
-	color: #fff;
+	color: #FFFFFF;
 }
 .monthly-header-title a:active {
-	background: #222;
-	border: 1px solid #222;
+	background: #222222;
+	border: 1px solid #222222;
 	transition: none;
 }
 /* current month/yr block */
 .monthly-header-title-date,
 .monthly-header-title-date:hover {
-	background: #eee!important;
-	border: 1px solid #ccc!important;
-	color: #545454!important;
+	background: #EFEFEF !important;
+	border: 1px solid #CCCCCC !important;
+	color: #444444 !important;
 	cursor: default;
 }
 /* Button to reset to current month */
@@ -112,7 +124,7 @@
 	top: 50%;
 	left: 50%;
 	border-style: solid;
-	border-color: #222;
+	border-color: #222222;
 	width: 0.6rem;
 	height: 0.6rem;
 	margin: -0.4rem 0 0 -0.4rem;
@@ -132,7 +144,7 @@
 	display: table;
 	table-layout: fixed;
 	width: 100%;
-	background: #fff;
+	background: #FFFFFF;
 	border-bottom: 1px solid #EBEBEB;
 }
 .monthly-day-title-wrap div {
@@ -157,13 +169,13 @@
 }
 /* Calendar Days */
 .monthly-day, .monthly-day-blank {
-	width: 14.28%!important;
+	width: 14.28% !important;
 	display: table-cell;
 	vertical-align: top;
 	box-sizing: border-box;
 	position: relative;
 	color: inherit;
-	background: #fff;
+	background: #FFFFFF;
 	box-shadow: 0 0 0 1px #EBEBEB;
 	transition: .25s;
 	padding: 0;
@@ -231,12 +243,12 @@
 	top: 0;
 }
 .monthly-past-day:hover {
-	background: #fff!important;
+	background: #FFFFFF !important;
 }
 
 /* Current day style */
 .monthly-today .monthly-day-number {
-	color: #FFF;
+	color: #FFFFFF;
 	background: #EA6565;
 	border-radius: 0.75rem;
 	top: 0.08rem;
@@ -317,7 +329,7 @@
 /* Events in Events List */
 .monthly-event-list .listed-event {
 	display: block;
-	color: #fff;
+	color: #FFFFFF;
 	padding: 0.4rem 1rem;
 	border-radius: 0.2rem;
 	margin-bottom: 0.5rem;
@@ -363,11 +375,13 @@
 
 /* Handle */
 .monthly-event-list::-webkit-scrollbar-thumb {
-	background: #ccc;
+	background: #CCCCCC;
 	border: 1px solid #E9EBEC;
 	border-radius: 0.5rem;
 }
-.monthly-event-list::-webkit-scrollbar-thumb:hover {background: #555;}
+.monthly-event-list::-webkit-scrollbar-thumb:hover {
+	background: #555555;
+}
 
 /* Language-specific. Default is English. */
 .monthly-reset::after		{ content: 'Today'; }
@@ -406,8 +420,8 @@ establish the rules based on the calendar element width rather than the device w
 		padding: 0.125rem 0 0.1rem 0.125rem;
 		border-radius: 0;
 		overflow: hidden;
-		background-color: #333;
-		color: #333;
+		background-color: #333333;
+		color: #333333;
 		text-decoration: none;
 		white-space: nowrap;
 		box-sizing: border-box;
@@ -419,7 +433,7 @@ establish the rules based on the calendar element width rather than the device w
 		display: block;
 		width: auto;
 		margin: 0;
-		color: #fff;
+		color: #FFFFFF;
 		padding: 0;
 		white-space: nowrap;
 		overflow: hidden;

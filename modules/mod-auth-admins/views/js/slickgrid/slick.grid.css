@@ -1,6 +1,9 @@
+
 /*
-SlickGrid Styles :: v1.4.3.2.smart.20231021
-IMPORTANT: In order to preserve the uniform grid appearance, all cell styles need to have padding, margin and border sizes. No built-in (selected, editable, highlight, flashing, invalid, loading, :focus) or user-specified CSS classes should alter those!
+SlickGrid Styles :: v1.4.3.2.smart.20260902
+
+IMPORTANT: In order to preserve the uniform grid appearance, all cell styles need to have padding, margin and border sizes.
+No built-in (selected, editable, highlight, flashing, invalid, loading, :focus) or user-specified CSS classes should alter these !
 */
 
 /* unixman custom styles */
@@ -24,7 +27,6 @@ IMPORTANT: In order to preserve the uniform grid appearance, all cell styles nee
 .slick-header.slick-state-default {
 	width: 100%;
 	overflow: hidden;
-	border-left: 0px;
 }
 
 .slick-header-columns {
@@ -39,10 +41,10 @@ IMPORTANT: In order to preserve the uniform grid appearance, all cell styles nee
 	background: #FFFFFF;
 	font-weight: bold;
 	color: #555555;
-	border-top: 1px solid #ECECEC !important;
-	border-bottom: 1px solid #ECECEC !important;
-	border-right: 1px solid #ECECEC !important;
-	border-bottom-color: #ECECEC;
+	border: 1px solid transparent;
+	border-top: 1px solid #ECECEC;
+	border-bottom: 1px solid #ECECEC;
+	border-right: 1px solid #ECECEC;
 }
 
 .slick-header-column.slick-state-default {
@@ -52,10 +54,6 @@ IMPORTANT: In order to preserve the uniform grid appearance, all cell styles nee
 	line-height: 16px;
 	margin: 0;
 	padding: 4px;
-	border-right: 1px solid #ECECEC;
-	border-left: 0px;
-	border-top: 0px;
-	border-bottom: 0px;
 	float: left;
 	font-weight: bold;
 	overflow: hidden;
@@ -91,7 +89,7 @@ IMPORTANT: In order to preserve the uniform grid appearance, all cell styles nee
 	display: block;
 	cursor: col-resize;
 	width: 4px;
-	right: 0px;
+	right: 0;
 	top: 0;
 	height: 100%;
 }
@@ -105,9 +103,10 @@ IMPORTANT: In order to preserve the uniform grid appearance, all cell styles nee
 	outline: 0;
 }
 
-.slick-row.slick-uiwidget-content, .slick-row.slick-state-active {
+.slick-row.slick-uiwidget-content,
+.slick-row.slick-state-active {
 	position: absolute;
-	border: 0px;
+	border: 0;
 }
 
 .slick-state-hover {
@@ -138,14 +137,14 @@ IMPORTANT: In order to preserve the uniform grid appearance, all cell styles nee
 }
 
 .slick-cell.flashing {
-	border: 1px solid red !important;
+	border: 1px solid #FF3300 !important;
 }
 
 .slick-cell.editable {
 	z-index: 11;
 	overflow: visible;
-	background: white;
-/*	border-color: black;
+	background: #FFFFFF;
+/*	border-color: #FF4400;
 	border-style: solid; */
 }
 
@@ -179,26 +178,23 @@ IMPORTANT: In order to preserve the uniform grid appearance, all cell styles nee
 }
 
 /* fixes by unixman */
-
 /*
 div.slick-cell {
 	will-change: left, top, contents, scroll-position;
 }
 */
-
-/* fix left border */
+/* fix left border
 div.slick-viewport {
-	border-left: 1px solid #ECECEC !important;
+	border-left: 1px solid #ECECEC;
 }
-
 div.slick-header {
-	border-left: 1px solid #ECECEC !important;
-}
-/*
-div.slick-cell.c0, div.slick-header-column.c0 {
-	border-left: 1px solid #ECECEC !important;
+	border-left: 1px solid #ECECEC;
 }
 */
+div.slick-header-column.c0,
+div.slick-cell.c0 {
+	border-left: 1px solid #ECECEC;
+}
 /* end fix */
 
 div.slick-header-column {
@@ -207,11 +203,7 @@ div.slick-header-column {
 
 [class^="slick"],
 [class^="slick"] div {
-	box-sizing: content-box;
-	-moz-box-sizing: content-box;
-	-webkit-box-sizing: content-box;
+	box-sizing: content-box !important; /* fix by unixman: add important */
 }
 
 /* END */
-
-

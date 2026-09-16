@@ -1,7 +1,7 @@
 
 // CLEditor FullScreen
-// (c) 2015-2021 unix-world.org
-// v.20210413
+// (c) 2015-present unix-world.org
+// v.20260824
 
 (function($) {
 

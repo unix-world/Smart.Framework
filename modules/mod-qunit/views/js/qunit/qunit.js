@@ -1,5 +1,5 @@
 /**
- * QUnit 2.20.0.1 (modified by unixman r.20231107)
+ * QUnit 2.20.0.1 (modified by unixman r.20260831)
  * https://qunitjs.com/
  *
  * Copyright OpenJS Foundation and other contributors
@@ -809,6 +809,7 @@
 		uxmAllowRerun: true, // if set to false will not display ReRun test
 		uxmUniqueModules: false, // if set to true will merge modules by name to ensure unique module names (may produce unexpected behaviour with nested modules)
 		uxmHideFilterSearchModules: false, // if set to true will hide modules search and filter in bar
+		uxmUniqueShowDebugStack: false,
 		//-- #end fix
 
 	};
@@ -917,7 +918,7 @@
 			},
 			separator: function separator() {
 				if (this.multiline) {
-					return this.HTML ? '<br />' : '\n';
+					return this.HTML ? '<br>' : '\n';
 				} else {
 					return this.HTML ? '&#160;' : ' ';
 				}
@@ -1371,6 +1372,11 @@
 	// from the last frame
 	.replace(/.+[/\\]/, '');
 	function extractStacktrace(e, offset) {
+		//-- unixman
+		if(config.uxmUniqueShowDebugStack !== true) {
+			return null;
+		} //end if
+		//-- #
 		offset = offset === undefined ? 4 : offset;
 		if (e && e.stack) {
 			var stack = e.stack.split('\n');
@@ -3857,7 +3863,7 @@
 					return JSON.stringify(value);
 				}
 
-				// See also <https://yaml-multiline.info/>
+				// See also <https://yaml-multiline.info>
 				// Support IE 9-11: Avoid ES6 String#repeat
 				var prefix = new Array(indent + 1).join(' ');
 				var trailingLinebreakMatch = value.match(/\n+$/);
@@ -5294,7 +5300,7 @@
 				var escaped = escapeText(val.id);
 				var escapedTooltip = escapeText(val.tooltip);
 				if (!val.value || typeof val.value === 'string') {
-					urlConfigHtml += "<label for='qunit-urlconfig-" + escaped + "' title='" + escapedTooltip + "'><input id='qunit-urlconfig-" + escaped + "' name='" + escaped + "' type='checkbox'" + (val.value ? " value='" + escapeText(val.value) + "'" : '') + (config[val.id] ? " checked='checked'" : '') + " title='" + escapedTooltip + "' />" + escapeText(val.label) + '</label>';
+					urlConfigHtml += "<label for='qunit-urlconfig-" + escaped + "' title='" + escapedTooltip + "'><input id='qunit-urlconfig-" + escaped + "' name='" + escaped + "' type='checkbox'" + (val.value ? " value='" + escapeText(val.value) + "'" : '') + (config[val.id] ? " checked='checked'" : '') + " title='" + escapedTooltip + "'>" + escapeText(val.label) + '</label>';
 				} else {
 					urlConfigHtml += "<label for='qunit-urlconfig-" + escaped + "' title='" + escapedTooltip + "'>" + val.label + ": </label><select id='qunit-urlconfig-" + escaped + "' name='" + escaped + "' title='" + escapedTooltip + "'><option></option>";
 					if (Array.isArray(val.value)) {
@@ -5443,7 +5449,7 @@
 			return filter;
 		}
 		function createModuleListItem(moduleId, name, checked) {
-			return '<li><label class="clickable' + (checked ? ' checked' : '') + '"><input type="checkbox" ' + 'value="' + escapeText(moduleId) + '"' + (checked ? ' checked="checked"' : '') + ' />' + escapeText(name) + '</label></li>';
+			return '<li><label class="clickable' + (checked ? ' checked' : '') + '"><input type="checkbox" ' + 'value="' + escapeText(moduleId) + '"' + (checked ? ' checked="checked"' : '') + '>' + escapeText(name) + '</label></li>';
 		}
 
 		/**
@@ -5692,7 +5698,7 @@
 				result.id = 'qunit-testresult';
 				result.className = 'result';
 				tests.parentNode.insertBefore(result, tests);
-				result.innerHTML = '<div id="qunit-testresult-display">Running...<br />&#160;</div>' + '<div id="qunit-testresult-controls"></div>' + '<div class="clearfix"></div>';
+				result.innerHTML = '<div id="qunit-testresult-display">Running...<br>&#160;</div>' + '<div id="qunit-testresult-controls"></div>' + '<div class="clearfix"></div>';
 				controls = id('qunit-testresult-controls');
 			}
 			if (controls) {
@@ -5790,14 +5796,14 @@
 			var href = setUrl({
 				testId: failedTests
 			});
-			return ["<br /><a href='" + escapeText(href) + "'>", failedTests.length === 1 ? 'Rerun 1 failed test' : 'Rerun ' + failedTests.length + ' failed tests', '</a>'].join('');
+			return ["<br><a href='" + escapeText(href) + "'>", failedTests.length === 1 ? 'Rerun 1 failed test' : 'Rerun ' + failedTests.length + ' failed tests', '</a>'].join('');
 		}
 		QUnit.on('runEnd', function (runEnd) {
 			var banner = id('qunit-banner');
 			var tests = id('qunit-tests');
 			var abortButton = id('qunit-abort-tests-button');
 			var assertPassed = config.stats.all - config.stats.bad;
-			var html = [runEnd.testCounts.total, ' tests completed in ', runEnd.runtime, ' milliseconds, with ', runEnd.testCounts.failed, ' failed, ', runEnd.testCounts.skipped, ' skipped, and ', runEnd.testCounts.todo, ' todo.<br />', "<span class='passed'>", assertPassed, "</span> assertions of <span class='total'>", config.stats.all, "</span> passed, <span class='failed'>", config.stats.bad, '</span> failed.', getRerunFailedHtml(stats.failedTests)].join('');
+			var html = [runEnd.testCounts.total, ' tests completed in ', runEnd.runtime, ' milliseconds, with ', runEnd.testCounts.failed, ' failed, ', runEnd.testCounts.skipped, ' skipped, and ', runEnd.testCounts.todo, ' todo.<br>', "<span class='passed'>", assertPassed, "</span> assertions of <span class='total'>", config.stats.all, "</span> passed, <span class='failed'>", config.stats.bad, '</span> failed.', getRerunFailedHtml(stats.failedTests)].join('');
 			var test;
 			var assertLi;
 			var assertList;
@@ -5847,7 +5853,7 @@
 			return nameHtml;
 		}
 		function getProgressHtml(stats) {
-			return [stats.completed, ' / ', stats.defined, ' tests completed.<br />'].join('');
+			return [stats.completed, ' / ', stats.defined, ' tests completed.<br>'].join('');
 		}
 		QUnit.testStart(function (details) {
 			var running, bad;
@@ -5856,7 +5862,7 @@
 			if (running) {
 				addClass(running, 'running');
 				bad = QUnit.config.reorder && details.previousFailure;
-				running.innerHTML = [getProgressHtml(stats), bad ? 'Rerunning previously failed test: <br />' : 'Running: ', getNameHtml(details.name, details.module), getRerunFailedHtml(stats.failedTests)].join('');
+				running.innerHTML = [getProgressHtml(stats), bad ? 'Rerunning previously failed test: <br>' : 'Running: ', getNameHtml(details.name, details.module), getRerunFailedHtml(stats.failedTests)].join('');
 			}
 		});
 		function stripHtml(string) {

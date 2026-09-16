@@ -1,9 +1,9 @@
 /*
  * jQuery Timepicker 0.3.3.smart.1 {{{SYNC-JS-TIMEPICKER-LIB}}}
  * Based on: jQuery UI Timepicker 0.3.3 (c) 2010-2013, Francois Gelinas, http://fgelinas.com/code/timepicker
- * Copyright: 2016-2019 unix-world.org
+ * Copyright: 2016-present unix-world.org
  * License: MIT
- * r.20210411
+ * r.20260824
  *
  * Depends:
  *  jquery.js
@@ -342,7 +342,7 @@
 		},
 
 		/* Refresh the time picker
-		   @param   target  element - The target input field or inline container element. */
+			@param   target  element - The target input field or inline container element. */
 		_refreshTimepicker: function(target) {
 			var inst = this._getInst(target);
 			if (inst) {
@@ -528,18 +528,18 @@
 				var buttonPanel = '<tr><td colspan="3"><div class="ui-timepicker-buttonpane ui-timepicker-content">';
 				if (showNowButton) {
 					buttonPanel += '<button type="button" class="ui-timepicker-now ui-timepicker-corner-all" '
-								   + ' data-timepicker-instance-id="#' + inst.id.replace(/\\\\/g,"\\") + '">'
-								   + nowButtonText + '</button>';
+								+ ' data-timepicker-instance-id="#' + inst.id.replace(/\\\\/g,"\\") + '">'
+								+ nowButtonText + '</button>';
 				}
 				if (showDeselectButton) {
 					buttonPanel += '<button type="button" class="ui-timepicker-deselect ui-timepicker-corner-all" '
-								   + ' data-timepicker-instance-id="#' + inst.id.replace(/\\\\/g,"\\") + '">'
-								   + deselectButtonText + '</button>';
+								+ ' data-timepicker-instance-id="#' + inst.id.replace(/\\\\/g,"\\") + '">'
+								+ deselectButtonText + '</button>';
 				}
 				if (showCloseButton) {
 					buttonPanel += '<button type="button" class="ui-timepicker-close ui-timepicker-corner-all" '
-								   + ' data-timepicker-instance-id="#' + inst.id.replace(/\\\\/g,"\\") + '">'
-								   + closeButtonText + '</button>';
+								+ ' data-timepicker-instance-id="#' + inst.id.replace(/\\\\/g,"\\") + '">'
+								+ closeButtonText + '</button>';
 				}
 
 				html += buttonPanel + '</div></td></tr>';
@@ -681,11 +681,11 @@
 
 			if (enabled) {
 				html = '<td class="ui-timepicker-hour-cell" data-timepicker-instance-id="#' + inst.id.replace(/\\\\/g,"\\") + '" data-hour="' + hour.toString() + '">' +
-				   '<a class="ui-timepicker-state-default ' +
-				   (hour == inst.hours ? 'ui-timepicker-state-active' : '') +
-				   '">' +
-				   displayHour.toString() +
-				   '</a></td>';
+					'<a class="ui-timepicker-state-default ' +
+					(hour == inst.hours ? 'ui-timepicker-state-active' : '') +
+					'">' +
+					displayHour.toString() +
+					'</a></td>';
 			}
 			else {
 				html =
@@ -745,7 +745,7 @@
 
 
 		/* Detach a timepicker from its control.
-		   @param  target    element - the target input field or division or span */
+			@param  target    element - the target input field or division or span */
 		_destroyTimepicker: function(target) {
 			var $target = $(target);
 			var inst = $.data(target, PROP_NAME);
@@ -765,7 +765,7 @@
 		},
 
 		/* Enable the date picker to a jQuery selection.
-		   @param  target    element - the target input field or division or span */
+			@param  target    element - the target input field or division or span */
 		_enableTimepicker: function(target) {
 			var $target = $(target),
 				target_id = $target.attr('id'),
@@ -794,7 +794,7 @@
 		},
 
 		/* Disable the time picker to a jQuery selection.
-		   @param  target    element - the target input field or division or span */
+			@param  target    element - the target input field or division or span */
 		_disableTimepicker: function(target) {
 			var $target = $(target);
 			var inst = $.data(target, PROP_NAME);
@@ -976,13 +976,13 @@
 		},
 
 		/* Update or retrieve the settings for an existing time picker.
-		   @param  target  element - the target input field or division or span
-		   @param  name    object - the new settings to update or
-						   string - the name of the setting to change or retrieve,
-						   when retrieving also 'all' for all instance settings or
-						   'defaults' for all global defaults
-		   @param  value   any - the new value for the setting
-					   (omit if above is an object or to retrieve a value) */
+			@param  target  	element - the target input field or division or span
+			@param  name    	object - the new settings to update or
+								string - the name of the setting to change or retrieve,
+								when retrieving also 'all' for all instance settings or
+								'defaults' for all global defaults
+			@param  value   	any - the new value for the setting
+								(omit if above is an object or to retrieve a value) */
 		_optionTimepicker: function(target, name, value) {
 			var inst = this._getInst(target);
 			if (arguments.length == 2 && typeof name == 'string') {

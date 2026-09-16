@@ -1,7 +1,7 @@
 # [%%%IF:TITLE:==;%%%]... ==Title is empty== ...[%%%ELSE:TITLE%%%][###TITLE|html###][%%%/IF:TITLE%%%]
 
 &copy;&nbsp;&nbsp;unix-world.org
-Extended Markdown v.II (smart flavour + markers + compatibility) // Test :: r.20260808
+Extended Markdown v.II (smart flavour + markers + compatibility) // Test :: r.20260829
 
 # (H1) Markdown v2 (smart flavour) comes with many new features and optimizations ; however few old "bad" features have been dropped, and others supported ==only in compatibility mode== ...
 
@@ -74,6 +74,10 @@ Empty pre, below:
 ~~~
 ~~~
 
+~~~
+~~~
+
+Empty code, below:
 ```
 ```
 
@@ -486,7 +490,7 @@ pre line 2 ++++/----
 
 ---
 Hyphens
--\-\-
+\-\-\-
 ___
 Underscores
 \_\_\_

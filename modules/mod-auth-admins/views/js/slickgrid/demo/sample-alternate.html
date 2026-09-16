@@ -1,15 +1,38 @@
 <!DOCTYPE html>
+<!-- 20260902 -->
 <html>
 <head>
 	<meta charset="UTF-8">
 	<link rel="icon" href="data:,">
 	<title>SlickGrid Example: Alternative display (Addressbook)</title>
-
 	<style>
+	* {
+		font-family: 'IBM Plex Sans', 'Noto Sans', arial, sans-serif;
+		font-smooth: always;
+	}
+	body {
+		font-size: 0.875rem;
+	}
+	#myGrid * {
+		font-size: 0.875rem;
+	}
+	</style>
+	<style>
+	.slick-header {
+		background: #F8F8F8 !important;
+		border-bottom: 1px solid #ECECEC !important;
+		border-top-color: transparent !important;
+		border-left-color: transparent !important;
+		border-right-color: transparent !important;
+	}
+	.slick-header-column,
+	.slick-viewport {
+		border-color: transparent !important;
+	}
 	.slick-cell {
-		background: white!important;
-		border-color: transparent!important;
-		line-height: 19px!important;
+		background: #FFFFFF !important;
+		border-color: transparent !important;
+		line-height: 20px !important;
 	}
 
 	/* alternating offsets */
@@ -53,7 +76,7 @@
 	.cell-main {
 		margin-left: 50px;
 	}
-</style>
+	</style>
 
 	<script src="../../../../../../lib/js/jquery/jquery.js"></script>
 	<script src="../../../../../../lib/js/jquery/jquery.smart.compat.js"></script>
@@ -85,7 +108,7 @@
 
 		<!-- cell template -->
 <script>
-var tpl = '<div class="cell-inner">\
+const tpl = '<div class="cell-inner">\
 	<div class="cell-left"></div>\
 	<div class="cell-main">\
 		<b>[###NAME|html###]</b><br>\
@@ -97,26 +120,24 @@ var tpl = '<div class="cell-inner">\
 </script>
 <script>
 
-	var asyncDisplay = (Math.random() >= 0.5);
+	const asyncDisplay = (Math.random() >= 0.5);
 
-	var grid;
-	var data = [];
-
-	function renderCell(row, cell, value, columnDef, dataContext) {
+	let data = [];
+	const renderCell = (row, cell, value, columnDef, dataContext) => {
 		return smartJ$Utils.renderMarkersTpl(tpl, {
 			'NAME': String(dataContext.name),
 			'TITLE': String(dataContext.title),
 			'EMAIL': String(dataContext.email),
 			'PHONE': String(dataContext.phone),
 		});
-	}
+	};
 
-	function waitingFormatter(row, cell, value, columnDef, dataContext) {
+	const waitingFormatter = (row, cell, value, columnDef, dataContext) => {
 		return '<span style="color:#FFFFFF; background:#778899;">... ASYNC rendering vCard ...</span>';
-	}
+	};
 
-	function renderAsyncCell(cellNode, row, dataContext, colDef) {
-		var cell = smartJ$Utils.renderMarkersTpl(tpl, {
+	const renderAsyncCell = (cellNode, row, dataContext, colDef) => {
+		const cell = smartJ$Utils.renderMarkersTpl(tpl, {
 			'NAME': String(dataContext.name),
 			'TITLE': String(dataContext.title),
 			'EMAIL': String(dataContext.email),
@@ -125,22 +146,21 @@ var tpl = '<div class="cell-inner">\
 		$(cellNode).empty().html(cell);
 	}
 
-	var txtInfo = '';
-	var gRow = {};
-
+	let txtInfo = '';
+	let gRow = {};
 	if(asyncDisplay === true) {
 		txtInfo = 'Template-based ASYNC rendering using Smart.Framework JS-MarkerTpl while still using SlickGrid`s virtual rendering technology.';
 		gRow = { id:'contact-card', name:'Contacts', width:550, cssClass:'contact-card-cell', formatter:waitingFormatter, rerenderOnResize:true, asyncPostRenderDelay:25, asyncPostRender:renderAsyncCell };
 	} else {
 		txtInfo = 'Template-based rendering using Smart.Framework JS-MarkerTpl while still using SlickGrid`s virtual rendering technology.';
-		gRow = { id:"contact-card", name:"Contacts", width:550, cssClass:"contact-card-cell", formatter:renderCell };
+		gRow = { id:'contact-card', name:'Contacts', width:550, cssClass:'contact-card-cell', formatter:renderCell };
 	} //end if else
 
 	$('#txt-info').empty().text(txtInfo);
 
-	var columns = [ gRow ];
+	const columns = [ gRow ];
 
-	var options = {
+	const options = {
 		rowHeight: 140,
 		editable: false,
 		enableAddRow: false,
@@ -150,14 +170,14 @@ var tpl = '<div class="cell-inner">\
 	};
 
 	$(function() {
-		for (var i=0; i<10000; i++) {
-			var d = (data[i] = {});
-			d["name"] = "User " + (i+1);
-			d["email"] = "test.user@nospam.org";
-			d["title"] = "Regional sales manager";
-			d["phone"] = "206-000-0000";
+		for(let i=0; i<10000; i++) {
+			let d = (data[i] = {});
+			d['name'] = 'User ' + (i+1);
+			d['email'] = 'test.user@nospam.org';
+			d['title'] = 'Regional sales manager';
+			d['phone'] = '206-000-0000';
 		}
-		grid = new Slick.Grid($("#myGrid"), data, columns, options);
+		grid = new Slick.Grid($('#myGrid'), data, columns, options);
 	});
 
 </script>

@@ -69,7 +69,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  * @hints		This class have no catcheable exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just exception, so will raise a fatal error !
  *
  * @depends 	extensions: PHP PostgreSQL ; classes: Smart, SmartEnvironment, SmartHashCrypto, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package 	Plugins:Database:PostgreSQL
  *
  */
@@ -2629,12 +2629,12 @@ final class SmartPgsqlDb {
 $sql = <<<'SQL'
 -- Table smart_runtime._safe_id_records #
 CREATE TABLE smart_runtime._safe_id_records (
-    id character varying(45) NOT NULL,
-    table_space character varying(512) NOT NULL,
-    date_time character varying(128) NOT NULL,
-    CONSTRAINT _safe_id_records__check__id CHECK ((char_length((id)::text) >= 10)),
-    CONSTRAINT _safe_id_records__check__table_space CHECK ((char_length((table_space)::text) >= 1)),
-    CONSTRAINT _safe_id_records__check__date_time CHECK ((char_length((date_time)::text) >= 19))
+	id character varying(45) NOT NULL,
+	table_space character varying(512) NOT NULL,
+	date_time character varying(128) NOT NULL,
+	CONSTRAINT _safe_id_records__check__id CHECK ((char_length((id)::text) >= 10)),
+	CONSTRAINT _safe_id_records__check__table_space CHECK ((char_length((table_space)::text) >= 1)),
+	CONSTRAINT _safe_id_records__check__date_time CHECK ((char_length((date_time)::text) >= 19))
 );
 ALTER TABLE ONLY smart_runtime._safe_id_records ADD CONSTRAINT _safe_id_records__id PRIMARY KEY (id);
 CREATE INDEX _safe_id_records__table_space 	ON smart_runtime._safe_id_records USING btree (table_space);
@@ -2696,7 +2696,7 @@ SQL;
  * @hints		This class have no catcheable exception because the ONLY errors will raise are when the server returns an ERROR regarding a malformed SQL Statement, which is not acceptable to be just exception, so will raise a fatal error !
  *
  * @depends 	extensions: PHP PostgreSQL ; classes: Smart, SmartEnvironment, SmartUnicode, SmartFramework ; constants: SMART_FRAMEWORK_SQL_CHARSET, SMART_FRAMEWORK_LIB_PATH
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package 	Plugins:Database:PostgreSQL
  *
  */

@@ -1,7 +1,7 @@
 
 // JS: Smart Grid Object (SlickGrid + NavPager)
 // (c) 2006-present unix-world.org - all rights reserved
-// v.20260815
+// v.20260902
 
 // DEPENDS: jQuery, smartJ$Utils, smartJ$Browser, Growl (jQuery Gritter / jQuery Toastr), jQuery SlickGrid, jQuery SimplePagination
 
@@ -208,8 +208,10 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 				} else {
 					_C$.grid.setSortColumn(sortColumn, true);
 				} //end if else
-				_C$.grid.setData(_C$.data);
-				_C$.grid.render();
+				setTimeout(() => {
+					_C$.grid.setData(_C$.data);
+					_C$.grid.render(true);
+				}, 125);
 				//--
 				let tLstRec = _Utils$.format_number_int(crrOffset, false) + _Utils$.format_number_int(itemsPerPage, false);
 				if(!_Utils$.isFiniteNumber(tLstRec)) {

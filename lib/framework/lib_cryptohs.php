@@ -46,7 +46,7 @@ if((!function_exists('hash_algos')) OR (!function_exists('hash_hmac_algos'))) {
  *
  * @access      PUBLIC
  * @depends     PHP hash_algos() / hash() ; classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -1101,7 +1101,7 @@ final class SmartHashCrypto {
  *
  * @access      PUBLIC
  * @depends     classes: Smart
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -1349,7 +1349,7 @@ final class SmartHashPoly1305 {
 		//--
 		list($h0, $h1, $h2, $h3, $h4) = $this->h;
 		//--
-				   $c = $h1 >> 26; $h1 &= 0x3ffffff;
+		$c = $h1 >> 26; $h1 &= 0x3ffffff;
 		$h2 += $c; $c = $h2 >> 26; $h2 &= 0x3ffffff;
 		$h3 += $c; $c = $h3 >> 26; $h3 &= 0x3ffffff;
 		$h4 += $c; $c = $h4 >> 26; $h4 &= 0x3ffffff;

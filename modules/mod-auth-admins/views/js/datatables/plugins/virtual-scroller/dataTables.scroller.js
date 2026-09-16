@@ -932,7 +932,7 @@ $.extend( Scroller.prototype, {
 				false;
 
 			if ( ( ajaxSourced && this.s.dt.iDraw == 2) ||
-			     (!ajaxSourced && this.s.dt.iDraw == 1) )
+				 (!ajaxSourced && this.s.dt.iDraw == 1) )
 			{
 				setTimeout( function () {
 					$(that.dom.scroller).scrollTop( that.s.dt.oLoadedState.iScroller );
@@ -1072,8 +1072,7 @@ $.extend( Scroller.prototype, {
 			sTotal = dt.fnFormatNumber( iTotal ),
 			sOut;
 
-		if ( dt.fnRecordsDisplay() === 0 &&
-			   dt.fnRecordsDisplay() == dt.fnRecordsTotal() )
+		if ( dt.fnRecordsDisplay() === 0 && dt.fnRecordsDisplay() == dt.fnRecordsTotal() )
 		{
 			/* Empty record set */
 			sOut = language.sInfoEmpty+ language.sInfoPostFix;
@@ -1292,8 +1291,8 @@ Scroller.version = "1.5.1";
 
 // Legacy `dom` parameter initialisation support
 if ( typeof $.fn.dataTable == "function" &&
-     typeof $.fn.dataTableExt.fnVersionCheck == "function" &&
-     $.fn.dataTableExt.fnVersionCheck('1.10.0') )
+	 typeof $.fn.dataTableExt.fnVersionCheck == "function" &&
+	 $.fn.dataTableExt.fnVersionCheck('1.10.0') )
 {
 	$.fn.dataTableExt.aoFeatures.push( {
 		"fnInit": function( oDTSettings ) {

@@ -2,6 +2,17 @@
 # CHANGELOG / MIGRATION NOTES :: SMART.FRAMEWORK #
 ## This apply only for for Milestone Releases
 
+August 29, 2026
+	* fix styles for js math latex
+	* css / javascript code optimizations and fixes
+	* smart code mirror use svg icons instead of png icons
+	* codemirror extend with new themes (incl. dark) + sync with lib view html components + dark themes option
+	* mod page builder use svg icons instead of png icons + fixes
+	* mod app release node modules js (minify js / css) optimizations
+	* bug fix release, refactoring equalities vs casts for PHP 8.5: [===]+[!==]
+	* release scripts refactoring + js lint with nodejs
+	* fix: change autosuggest ajax loader gif with svg
+
 August 21, 2026
 	* mod OAuth2 optimizations
 	* fix Lib View Html Helpers Ajax reply

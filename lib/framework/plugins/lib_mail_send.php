@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Mail Send: SendMail / SMTP (SSL/TLS/STARTTLS)
@@ -40,7 +41,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart, SmartUnicode
- * @version 	v.20260128
+ * @version 	v.20260912
  * @package 	Plugins:Mailer
  *
  */
@@ -312,7 +313,7 @@ final class SmartMailerSend {
 	/**
 	 * Apply only if send the email message using SMTP Method
 	 * SMTP Authentication mode ($smtp_login must be set to TRUE and a valid, non-empty $smtp_user and $smtp_password must be provided)
-	 * Can be set to any of: 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2' ; Default is '' which selects the default 'login'
+	 * Can be set to any of: 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2', 'auth:oauthbearer' ; Default is '' which selects the default 'login'
 	 * @var ENUM
 	 * @default ''
 	 */
@@ -361,10 +362,10 @@ final class SmartMailerSend {
 	 * @param STRING $raw_message If this is provided will use the message from this string and will not compose the message using this class properties: $subject, $body, $headers, $from, $to, $cc, $bcc, ...
 	 * @return STRING Empty string if SUCCESS or Error Message on FAILURE ; Failure may come as missing some required message compose properties and/or if send = 'yes' will also check the email send success ; NOTICE: if using MAIL method the mail send result may report or not an error ... ; With SMTP sending the message assure it is delivered to the destination SMTP server with or without an error
 	 */
-	public function send($do_send, $raw_message='') {
+	public function send(?string $do_send, ?string $raw_message='') : string {
 
 		//--
-		if((string)$this->smtp_helo == '') { // fix
+		if((string)$this->smtp_helo === '') { // fix
 			$this->smtp_helo = 'localhost'; // {{{SYNC-EMPTY-SMTP-HELLO}}}
 		} //end if
 		//--
@@ -372,7 +373,7 @@ final class SmartMailerSend {
 		$tmp_name = (string) trim((string)(isset($tmp_explode_arr[0]) ? $tmp_explode_arr[0] : '')); // used for from name in the case it is empty
 		$tmp_domain = (string) trim((string)(isset($tmp_explode_arr[1]) ? $tmp_explode_arr[1] : '')); // used for message ID
 		//--
-		if((string)$this->namefrom != '') {
+		if((string)$this->namefrom !== '') {
 			$tmp_name = (string) SmartUnicode::deaccent_str((string)$this->namefrom);
 		} else {
 			$tmp_name = (string) ucwords((string)str_replace(array('.', '-', '_'), array(' ', ' ', ' '), (string)$tmp_name));
@@ -387,15 +388,15 @@ final class SmartMailerSend {
 		//--
 		if(is_array($this->cc)) {
 			for($z=0; $z<Smart::array_size($this->cc); $z++) {
-				if((string)$this->cc[$z] != '') {
+				if((string)$this->cc[$z] !== '') {
 					$this->mime_message .= 'Cc: '.$this->safe_header_str((string)$this->cc[$z])."\r\n";
 				} //end if
 			} //end for
-		} elseif((string)$this->cc != '') {
+		} elseif((string)$this->cc !== '') {
 			$this->mime_message .= 'Cc: '.$this->safe_header_str((string)$this->cc)."\r\n";
 		} //end if
-		if((string)$do_send != 'yes') {
-			if((string)$this->bcc != '') {
+		if((string)$do_send !== 'yes') {
+			if((string)$this->bcc !== '') {
 				$this->mime_message .= 'BCc: '.$this->safe_header_str((string)$this->bcc)."\r\n";
 			} //end if
 		} //end if
@@ -414,7 +415,7 @@ final class SmartMailerSend {
 				$this->mime_message .= 'X-Priority: 3'."\r\n"; // normal
 		} //end switch
 		//--
-		if((string)$this->msgid == '') { // ensure the same message ID on multiple sends
+		if((string)$this->msgid === '') { // ensure the same message ID on multiple sends
 			$this->msgid = (string) Smart::uuid_10_seq().'-'.Smart::uuid_10_str().'-'.Smart::uuid_10_num().'@'.Smart::safe_validname((string)$tmp_domain);
 		} //end if
 		//--
@@ -424,9 +425,9 @@ final class SmartMailerSend {
 		//--
 		$this->mime_message .= (string) $this->prepare_headers((string)$this->headers)."\r\n"; // do not test if headers are empty here, as prepare headers will also add some anti-spam stuff even if the headers are empty ; must add CRLF \r\n at the end
 		//--
-		if((string)$raw_message == '') {
+		if((string)$raw_message === '') {
 			//--
-			if((string)$this->body != '') {
+			if((string)$this->body !== '') {
 				//--
 				if($this->composed !== true) { // prevent reattach body on re-send
 					//--
@@ -454,22 +455,22 @@ final class SmartMailerSend {
 		//--
 		$err = '';
 		//--
-		if((string)$do_send == 'yes') {
+		if((string)$do_send === 'yes') {
 			//--
-			if((string)$this->method == 'mail') {
+			if((string)$this->method === 'mail') {
 				//-- MAIL METHOD
 				if($this->debuglevel > 0) {
 					$this->log = 'SendMail :: DEBUG :: MAIL';
 				} //end if
 				//--
-				if(SmartUnicode::mailsend((string)$this->to, (string)$this->prepare_subject((string)$this->subject), '', (string)$this->mime_message) != true) {
+				if(SmartUnicode::mailsend((string)$this->to, (string)$this->prepare_subject((string)$this->subject), '', (string)$this->mime_message) !== true) {
 					$err = 'Mail Method Failed !';
 					if($this->debuglevel > 0) {
 						$this->log .= ' :: '.$err;
 					} //end if
 				} //end if else
 				//--
-			} elseif((string)$this->method == 'smtp') {
+			} elseif((string)$this->method === 'smtp') {
 				//-- SMTP METHOD
 				if($this->debuglevel > 0) {
 					$this->log = 'SendMail :: DEBUG :: SMTP';
@@ -485,7 +486,7 @@ final class SmartMailerSend {
 					$smtp->debug = false;
 				} //end if
 				//--
-				if((string)$this->smtp_cafile != '') {
+				if((string)$this->smtp_cafile !== '') {
 					$smtp->set_ssl_tls_ca_file((string)$this->smtp_cafile);
 				} //end if
 				//--
@@ -504,33 +505,33 @@ final class SmartMailerSend {
 						//--
 						if($vfy) {
 							//--
-							$rcpt_to = $smtp->recipient($this->to);
+							$rcpt_to = (int) $smtp->recipient($this->to);
 							//--
 							$rcpt_cc = 1;
 							if(is_array($this->cc)) {
 								for($z=0; $z<Smart::array_size($this->cc); $z++) {
-									if((string)$this->cc[$z] != '') {
-										if($rcpt_cc == 1) {
-											$rcpt_cc = $smtp->recipient($this->cc[$z]);
+									if((string)$this->cc[$z] !== '') {
+										if((int)$rcpt_cc === 1) {
+											$rcpt_cc = (int) $smtp->recipient($this->cc[$z]);
 										} else {
 											break;
 										} //end if
 									} //end if
 								} //end for
-							} elseif((string)$this->cc != '') {
-								$rcpt_cc = $smtp->recipient((string)$this->cc);
+							} elseif((string)$this->cc !== '') {
+								$rcpt_cc = (int) $smtp->recipient((string)$this->cc);
 							} //end if
 							//--
 							$rcpt_bcc = 1;
-							if((string)$this->bcc != '') {
-								$rcpt_bcc = $smtp->recipient((string)$this->bcc);
+							if((string)$this->bcc !== '') {
+								$rcpt_bcc = (int) $smtp->recipient((string)$this->bcc);
 							} //end if
 							//--
-							if(((string)$rcpt_to == '1') AND ((string)$rcpt_cc == '1') AND ((string)$rcpt_bcc == '1')) {
+							if(((int)$rcpt_to === 1) AND ((int)$rcpt_cc === 1) AND ((int)$rcpt_bcc === 1)) {
 								//--
-								$sendresult = $smtp->data_send($this->mime_message);
+								$sendresult = (int) $smtp->data_send($this->mime_message);
 								//--
-								if((string)$sendresult != '1') {
+								if((int)$sendresult !== 1) {
 									$err = 'SMTP SEND-DATA :: '.$smtp->error;
 								} //end if
 								//--
@@ -560,7 +561,7 @@ final class SmartMailerSend {
 					//--
 				} //end if
 				//--
-				if((string)$err != '') {
+				if((string)$err !== '') {
 					$err = 'ERROR :: '.$err;
 				} //end if
 				//--
@@ -594,9 +595,9 @@ final class SmartMailerSend {
 	 * @param ENUM $embed *Optional* If set to 'yes' will embed this part as real attachment ; else will embedd it as message sub-part ; Chossing this depends pretty much on how the message is built, if there are linked sub-parts or not ... too much philosophy to explain all here, but all the documentation for MIME E-mail Encapsulation of Aggregate Parts is here: https://tools.ietf.org/html/rfc2110
 	 * @return BOOLEAN On Success will return TRUE, on Failure will return FALSE
 	 */
-	public function add_attachment($att_body, $name='', $ctype='', $disp='attachment', $cid='', $embed='no') {
+	public function add_attachment(?string $att_body, ?string $name='', ?string $ctype='', ?string $disp='attachment', ?string $cid='', ?string $embed='no') : bool {
 		//--
-		if((string)$att_body == '') {
+		if((string)$att_body === '') {
 			return false;
 		} //end if
 		//--
@@ -609,7 +610,7 @@ final class SmartMailerSend {
 			case 'text/plain':
 			case 'text/html':
 				//--
-				if((string)$disp != 'attachment') {
+				if((string)$disp !== 'attachment') {
 					$disp = 'inline'; // default
 				} //end if
 				//--
@@ -619,7 +620,7 @@ final class SmartMailerSend {
 					$encode = 'base64'; // notice: this is the preferred encoding so is better handling all as base64
 				} //end if else
 				//--
-				if((string)$disp == 'inline') {
+				if((string)$disp === 'inline') {
 					$charset = (string) $this->safe_header_str((string)strtoupper((string)trim((string)$this->charset)));
 				} //end if
 				//--
@@ -653,11 +654,25 @@ final class SmartMailerSend {
 			default:
 				//--
 				$ctype = (string) $this->safe_header_str((string)trim((string)$ctype));
-				if((string)$ctype == '') {
+				if((string)$ctype === '') {
 					$ctype = 'application/octet-stream';
 				} //end if
-				if(((string)$ctype == 'image') OR ((string)$ctype == 'image/svg+xml') OR ((string)$ctype == 'image/webp') OR ((string)$ctype == 'image/jpeg') OR ((string)$ctype == 'image/jpg') OR ((string)$ctype == 'image/png') OR ((string)$ctype == 'image/gif')) {
-					if((string)$disp != 'inline') {
+				if(
+					((string)$ctype === 'image')
+					OR
+					((string)$ctype === 'image/svg+xml')
+					OR
+					((string)$ctype === 'image/webp')
+					OR
+					((string)$ctype === 'image/jpeg')
+					OR
+					((string)$ctype === 'image/jpg')
+					OR
+					((string)$ctype === 'image/png')
+					OR
+					((string)$ctype === 'image/gif')
+				) {
+					if((string)$disp !== 'inline') {
 						$disp = 'attachment'; // default
 					} //end if
 				} else {
@@ -683,7 +698,7 @@ final class SmartMailerSend {
 			'cid'		=> (string) $cid
 		);
 		//--
-		if((string)$embed == 'yes') { // if embed is 'yes' will pack this part as real attachment
+		if((string)$embed === 'yes') { // if embed is 'yes' will pack this part as real attachment
 			$this->atts[] = (array) $arr_part;
 		} else {
 			$this->parts[] = (array) $arr_part;
@@ -701,7 +716,7 @@ final class SmartMailerSend {
 	 * @param STRING $str The mime header line (MUST NOT Contain the line ending CRLF as \r\n) ; Line ending must be added after escaping the header line using this function
 	 * @return STRING The safe escaped Mime Message Header Line
 	 */
-	public function safe_header_str($str) {
+	public function safe_header_str(?string $str) : string {
 		//--
 		return (string) Smart::normalize_spaces((string)SmartUnicode::fix_charset((string)$str));
 		//--
@@ -715,7 +730,7 @@ final class SmartMailerSend {
 	 * @param STRING $str The mime value
 	 * @return STRING The safe escaped Mime Message Value
 	 */
-	public function safe_value_str($str) {
+	public function safe_value_str(?string $str) : string {
 		//--
 		return (string) str_replace([' ', '"', '<', '>'], ['_', "'", '(', ')'], (string)$this->safe_header_str((string)$str));
 		//--
@@ -727,7 +742,7 @@ final class SmartMailerSend {
 
 
 	//=====================================================================================
-	private function cleanup() {
+	private function cleanup() : void {
 		//--
 		$this->parts = array();
 		$this->atts = array();
@@ -772,7 +787,7 @@ final class SmartMailerSend {
 
 	//=====================================================================================
 	// v.20200415, fix build headers (must operate over a copy of $this->headers ...)
-	private function prepare_headers($headers) {
+	private function prepare_headers(?string $headers) : string {
 		//--
 		$tmp_my_uid = (int) getmyuid();
 		$tmp_my_gid = (int) getmygid();
@@ -800,15 +815,15 @@ final class SmartMailerSend {
 
 	//=====================================================================================
 	// v.20200415, fix qp
-	private function prepare_subject($subject) {
+	private function prepare_subject(?string $subject) : string {
 		//--
 		$subject = (string) trim((string)$subject);
-		if((string)$subject == '') {
+		if((string)$subject === '') {
 			return 'No Subject';
 		} //end if
 		$subject = (string) SmartUnicode::sub_str((string)$subject, 0, 127); // {{{SYNC-MAIL-SEND-SUBJ-SIZE}}} max subject bytes is 255 but if all chars are unicode, is 255 / 2 =~ 127
 		//--
-		if((string)$this->charset == 'ISO-8859-1') {
+		if((string)strtoupper((string)trim((string)$this->charset)) === 'ISO-8859-1') {
 			//--
 			$subject = (string) SmartUnicode::deaccent_str((string)$subject);
 			$subject = (string) $this->safe_header_str((string)$subject);
@@ -876,10 +891,12 @@ final class SmartMailerSend {
 
 
 	//=====================================================================================
-	// v.20250307, fix qp, added content length and safe values {{{SYNC-MULTIPART-BUILD}}}
-	private function build_part($part) {
+	// v.20250308, digest, fix qp, added content length and safe values {{{SYNC-MULTIPART-BUILD}}}
+	private function build_part(?array $part) : string {
 		//--
-		$part = (array) $part;
+		if(!is_array($part)) {
+			$part = [];
+		} //end if
 		//--
 		$part['encode'] 	= (string) ($part['encode'] ?? null);
 		$part['ctype'] 		= (string) ($part['ctype'] ?? null);
@@ -890,16 +907,25 @@ final class SmartMailerSend {
 		$part['filename'] 	= (string) ($part['filename'] ?? null);
 		$part['message'] 	= (string) ($part['message'] ?? null);
 		//--
-		if((string)$part['encode'] == '7bit') { // leave as is
-			$part['message'] = (string) str_replace(["\r\n", "\r"], "\n", (string)$part['message']); // normalize breaks
-			$checksum = (string) sha1((string)$part['message']); // calculate checksum after line fixing
-		} elseif((string)$part['encode'] == 'quoted-printable') { // quoted printable encode specific for email body
-			$part['message'] = (string) str_replace(["\r\n", "\r"], "\n", (string)$part['message']); // normalize breaks
-			$checksum = (string) sha1((string)$part['message']); // calculate checksum after line fixing
+		$cksSha384B64 = '';
+		$cksSh3a512B64 = '';
+		$crc64e = '';
+		if((string)$part['encode'] === '7bit') { // leave as is
+			$part['message'] = (string) str_replace(["\r\n", "\r"], "\n", (string)$part['message']); // normalize line breaks
+			$cksSha384B64 = (string) SmartHashCrypto::sha384((string)$part['message'], true); // B64 ; calculate checksum after line fixing ; {{{SYNC-MIME-UNENCODED-DIGEST-SHA384+SH3A512}}}
+			$cksSh3a512B64 = (string) SmartHashCrypto::sh3a512((string)$part['message'], true); // B64 ; calculate checksum after line fixing ; {{{SYNC-MIME-UNENCODED-DIGEST-SHA384+SH3A512}}}
+			$crc64e = (string) SmartHashCrypto::crc64e((string)$part['message']);
+		} elseif((string)$part['encode'] === 'quoted-printable') { // quoted printable encode specific for email body
+			$part['message'] = (string) str_replace(["\r\n", "\r"], "\n", (string)$part['message']); // normalize line breaks
+			$cksSha384B64 = (string) SmartHashCrypto::sha384((string)$part['message'], true); // B64 ; calculate checksum after line fixing ; {{{SYNC-MIME-UNENCODED-DIGEST-SHA384+SH3A512}}}
+			$cksSh3a512B64 = (string) SmartHashCrypto::sh3a512((string)$part['message'], true); // B64 ; calculate checksum after line fixing ; {{{SYNC-MIME-UNENCODED-DIGEST-SHA384+SH3A512}}}
+			$crc64e = (string) SmartHashCrypto::crc64e((string)$part['message']);
 			$part['message'] = (string) quoted_printable_encode((string)$part['message']); // {{{SYNC-MAIL-QP-ENCODE+NORMALIZE-AFTER-LINE-BREAKS}}} :: see PHP Mailer: no need for chunk split but just normalize breaks after encoding (below), it does it whenever is possible
 			$part['message'] = (string) str_replace(["\r\n", "\r"], "\n", (string)$part['message']); // re-normalize breaks, after QP encoding, see PHP Mailer
 		} else { // base64 encode
-			$checksum = (string) sha1((string)$part['message']); // calculate checksum prior to encode
+			$cksSha384B64 = (string) SmartHashCrypto::sha384((string)$part['message'], true); // B64 ; calculate checksum prior to encode ; {{{SYNC-MIME-UNENCODED-DIGEST-SHA384+SH3A512}}}
+			$cksSh3a512B64 = (string) SmartHashCrypto::sh3a512((string)$part['message'], true); // B64 ; calculate checksum prior to encode ; {{{SYNC-MIME-UNENCODED-DIGEST-SHA384+SH3A512}}}
+			$crc64e = (string) SmartHashCrypto::crc64e((string)$part['message']);
 			$part['encode'] = 'base64'; // rewrite this for all other cases
 			$part['message'] = (string) Smart::b64_enc((string)$part['message']); // encode b64
 			$part['message'] = (string) trim((string)chunk_split((string)$part['message'], 76, "\r\n"));
@@ -910,7 +936,8 @@ final class SmartMailerSend {
 				'Content-Disposition: '.$this->safe_value_str($part['disp']).($part['filename'] ? '; filename="'.$this->safe_value_str($part['filename']).'"' : '')."\r\n".
 				(string)($part['cid'] ? 'Content-ID: <'.$this->safe_value_str($part['cid']).'>'."\r\n" : '').
 				'Content-Length: '.(int)strlen($part['message'])."\r\n".
-				'Content-Decoded-Checksum-SHA1: '.$this->safe_value_str($checksum)."\r\n".
+				'Unencoded-Digest: '.'sha-384='.':'.$this->safe_value_str($cksSha384B64).':'.','."\r\n".' '.'sha3-512='.':'.$this->safe_value_str($cksSh3a512B64).':'."\r\n". // {{{SYNC-MIME-UNENCODED-DIGEST-SHA384+SH3A512}}}
+				'X-Unencoded-Crc64e: '.$crc64e."\r\n".
 				"\r\n".$part['message']."\r\n";
 		//--
 	} //END FUNCTION
@@ -919,7 +946,7 @@ final class SmartMailerSend {
 
 	//=====================================================================================
 	// v.20250307 (multipart/mixed + multipart/related) {{{SYNC-MULTIPART-BUILD}}}
-	private function build_multipart() {
+	private function build_multipart() : string {
 		//--
 		$uuid 				= (string) '000000000000000'.Smart::uuid_10_num().Smart::uuid_10_num().Smart::uuid_10_str(); // 45
 		$boundary 			= '_Smart-Mail=X='.$uuid.'_'; // 60 characters ; multipart/mixed
@@ -1052,7 +1079,7 @@ final class SmartMailerSend {
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20260128
+ * @version 	v.20260908
  * @package 	Plugins:Mailer
  *
  */
@@ -1121,6 +1148,18 @@ final class SmartMailerSmtpClient {
 	 * The Auth Mechanism
 	 */
 	private $authmec = '';
+	/**
+	 * @var STRING
+	 * @default ''
+	 * The Server Host
+	 */
+	private $serverHost = '';
+	/**
+	 * @var INT
+	 * @default 0
+	 * The Server Port
+	 */
+	private $serverPort = 0;
 	//--
 
 	private $txtsecurestrictmode = '';
@@ -1149,14 +1188,17 @@ final class SmartMailerSmtpClient {
 	 * @param STRING $cafile Relative Path to a SSL Certificate Authority File (Ex: store within smart-framework/etc/certificates ; specify as 'etc/certificates/ca.pem') ; IMPORTANT: in this case the 'etc/certificates/' directory must be protected with a .htaccess to avoid being public readable - the directory and any files within this directory ...)
 	 * @return VOID
 	 */
-	public function set_ssl_tls_ca_file($cafile) {
+	public function set_ssl_tls_ca_file(?string $cafile) : bool {
 		//--
 		$this->cafile = '';
 		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) === 1) {
 			if(SmartFileSysUtils::isFile((string)$cafile, true)) { // use cache
 				$this->cafile = (string) $cafile;
+				return true;
 			} //end if
 		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -1172,7 +1214,7 @@ final class SmartMailerSmtpClient {
 	 * @param ENUM $sslversion To connect using SSL mode this must be set to any of these accepted values: '', 'starttls', 'starttls:1.0', 'starttls:1.1', 'starttls:1.2', 'tls', 'tls:1.0', 'tls:1.1', 'tls:1.2', 'ssl', 'sslv3' ; If empty string is set here it will be operate in unsecure mode (NOT using any SSL/TLS Mode)
 	 * @return INTEGER+ 1 on success, 0 on fail
 	 */
-	public function connect($helo, $server, $port=25, $sslversion='') {
+	public function connect(?string $helo, ?string $server, null|string|int $port=25, ?string $sslversion='') : int {
 
 		//-- inits
 		$this->socket = false;
@@ -1180,20 +1222,23 @@ final class SmartMailerSmtpClient {
 
 		//-- checks
 		$helo = (string) trim((string)$helo);
-		if((string)$helo == '') {
+		if((string)$helo === '') {
 			$helo = 'localhost'; // cannot be empty
 		} //end if
+		//--
 		$server = (string) trim((string)$server);
 		if((strlen((string)$server) <= 0) OR (strlen((string)$server) > 255)) {
 			$this->error = '[ERR] Invalid Server to Connect ! ['.$server.']';
 			return 0;
 		} //end if
+		$this->serverHost = (string) $server;
 		//--
-		$port = (int) $port;
-		if(($port <= 0) OR ($port > 65535)) {
+		$port = (int) intval($port);
+		if(((int)$port <= 0) OR ((int)$port > 65535)) {
 			$this->error = '[ERR] Invalid Port to Connect ! ['.$port.']';
 			return 0;
 		} //end if
+		$this->serverPort = (int) $port;
 		//--
 
 		//--
@@ -1202,7 +1247,7 @@ final class SmartMailerSmtpClient {
 		$start_tls_version = null;
 		//--
 		$is_secure = false;
-		if((string)$sslversion != '') {
+		if((string)$sslversion !== '') {
 			//--
 			if(!function_exists('openssl_open')) {
 				$this->error = '[ERR] PHP OpenSSL Extension is required to perform SSL requests !';
@@ -1266,7 +1311,7 @@ final class SmartMailerSmtpClient {
 
 		//--
 		if($this->debug) {
-			$this->log .= '[INF] '.($is_secure === true ? 'SECURE ' : '').($start_tls === true ? '(STARTTLS:'.$start_tls_version.') ' : '').'Connecting to Mail Server: '.$protocol.$server.':'.$port."\n";
+			$this->log .= '[INF] '.($is_secure === true ? 'SECURE ' : '').($start_tls === true ? '(STARTTLS:'.intval($start_tls_version).') ' : '').'Connecting to Mail Server: '.$protocol.$server.':'.$port."\n";
 		} //end if
 		//--
 
@@ -1275,18 +1320,18 @@ final class SmartMailerSmtpClient {
 		//--
 		//$sock = @fsockopen($protocol.$server, $port, $errno, $errstr, $this->timeout);
 		$stream_context = @stream_context_create();
-		if(((string)$protocol != '') OR ($start_tls === true)) {
+		if(((string)$protocol !== '') OR ($start_tls === true)) {
 			//--
 			$cafile = '';
-			if((string)$this->cafile != '') {
+			if((string)$this->cafile !== '') {
 				$cafile = (string) $this->cafile;
 			} elseif(defined('SMART_FRAMEWORK_SSL_CA_FILE')) {
-				if((string)SMART_FRAMEWORK_SSL_CA_FILE != '') {
+				if((string)SMART_FRAMEWORK_SSL_CA_FILE !== '') {
 					$cafile = (string) SMART_FRAMEWORK_SSL_CA_FILE;
 				} //end if
 			} //end if
 			//--
-			if((string)$cafile != '') {
+			if((string)$cafile !== '') {
 				@stream_context_set_option($stream_context, 'ssl', 'cafile', Smart::real_path((string)$cafile));
 			} //end if
 			//--
@@ -1331,7 +1376,7 @@ final class SmartMailerSmtpClient {
 
 		//--
 		$reply = $this->retry_data();
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			//--
 			@fclose($this->socket);
 			$this->socket = false;
@@ -1344,7 +1389,7 @@ final class SmartMailerSmtpClient {
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '220') {
+		if((string)$test !== '220') {
 			//--
 			$this->error = '[ERR] Server Reply is NOT OK // '.$test.' // '.$reply;
 			//--
@@ -1372,9 +1417,9 @@ final class SmartMailerSmtpClient {
 		//--
 		if($start_tls === true) {
 			//--
-			if($this->starttls($stream_context, $start_tls_version) != '1') {
+			if($this->starttls($start_tls_version) !== 1) {
 				//--
-				if((string)$this->error == '') {
+				if((string)$this->error === '') {
 					$this->error = '[ERR] Connection CRYPTO ENABLE Failed ...';
 				} //end if
 				//--
@@ -1401,7 +1446,7 @@ final class SmartMailerSmtpClient {
 
 		//--
 		$chk_crypto = (array) @stream_get_meta_data($this->socket);
-		if(((string)$protocol != '') OR ($start_tls === true)) { // avoid connect normally if SSL/TLS was explicit required
+		if(((string)$protocol !== '') OR ($start_tls === true)) { // avoid connect normally if SSL/TLS was explicit required
 			if(stripos((string)$chk_crypto['stream_type'], '/ssl') === false) { // expects to have something like: tcp_socket/ssl
 				//--
 				$this->error = '[ERR] Connection CRYPTO CHECK Failed ...';
@@ -1431,23 +1476,26 @@ final class SmartMailerSmtpClient {
 	 * @hints SMTP SUCCESS CODES are: 334 OR 235 (final)
 	 * @param STRING $username The SMTP authentication username
 	 * @param STRING $pass The SMTP authentication password
-	 * @param ENUM $mode *Optional* The authentication mode ; can be set to any of: 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2' ; Default is 'login'
+	 * @param ENUM $mode *Optional* The authentication mode ; can be set to any of: 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2', 'auth:oauthbearer' ; Default is 'login'
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function login($username, $pass, $mode='') {
+	public function login(?string $username, ?string $pass, ?string $mode='') : int {
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$this->authmec = '';
 		$mode = (string) strtolower((string)trim((string)$mode));
-		if((string)$mode == '') {
+		if((string)$mode === '') {
 			$mode = 'login'; // the default auth mode
 		} //end if
 		switch((string)$mode) {
 			case 'login':
 				$this->authmec = '';
+				break;
+			case 'auth:oauthbearer':
+				$this->authmec = 'OAUTHBEARER';
 				break;
 			case 'auth:xoauth2':
 				$this->authmec = 'XOAUTH2';
@@ -1466,48 +1514,48 @@ final class SmartMailerSmtpClient {
 			$this->log .= '[INF] Auth / LOGIN to Mail Server (MODE='.$mode.' ; USER = '.$username.')'."\n";
 		} //end if
 		//--
-		if((string)$this->authmec == '') { // login
+		if((string)$this->authmec === '') { // login
 			//--
-			$reply = $this->send_cmd('AUTH LOGIN');
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('AUTH LOGIN');
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			$test = $this->answer_code($reply);
-			if((string)$test != '334') {
+			if((string)$test !== '334') {
 				$this->error = '[ERR] SMTP Server did not accepted AUTH LOGIN :: '.$test.' // '.$reply;
 				return 0;
 			} //end if
 			//--
-			$reply = $this->send_cmd(Smart::b64_enc((string)$username)); // send encoded username
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd((string)Smart::b64_enc((string)$username)); // send encoded username
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			$test = $this->answer_code($reply);
-			if((string)$test != '334') {
+			if((string)$test !== '334') {
 				$this->error = '[ERR] SMTP Server did not accepted the UserName: '.$username.' :: `'.$test.'` // `'.$reply.'`';
 				return 0;
 			} //end if
 			//--
-			$reply = $this->send_cmd(Smart::b64_enc((string)$pass)); // send encoded password
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd((string)Smart::b64_enc((string)$pass)); // send encoded password
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
-		} elseif((string)$this->authmec == 'PLAIN') { // auth:plain {{{SYNC-AUTH:PLAIN-METHOD}}}
+		} elseif((string)$this->authmec === 'PLAIN') { // auth:plain {{{SYNC-AUTH:PLAIN-METHOD}}}
 			//--
-			$reply = $this->send_cmd('AUTH PLAIN '.Smart::b64_enc((string)"\0".$username."\0".$pass));
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('AUTH PLAIN '.Smart::b64_enc((string)"\0".$username."\0".$pass));
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
-		} elseif((string)$this->authmec == 'CRAM-MD5') { // auth:cram-md5 {{{SYNC-AUTH:CRAM-MD5-METHOD}}}
+		} elseif((string)$this->authmec === 'CRAM-MD5') { // auth:cram-md5 {{{SYNC-AUTH:CRAM-MD5-METHOD}}}
 			//--
-			$reply = $this->send_cmd('AUTH CRAM-MD5');
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('AUTH CRAM-MD5');
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			$test = $this->answer_code($reply);
-			if((string)$test != '334') {
+			if((string)$test !== '334') {
 				$this->error = '[ERR] SMTP Server did not accepted AUTH CRAM-MD5 :: '.$test.' // '.$reply;
 				return 0;
 			} //end if
@@ -1517,26 +1565,32 @@ final class SmartMailerSmtpClient {
 				return 0;
 			} //end if
 			$secret = (string) trim((string)substr((string)$secret, 4));
-			if((string)$secret == '') {
+			if((string)$secret === '') {
 				$this->error = '[ERR] Auth/Login: CRAM-MD5 Secret is EMPTY';
 				return 0;
 			} //end if
 			$secret = (string) Smart::b64_dec((string)$secret);
-			if((string)trim((string)$secret) == '') {
+			if((string)trim((string)$secret) === '') {
 				$this->error = '[ERR] Auth/Login: CRAM-MD5 Secret is INVALID';
 				return 0;
 			} //end if
 			//--
 			$digest = (string) hash_hmac('md5', (string)$secret, (string)$pass);
-			$reply = $this->send_cmd(Smart::b64_enc((string)$username.' '.$digest));
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd(Smart::b64_enc((string)$username.' '.$digest));
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
-		} elseif((string)$this->authmec == 'XOAUTH2') { // auth:xoauth2 {{{SYNC-AUTH:XOAUTH2-METHOD}}}
+		} elseif((string)$this->authmec === 'OAUTHBEARER') { // auth:oauthbearer {{{SYNC-AUTH:OAUTHBEARER-METHOD}}}
 			//--
-			$reply = $this->send_cmd('AUTH XOAUTH2 '.Smart::b64_enc((string)'user='.$username."\1".'auth=Bearer '.$pass."\1"."\1"));
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('AUTH OAUTHBEARER '.Smart::b64_enc((string)'n,a='.$username.','."\1".'host='.$this->serverHost."\1".'port='.$this->serverPort."\1".'auth=Bearer '.$pass."\1"."\1"));
+			if((string)$this->error !== '') {
+				return 0;
+			} //end if
+		} elseif((string)$this->authmec === 'XOAUTH2') { // auth:xoauth2 {{{SYNC-AUTH:XOAUTH2-METHOD}}}
+			//--
+			$reply = (string) $this->send_cmd('AUTH XOAUTH2 '.Smart::b64_enc((string)'user='.$username."\1".'auth=Bearer '.$pass."\1"."\1"));
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
@@ -1547,13 +1601,13 @@ final class SmartMailerSmtpClient {
 			//--
 		} //end if else
 		//--
-		if((string)trim((string)$reply) == '') {
+		if((string)trim((string)$reply) === '') {
 			$this->error = '[ERR] SMTP Server Auth/Login Reply is Empty';
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '235') {
+		if((string)$test !== '235') {
 			$this->error = '[ERR] SMTP Login FAILED :: `'.$test.'` // `'.$reply.'`';
 			return 0;
 		} //end if
@@ -1572,7 +1626,7 @@ final class SmartMailerSmtpClient {
 	 * @hints SMTP SUCCESS CODE: 221 ; SMTP ERROR CODE: 500
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function quit() {
+	public function quit() : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Sending QUIT to Mail Server !'."\n";
@@ -1582,10 +1636,10 @@ final class SmartMailerSmtpClient {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('QUIT');
+		$reply = (string) $this->send_cmd('QUIT');
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '221') {
+		if((string)$test !== '221') {
 			if($this->debug) {
 				$this->log .= '[WARN] SMTP Server rejected Quit Command !'."\n";
 			} //end if
@@ -1608,23 +1662,23 @@ final class SmartMailerSmtpClient {
 	 * @hints SMTP SUCCESS CODE: 250 ; SMTP ERROR CODE: 500, 421
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function noop() {
+	public function noop() : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Ping the Mail Server // NOOP'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('NOOP');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('NOOP');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '250') {
+		if((string)$test !== '250') {
 			$this->error = '[ERR] Server Noop Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1643,23 +1697,23 @@ final class SmartMailerSmtpClient {
 	 * @hints SMTP SUCCESS CODE: 211, 214 ; SMTP ERROR CODE: 500, 501, 502, 504, 421
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function help() {
+	public function help() : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Ask Help from Mail Server'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('HELP');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('HELP');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if(((string)$test != '211') AND ((string)$test != '214')) {
+		if(((string)$test !== '211') AND ((string)$test !== '214')) {
 			$this->error = '[ERR] Server Help Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1677,23 +1731,23 @@ final class SmartMailerSmtpClient {
 	 * @hints SMTP SUCCESS CODE: 250 ; SMTP ERROR CODE: 500, 501, 504, 421
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function reset() {
+	public function reset() : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Reset the Connection to Mail Server'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('RSET');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('RSET');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '250') {
+		if((string)$test !== '250') {
 			$this->error = '[ERR] Server Reset Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1713,11 +1767,11 @@ final class SmartMailerSmtpClient {
 	 * @hints SMTP SUCCESS CODE: 250 ; SMTP ERROR CODE: 500, 501, 504, 421
 	 * @return INTEGER+ 1 on Success (if any of EHLO/HELO is successful) ; 0 on Error (if both EHLO and HELO fail)
 	 */
-	public function hello($hostname) {
+	public function hello(?string $hostname) : int {
 		//--
 		$hostname = (string) strtolower((string)trim((string)$hostname));
 		//--
-		if((string)$hostname == '') {
+		if((string)$hostname === '') {
 			$hostname = 'localhost'; // {{{SYNC-EMPTY-SMTP-HELLO}}}
 		} //end if
 		//--
@@ -1725,16 +1779,16 @@ final class SmartMailerSmtpClient {
 			$this->log .= '[INF] Sending EHLO / HELO to Mail Server !'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('EHLO '.$hostname); // first send EHLO (Extended SMTP)
+		$reply = (string) $this->send_cmd('EHLO '.$hostname); // first send EHLO (Extended SMTP)
 		$test = $this->answer_code($reply);
-		if((string)$test != '250') {
-			$reply = $this->send_cmd('HELO '.$hostname); // if EHLO fails, try the classic HELO
+		if((string)$test !== '250') {
+			$reply = (string) $this->send_cmd('HELO '.$hostname); // if EHLO fails, try the classic HELO
 			$test = $this->answer_code($reply);
-			if((string)$test != '250') {
+			if((string)$test !== '250') {
 				if($this->debug) {
 					$this->log .= '[WARN] Failed to Send EHLO/HELO to the Mail Server ! (Server answer is: '.$test.' // '.$reply.')'."\n"; // only set warning as this is not a fatal error
 				} //end if
@@ -1756,23 +1810,23 @@ final class SmartMailerSmtpClient {
 	 * @param STRING $name The recipient name to be verified ; Ex: name@domain.ext
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function verify($name) {
+	public function verify(?string $name) : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Verify is sent on Mail Server for: '.$name."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('VRFY '.$name);
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('VRFY '.$name);
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if(((string)$test != '250') AND ((string)$test != '251')) {
+		if(((string)$test !== '250') AND ((string)$test !== '251')) {
 			$this->error = '[ERR] Server Verify Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1792,30 +1846,30 @@ final class SmartMailerSmtpClient {
 	 * Implemented as RFC 821: EXPN <SP> <string> <CRLF>
 	 * @hints SMTP SUCCESS CODE: 250 ; SMTP FAIL CODE: 550 ; SMTP ERROR CODE: 500, 501, 502, 504, 421
 	 * @param STRING $name The recipient name to be expanded ; Ex: mail-list@domain.ext
-	 * @return INTEGER+ 1 on Success or 0 on Error
+	 * @return non-empty String on Success or empty String on Error
 	 */
-	public function expand($name) {
+	public function expand(?string $name) : string {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Expand is sent on Mail Server for: '.$name."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$reply = $this->send_cmd('EXPN '.$name);
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('EXPN '.$name);
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '250') {
+		if((string)$test !== '250') {
 			$this->error = '[ERR] Server Expand Failed :: '.$test.' // '.$reply;
 			return '';
 		} //end if
 		//--
-		return $reply;
+		return (string) $reply;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -1830,23 +1884,23 @@ final class SmartMailerSmtpClient {
 	 * @param STRING $from The originating email recipient ; Ex: me@my-email.ext
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function mail($from) {
+	public function mail(?string $from) : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Mail command is sent on Mail Server for: '.$from."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('MAIL FROM:<'.$from.'>');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('MAIL FROM:<'.$from.'>');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '250') {
+		if((string)$test !== '250') {
 			$this->error = '[ERR] MAIL Not Accepted From Server :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1865,23 +1919,23 @@ final class SmartMailerSmtpClient {
 	 * @param STRING $to The destination email recipient (or email list) ; Ex: destination@your-email.ext
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function recipient($to) {
+	public function recipient(?string $to) : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Recipient command is sent on Mail Server for: '.$to."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('RCPT TO:<'.$to.'>');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('RCPT TO:<'.$to.'>');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if(((string)$test != '250') AND ((string)$test != '251')) {
+		if(((string)$test !== '250') AND ((string)$test !== '251')) {
 			$this->error = '[ERR] RCPT Not Accepted From Server :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1903,23 +1957,23 @@ final class SmartMailerSmtpClient {
 	 * @param STRING $msg_data The message data (headers + body) to be sent to the SMTP Server
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function data_send($msg_data) {
+	public function data_send(?string $msg_data) : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Data-Send command is sent on Mail Server'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('DATA');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('DATA');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '354') {
+		if((string)$test !== '354') {
 			$this->error = '[ERR] Data-Send command Failed on Server :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1939,8 +1993,7 @@ final class SmartMailerSmtpClient {
 		//--
 		$field = (string) substr((string)$lines[0], 0, strpos((string)$lines[0], ':'));
 		$in_headers = false;
-		//--
-		if(((string)$field != '') AND (strpos((string)$field, ' ') === false)) {
+		if(((string)$field !== '') AND (strpos((string)$field, ' ') === false)) {
 			$in_headers = true;
 		} //end if
 		//--
@@ -1951,7 +2004,7 @@ final class SmartMailerSmtpClient {
 			//$lines_out = null;
 			$lines_out = array(); // Fix !!
 			//--
-			if(((string)$line == '') AND ($in_headers)) {
+			if(((string)$line === '') AND ($in_headers === true)) {
 				$in_headers = false;
 			} //end if
 			//-- ok we need to break this line up into several smaller lines
@@ -1961,7 +2014,7 @@ final class SmartMailerSmtpClient {
 				$lines_out[] = (string) substr((string)$line, 0, $pos);
 				$line = (string) substr((string)$line, ($pos + 1));
 				//-- if we are processing headers we need to add a LWSP-char to the front of the new line rfc 822 on long msg headers
-				if($in_headers) {
+				if($in_headers === true) {
 					$line = "\t".$line;
 				} //end if
 				//--
@@ -1971,8 +2024,8 @@ final class SmartMailerSmtpClient {
 			//-- now send the lines to the server
 			foreach($lines_out as $key => $line_out) {
 				//--
-				if((string)$line_out != '') {
-					if((string)substr((string)$line_out, 0, 1) == '.') {
+				if((string)$line_out !== '') {
+					if((string)substr((string)$line_out, 0, 1) === '.') {
 						$line_out = '.'.$line_out;
 					} //end if
 				} //end if
@@ -1992,11 +2045,11 @@ final class SmartMailerSmtpClient {
 			$this->log .= '[INF] Data-Send Mail Server Reply is: `'.$test.'` # `'.$reply.'`'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		if((string)$test != '250') {
+		if((string)$test !== '250') {
 			$this->error = '[ERR] Data-Send Finalize Failed on Server: `'.$test.'` # `'.$reply.'`';
 			return 0;
 		} //end if
@@ -2019,23 +2072,23 @@ final class SmartMailerSmtpClient {
 	// Implements from rfc 821: STARTTLS <CRLF>
 	// SMTP CODE SUCCESS: 220
 	// SMTP CODE ERROR  : 501, 454
-	private function starttls($stream_context, $start_tls_version) {
+	private function starttls(?int $start_tls_version) : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Starting TLS on Mail Server // STARTTLS'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('STARTTLS');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('STARTTLS');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$test = $this->answer_code($reply);
-		if((string)$test != '220') {
+		if((string)$test !== '220') {
 			$this->error = '[ERR] Server StartTLS Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -2065,7 +2118,7 @@ final class SmartMailerSmtpClient {
 	//=====================================================================================
 	// [PRIVATE]
 	// read the server code (1st 3 chars ; Ex: 220 = OK)
-	private function answer_code($reply) {
+	private function answer_code(?string $reply) : string {
 		//--
 		return (string) trim((string)substr((string)trim((string)$reply), 0, 3));
 		//--
@@ -2079,7 +2132,7 @@ final class SmartMailerSmtpClient {
 	// With SMTP we can tell if we have more lines to read if the 4th character is '-' symbol.
 	// If the 4th character is a space then we don't need to read anything else.
 	// @return string
-	private function retry_data() {
+	private function retry_data() : string {
 		//--
 		if(!$this->socket) {
 			$this->error = '[ERR] SMTP Retry Data: No connection to server';
@@ -2098,13 +2151,13 @@ final class SmartMailerSmtpClient {
 				} //end if
 			} //end if
 			//-- if the 4th character is a space then we are done reading so just break the loop (else the 4th char. is '-')
-			if((string)substr((string)$str, 3, 1) == ' ') {
+			if((string)substr((string)$str, 3, 1) === ' ') {
 				break;
 			} //end if
 			//--
 		} //end while
 		//--
-		return $data;
+		return (string) $data;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -2118,14 +2171,18 @@ final class SmartMailerSmtpClient {
 	// The return value is a standard fgets() call, which will read up to buffer bytes of data,
 	// until it encounters a new line, or EOF, whichever happens first.
 	// This method works best if $cmd responds with only one line of data.
-	private function send_cmd($cmd) {
+	private function send_cmd(?string $cmd) : string {
+		//--
+		if((string)$cmd === '') { // DO NOT TRIM !
+			return '';
+		} //end if
 		//--
 		if(!$this->socket) {
 			$this->error = '[ERR] SMTP Send Command: No connection to server // '.$cmd;
 			return '';
 		} //end if
 		//--
-		if((string)$cmd == '') {
+		if((string)$cmd === '') {
 			$this->error = '[ERR] SMTP Send Command: Empty command to send !';
 			return '';
 		} //end if
@@ -2138,7 +2195,7 @@ final class SmartMailerSmtpClient {
 			$this->log .= '[COMMAND] SMTP: `'.$cmd.'`'."\n".'[REPLY]: `'.$reply.'`'."\n";
 		} //end if
 		//--
-		return $reply;
+		return (string) $reply;
 		//--
 	} //END FUNCTION
 	//=====================================================================================

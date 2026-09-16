@@ -52,7 +52,7 @@ if(!function_exists('gmp_export')) { // most recent GMP method in PHP used by Sm
  *
  * @depends 	PHP GMP extension, classes: Smart, SmartHashCrypto
  *
- * @version 	v.20260816
+ * @version 	v.20260824
  * @package 	Application
  *
  */
@@ -244,7 +244,7 @@ final class SmartCsrf {
  *
  * @depends 	extensions: PHP LibSodium ; classes: Smart
  *
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -604,7 +604,7 @@ final class SmartCryptoEddsaSodium {
  * @access 		private
  * @internal
  *
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -660,7 +660,7 @@ interface SmartInterfaceCryptoAsOpenSSL {
  * @access 		private
  * @internal
  *
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -1455,7 +1455,7 @@ keyUsage = critical, keyEncipherment, dataEncipherment, digitalSignature, nonRep
  *
  * @depends 	extensions: PHP OpenSSL ; classes: Smart, SmartFileSysUtils, SmartCryptoEcdsaAsn1Sig
  *
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -1982,7 +1982,7 @@ final class SmartCryptoEcdsaOpenSSL
  *
  * @depends 	extensions: PHP GMP extension, classes: Smart
  *
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -2197,8 +2197,8 @@ final class SmartCryptoEcdsaAsn1Sig {
 			return '';
 		} //end if
 		if(ord($exp[0]) & 0x80) {
-            $exp = (string) chr(0x00) . $exp;
-        } //end if
+			$exp = (string) chr(0x00) . $exp;
+		} //end if
 		//--
 		return (string) bin2hex((string)$exp);
 		//--

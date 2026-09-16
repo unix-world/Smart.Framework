@@ -1,12 +1,5 @@
 
-/* SlickGrid Important Fixes for UxToolkit, Bootstrap and other UI Frameworks v.20231021 */
-
-[class^="slick"],
-[class^="slick"] div {
-	box-sizing: content-box !important;
-	-moz-box-sizing: content-box !important;
-	-webkit-box-sizing: content-box !important;
-}
+/* SlickGrid Important Fixes for UxToolkit, Bootstrap and other UI Frameworks v.20260902 */
 
 .slick-cell .ux-button {
 	margin: 0 !important;

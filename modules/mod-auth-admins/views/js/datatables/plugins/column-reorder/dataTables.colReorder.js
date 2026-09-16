@@ -734,9 +734,11 @@ $.extend( ColReorder.prototype, {
 		}
 
 		/* State loading, overrides the column order given */
-		if ( this.s.dt.oLoadedState && typeof this.s.dt.oLoadedState.ColReorder != 'undefined' &&
-		  this.s.dt.oLoadedState.ColReorder.length == this.s.dt.aoColumns.length )
-		{
+		if (
+			this.s.dt.oLoadedState && typeof this.s.dt.oLoadedState.ColReorder != 'undefined'
+			&&
+			this.s.dt.oLoadedState.ColReorder.length == this.s.dt.aoColumns.length
+		) {
 			aiOrder = this.s.dt.oLoadedState.ColReorder;
 		}
 
@@ -1324,8 +1326,8 @@ $.fn.DataTable.ColReorder = ColReorder;
 
 // Register a new feature with DataTables
 if ( typeof $.fn.dataTable == "function" &&
-     typeof $.fn.dataTableExt.fnVersionCheck == "function" &&
-     $.fn.dataTableExt.fnVersionCheck('1.10.8') )
+	 typeof $.fn.dataTableExt.fnVersionCheck == "function" &&
+	 $.fn.dataTableExt.fnVersionCheck('1.10.8') )
 {
 	$.fn.dataTableExt.aoFeatures.push( {
 		"fnInit": function( settings ) {

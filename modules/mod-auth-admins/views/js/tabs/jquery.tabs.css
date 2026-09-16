@@ -1,8 +1,8 @@
 
 /*
 jQuery Tabs 2.1.1
-(c) 2016-2021 unix-world.org
-v.20210512
+(c) 2016-present unix-world.org
+v.20260824
 */
 
 div.simple_tabs_container {
@@ -63,6 +63,11 @@ ul.simple_tabs_head li a.simple_tabs_inactive {
 	border-top-right-radius: 3px;
 }
 
+ul.simple_tabs_head li a.simple_tabs_disabled {
+	opacity: 0.5 !important;
+	cursor: not-allowed !important;
+}
+
 ul.simple_tabs_head li a.simple_tabs_active {
 	background: #555555;
 	color: #FFFFFF;
@@ -71,9 +76,13 @@ ul.simple_tabs_head li a.simple_tabs_active {
 	cursor: default !important;
 }
 
-ul.simple_tabs_head li a.simple_tabs_disabled {
-	opacity: 0.5 !important;
-	cursor: not-allowed !important;
+ul.simple_tabs_head li a.simple_tabs_active img {
+	filter: invert(1) !important;
+}
+
+ul.simple_tabs_head li a img {
+	margin-top: -3px;
+	margin-right: 5px;
 }
 
 div.simple_tabs_content {

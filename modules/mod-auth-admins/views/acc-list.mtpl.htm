@@ -1,4 +1,4 @@
-<!-- v.20260128 -->
+<!-- v.20260902 -->
 <style>
 .slick-cell {
 	padding-left: 4px !important;
@@ -197,7 +197,7 @@ jQuery(() => {
 		enableColumnReorder: false,
 		enableAsyncPostRender: true,
 		asyncPostRenderDelay: 15,
-		rowHeight: 27,
+		rowHeight: 28,
 		editable: true,
 		autoEdit: false,
 		asyncEditorLoading: false,
@@ -207,11 +207,11 @@ jQuery(() => {
 
 	let winW = jQuery(window).width();
 	let winH = jQuery(window).height();
-	jQuery('#' + IdOfGrid).css({ 'width': parseInt(winW - 25), 'height': parseInt(winH - 160) });
+	jQuery('#' + IdOfGrid).css({ 'width': parseInt(winW - 25), 'height': parseInt(winH - 200) });
 	jQuery(window).resize(function() {
 		winW = jQuery(window).width();
 		winH = jQuery(window).height();
-		jQuery('#' + IdOfGrid).css({ 'width': parseInt(winW - 25), 'height': parseInt(winH - 160) });
+		jQuery('#' + IdOfGrid).css({ 'width': parseInt(winW - 25), 'height': parseInt(winH - 200) });
 		TheGrid.grid.resizeCanvas();
 		TheGrid.grid.autosizeColumns();
 	});

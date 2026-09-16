@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class DavFileSystem {
 
 	// ::
-	// v.20260128
+	// v.20260903
 
 	//-- SECURITY CHECK: OK @ safe against .ht* names
 	public static function methodOptions() : int { // 200
@@ -147,12 +147,52 @@ final class DavFileSystem {
 
 
 	//-- SECURITY CHECK: OK, no dot dirs allowed ; safe against .ht* names
-	public static function methodPostMkd(?string $dav_url, ?string $dav_vfs_path, ?string $dir_name) : int { // browser support to make new dir(s)
+	public static function methodPostMkd(?string $dav_url, ?string $dav_vfs_path, ?string $dir_name, bool $ajax=false) : int { // browser support to make new dir(s)
 		//--
 		$dav_vfs_path = (string) \trim((string)$dav_vfs_path);
 		$dir_name = (string) \trim((string)$dir_name);
 		//--
-		if(((string)$dav_vfs_path == '') OR ((string)$dir_name == '') OR ((string)\substr((string)$dir_name, 0, 1) == '.')) { // check if dot name
+		if((string)$dav_vfs_path == '') { // check if empty root
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Empty Path Selected'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
+			echo self::answerPostErr400('Create Directory ERROR: Empty Path Selected', (string)$dav_url);
+			return 400;
+		} //end if
+		//--
+		if((string)$dir_name == '') { // check if empty
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Empty Directory Name'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
+			echo self::answerPostErr400('Create Directory ERROR: Empty Directory Name', (string)$dav_url);
+			return 400;
+		} //end if
+		//--
+		if((string)\substr((string)$dir_name, 0, 1) == '.') { // check if dot name
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Invalid Directory Name (1)'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
 			echo self::answerPostErr400('Create Directory ERROR: Invalid Directory Name (1)', (string)$dav_url);
 			return 400;
 		} //end if
@@ -161,29 +201,92 @@ final class DavFileSystem {
 		$dir_name = (string) \SmartModExtLib\Webdav\DavServer::safeFileName($dir_name); // {{{SYNC-SAFE-FNAME-REPLACEMENT}}}
 		//--
 		if(\SmartFileSysUtils::checkIfSafePath((string)$dav_vfs_path) != '1') {
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Invalid Directory Name (2)'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
 			echo self::answerPostErr400('Create Directory ERROR: Invalid Directory Name (2)', (string)$dav_url);
 			return 400;
 		} //end if
 		//--
 		if(\SmartFileSysUtils::checkIfSafeFileOrDirName((string)$dir_name) != '1') {
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Invalid Directory Name (3)'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
 			echo self::answerPostErr400('Create Directory ERROR: Invalid Directory Name (3)', (string)$dav_url);
 			return 400;
 		} //end if
 		//--
 		$mkdir_path = (string) \SmartFileSysUtils::addPathTrailingSlash((string)$dav_vfs_path);
 		if(!\SmartFileSystem::path_exists($mkdir_path)) {
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Invalid Directory Name (4)'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
 			echo self::answerPostErr400('Create Directory ERROR: Invalid Directory Name (4)', (string)$dav_url);
 			return 400;
 		} //end if
 		$mkdir_path .= (string) $dir_name;
 		$mkdir_path = (string) \SmartFileSysUtils::addPathTrailingSlash((string)$mkdir_path);
 		if(\SmartFileSysUtils::checkIfSafePath((string)$mkdir_path) != '1') {
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Invalid Directory Name (5)'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
 			echo self::answerPostErr400('Create Directory ERROR: Invalid Directory Name (5)', (string)$dav_url);
 			return 400;
 		} //end if
 		//--
 		if(!\SmartFileSystem::path_exists($mkdir_path)) {
 			\SmartFileSystem::dir_create($mkdir_path, false);
+		} //end if
+		//--
+		if(!\SmartFileSystem::path_exists($mkdir_path)) {
+			if($ajax === true) {
+				\http_response_code(203); // create failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('ERROR', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('Failed to be created'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
+			echo self::answerPostErr400('Create Directory ERROR: Failed to be created', (string)$dav_url);
+			return 400;
+		} //end if
+		//--
+		if($ajax === true) {
+			$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('OK', 'WebDAV Create New Directory', (string)\Smart::nl_2_br((string)\Smart::escape_html('The new Directory has been created'."\n".$dav_url)), (string)$dav_url);
+			\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+			\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+			\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+			echo (string) $json;
 		} //end if
 		//--
 		return 200;
@@ -302,11 +405,46 @@ final class DavFileSystem {
 
 
 	//-- SECURITY CHECK: OK, no dot files allowed ; safe against .ht* names
-	public static function methodPostUpf(?string $dav_url, ?string $dav_vfs_path) : int { // browser support to make new dir(s)
+	public static function methodPostUpf(?string $dav_url, ?string $dav_vfs_path, bool $ajax=false) : int { // browser support to make new dir(s)
 		//--
-		// \print_r($_FILES);
+		if(
+			((int)\Smart::array_size($_FILES) <= 0)
+			OR
+			((int)\Smart::array_size(($_FILES['file'] ?? null)) <= 0)
+		) {
+			if($ajax === true) {
+				\http_response_code(203); // upload failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Upload Files', (string)\Smart::nl_2_br((string)\Smart::escape_html('No File(s) have been sent'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
+			echo self::answerPostErr400('No File(s) have been sent', (string)$dav_url);
+			return 400;
+		} elseif(
+			((int)\Smart::array_size($_FILES) > 10)
+			OR
+			((int)\Smart::array_size(($_FILES['file'] ?? null)) > 10)
+		) {
+			if($ajax === true) {
+				\http_response_code(203); // upload failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Upload Files', (string)\Smart::nl_2_br((string)\Smart::escape_html('The number of File(s) that have been sent is higher than limit (max: 10)'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
+			echo self::answerPostErr400('The number of File(s) that have been sent is higher than limit (max: 10)', (string)$dav_url);
+			return 400;
+		} //end if else
 		//--
 		$result = '';
+		$numUploaded = 0;
 		for($i=0; $i<10; $i++) {
 			// $result is mixed !!!
 			$result = \SmartFileSystem::store_uploaded_file( // dot files and valid names are checked in this function
@@ -317,12 +455,46 @@ final class DavFileSystem {
 			);
 			if($result) {
 				break;
-			} //end if
+			} elseif($result !== false) {
+				$numUploaded++;
+			} //end if else
 		} //end if
 		if($result) {
+			if($ajax === true) {
+				\http_response_code(203); // upload failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('ERROR', 'WebDAV Upload Files', (string)\Smart::nl_2_br((string)\Smart::escape_html('File #'.(int)((int)$i + 1).' Upload Errors @ '.$result."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
 			\http_response_code(400); // upload failed for some reasons
-			echo self::answerPostErr400('File #'.($i+1).' Upload Errors @ '.$result, (string)$dav_url);
+			echo self::answerPostErr400('File #'.(int)((int)$i + 1).' Upload Errors @ '.$result, (string)$dav_url);
 			return 400;
+		} //end if
+		//--
+		if((int)$numUploaded <= 0) {
+			if($ajax === true) {
+				\http_response_code(203); // upload failed for some reasons
+				$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('WARN', 'WebDAV Upload Files', (string)\Smart::nl_2_br((string)\Smart::escape_html('No File(s) have been uploaded'."\n".$dav_url)));
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+				\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+				echo (string) $json;
+				return 203;
+			} //end if
+			\http_response_code(400); // upload failed for some reasons
+			echo self::answerPostErr400('No File(s) have been uploaded', (string)$dav_url);
+			return 400;
+		} //end if
+		//--
+		if($ajax === true) {
+			$json = (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form('OK', 'WebDAV Upload Files', (string)\Smart::nl_2_br((string)\Smart::escape_html(((int)$numUploaded).' File(s) have been uploaded'."\n".$dav_url)), (string)$dav_url);
+			\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Type: application/json');
+			\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Disposition: inline');
+			\SmartFrameworkRuntime::outputHttpSafeHeader('Content-Length: '.(int)\strlen((string)$json));
+			echo (string) $json;
 		} //end if
 		//--
 		return 200;
@@ -662,6 +834,8 @@ final class DavFileSystem {
 			$html = (string) \SmartMarkersTemplating::render_file_template(
 				\SmartModExtLib\Webdav\DavServer::getTplPath().'answer-get-path.mtpl.htm',
 				[
+					'DAV-CRR-URL' 		=> (string) $dav_url,
+					'RELEASE-HASH' 		=> (string) \SmartUtils::get_app_release_hash(),
 					'CHARSET' 			=> (string) \SMART_FRAMEWORK_CHARSET,
 					'IMG-SVG-LOGO' 		=> (string) $nfo_svg_logo,
 					'TEXT-WELCOME' 		=> (string) $nfo_txt_welcome,

@@ -45,7 +45,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20260807
+ * @version 	v.20260824
  * @package 	Plugins:ConvertersAndParsers
  *
  */
@@ -420,7 +420,7 @@ final class SmartYamlConverter {
 				$line .= self::const_YML_LITERAL_PLACEHOLDER;
 				$literal_block_indent = strlen($Source[$i+1]) - strlen(ltrim($Source[$i+1]));
 				while(++$i < $cnt && $this->literalBlockContinues($Source[$i], $this->indent)) {
-				  $literalBlock = $this->addLiteralLine($literalBlock, $Source[$i], $literalBlockStyle, $literal_block_indent);
+					$literalBlock = $this->addLiteralLine($literalBlock, $Source[$i], $literalBlockStyle, $literal_block_indent);
 				} //end while
 				$i--;
 			} //end if

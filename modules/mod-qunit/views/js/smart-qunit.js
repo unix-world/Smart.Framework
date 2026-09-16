@@ -3,7 +3,7 @@
 
 /*
  * SmartQUnit 1.3.2 [ES6]
- * @version 20260128
+ * @version 20260831
  *
  * (c) 2018-present unix-world.org
  * Released under the BSD license

@@ -1,4 +1,4 @@
-<!-- Pagebuilder / Manage @ List / Records :: v.20260128 -->
+<!-- Pagebuilder / Manage @ List / Records :: v.20260824 -->
 <style>
 .smartGrid_AlignCenter {
 	text-align: center;
@@ -182,7 +182,7 @@ jQuery(() => {
 		}
 		if(String(dataContext.id).substr(0, 1) == '#') {
 			img = 'status-linked.svg';
-			txt = 'All Segments are Active if used Programatically';
+			txt = 'A Segment can be Active if used Programatically';
 		}
 		return '<div class="smartGrid_DivWithImg"><img src="[###PATH-MODULE|html|js###]libs/views/manager/img/' + img + '" alt="' + smartJ$Utils.escape_html(txt) + '" title="' + smartJ$Utils.escape_html(txt) + '"></div>';
 	};

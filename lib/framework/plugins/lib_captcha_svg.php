@@ -74,7 +74,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartMarkersTemplating, SmartSvgCaptchaPoint ; constants: SMART_FRAMEWORK_SECURITY_KEY
- * @version 	v.20260821
+ * @version 	v.20260824
  * @package 	development:Captcha
  */
 final class SmartSVGCaptcha {
@@ -1067,9 +1067,9 @@ final class SmartSVGCaptcha {
 		} //end if else
 		//--
 		/*
-		  There are several ways to make a bezier curve look like a line. We need to have a threshold
-		  that determines how big the distance from a particular but arbitrarily chosen control point is
-		  from the original line. Naturally, such a distance must be rather small...
+		 * There are several ways to make a bezier curve look like a line. We need to have a threshold
+		 * that determines how big the distance from a particular but arbitrarily chosen control point is
+		 * from the original line. Naturally, such a distance must be rather small...
 		 *
 		 * General principle: The points that determine the line must be the same as the at least
 		 * two points of the Bezier curve. The remaining points can be anywhere on the imaginable straight line.
@@ -1867,7 +1867,7 @@ final class SmartSVGCaptcha {
  * @access 		private
  * @internal
  *
- * @version 	v.20260821
+ * @version 	v.20260824
  *
  */
 final class SmartSvgCaptchaPoint {

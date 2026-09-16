@@ -1,8 +1,8 @@
 
 // jQuery AutoSuggest (SmartLightUI)
-// (c) 2015-2021 unix-world.org
+// (c) 2015-present unix-world.org
 // License: BSD
-// v.20210501
+// v.20260829
 
 // DEPENDS: jQuery, smartJ$Utils
 // REQUIRES-CSS: smart-suggest.css
@@ -33,6 +33,9 @@ const SmartAutoSuggest = new class{constructor(){ // STATIC CLASS
 	const $ = jQuery; // jQuery referencing
 
 	const _Utils$ = smartJ$Utils;
+
+	// img/loader.svg
+	const imgLoader = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20version%3D%221.1%22%20viewBox%3D%220%200%2032%2032%22%20width%3D%2232%22%20height%3D%2232%22%20fill%3D%22grey%22%20id%3D%22loading-spin%22%3E%0D%0A%20%20%3Cpath%20opacity%3D%22.25%22%20d%3D%22M16%200%20A16%2016%200%200%200%2016%2032%20A16%2016%200%200%200%2016%200%20M16%204%20A12%2012%200%200%201%2016%2028%20A12%2012%200%200%201%2016%204%22%2F%3E%0D%0A%20%20%3Cpath%20d%3D%22M16%200%20A16%2016%200%200%201%2032%2016%20L28%2016%20A12%2012%200%200%200%2016%204z%22%3E%0D%0A%20%20%20%20%3CanimateTransform%20attributeName%3D%22transform%22%20type%3D%22rotate%22%20from%3D%220%2016%2016%22%20to%3D%22360%2016%2016%22%20dur%3D%220.8s%22%20repeatCount%3D%22indefinite%22%20%2F%3E%0D%0A%20%20%3C%2Fpath%3E%0D%0A%3C%2Fsvg%3E';
 
 
 	const bindToInput = function(y_type, y_id, y_txt, y_res_url, y_use_bttn, y_size, min_term_len, evcode) {
@@ -222,9 +225,7 @@ const SmartAutoSuggest = new class{constructor(){ // STATIC CLASS
 		const table_code_start = '<table width="100%" border="0" cellpadding="0" cellspacing="0">';
 		const table_code_end = '</table>';
 		//--
-		const theImg = 'data:image/gif;base64,R0lGODlhEAAQAPQAAN7n7MRCQtzi58hlZ9GXmcRFRcdaW9nM0NSussZQUM+OkM6DhdvV2dKkp9jCxcpwccx5egAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACH/C05FVFNDQVBFMi4wAwEAAAAh/hpDcmVhdGVkIHdpdGggYWpheGxvYWQuaW5mbwAh+QQJCgAAACwAAAAAEAAQAAAFUCAgjmRpnqUwFGwhKoRgqq2YFMaRGjWA8AbZiIBbjQQ8AmmFUJEQhQGJhaKOrCksgEla+KIkYvC6SJKQOISoNSYdeIk1ayA8ExTyeR3F749CACH5BAkKAAAALAAAAAAQABAAAAVoICCKR9KMaCoaxeCoqEAkRX3AwMHWxQIIjJSAZWgUEgzBwCBAEQpMwIDwY1FHgwJCtOW2UDWYIDyqNVVkUbYr6CK+o2eUMKgWrqKhj0FrEM8jQQALPFA3MAc8CQSAMA5ZBjgqDQmHIyEAIfkECQoAAAAsAAAAABAAEAAABWAgII4j85Ao2hRIKgrEUBQJLaSHMe8zgQo6Q8sxS7RIhILhBkgumCTZsXkACBC+0cwF2GoLLoFXREDcDlkAojBICRaFLDCOQtQKjmsQSubtDFU/NXcDBHwkaw1cKQ8MiyEAIfkECQoAAAAsAAAAABAAEAAABVIgII5kaZ6AIJQCMRTFQKiDQx4GrBfGa4uCnAEhQuRgPwCBtwK+kCNFgjh6QlFYgGO7baJ2CxIioSDpwqNggWCGDVVGphly3BkOpXDrKfNm/4AhACH5BAkKAAAALAAAAAAQABAAAAVgICCOZGmeqEAMRTEQwskYbV0Yx7kYSIzQhtgoBxCKBDQCIOcoLBimRiFhSABYU5gIgW01pLUBYkRItAYAqrlhYiwKjiWAcDMWY8QjsCf4DewiBzQ2N1AmKlgvgCiMjSQhACH5BAkKAAAALAAAAAAQABAAAAVfICCOZGmeqEgUxUAIpkA0AMKyxkEiSZEIsJqhYAg+boUFSTAkiBiNHks3sg1ILAfBiS10gyqCg0UaFBCkwy3RYKiIYMAC+RAxiQgYsJdAjw5DN2gILzEEZgVcKYuMJiEAOwAAAAAAAAAAAA==';
-		//--
-		AutoSuggestShow(input, y_size, '<div><center><img src="' + _Utils$.escape_html(theImg) + '"></center></div>');
+		AutoSuggestShow(input, y_size, '<div><center><img width="16" height="16" src="' + _Utils$.escape_html(imgLoader) + '"></center></div>');
 		//--
 		setTimeout(() => {
 			//--

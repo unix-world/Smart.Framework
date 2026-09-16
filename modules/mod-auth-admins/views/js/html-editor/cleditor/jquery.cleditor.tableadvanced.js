@@ -7,7 +7,7 @@
  Based on Chris Landowski's Table Plugin v1.0.2
 */
 
-// modified by unixman: 20191214
+// modified by unixman: 20260824
 
 // ==ClosureCompiler==
 // @compilation_level SIMPLE_OPTIMIZATIONS
@@ -50,14 +50,14 @@
 			// Get the editor
 			var editor = data.editor;
 
-/*
+			/*
 			//TODO: when click on a table cell show a menu to edit table (table edit does not work in Webkit)
 			$(editor.doc.body).on('mouseover', 'td', function() {
 				console.log('Clicked on table TD: ' + $(this).text());
 			}).on('mouseout', 'td', function() {
 				console.log('TD Out');
 			});
-*/
+			*/
 
 			// Get the column and row count
 			var $text = $(data.popup).find(':text');

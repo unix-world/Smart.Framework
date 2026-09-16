@@ -1,5 +1,5 @@
 /**
- * QUnit 2.20.0.1 (modified by unixman r.20231107)
+ * QUnit 2.20.0.1 (modified by unixman r.20260831)
  * https://qunitjs.com/
  *
  * Copyright OpenJS Foundation and other contributors
@@ -155,12 +155,12 @@
 
 #qunit-testrunner-toolbar button,
 #qunit-testresult button {
-  border-radius: .25em;
-  border: 1px solid #AAA;
-  background-color: #F8F8F8;
-  color: #222;
-  line-height: 1.6;
-  cursor: pointer;
+	border-radius: .25em;
+	border: 1px solid #AAA;
+	background-color: #F8F8F8;
+	color: #222;
+	line-height: 1.6;
+	cursor: pointer;
 }
 #qunit-testrunner-toolbar button:hover,
 #qunit-testresult button:hover {
@@ -185,7 +185,7 @@
 	border-color: #CCC;
 	background-color: #CCC;
 	color: #FFF;
-  cursor: default;
+	cursor: default;
 }
 
 #qunit-toolbar-filters {
@@ -527,7 +527,7 @@
 }
 #qunit-testresult-controls {
 	padding: 0.5em 1em 0.5em 1em;
-  width: 10%;
+	width: 10%;
 	float:left;
 }
 

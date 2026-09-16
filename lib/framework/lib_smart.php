@@ -86,7 +86,7 @@ if(!defined('SMART_FRAMEWORK_HTACCESS_NOINDEXING')) {
 //##### NOTICE !!! The PHP comparison between string and number is tricky with equal sign #####
 $var = 0;
 //-- incorrect
-if($var == 'some-string') {
+if($var == 'some-string') { // the same situation if using '!='
 	echo 'This comparison will give unexpected results !';
 } //end if
 //-- correct use
@@ -138,7 +138,7 @@ if((float)$var !== (float)0){} // this is safe
  *
  * @access      PUBLIC
  * @depends     extensions: PHP JSON ; classes: SmartUnicode, SmartFrameworkSecurity, SmartEnvironment ; constants: SMART_FRAMEWORK_CHARSET ; optional-constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE, SMART_FRAMEWORK_NETSERVER_ID, SMART_FRAMEWORK_INFO_LOG
- * @version     v.20260821
+ * @version     v.20260902
  * @package     @Core
  *
  */
@@ -185,6 +185,8 @@ final class Smart {
 	public const DATAURL_PREFIX_SVG 		= 'data:image/svg+xml';
 	public const DATAURL_ENC_URL_SEGMENT 	= ',';
 	public const DATAURL_ENC_B64_SEGMENT  	= ';base64,';
+
+	public const REGEX_VALID_DATA_URL 		= '/^\s*data:([a-z]+\/[a-z0-9\-\+\.]+(;[a-z\-]+\=[a-z0-9\-]+)?)?(;base64)?,([a-z0-9\!\$&'."'".',\(\)\*\+;\=\-\._~\:@\/\?%]*)\s*$/i'; // {{{SYNC-REGEX-VALIDATE-DATA-URL-GO}}}
 
 	//--
 
@@ -665,6 +667,74 @@ final class Smart {
 		} //end if
 		//--
 		return (string) $str;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Return a filtered, safe URL
+	 * The URL needs to start with `http://` or `https://`
+	 *
+	 * @param STRING 		$url			:: URL to be processed
+	 *
+	 * @return STRING 						:: The safe filtered and validated url or an empty string
+	 */
+	public static function safe_validurl(?string $url) : string {
+		//--
+		if((string)$url === '') {
+			return '';
+		} //end if
+		//--
+		if(
+			(self::str_startswith((string)$url, 'http://') === true)
+			OR
+			(self::str_startswith((string)$url, 'https://') === true)
+		) {
+			return (string) filter_var((string)$url, FILTER_VALIDATE_URL); // on success will return the validated URL
+		} //end if
+		//--
+		return '';
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Return a filtered, safe DataURL
+	 * The DataURL needs to start with `data:`
+	 *
+	 * @param STRING 		$dataurl		:: DataURL to be processed
+	 *
+	 * @return STRING 						:: The safe filtered and validated url or an empty string
+	 */
+	public static function safe_validdataurl(?string $dataurl) : string {
+		//--
+		if((string)$dataurl === '') {
+			return '';
+		} //end if
+		//--
+		if(self::str_startswith((string)$dataurl, 'data:') === true) {
+			if(preg_match((string)self::REGEX_VALID_DATA_URL, (string)$dataurl)) {
+				$parts = parse_url((string)$dataurl);
+				if(!is_array($parts)) {
+					return '';
+				} //end if
+				if((string)($parts['scheme'] ?? null) !== 'data') {
+					return '';
+				} //end if
+				if((string)trim((string)($parts['path'] ?? null)) === '') {
+					return '';
+				} //end if
+				if(self::str_endswith((string)$dataurl, (string)($parts['path'] ?? null)) === true) {
+					return (string) $dataurl;
+				} //end if
+			} //end if
+		} //end if
+		//--
+		return '';
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -4138,7 +4208,7 @@ final class Smart {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_CHMOD_DIRS, SMART_FRAMEWORK_CHMOD_FILES, SMART_FRAMEWORK_HTACCESS_FORBIDDEN, SMART_FRAMEWORK_HTACCESS_NOINDEXING
- * @version 	v.20260821
+ * @version 	v.20260902
  * @package 	@Core:FileSystem
  *
  */
@@ -6303,8 +6373,14 @@ final class SmartFileSysUtils {
 				$type = 'application/x-php';
 				$disp = 'attachment';
 				break;
+			//-------------- web assembler
+			case 'wasm':
+				$type = 'application/wasm';
+				$disp = 'attachment';
+				break;
 			//-------------- javascript
 			case 'js':
+			case 'mjs':
 				$type = 'application/javascript';
 				$disp = 'attachment';
 				break;
@@ -6338,6 +6414,7 @@ final class SmartFileSysUtils {
 				break;
 			//-------------- plain text and development
 			case 'tex': // TeX
+			case 'latex': // LaTEX
 			case 'txt': // text
 			case 'log': // log file
 			case 'sql': // sql file
@@ -6422,6 +6499,9 @@ final class SmartFileSysUtils {
 			case 'scala': // Scala
 			case 'sc': // scala
 			case 'gradle': // automation tool for java like languages
+			case 'ss': // scheme
+			case 'scm': // scheme
+			case 'sld': // scheme
 			case 'pas': // Delphi / Pascal
 			case 'as': // action script
 			case 'ts': // type script
@@ -6560,11 +6640,15 @@ final class SmartFileSysUtils {
 				$disp = 'attachment';
 				break;
 			case 'vcf':
-				$type = 'text/x-vcard';
+				$type = 'text/vcard';
 				$disp = 'attachment';
 				break;
 			case 'vcs':
 				$type = 'text/x-vcalendar';
+				$disp = 'attachment';
+				break;
+			case 'vcard':
+				$type = 'text/x-vcard';
 				$disp = 'attachment';
 				break;
 			case 'ldif':
@@ -6602,6 +6686,7 @@ final class SmartFileSysUtils {
 			//-------------- web video
 			case 'ogg': // theora audio
 			case 'oga':
+			case 'opus':
 				$type = 'audio/ogg';
 				$disp = 'inline';
 				break;
@@ -6609,23 +6694,33 @@ final class SmartFileSysUtils {
 				$type = 'video/ogg';
 				$disp = 'inline';
 				break;
+			case 'weba': // google vp8
+				$type = 'audio/webm';
+				$disp = 'inline';
+				break;
 			case 'webm': // google vp8
 				$type = 'video/webm';
 				$disp = 'inline';
 				break;
 			//-------------- other video
+			case 'mp4':
+				$type = 'video/mp4';
+				$disp = 'attachment';
+				break;
 			case 'mpeg':
 			case 'mpg':
 			case 'mpe':
 			case 'mpv':
-			case 'mp4':
 				$type = 'video/mpeg';
+				$disp = 'attachment';
+				break;
+			case 'mp4a':
+				$type = 'audio/mp4';
 				$disp = 'attachment';
 				break;
 			case 'mpga':
 			case 'mp2':
 			case 'mp3':
-			case 'mp4a':
 				$type = 'audio/mpeg';
 				$disp = 'attachment';
 				break;
@@ -6786,6 +6881,14 @@ final class SmartFileSysUtils {
 				$disp = 'attachment';
 				break;
 			//-------------- archives
+			case 'zstd':
+				$type = 'application/zstd';
+				$disp = 'attachment';
+				break;
+			case 'sz':
+				$type = 'application/x-snappy-framed';
+				$disp = 'attachment';
+				break;
 			case '7z':
 				$type = 'application/x-7z-compressed';
 				$disp = 'attachment';
@@ -6825,6 +6928,11 @@ final class SmartFileSysUtils {
 				break;
 			case 'sit':
 				$type = 'application/x-stuffit';
+				$disp = 'attachment';
+				break;
+			//-------------- packages
+			case 'apk':
+				$type = 'application/vnd.android.package-archive';
 				$disp = 'attachment';
 				break;
 			//-------------- executables

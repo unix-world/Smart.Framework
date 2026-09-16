@@ -42,7 +42,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20260816
+ * @version 	v.20260903
  * @package 	Application:Plugins:ViewComponents
  *
  */
@@ -169,6 +169,12 @@ final class SmartViewHtmlHelpers {
 	//================================================================
 
 
+	public const JS_EDITAREA_ALL_THEMES = [
+		'uxm', 'uxw', 'zenburn', 'nord', // default pre-loaded
+		'material-palenight', 'ambiance', 'elegant', 'mdn-like', 'neo', 'idea', 'yeti', 'base16-light', 'duotone-light', 'duotone-dark', 'ayu-mirage', 'dracula', 'lucario', 'oceanic-next',
+	];
+
+
 	//================================================================
 	/**
 	 * Return the HTML / Javascript code to Load the required Javascripts for the Code Editor (Edit Area).
@@ -188,19 +194,21 @@ final class SmartViewHtmlHelpers {
 		} //end if else
 		//--
 		if(!is_array($custom_themes)) {
-			$custom_themes = array();
+			$custom_themes = [];
 		} //end if
 		if((int)Smart::array_size($custom_themes) > 0) {
 			if((int)Smart::array_type_test($custom_themes) !== 1) {
-				$custom_themes = array();
+				$custom_themes = [];
 			} //end if
 		} //end if
 		//--
-		$arr_available_themes = [ 'ambiance', 'elegant', 'mdn-like', 'neo' ]; // already loaded: [ 'uxm', 'uxw', 'oceanic-next', 'zenburn' ]
+		$arr_loaded_themes = [ 'uxm', 'uxw', 'zenburn', 'nord' ]; // already loaded
 		$arr_load_themes = [];
 		for($i=0; $i<(int)Smart::array_size($custom_themes); $i++) {
-			if(in_array('', (array)$arr_available_themes)) {
-				$arr_load_themes[] = (string) $custom_themes[$i];
+			if(in_array((string)$custom_themes[$i], (array)self::JS_EDITAREA_ALL_THEMES)) {
+				if(!in_array((string)$custom_themes[$i], (array)$arr_loaded_themes)) {
+					$arr_load_themes[] = (string) $custom_themes[$i];
+				} //end if
 			} //end if
 		} //end if
 		//--
@@ -236,9 +244,16 @@ final class SmartViewHtmlHelpers {
 	 * @return STRING						[HTML Code]
 	 *
 	 */
-	public static function html_js_editarea(?string $yid, ?string $yvarname, ?string $yvalue='', ?string $y_mode='text', bool $y_editable=true, ?string $y_width='720px', ?string $y_height='300px', bool $y_line_numbers=true, ?string $custom_theme='') : string {
+	public static function html_js_editarea(?string $yid, ?string $yvarname, ?string $yvalue='', ?string $y_mode='text', bool $y_editable=true, ?string $y_width='720px', ?string $y_height='300px', bool $y_line_numbers=true, ?string $custom_theme='', bool $darkMode=false) : string {
 		//--
+		$the_mode = '';
 		switch((string)$y_mode) { // {{{SYNC-SMART-CODEMIRROR-MODES}}}
+			case 'diff':
+				$the_mode = 'text/x-diff';
+				break;
+			case 'clike': // c type syntax
+				$the_mode = 'text/x-c';
+				break;
 			case 'json-ld':
 				$the_mode = 'application/ld+json';
 				break;
@@ -266,45 +281,68 @@ final class SmartViewHtmlHelpers {
 			case 'sql':
 				$the_mode = 'text/x-sql';
 				break;
+			case 'props':
+				$the_mode = 'text/x-ini';
+				break;
+			case 'ini':
+			case 'toml':
+				$the_mode = 'text/x-toml'; // this is compatible with PHP style INI
+				break;
 			case 'php':
 				$the_mode = 'application/x-php';
-				break;
-			case 'ini': // php ini
-				$the_mode = 'text/x-toml';
-				break;
-			case 'shell':
-				$the_mode = 'text/x-sh';
 				break;
 			case 'go':
 				$the_mode = 'text/x-go';
 				break;
+			case 'shell':
+				$the_mode = 'text/x-sh';
+				break;
 			case 'gpg':
 				$the_mode = 'application/gpg';
 				break;
-			case 'text':
-			default:
+			case 'http':
+				$the_mode = 'message/http';
+				break;
+			case 'mbox':
+				$the_mode = 'application/mbox';
+				break;
+			case 'text': // no parser
 				$the_mode = 'text/plain';
+				break;
+			default: // support 3rd party
+				$the_mode = (string) $y_mode; // leave as is to allow support for extra languages loaded from 3rd party plugins
 		} //end switch
 		//--
+		$is_readonly = false;
+		$attrib_readonly = '';
+		$cursor_blinking = 530;
 		if(!$y_editable) {
 			$is_readonly = true;
 			$attrib_readonly = ' readonly';
 			$cursor_blinking = 0;
-			$theme = 'uxm';
-		} else {
-			$is_readonly = false;
-			$attrib_readonly = '';
-			$cursor_blinking = 530;
-			$theme = 'uxw';
 		} //end switch
 		//--
-		$arr_available_themes = [ 'ambiance', 'elegant', 'mdn-like', 'neo', 'uxm', 'uxw', 'oceanic-next', 'zenburn' ];
-		//--
+		$theme = '';
+		$custom_theme = (string) trim((string)$custom_theme);
 		if((string)$custom_theme !== '') {
-			if(in_array((string)$custom_theme, (array)$arr_available_themes)) {
+			if(in_array((string)$custom_theme, (array)self::JS_EDITAREA_ALL_THEMES)) {
 				$theme = (string) $custom_theme;
 			} //end if
-		} //end if
+		} else {
+			if(!$y_editable) {
+				if(!!$darkMode) {
+					$theme = 'zenburn';
+				} else {
+					$theme = 'uxm';
+				} //end if else
+			} else {
+				if(!!$darkMode) {
+					$theme = 'nord';
+				} else {
+					$theme = 'uxw';
+				} //end if else
+			} //end if else
+		} //end if else
 		//--
 		return (string) SmartMarkersTemplating::render_file_template(
 			'lib/core/plugins/templates/code-editor-draw.inc.htm',
@@ -1145,8 +1183,8 @@ final class SmartViewHtmlHelpers {
 	 * - if ERROR: no replace div or redirect is handled
 	 *
 	 * @param 	$y_status 					OK / INFO / HINT / NOTICE / WARN / ERROR / FAIL
-	 * @param 	$y_title 					Dialog Title
-	 * @param 	$y_message 					Dialog Message (Optional in the case of Success)
+	 * @param 	$y_txtTitle 				Dialog Title, plain text
+	 * @param 	$y_htmlMessage 				Dialog Message (Optional in the case of Success), html code
 	 * @param 	$y_redirect_url 			**OPTIONAL** URL to redirect on either Success or Error
 	 * @param 	$y_replace_div 				**OPTIONAL** The ID of the DIV to Replace on Success
 	 * @param 	$y_replace_html 			**OPTIONAL** the HTML Code to replace in DIV on Success
@@ -1156,7 +1194,7 @@ final class SmartViewHtmlHelpers {
 	 * @return STRING				[JSON data string]
 	 *
 	 */
-	public static function js_ajax_replyto_html_form(?string $y_status, ?string $y_title, ?string $y_message, ?string $y_redirect_url='', ?string $y_replace_div='', ?string $y_replace_html='', ?string $y_js_evcode='', bool $y_hide_form_on_success=false) : string {
+	public static function js_ajax_replyto_html_form(?string $y_status, ?string $y_txtTitle, ?string $y_htmlMessage, ?string $y_redirect_url='', ?string $y_replace_div='', ?string $y_replace_html='', ?string $y_js_evcode='', bool $y_hide_form_on_success=false) : string {
 		//--
 		$translator_core_messages = SmartTextTranslations::getTranslator('@core', 'messages'); // OK.rev2
 		//--
@@ -1190,8 +1228,8 @@ final class SmartViewHtmlHelpers {
 			'completed'				=> 'DONE',
 			'status'				=> (string) $y_status,
 			'action'				=> (string) $button_text,
-			'title'					=> (string) $y_title,
-			'message'				=> (string) $y_message,
+			'title'					=> (string) $y_txtTitle,
+			'message'				=> (string) $y_htmlMessage,
 			'js_evcode' 			=> (string) $y_js_evcode,
 			'redirect'				=> (string) $y_redirect_url,
 			'replace_div'			=> (string) $y_replace_div,

@@ -6,7 +6,7 @@
  Dual licensed under the MIT or GPL Version 2 licenses.
 */
 
-// modified by unixman: 20191214
+// modified by unixman: 20260824
 
 (function ($) {
 
@@ -69,7 +69,7 @@
 				editor.hidePopups();
 				editor.focus();
 
-		  });
+		});
 
 	}
 

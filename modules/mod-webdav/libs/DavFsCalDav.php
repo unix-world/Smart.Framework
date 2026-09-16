@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class DavFsCalDav {
 
 	// ::
-	// v.20260128
+	// v.20260903
 
 	private static $caldav_ns = 'xmlns:cal="urn:ietf:params:xml:ns:caldav" xmlns:cs="http://calendarserver.org/ns/"';
 	private static $caldav_urn = 'urn:ietf:params:xml:ns:caldav';
@@ -444,6 +444,8 @@ final class DavFsCalDav {
 			$html = (string) \SmartMarkersTemplating::render_file_template(
 				\SmartModExtLib\Webdav\DavServer::getTplPath().'answer-get-path.mtpl.htm',
 				[
+					'DAV-CRR-URL' 		=> (string) $dav_url,
+					'RELEASE-HASH' 		=> (string) \SmartUtils::get_app_release_hash(),
 					'CHARSET' 			=> (string) \SMART_FRAMEWORK_CHARSET,
 					'IMG-SVG-LOGO' 		=> (string) $nfo_svg_logo,
 					'TEXT-WELCOME' 		=> (string) $nfo_txt_welcome,

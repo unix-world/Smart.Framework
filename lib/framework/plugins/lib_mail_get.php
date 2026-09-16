@@ -4,12 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
 
 //======================================================
 // Smart-Framework - Mail Get (SSL/TLS): IMAP4 / POP3
@@ -105,13 +106,16 @@ final class SmartMailerImap4Client {
 	private $is_connected_and_logged_in = false;
 	private $selected_box = '';
 	//--
+	private $serverHost = '';
+	private $serverPort = 0;
+	//--
 
 
 	//=====================================================================================
 	/**
 	 * IMAP4 Client Class constructor
 	 */
-	public function __construct($buffer=0) { // IMAP4
+	public function __construct(?int $buffer=0) { // IMAP4
 		//--
 		$this->socket = false;
 		$this->tag = '';
@@ -120,12 +124,12 @@ final class SmartMailerImap4Client {
 		$this->username = '';
 		$this->authmec = '';
 		//--
-		if($buffer > 0) {
+		if((int)$buffer > 0) {
 			$this->buffer = (int) $buffer;
 		} //end if
-		if($this->buffer < 512) {
+		if((int)$this->buffer < 512) {
 			$this->buffer = 512;
-		} elseif($this->buffer > 8192) {
+		} elseif((int)$this->buffer > 8192) {
 			$this->buffer = 8192;
 		} //end if else
 		//--
@@ -143,13 +147,13 @@ final class SmartMailerImap4Client {
 	/**
 	 * Get The Connected + Logged In Status
 	 */
-	public function is_connected_and_logged_in() {
+	public function is_connected_and_logged_in() : bool {
 		//--
 		if(($this->is_connected_and_logged_in === true) AND (is_resource($this->socket))) {
 			return true;
-		} else {
-			return false;
-		} //end if else
+		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -159,7 +163,7 @@ final class SmartMailerImap4Client {
 	/**
 	 * Get The Selected MailBox (on IMAP4 will be available just after connect + login + select mailbox)
 	 */
-	public function get_selected_mailbox() {
+	public function get_selected_mailbox() : string {
 		//--
 		if($this->is_connected_and_logged_in() !== true) {
 			return '';
@@ -175,7 +179,7 @@ final class SmartMailerImap4Client {
 	/**
 	 * Clear the Last Error
 	 */
-	public function clear_last_error() {
+	public function clear_last_error() : void {
 		//--
 		$this->error = '';
 		//--
@@ -190,14 +194,17 @@ final class SmartMailerImap4Client {
 	 * @param STRING $cafile Relative Path to a SSL Certificate Authority File (Ex: store within smart-framework/etc/certificates ; specify as 'etc/certificates/ca.pem') ; IMPORTANT: in this case the 'etc/certificates/' directory must be protected with a .htaccess to avoid being public readable - the directory and any files within this directory ...)
 	 * @return VOID
 	 */
-	public function set_ssl_tls_ca_file($cafile) {
+	public function set_ssl_tls_ca_file(?string $cafile) : bool {
 		//--
 		$this->cafile = '';
 		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) === 1) {
 			if(SmartFileSysUtils::isFile((string)$cafile, true)) { // use cache
 				$this->cafile = (string) $cafile;
+				return true;
 			} //end if
 		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -211,7 +218,7 @@ final class SmartMailerImap4Client {
 	 * @param ENUM $sslversion To connect using SSL mode this must be set to any of these accepted values: '', 'starttls', 'starttls:1.0', 'starttls:1.1', 'starttls:1.2', 'tls', 'tls:1.0', 'tls:1.1', 'tls:1.2', 'ssl', 'sslv3' ; If empty string is set here it will be operate in unsecure mode (NOT using any SSL/TLS Mode)
 	 * @return INTEGER+ 1 on success, 0 on fail
 	 */
-	public function connect($server, $port=143, $sslversion='') { // IMAP4
+	public function connect(?string $server, null|string|int $port=143, ?string $sslversion='') : int { // IMAP4
 
 		//-- inits
 		$this->socket = false;
@@ -225,12 +232,14 @@ final class SmartMailerImap4Client {
 			$this->error = '[ERR] Invalid Server to Connect ! ['.$server.']';
 			return 0;
 		} //end if
+		$this->serverHost = (string) $server;
 		//--
-		$port = (int) $port;
-		if(($port <= 0) OR ($port > 65535)) {
+		$port = (int) intval($port);
+		if(((int)$port <= 0) OR ((int)$port > 65535)) {
 			$this->error = '[ERR] Invalid Port to Connect ! ['.$port.']';
 			return 0;
 		} //end if
+		$this->serverPort = (int) $port;
 		//--
 
 		//--
@@ -239,7 +248,7 @@ final class SmartMailerImap4Client {
 		$start_tls_version = null;
 		//--
 		$is_secure = false;
-		if((string)$sslversion != '') {
+		if((string)$sslversion !== '') {
 			//--
 			if(!function_exists('openssl_open')) {
 				$this->error = '[ERR] PHP OpenSSL Extension is required to perform SSL requests !';
@@ -310,17 +319,17 @@ final class SmartMailerImap4Client {
 		//--
 		//$sock = @fsockopen($protocol.$server, $port, $errno, $errstr, $this->timeout);
 		$stream_context = @stream_context_create();
-		if(((string)$protocol != '') OR ($start_tls === true)) {
+		if(((string)$protocol !== '') OR ($start_tls === true)) {
 			//--
 			$cafile = '';
-			if((string)$this->cafile != '') {
+			if((string)$this->cafile !== '') {
 				$cafile = (string) $this->cafile;
 			} elseif(defined('SMART_FRAMEWORK_SSL_CA_FILE')) {
-				if((string)SMART_FRAMEWORK_SSL_CA_FILE != '') {
+				if((string)SMART_FRAMEWORK_SSL_CA_FILE !== '') {
 					$cafile = (string) SMART_FRAMEWORK_SSL_CA_FILE;
 				} //end if
 			} //end if
-			if((string)$cafile != '') {
+			if((string)$cafile !== '') {
 				@stream_context_set_option($stream_context, 'ssl', 'cafile', Smart::real_path((string)$cafile));
 			} //end if
 			//--
@@ -365,8 +374,8 @@ final class SmartMailerImap4Client {
 
 		//-- avoid connect normally if SSL/TLS was explicit required
 		$chk_crypto = (array) @stream_get_meta_data($this->socket);
-		if((string)$protocol != '') {
-			if(!SmartUnicode::str_icontains($chk_crypto['stream_type'], '/ssl')) { // will return something like: tcp_socket/ssl
+		if((string)$protocol !== '') {
+			if(stripos((string)$chk_crypto['stream_type'], '/ssl') === false) { // expects to have something like: tcp_socket/ssl
 				$this->error = '[ERR] Connection CRYPTO CHECK Failed ...'."\n";
 				@fclose($this->socket);
 				$this->socket = false;
@@ -379,7 +388,7 @@ final class SmartMailerImap4Client {
 		$reply = $this->get_answer_line();
 		$reply = $this->strip_clf($reply);
 		//--
-		if((string)substr((string)$reply, 0, 5) != '* OK ') {
+		if((string)substr((string)$reply, 0, 5) !== '* OK ') {
 			$this->error = '[ERR] Server Reply is NOT OK // '.$test.' // '.$reply;
 			@fclose($this->socket);
 			$this->socket = false;
@@ -398,14 +407,14 @@ final class SmartMailerImap4Client {
 				$this->log .= '[INF] StartTLS on Server'."\n";
 			} //end if
 			//--
-			$reply = $this->send_cmd('STARTTLS');
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('STARTTLS');
+			if((string)$this->error !== '') {
 				@fclose($this->socket);
 				$this->socket = false;
 				return 0;
 			} //end if
-			$test = $this->is_ok($reply);
-			if((string)$test != 'ok') {
+			$test = (string) $this->is_ok($reply);
+			if((string)$test !== 'ok') {
 				$this->error = '[ERR] Server StartTLS Failed :: '.$test.' // '.$reply;
 				@fclose($this->socket);
 				$this->socket = false;
@@ -447,23 +456,23 @@ final class SmartMailerImap4Client {
 	 * Sends the command NOOP to the Server
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function noop() { // IMAP4
+	public function noop() : int { // IMAP4
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Ping the Mail Server // NOOP'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('NOOP');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('NOOP');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] Server Noop Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -479,7 +488,7 @@ final class SmartMailerImap4Client {
 	 * Reset the IMAP4 server connection (includding all messages marked to be deleted)
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function reset() { // IMAP4
+	public function reset() : int { // IMAP4
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Reset the Connection to Mail Server'."\n";
@@ -497,7 +506,7 @@ final class SmartMailerImap4Client {
 	 * Closes the communication socket after sending LOGOUT command
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function quit($expunge=false) { // IMAP4
+	public function quit(bool $expunge=false) : int { // IMAP4
 		//--
 		$was_connected_and_logged_in = (bool) $this->is_connected_and_logged_in;
 		$last_selected_box = (string) trim((string)$this->selected_box);
@@ -513,7 +522,7 @@ final class SmartMailerImap4Client {
 			return 0;
 		} //end if
 		//--
-		if(($was_connected_and_logged_in === true) AND ((string)$last_selected_box != '')) {
+		if(($was_connected_and_logged_in === true) AND ((string)$last_selected_box !== '')) {
 			//--
 			if($expunge === true) {
 				$this->send_cmd('EXPUNGE'); // delete messages marked as Deleted (overall)
@@ -525,9 +534,9 @@ final class SmartMailerImap4Client {
 			//--
 		} //end if
 		//--
-		$reply = $this->send_cmd('LOGOUT'); // imap4
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$reply = (string) $this->send_cmd('LOGOUT'); // imap4
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 Logout Failed ['.$reply.']';
 		} //end if else
 		//--
@@ -542,23 +551,23 @@ final class SmartMailerImap4Client {
 
 	//=====================================================================================
 	/**
-	 * Try to Login/Authenticate on the IMAP4 Server with a username and password (or token for auth:xoauth2)
+	 * Try to Login/Authenticate on the IMAP4 Server with a username and password (or token for 'auth:xoauth2' or 'auth:oauthbearer')
 	 * Sends both user and pass to the Server
 	 * @param STRING $username The authentication username
 	 * @param STRING $pass The authentication password
-	 * @param ENUM $mode *Optional* The authentication mode ; can be set to any of: 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2' ; Default is 'auth:plain'
+	 * @param ENUM $mode *Optional* The authentication mode ; can be set to any of: 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2', 'auth:oauthbearer' ; Default is 'auth:plain'
 	 * @return INTEGER+ 1 on Success or 0 on Failure or Error
 	 */
-	public function login($username, $pass, $mode='') { // IMAP4
+	public function login(?string $username, ?string $pass, ?string $mode='') : int { // IMAP4
 		//--
-		$username = (string) Smart::normalize_spaces(SmartUnicode::utf8_to_iso($username)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
-		$pass = (string) Smart::normalize_spaces(SmartUnicode::utf8_to_iso($pass)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
+		$username = (string) Smart::normalize_spaces((string)SmartUnicode::utf8_to_iso($username)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
+		$pass = (string) Smart::normalize_spaces((string)SmartUnicode::utf8_to_iso($pass)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
 		//--
-		if((string)trim((string)$username) == '') {
+		if((string)trim((string)$username) === '') {
 			$this->error = '[ERR] IMAP4 Login Username is Empty';
 			return 0;
 		} //end if
-		if((string)trim((string)$pass) == '') {
+		if((string)trim((string)$pass) === '') {
 			$this->error = '[ERR] IMAP4 Login Password is Empty';
 			return 0;
 		} //end if
@@ -567,12 +576,15 @@ final class SmartMailerImap4Client {
 		//--
 		$this->authmec = '';
 		$mode = (string) strtolower((string)trim((string)$mode));
-		if((string)$mode == '') {
+		if((string)$mode === '') {
 			$mode = 'auth:plain'; // the default auth mode
 		} //end if
 		switch((string)$mode) {
 			case 'login':
 				$this->authmec = '';
+				break;
+			case 'auth:oauthbearer':
+				$this->authmec = 'OAUTHBEARER';
 				break;
 			case 'auth:xoauth2':
 				$this->authmec = 'XOAUTH2';
@@ -591,58 +603,63 @@ final class SmartMailerImap4Client {
 			$this->log .= '[INF] Login to Mail Server (TAG='.$this->tag.' ; MODE='.$mode.' ; USER='.$username.')'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		$this->send_cmd('CAPABILITY');
 		//--
-		if((string)$this->authmec == '') { // login
+		if((string)$this->authmec === '') { // login
 			if($this->debug) {
 				$this->log .= '[INF] Login Method: LOGIN { UNSECURE over non-encrypted connections }'."\n";
 			} //end if
-			$reply = $this->send_cmd('LOGIN '.$username.' '.$pass);
-		} elseif((string)$this->authmec == 'PLAIN') { // auth:plain {{{SYNC-AUTH:PLAIN-METHOD}}}
+			$reply = (string) $this->send_cmd('LOGIN '.$username.' '.$pass);
+		} elseif((string)$this->authmec === 'PLAIN') { // auth:plain {{{SYNC-AUTH:PLAIN-METHOD}}}
 			if($this->debug) {
 				$this->log .= '[INF] Login Method: AUTHENTICATE / '.$this->authmec.' (DEFAULT) { UNSECURE over non-encrypted connections }'."\n";
 			} //end if
-			$reply = $this->send_cmd('AUTHENTICATE '.$this->authmec.' '.(string)Smart::b64_enc((string)"\0".$username."\0".$pass));
-		} elseif((string)$this->authmec == 'CRAM-MD5') { // auth:cram-md5 {{{SYNC-AUTH:CRAM-MD5-METHOD}}}
+			$reply = (string) $this->send_cmd('AUTHENTICATE '.$this->authmec.' '.(string)Smart::b64_enc((string)"\0".$username."\0".$pass));
+		} elseif((string)$this->authmec === 'CRAM-MD5') { // auth:cram-md5 {{{SYNC-AUTH:CRAM-MD5-METHOD}}}
 			if($this->debug) {
 				$this->log .= '[INF] Login Method: AUTHENTICATE / CRAM-MD5 { LESS SECURE ; if an encrypted connection is available is better to use PLAIN instead of CRAM-MD5 }'."\n";
 			} //end if
-			$secret = $this->send_cmd('AUTHENTICATE '.$this->authmec, false, true); // special command with get only line (req. to avoid freeze)
+			$secret = (string) $this->send_cmd('AUTHENTICATE '.$this->authmec, false, true); // special command with get only line (req. to avoid freeze)
 			$secret = (string) trim((string)$secret);
 			if((string)substr((string)$secret, 0, 2) !== '+ ') {
 				$this->error = '[ERR] IMAP4 Login: CRAM-MD5 Secret is WRONG ['.$secret.']';
 				return 0;
 			} //end if
 			$secret = (string) trim((string)substr((string)$secret, 2));
-			if((string)$secret == '') {
+			if((string)$secret === '') {
 				$this->error = '[ERR] IMAP4 Login: CRAM-MD5 Secret is EMPTY';
 				return 0;
 			} //end if
 			$secret = (string) Smart::b64_dec((string)$secret);
-			if((string)trim((string)$secret) == '') {
+			if((string)trim((string)$secret) === '') {
 				$this->error = '[ERR] IMAP4 Login: CRAM-MD5 Secret is INVALID';
 				return 0;
 			} //end if
 			$digest = (string) hash_hmac('md5', (string)$secret, (string)$pass);
-			$reply = $this->send_cmd((string)Smart::b64_enc((string)$username.' '.$digest), true); // raw command with no banner tag
-		} elseif((string)$this->authmec == 'XOAUTH2') { // auth:xoauth2 {{{SYNC-AUTH:XOAUTH2-METHOD}}}
+			$reply = (string) $this->send_cmd((string)Smart::b64_enc((string)$username.' '.$digest), true); // raw command with no banner tag
+		} elseif((string)$this->authmec === 'OAUTHBEARER') { // auth:oauthbearer {{{SYNC-AUTH:OAUTHBEARER-METHOD}}}
+			if($this->debug) {
+				$this->log .= '[INF] Login Method: AUTHENTICATE / OAUTHBEARER'."\n";
+			} //end if
+			$reply = (string) $this->send_cmd('AUTHENTICATE '.$this->authmec.' '.(string)Smart::b64_enc((string)'n,a='.$username.','."\1".'host='.$this->serverHost."\1".'port='.$this->serverPort."\1".'auth=Bearer '.$pass."\1"."\1"), false, true); // special command with get only line (req. to avoid freeze) ; sometimes return a standard NOT OK answer, othertimes return an answer that start with +SPACE as B64 encoded json which can trap the client ... ; "\1" is ^A
+		} elseif((string)$this->authmec === 'XOAUTH2') { // auth:xoauth2 {{{SYNC-AUTH:XOAUTH2-METHOD}}}
 			if($this->debug) {
 				$this->log .= '[INF] Login Method: AUTHENTICATE / XOAUTH2'."\n";
 			} //end if
-			$reply = $this->send_cmd('AUTHENTICATE '.$this->authmec.' '.(string)Smart::b64_enc((string)'user='.$username."\1".'auth=Bearer '.$pass."\1"."\1"), false, true); // special command with get only line (req. to avoid freeze) ; sometimes return a standard NOT OK answer, othertimes return an answer that start with +SPACE as B64 encoded json which can trap the client ... ; "\1" is ^A
+			$reply = (string) $this->send_cmd('AUTHENTICATE '.$this->authmec.' '.(string)Smart::b64_enc((string)'user='.$username."\1".'auth=Bearer '.$pass."\1"."\1"), false, true); // special command with get only line (req. to avoid freeze) ; sometimes return a standard NOT OK answer, othertimes return an answer that start with +SPACE as B64 encoded json which can trap the client ... ; "\1" is ^A
 		} else { // others, invalid or not supported
 			$this->error = '[ERR] IMAP4 Invalid Auth/Login Mechanism: '.$this->authmec;
 			return 0;
 		} //end if else
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 Login: User or Password Failed :: `'.str_replace((string)$this->tag, '#', (string)$reply).'`';
 			return 0;
 		} //end if
@@ -663,21 +680,21 @@ final class SmartMailerImap4Client {
 	 * @param BOOLEAN $allow_create If MailBox does not exists and this param is set to TRUE then MailBox will be created
 	 * @return INTEGER+ 1 on Success or 0 on Failure or Error
 	 */
-	public function select_mailbox($mbox_name, $allow_create=false) { // this is just for IMAP4, n/a for POP3
+	public function select_mailbox(?string $mbox_name, bool $allow_create=false) : int { // this is just for IMAP4, n/a for POP3
 		//--
-		$this->inf_count = 0;
+		$this->inf_count  = 0;
 		$this->inf_recent = 0;
-		$this->inf_size = 0;
+		$this->inf_size   = 0;
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Select MailBox // '.$mbox_name."\n";
 		} //end if
-		if((string)trim((string)$mbox_name) == '') {
+		if((string)trim((string)$mbox_name) === '') {
 			$this->error = '[ERR] Select MailBox: Empty MailBox Name';
 			return 0;
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
@@ -685,13 +702,13 @@ final class SmartMailerImap4Client {
 			$this->send_cmd('CREATE "'.$this->mailbox_escape($mbox_name).'"'); // we do not check error now but on the next command
 		} //end if
 		//--
-		$reply = $this->send_cmd('SELECT "'.$this->mailbox_escape($mbox_name).'"');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('SELECT "'.$this->mailbox_escape($mbox_name).'"');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] Select MailBox ('.$mbox_name.') Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -707,11 +724,11 @@ final class SmartMailerImap4Client {
 		} //end if
 		//--
 		$tmp_uiv = (string) trim((string)$tmp_arr[1]);
-		if((string)$tmp_uiv == '') {
+		if((string)$tmp_uiv === '') {
 			$this->error = '[ERR] Select MailBox ('.$mbox_name.') Failed :: Cannot Determine the UIDVALIDITY';
 			return 0;
 		} //end if
-		$tmp_arr = array();
+		$tmp_arr = [];
 		//--
 		$tmp_arr = (array) explode('] UIDs', (string)$tmp_uiv);
 		if(!array_key_exists(0, $tmp_arr)) {
@@ -719,16 +736,16 @@ final class SmartMailerImap4Client {
 		} //end if
 		//--
 		$this->crr_uiv = (string) trim((string)$tmp_arr[0]);
-		$tmp_arr = array();
+		$tmp_arr = [];
 		//--
 		$count = -1;
 		$recent = -1;
 		$tmp_arr = (array) explode("\r\n", (string)$reply);
-		for($i=0; $i<count($tmp_arr); $i++) {
+		for($i=0; $i<Smart::array_size($tmp_arr); $i++) {
 			$tmp_arr[$i] = (string) trim((string)$tmp_arr[$i]);
-			if((string)$tmp_arr[$i] != '') {
-				if(($count < 0) AND (strpos((string)$tmp_arr[$i], ' EXISTS') !== false) AND ((string)substr((string)$tmp_arr[$i], 0, 2) == '* ')) {
-					$tmp_x_arr = array();
+			if((string)$tmp_arr[$i] !== '') {
+				if(($count < 0) AND (strpos((string)$tmp_arr[$i], ' EXISTS') !== false) AND ((string)substr((string)$tmp_arr[$i], 0, 2) === '* ')) {
+					$tmp_x_arr = [];
 					$tmp_txt = $tmp_arr[$i];
 					$tmp_x_arr = (array) explode('* ', (string)$tmp_txt);
 					if(!array_key_exists(0, $tmp_x_arr)) {
@@ -738,7 +755,7 @@ final class SmartMailerImap4Client {
 						$tmp_x_arr[1] = null;
 					} //end if
 					$tmp_txt = (string) trim((string)$tmp_x_arr[1]);
-					$tmp_x_arr = array();
+					$tmp_x_arr = [];
 					$tmp_x_arr = (array) explode(' EXISTS', (string)$tmp_txt);
 					if(!array_key_exists(0, $tmp_x_arr)) {
 						$tmp_x_arr[0] = null;
@@ -748,8 +765,8 @@ final class SmartMailerImap4Client {
 					if((int)$count < 0) {
 						$count = -1; // invalid
 					} //end if
-				} elseif(($recent < 0) AND (strpos((string)$tmp_arr[$i], ' RECENT') !== false) AND ((string)substr((string)$tmp_arr[$i], 0, 2) == '* ')) {
-					$tmp_x_arr = array();
+				} elseif(($recent < 0) AND (strpos((string)$tmp_arr[$i], ' RECENT') !== false) AND ((string)substr((string)$tmp_arr[$i], 0, 2) === '* ')) {
+					$tmp_x_arr = [];
 					$tmp_txt = $tmp_arr[$i];
 					$tmp_x_arr = (array) explode('* ', (string)$tmp_txt);
 					if(!array_key_exists(0, $tmp_x_arr)) {
@@ -759,7 +776,7 @@ final class SmartMailerImap4Client {
 						$tmp_x_arr[1] = null;
 					} //end if
 					$tmp_txt = (string) trim((string)$tmp_x_arr[1]);
-					$tmp_x_arr = array();
+					$tmp_x_arr = [];
 					$tmp_x_arr = (array) explode(' RECENT', (string)$tmp_txt);
 					if(!array_key_exists(0, $tmp_x_arr)) {
 						$tmp_x_arr[0] = null;
@@ -772,12 +789,12 @@ final class SmartMailerImap4Client {
 				} //end if
 			} //end if
 		} //end for
-		$tmp_arr = array();
+		$tmp_arr = [];
 		//--
 		$size = -1; // we can't determine in IMAP except situation below if the server have STATUS=SIZE Extension
-		$reply = $this->send_cmd('STATUS "'.$this->mailbox_escape($mbox_name).'" (MESSAGES UIDNEXT SIZE)'); // example: '* STATUS Inbox (MESSAGES 8 UIDNEXT 12345 SIZE 45678)';
-		$test = $this->is_ok($reply);
-		if((string)$test == 'ok') {
+		$reply = (string) $this->send_cmd('STATUS "'.$this->mailbox_escape($mbox_name).'" (MESSAGES UIDNEXT SIZE)'); // example: '* STATUS Inbox (MESSAGES 8 UIDNEXT 12345 SIZE 45678)';
+		$test = (string) $this->is_ok($reply);
+		if((string)$test === 'ok') {
 			//--
 			$tmp_arr = (array) explode(' (MESSAGES ', (string)$reply);
 			if(!array_key_exists(0, $tmp_arr)) {
@@ -809,7 +826,7 @@ final class SmartMailerImap4Client {
 				$size = -1; // invalid
 			} //end if
 			//--
-			$tmp_arr = array();
+			$tmp_arr = [];
 			//--
 		} //end if
 		//--
@@ -823,12 +840,12 @@ final class SmartMailerImap4Client {
 			$size = 0;
 		} //end if
 		//--
-		$this->inf_count = (int) $count;
+		$this->inf_count  = (int) $count;
 		$this->inf_recent = (int) $recent;
-		$this->inf_size = (int) $size; // imap size is not reported except if the server have STATUS=SIZE Extension
+		$this->inf_size   = (int) $size; // imap size is not reported except if the server have STATUS=SIZE Extension
 		//--
 		$this->send_cmd('CHECK'); // maintenance over mailbox
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			$this->error = '[ERR] Select MailBox ('.$mbox_name.') Failed :: Errors for the CHECK command ...';
 			return 0;
 		} //end if
@@ -844,16 +861,16 @@ final class SmartMailerImap4Client {
 	//=====================================================================================
 	/**
 	 * Get all the IMAP4 MetaData for the selected account MailBox
-	 * @return ARRAY Which contains the following keys [ 'uivalidity' => 'CurrentUIV', 'count' => 101, 'recent' => '', 'size' => 1024 ]
+	 * @return ARRAY Which contains the following keys [ 'uivalidity' => 'CurrentUIV', 'count' => 101, 'recent' => 0, 'size' => 1024 ]
 	 */
-	public function get_metadata() { // IMAP4
+	public function get_metadata() : array { // IMAP4
 		//--
-		return array(
-			'uivalidity' 	=> $this->crr_uiv,
-			'count' 		=> $this->inf_count,
-			'recent' 		=> $this->inf_recent,
-			'size' 			=> $this->inf_size
-		);
+		return [
+			'uivalidity' 	=> (string) $this->crr_uiv,
+			'count' 		=> (int)    $this->inf_count,
+			'recent' 		=> (int)    $this->inf_recent,
+			'size' 			=> (int)    $this->inf_size,
+		];
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -864,9 +881,9 @@ final class SmartMailerImap4Client {
 	 * Get The Count Information for the selected account MailBox
 	 * @return ARRAY Which contains the following keys [ 'size' => 1024, 'count' => 101, 'recent' => '' ]
 	 */
-	public function count() { // IMAP4
+	public function count() : array { // IMAP4
 		//--
-		if((string)$this->crr_mbox == '') {
+		if((string)$this->crr_mbox === '') {
 			$this->error = '[ERR] IMAP4 Count // No MailBox Selected ...';
 		} //end if
 		//--
@@ -874,15 +891,15 @@ final class SmartMailerImap4Client {
 			$this->log .= '[INF] Reading the Messages Count and Size for MailBox ('.$this->crr_mbox.') ...'."\n";
 		} //end if
 		//--
-		$size = $this->inf_size;
-		$count = $this->inf_count;
-		$recent = $this->inf_recent;
-		//--
 		if($this->debug) {
-			$this->log .= '[INF] Messages Count [Size='.$size.' ; Count='.$count.' ; Recent='.$recent.']'."\n";
+			$this->log .= '[INF] Messages Count [Size='.$this->inf_size.' ; Count='.$this->inf_count.' ; Recent='.$this->inf_recent.']'."\n";
 		} //end if
 		//--
-		return array('size' => $size, 'count' => $count, 'recent' => $recent);
+		return [
+			'size' 		=> (int) $this->inf_size,
+			'count' 	=> (int) $this->inf_count,
+			'recent' 	=> (int) $this->inf_recent,
+		];
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -896,50 +913,50 @@ final class SmartMailerImap4Client {
 	 * @param STRING $msg_num *Optional* A specific UID for a specific message or leave empty to get the list with all UIDs
 	 * @return STRING A unique UID or a list with multiple (ar all) UIDs ; returns empty string on error
 	 */
-	public function uid($msg_num='') { // IMAP4
+	public function uid(null|string|int $msg_num='') : string { // IMAP4
 		//--
-		if((string)trim((string)$this->crr_mbox) == '') {
+		if((string)trim((string)$this->crr_mbox) === '') {
 			$this->error = '[ERR] IMAP4 UID // No MailBox Selected ...';
 		} //end if
 		//--
 		if($this->debug) {
-			if((string)trim((string)$msg_num) != '') {
+			if((string)trim((string)$msg_num) !== '') {
 				$this->log .= '[INF] IMAP4 UID Message Number: '.$msg_num."\n";
 			} else {
 				$this->log .= '[INF] IMAP4 UID for all Messages'."\n";
 			} //end if else
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$msg_num) != '') {
+		if((string)trim((string)$msg_num) !== '') {
 			if($this->is_safe_uid_or_msgnum($msg_num) !== true) { // must check UID to avoid inject search expressions in this function as IMAP Search must escape the search expressions to avoid security issues ; Ex: UID SEARCH HEADER Message-Id <abc>
 				$this->error = '[ERR] IMAP4 UID Message Failed [Invalid Characters in UID: '.$msg_num.']';
 				return '';
 			} //end if
-			$reply = $this->send_cmd('UID SEARCH '.$msg_num);
+			$reply = (string) $this->send_cmd('UID SEARCH '.$msg_num);
 		} else {
-			$reply = $this->send_cmd('UID SEARCH ALL');
+			$reply = (string) $this->send_cmd('UID SEARCH ALL');
 		} //end if else
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 UID Message(s) Failed ['.$reply.']';
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$msg_num) != '') {
+		if((string)trim((string)$msg_num) !== '') {
 			//--
 			$uid = '';
 			$tmp_arr = (array) explode("\r\n", (string)$reply);
-			for($i=0; $i<count($tmp_arr); $i++) {
+			for($i=0; $i<Smart::array_size($tmp_arr); $i++) {
 				$tmp_line = trim($tmp_arr[$i]);
-				if((string)substr((string)$tmp_line, 0, 9) == '* SEARCH ') {
+				if((string)substr((string)$tmp_line, 0, 9) === '* SEARCH ') {
 					$uid = 'IMAP4-UIV-'.$this->crr_uiv.'-UID-'.trim((string)substr((string)$tmp_line, 9)); // {{{SYNC-IMAP4-SAFE-UIDS}}}
 					break;
 				} //end if
@@ -949,30 +966,30 @@ final class SmartMailerImap4Client {
 			//--
 			$uid = '';
 			$tmp_arr = (array) explode("\r\n", (string)$reply);
-			for($i=0; $i<count($tmp_arr); $i++) {
+			for($i=0; $i<Smart::array_size($tmp_arr); $i++) {
 				$tmp_line = (string) trim((string)$tmp_arr[$i]);
-				if((string)substr((string)$tmp_line, 0, 9) == '* SEARCH ') {
+				if((string)substr((string)$tmp_line, 0, 9) === '* SEARCH ') {
 					$uid = (string) trim((string)substr((string)$tmp_line, 9));
 				} //end if
 			} //end for
 			//--
-			if((string)trim((string)$uid) != '') {
+			if((string)trim((string)$uid) !== '') {
 				$tmp_arr = (array) explode(' ', (string)$uid);
 				$uid = '';
-				for($i=0; $i<count($tmp_arr); $i++) {
+				for($i=0; $i<Smart::array_size($tmp_arr); $i++) {
 					$tmp_line = (string) trim((string)$tmp_arr[$i]);
-					if((string)$tmp_line != '') {
+					if((string)$tmp_line !== '') {
 						$uid .= (string) $i.' '.'IMAP4-UIV-'.$this->crr_uiv.'-UID-'.trim((string)$tmp_line)."\n"; // {{{SYNC-IMAP4-SAFE-UIDS}}} ; keep sync with POP3 format which is: ID[SPACE]UID\n
 					} //end if
 				} //end for
 			} else {
-				$tmp_arr = array();
+				$tmp_arr = [];
 			} //end if
 			//--
 		} //end if
 		//--
 		if($this->debug) {
-			if((string)trim((string)$msg_num) != '') {
+			if((string)trim((string)$msg_num) !== '') {
 				$this->log .= '[INF] UID For Message #'.$msg_num.' is: ['.$uid.']'."\n";
 			} else {
 				$this->log .= '[INF] UID For Messages are: [(LIST)]'."\n";
@@ -993,16 +1010,13 @@ final class SmartMailerImap4Client {
 	 * @param STRING $y_list The UIDs list given by the IMAP4 server with command: $mailget->uid() ; Expects a format similar with: ID[SPACE]UID\n
 	 * @return ASSOCIATIVE ARRAY the list of parsed UIDs as [ id1 => uid1, id2 => uid2, ..., idN => uidN ]
 	 */
-	public function parse_uidls($y_list) { // this is just for IMAP4, n/a for POP3
-
+	public function parse_uidls(?string $y_list) : array { // this is just for IMAP4, n/a for POP3
 		//--
 		$y_list = (string) trim((string)str_replace(array("\r\n", "\r", "\t"), array("\n", "\n", ' '), (string)$y_list));
 		//--
 		$uidls = (array) explode("\n", (string)$y_list);
 		//--
-
-		//--
-		$new_uidls = array();
+		$new_uidls = [];
 		//--
 		if(Smart::array_size($uidls) > 0) {
 			//--
@@ -1010,9 +1024,9 @@ final class SmartMailerImap4Client {
 				//--
 				$val = (string) trim((string)$val);
 				//--
-				$tmp_arr = array();
+				$tmp_arr = [];
 				//--
-				if((string)$val != '') {
+				if((string)$val !== '') {
 					//--
 					$tmp_arr = (array) explode(' ', (string)$val);
 					if(!array_key_exists(0, $tmp_arr)) {
@@ -1036,13 +1050,10 @@ final class SmartMailerImap4Client {
 			//--
 		} //end if
 		//--
-		$uidls = array();
-		//--
-
+		$uidls = [];
 		//--
 		return (array) $new_uidls;
 		//--
-
 	} //END FUNCTION
 	//=====================================================================================
 
@@ -1055,9 +1066,9 @@ final class SmartMailerImap4Client {
 	 * @param BOOLEAN $by_uid *Optional* ; Default is FALSE ; If TRUE a Message UID should be supplied for 1st param ; If FALSE a Message Number should be supplied for 1st param
 	 * @return STRING the size of the selected message (ussualy in Bytes) or empty string if Error
 	 */
-	public function size($msg_num, $by_uid=false) { // IMAP4
+	public function size(null|string|int $msg_num, bool $by_uid=false) : string { // IMAP4
 		//--
-		if((string)trim((string)$this->crr_mbox) == '') {
+		if((string)trim((string)$this->crr_mbox) === '') {
 			$this->error = '[ERR] IMAP4 Size // No MailBox Selected ...';
 		} //end if
 		if($this->is_safe_uid_or_msgnum($msg_num) !== true) {
@@ -1068,29 +1079,29 @@ final class SmartMailerImap4Client {
 			$this->log .= '[INF] IMAP4 Size Message Number: '.$msg_num."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
 		if($by_uid) {
-			$reply = $this->send_cmd('UID FETCH '.$msg_num.' RFC822.SIZE');
+			$reply = (string) $this->send_cmd('UID FETCH '.$msg_num.' RFC822.SIZE');
 		} else {
-			$reply = $this->send_cmd('FETCH '.$msg_num.' RFC822.SIZE');
+			$reply = (string) $this->send_cmd('FETCH '.$msg_num.' RFC822.SIZE');
 		} //end if else
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 Size Message Failed ['.$reply.']';
 			return '';
 		} //end if
 		//--
 		$tmp_arr = (array) explode('RFC822.SIZE ', (string)$reply); // The answer is like * {MSGNUM} FETCH (RFC822.SIZE 3663)
 		$tmp_size = (string) trim((string)(isset($tmp_arr[1]) ? $tmp_arr[1] : ''));
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$tmp_arr = (array) explode(')', (string)$tmp_size);
 		$size = (string) trim((string)(isset($tmp_arr[0]) ? $tmp_arr[0] : ''));
 		//--
@@ -1111,9 +1122,9 @@ final class SmartMailerImap4Client {
 	 * @param BOOLEAN $by_uid *Optional* ; Default is FALSE ; If TRUE a Message UID should be supplied for 1st param ; If FALSE a Message Number should be supplied for 1st param
 	 * @return INTEGER+ 1 on Success or 0 on Failure or Error
 	 */
-	public function delete($msg_num, $by_uid=false) { // IMAP4
+	public function delete(null|string|int $msg_num, bool $by_uid=false) : int { // IMAP4
 		//--
-		if((string)trim((string)$this->crr_mbox) == '') {
+		if((string)trim((string)$this->crr_mbox) === '') {
 			$this->error = '[ERR] IMAP4 Delete // No MailBox Selected ...';
 		} //end if
 		if($this->is_safe_uid_or_msgnum($msg_num) !== true) {
@@ -1128,22 +1139,22 @@ final class SmartMailerImap4Client {
 			} //end if else
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
 		if($by_uid) {
-			$reply = $this->send_cmd('UID STORE '.$msg_num.' +FLAGS.SILENT (\Deleted)');
+			$reply = (string) $this->send_cmd('UID STORE '.$msg_num.' +FLAGS.SILENT (\Deleted)');
 		} else {
-			$reply = $this->send_cmd('STORE '.$msg_num.' +FLAGS.SILENT (\Deleted)');
+			$reply = (string) $this->send_cmd('STORE '.$msg_num.' +FLAGS.SILENT (\Deleted)');
 		} //end if else
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 Delete Message Failed ['.$reply.']';
 			return 0;
 		} //end if
@@ -1162,13 +1173,17 @@ final class SmartMailerImap4Client {
 	 * @param INTEGER+ $read_lines The number of lines to retrieve 1..255
 	 * @return STRING The first lines of the message body or empty string on ERROR
 	 */
-	public function header($msg_num, $by_uid=false, $read_lines=5) { // IMAP4
+	public function header(null|string|int $msg_num, bool $by_uid=false, ?int $read_lines=5) : string { // IMAP4
 		//--
-		if((string)trim((string)$this->crr_mbox) == '') {
+		if((string)trim((string)$this->crr_mbox) === '') {
 			$this->error = '[ERR] IMAP4 Header // No MailBox Selected ...';
 		} //end if
 		if($this->is_safe_uid_or_msgnum($msg_num) !== true) {
 			$this->error = '[ERR] IMAP4 Header // Empty or Invalid Message NUM / UID provided ...';
+		} //end if
+		//--
+		if((int)$read_lines < 0) {
+			$read_lines = 0; // on IMAP4 can be zero ; if zero will return just the header
 		} //end if
 		//--
 		if($this->debug) {
@@ -1179,21 +1194,21 @@ final class SmartMailerImap4Client {
 			} //end if else
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
 		if($by_uid) {
-			$reply = $this->send_cmd('UID FETCH '.$msg_num.' BODY.PEEK[HEADER]');
+			$reply = (string) $this->send_cmd('UID FETCH '.$msg_num.' BODY.PEEK[HEADER]');
 		} else {
-			$reply = $this->send_cmd('FETCH '.$msg_num.' BODY.PEEK[HEADER]');
+			$reply = (string) $this->send_cmd('FETCH '.$msg_num.' BODY.PEEK[HEADER]');
 		} //end if else
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 Header Message Failed ['.$reply.']';
 			return '';
 		} //end if
@@ -1208,13 +1223,13 @@ final class SmartMailerImap4Client {
 			$tmp_repl_arr = (array) explode("\r\n", (string)trim((string)$tmp_repl_txt));
 			$tmp_repl_arr[0] = ''; // the 1st line is the IMAP Answer
 			//--
-			if($read_lines <= 0) {
+			if((int)$read_lines <= 0) {
 				//--
 				$header_out = (string) trim((string)implode("\r\n", (array)$tmp_repl_arr));
 				//--
 			} else {
 				//--
-				$tmp_max = count($tmp_repl_arr);
+				$tmp_max = (int) Smart::array_size($tmp_repl_arr);
 				//--
 				if($tmp_max > ($read_lines + 1)) {
 					$tmp_max = $read_lines + 1;
@@ -1241,9 +1256,9 @@ final class SmartMailerImap4Client {
 	 * @param BOOLEAN $by_uid *Optional* ; Default is FALSE ; If TRUE a Message UID should be supplied for 1st param ; If FALSE a Message Number should be supplied for 1st param
 	 * @return STRING The full message containing the Message Headers and Body as stored on the server or empty string on ERROR
 	 */
-	public function read($msg_num, $by_uid=false) { // IMAP4
+	public function read(null|string|int $msg_num, bool $by_uid=false) : string { // IMAP4
 		//--
-		if((string)trim((string)$this->crr_mbox) == '') {
+		if((string)trim((string)$this->crr_mbox) === '') {
 			$this->error = '[ERR] IMAP4 Read // No MailBox Selected ...';
 		} //end if
 		if($this->is_safe_uid_or_msgnum($msg_num) !== true) {
@@ -1258,21 +1273,21 @@ final class SmartMailerImap4Client {
 			} //end if
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
 		if($by_uid) {
-			$reply = $this->send_cmd('UID FETCH '.$msg_num.' BODY[]');
+			$reply = (string) $this->send_cmd('UID FETCH '.$msg_num.' BODY[]');
 		} else {
-			$reply = $this->send_cmd('FETCH '.$msg_num.' BODY[]');
+			$reply = (string) $this->send_cmd('FETCH '.$msg_num.' BODY[]');
 		} //end if else
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 Read Message Failed ['.$reply.']';
 			return '';
 		} //end if
@@ -1287,7 +1302,7 @@ final class SmartMailerImap4Client {
 			$tmp_repl_arr = (array) explode("\r\n", (string)trim((string)$tmp_repl_txt));
 			$tmp_repl_arr[0] = ''; // the 1st line is the IMAP Answer
 			//--
-			for($i=1; $i<count($tmp_repl_arr); $i++) { // we start at 1 because the 1st line is the IMAP Answer
+			for($i=1; $i<Smart::array_size($tmp_repl_arr); $i++) { // we start at 1 because the 1st line is the IMAP Answer
 				$msg_out .= $tmp_repl_arr[$i]."\r\n";
 			} //end for
 			//--
@@ -1307,9 +1322,9 @@ final class SmartMailerImap4Client {
 	 * @param BOOLEAN $by_uid *Optional* ; Default is FALSE ; If TRUE a Message UID should be supplied for 1st param ; If FALSE a Message Number should be supplied for 1st param
 	 * @return INTEGER+ 1 on Success or 0 on Failure or Error
 	 */
-	public function copy($msg_uid, $dest_mbox, $by_uid=false) { // IMAP4
+	public function copy(null|string|int $msg_uid, ?string $dest_mbox, bool $by_uid=false) : int { // IMAP4
 		//--
-		if((string)trim((string)$this->crr_mbox) == '') {
+		if((string)trim((string)$this->crr_mbox) === '') {
 			$this->error = '[ERR] IMAP4 Copy // No MailBox Selected ...';
 		} //end if
 		if($this->is_safe_uid_or_msgnum($msg_uid) !== true) {
@@ -1324,22 +1339,22 @@ final class SmartMailerImap4Client {
 			} //end if else
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//-- UID COPY {uid} {mbox} is to copy by UID ; COPY {num} {mbox} is to copy by number
 		if($by_uid) {
-			$reply = $this->send_cmd('UID COPY '.$msg_uid.' "'.$this->mailbox_escape($dest_mbox).'"');
+			$reply = (string) $this->send_cmd('UID COPY '.$msg_uid.' "'.$this->mailbox_escape($dest_mbox).'"');
 		} else {
-			$reply = $this->send_cmd('COPY '.$msg_uid.' "'.$this->mailbox_escape($dest_mbox).'"');
+			$reply = (string) $this->send_cmd('COPY '.$msg_uid.' "'.$this->mailbox_escape($dest_mbox).'"');
 		} //end if else
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] UID Copy Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -1356,12 +1371,12 @@ final class SmartMailerImap4Client {
 	 * @param STRING $message The full message containing the headers and the body as stored locally
 	 * @return STRING The UID of the new uploaded message or Empty string on Error
 	 */
-	public function append($message) {
+	public function append(?string $message) : string {
 		//--
-		if((string)trim((string)$this->crr_mbox) == '') {
+		if((string)trim((string)$this->crr_mbox) === '') {
 			$this->error = '[ERR] IMAP4 Append // No MailBox Selected ...';
 		} //end if
-		if((string)trim((string)$message) == '') {
+		if((string)trim((string)$message) === '') {
 			$this->error = '[ERR] IMAP4 Append // Message is Empty ...';
 		} //end if
 		//--
@@ -1377,7 +1392,7 @@ final class SmartMailerImap4Client {
 			$this->error = '[ERR] IMAP4 Append // Message is Empty ...';
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
@@ -1395,19 +1410,19 @@ final class SmartMailerImap4Client {
 		$this->log .= (string) trim((string)$data)."\n";
 		//--
 		$reply = (string) $data;
-		$reply = $this->strip_clf($reply);
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$reply = (string) $this->strip_clf($reply);
+		$test  = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] IMAP4 Count Messages Failed ['.$reply.']';
 			return '';
 		} //end if
 		//--
 		$tmp_arr_uid = (array) explode('[APPENDUID ', (string)$data);
 		$tmp_uid = (string) trim((string)(isset($tmp_arr_uid[1]) ? $tmp_arr_uid[1] : ''));
-		$tmp_arr_uid = array();
+		$tmp_arr_uid = [];
 		$tmp_arr_uid = (array) explode('] Append', (string)$tmp_uid);
 		$tmp_uid = (string) trim((string)(isset($tmp_arr_uid[0]) ? $tmp_arr_uid[0] : ''));
-		$tmp_arr_uid = array();
+		$tmp_arr_uid = [];
 		$tmp_arr_uid = (array) explode(' ', (string)$tmp_uid);
 		if(!array_key_exists(0, $tmp_arr_uid)) {
 			$tmp_arr_uid[0] = null;
@@ -1415,7 +1430,7 @@ final class SmartMailerImap4Client {
 		if(!array_key_exists(1, $tmp_arr_uid)) {
 			$tmp_arr_uid[1] = null;
 		} //end if
-		if((string)trim((string)$tmp_arr_uid[0]) == (string)$this->crr_uiv) {
+		if((string)trim((string)$tmp_arr_uid[0]) === (string)$this->crr_uiv) {
 			$tmp_uid = 'IMAP4-UIV-'.trim((string)$this->crr_uiv).'-UID-'.trim((string)$tmp_arr_uid[1]); // {{{SYNC-IMAP4-SAFE-UIDS}}}
 		} else {
 			$tmp_uid = 'IMAP4-UIV-'.trim((string)$this->crr_uiv).'-UIDSHA1-'.trim((string)$checksum); // {{{SYNC-IMAP4-SAFE-FALLBACK-UIDS}}}
@@ -1438,10 +1453,10 @@ final class SmartMailerImap4Client {
 	// [PRIVATE]
 	// security check: UID must contain *ONLY* 0-9 ; extended support can contain: a-z A-Z _ - . and these are all !
 	// important: it must support the extended charset to be compatible with webmail imap clients !!!
-	private function is_safe_uid_or_msgnum($msg_num) {
+	private function is_safe_uid_or_msgnum(null|string|int $msg_num) : bool {
 		//--
 		$msg_num = (string) trim((string)$msg_num);
-		if((string)$msg_num == '') {
+		if((string)$msg_num === '') {
 			return false;
 		} //end if
 		//--
@@ -1458,9 +1473,9 @@ final class SmartMailerImap4Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// escapes a mailbox name (get from roundcube class)
-	private function mailbox_escape($mboxname) { // escape the name of a mailbox
+	private function mailbox_escape(?string $mboxname) : string { // escape the name of a mailbox
 		//--
-		$mboxname = (string) Smart::normalize_spaces(SmartUnicode::utf8_to_iso($mboxname)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
+		$mboxname = (string) Smart::normalize_spaces((string)SmartUnicode::utf8_to_iso((string)$mboxname)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
 		//--
 		return (string) strtr((string)$mboxname, [ '"'=>'\\"', '\\' => '\\\\' ]);
 		//--
@@ -1471,7 +1486,7 @@ final class SmartMailerImap4Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// Strips \r\n from server responses
-	private function strip_clf($text) { // IMAP4
+	private function strip_clf(?string $text) : string { // IMAP4
 		//--
 		return (string) trim((string)$text);
 		//--
@@ -1482,25 +1497,25 @@ final class SmartMailerImap4Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// Return 'ok' on +OK or 'error#' on -ERR
-	private function is_ok($reply) { // IMAP4
+	private function is_ok(?string $reply) : string { // IMAP4
 		//--
-		$reply = (string)trim((string)$reply);
+		$reply = (string) trim((string)$reply);
 		//--
 		$ok = 'ERROR: Reply is not OK !';
 		//--
-		if((string)$reply == '') {
+		if((string)$reply === '') {
 			$ok = 'ERROR: Reply is Empty !';
 		} //end if
 		//--
 		$arr_lines = (array) explode("\r\n", (string)$reply);
 		//--
-		for($i=0; $i<count($arr_lines); $i++) {
+		for($i=0; $i<Smart::array_size($arr_lines); $i++) {
 			//--
 			$tmp_line = (string) trim((string)$arr_lines[$i]);
 			//--
-			if((string)$tmp_line != '') {
-				if((string)substr((string)$tmp_line, 0, 1) != '*') {
-					if((string)substr((string)$tmp_line, 0, (int)((int)strlen((string)$this->tag) + 4)) == (string)$this->tag.' OK ') {
+			if((string)$tmp_line !== '') {
+				if((string)substr((string)$tmp_line, 0, 1) !== '*') {
+					if((string)substr((string)$tmp_line, 0, (int)((int)strlen((string)$this->tag) + 4)) === (string)$this->tag.' OK ') {
 						$ok = 'ok';
 					} //end if
 				} //end if
@@ -1522,14 +1537,14 @@ final class SmartMailerImap4Client {
 	// The return value is a standard fgets() call, which will read up to buffer bytes of data,
 	// until it encounters a new line, or EOF, whichever happens first.
 	// This method works best if $cmd responds with only one line of data.
-	private function send_cmd($cmd, $raw=false, $allow_partial_answer=false) { // IMAP4
+	private function send_cmd(?string $cmd, bool $raw=false, bool $allow_partial_answer=false) : string { // IMAP4
 		//--
 		if(!$this->socket) {
 			$this->error = '[ERR] IMAP4 Send Command: No connection to server // '.$cmd;
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$cmd) == '') {
+		if((string)trim((string)$cmd) === '') {
 			$this->error = '[ERR] IMAP4 Send Command: Empty command to send !';
 			return '';
 		} //end if
@@ -1549,9 +1564,9 @@ final class SmartMailerImap4Client {
 		//--
 		if($this->debug) {
 			//--
-			if((string)substr((string)trim((string)$original_cmd), 0, 6) == 'LOGIN ') {
+			if((string)substr((string)trim((string)$original_cmd), 0, 6) === 'LOGIN ') {
 				$tmp_cmd = $this->tag.' LOGIN '.$this->username.' *****'; // hide the password protection
-			} elseif((string)substr((string)trim((string)$original_cmd), 0, 13) == 'AUTHENTICATE ') {
+			} elseif((string)substr((string)trim((string)$original_cmd), 0, 13) === 'AUTHENTICATE ') {
 				$tmp_cmd = $this->tag.' AUTHENTICATE '.$this->authmec.' ['.$this->username.':*****]'; // hide the password protection
 			} else {
 				$tmp_cmd = $cmd;
@@ -1569,7 +1584,7 @@ final class SmartMailerImap4Client {
 
 	//=====================================================================================
 	// retrieve one response line from server
-	private function get_answer_line() { // IMAP4
+	private function get_answer_line() : string { // IMAP4
 		//--
 		if(!$this->socket) {
 			$this->error = '[ERR] IMAP4 Get Answer: No connection to server // '.$cmd;
@@ -1582,7 +1597,7 @@ final class SmartMailerImap4Client {
 			//--
 			$line .= (string) fgets($this->socket, $this->buffer);
 			//--
-			if((strlen((string)$line) >= 2) && ((string)substr((string)$line, -2) == "\r\n")) {
+			if(((int)strlen((string)$line) >= 2) && ((string)substr((string)$line, -2) === "\r\n")) {
 				//--
 				break;
 				//--
@@ -1598,7 +1613,7 @@ final class SmartMailerImap4Client {
 
 	//=====================================================================================
 	// retrive the full response message from server
-	private function get_answer_data($allow_partial_answer=false) { // IMAP4
+	private function get_answer_data(bool $allow_partial_answer=false) : string { // IMAP4
 		//--
 		$data = '';
 		//--
@@ -1608,11 +1623,11 @@ final class SmartMailerImap4Client {
 			//--
 			$data .= (string) $line;
 			//--
-			if((string)substr((string)trim((string)$line), 0, (int)((int)strlen((string)$this->tag) + 1)) == (string)$this->tag.' ') {
+			if((string)substr((string)trim((string)$line), 0, (int)((int)strlen((string)$this->tag) + 1)) === (string)$this->tag.' ') {
 				break;
 			} //end if
 			if($allow_partial_answer === true) {
-				if((string)substr((string)trim((string)$line), 0, 2) == '+ ') {
+				if((string)substr((string)trim((string)$line), 0, 2) === '+ ') {
 					break;
 				} //end if
 			} //end if
@@ -1711,23 +1726,26 @@ final class SmartMailerPop3Client {
 	private $is_connected_and_logged_in = false;
 	private $selected_box = '';
 	//--
+	private $serverHost = '';
+	private $serverPort = 0;
+	//--
 
 
 	//=====================================================================================
 	/**
 	 * POP3 Client Class constructor
 	 */
-	public function __construct($buffer=0) {
+	public function __construct(?int $buffer=0) { // POP3
 		//--
 		$this->socket = false;
 		$this->apop_banner = '';
 		//--
-		if($buffer > 0) {
+		if((int)$buffer > 0) {
 			$this->buffer = (int) $buffer;
 		} //end if
-		if($this->buffer < 512) {
+		if((int)$this->buffer < 512) {
 			$this->buffer = 512;
-		} elseif($this->buffer > 8192) {
+		} elseif((int)$this->buffer > 8192) {
 			$this->buffer = 8192;
 		} //end if else
 		//--
@@ -1745,13 +1763,13 @@ final class SmartMailerPop3Client {
 	/**
 	 * Get The Connected + Logged In Status
 	 */
-	public function is_connected_and_logged_in() {
+	public function is_connected_and_logged_in() : bool {
 		//--
 		if(($this->is_connected_and_logged_in === true) AND (is_resource($this->socket))) {
 			return true;
-		} else {
-			return false;
-		} //end if else
+		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -1761,7 +1779,7 @@ final class SmartMailerPop3Client {
 	/**
 	 * Get The Selected MailBox (on POP3 will be available just after connect + login, no need to select mailbox, there is only one: INBOX)
 	 */
-	public function get_selected_mailbox() {
+	public function get_selected_mailbox() : string {
 		//--
 		if($this->is_connected_and_logged_in() !== true) {
 			return '';
@@ -1777,7 +1795,7 @@ final class SmartMailerPop3Client {
 	/**
 	 * Clear the Last Error
 	 */
-	public function clear_last_error() {
+	public function clear_last_error() : void {
 		//--
 		$this->error = '';
 		//--
@@ -1792,14 +1810,17 @@ final class SmartMailerPop3Client {
 	 * @param STRING $cafile Relative Path to a SSL Certificate Authority File (Ex: store within smart-framework/etc/certificates ; specify as 'etc/certificates/ca.pem') ; IMPORTANT: in this case the 'etc/certificates/' directory must be protected with a .htaccess to avoid being public readable - the directory and any files within this directory ...)
 	 * @return VOID
 	 */
-	public function set_ssl_tls_ca_file($cafile) {
+	public function set_ssl_tls_ca_file(?string $cafile) : bool {
 		//--
 		$this->cafile = '';
 		if(SmartFileSysUtils::checkIfSafePath((string)$cafile) === 1) {
 			if(SmartFileSysUtils::isFile((string)$cafile, true)) { // use cache
 				$this->cafile = (string) $cafile;
+				return true;
 			} //end if
 		} //end if
+		//--
+		return false;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -1813,7 +1834,7 @@ final class SmartMailerPop3Client {
 	 * @param ENUM $sslversion To connect using SSL mode this must be set to any of these accepted values: '', 'starttls', 'starttls:1.0', 'starttls:1.1', 'starttls:1.2', 'tls', 'tls:1.0', 'tls:1.1', 'tls:1.2', 'ssl', 'sslv3' ; If empty string is set here it will be operate in unsecure mode (NOT using any SSL/TLS Mode)
 	 * @return INTEGER+ 1 on success, 0 on fail
 	 */
-	public function connect($server, $port=110, $sslversion='') {
+	public function connect(?string $server, null|string|int $port=110, ?string $sslversion='') : int {
 
 		//-- inits
 		$this->socket = false;
@@ -1826,12 +1847,14 @@ final class SmartMailerPop3Client {
 			$this->error = '[ERR] Invalid Server to Connect ! ['.$server.']';
 			return 0;
 		} //end if
+		$this->serverHost = (string) $server;
 		//--
-		$port = (int) $port;
-		if(($port <= 0) OR ($port > 65535)) {
+		$port = (int) intval($port);
+		if(((int)$port <= 0) OR ((int)$port > 65535)) {
 			$this->error = '[ERR] Invalid Port to Connect ! ['.$port.']';
 			return 0;
 		} //end if
+		$this->serverPort = (int) $port;
 		//--
 
 		//--
@@ -1840,7 +1863,7 @@ final class SmartMailerPop3Client {
 		$start_tls_version = null;
 		//--
 		$is_secure = false;
-		if((string)$sslversion != '') {
+		if((string)$sslversion !== '') {
 			//--
 			if(!function_exists('openssl_open')) {
 				$this->error = '[ERR] PHP OpenSSL Extension is required to perform SSL requests !';
@@ -1911,17 +1934,17 @@ final class SmartMailerPop3Client {
 		//--
 		//$sock = @fsockopen($protocol.$server, $port, $errno, $errstr, $this->timeout);
 		$stream_context = @stream_context_create();
-		if(((string)$protocol != '') OR ($start_tls === true)) {
+		if(((string)$protocol !== '') OR ($start_tls === true)) {
 			//--
 			$cafile = '';
-			if((string)$this->cafile != '') {
+			if((string)$this->cafile !== '') {
 				$cafile = (string) $this->cafile;
 			} elseif(defined('SMART_FRAMEWORK_SSL_CA_FILE')) {
-				if((string)SMART_FRAMEWORK_SSL_CA_FILE != '') {
+				if((string)SMART_FRAMEWORK_SSL_CA_FILE !== '') {
 					$cafile = (string) SMART_FRAMEWORK_SSL_CA_FILE;
 				} //end if
 			} //end if
-			if((string)$cafile != '') {
+			if((string)$cafile !== '') {
 				@stream_context_set_option($stream_context, 'ssl', 'cafile', Smart::real_path((string)$cafile));
 			} //end if
 			//--
@@ -1970,8 +1993,8 @@ final class SmartMailerPop3Client {
 
 		//-- avoid connect normally if SSL/TLS was explicit required
 		$chk_crypto = (array) @stream_get_meta_data($this->socket);
-		if((string)$protocol != '') {
-			if(!SmartUnicode::str_icontains($chk_crypto['stream_type'], '/ssl')) { // will return something like: tcp_socket/ssl
+		if((string)$protocol !== '') {
+			if(stripos((string)$chk_crypto['stream_type'], '/ssl') === false) { // expects to have something like: tcp_socket/ssl
 				$this->error = '[ERR] Connection CRYPTO CHECK Failed ...'."\n";
 				@socket_set_blocking($this->socket, 0);
 				@fclose($this->socket);
@@ -1982,11 +2005,11 @@ final class SmartMailerPop3Client {
 		//--
 
 		//--
-		$reply = @fgets($this->socket, $this->buffer);
-		$reply = $this->strip_clf($reply);
-		$test = $this->is_ok($reply);
+		$reply = (string) @fgets($this->socket, $this->buffer);
+		$reply = (string) $this->strip_clf($reply);
+		$test  = (string) $this->is_ok($reply);
 		//--
-		if((string)$test != 'ok') {
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] Server Reply is NOT OK // '.$test.' // '.$reply;
 			@socket_set_blocking($this->socket, 0);
 			@fclose($this->socket);
@@ -2008,15 +2031,15 @@ final class SmartMailerPop3Client {
 				$this->log .= '[INF] StartTLS on Server'."\n";
 			} //end if
 			//--
-			$reply = $this->send_cmd('STLS');
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('STLS');
+			if((string)$this->error !== '') {
 				@socket_set_blocking($this->socket, 0);
 				@fclose($this->socket);
 				$this->socket = false;
 				return 0;
 			} //end if
-			$test = $this->is_ok($reply);
-			if((string)$test != 'ok') {
+			$test = (string) $this->is_ok($reply);
+			if((string)$test !== 'ok') {
 				$this->error = '[ERR] Server StartTLS Failed :: '.$test.' // '.$reply;
 				@socket_set_blocking($this->socket, 0);
 				@fclose($this->socket);
@@ -2061,23 +2084,23 @@ final class SmartMailerPop3Client {
 	 * Sends the command NOOP to the Server
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function noop() {
+	public function noop() : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Ping the Mail Server // NOOP'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('NOOP');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('NOOP');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] Server Noop Failed :: '.$test.' // '.$reply;
 			return 0;
 		} //end if
@@ -2093,23 +2116,23 @@ final class SmartMailerPop3Client {
 	 * Reset the POP3 server connection (includding all messages marked to be deleted)
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function reset() {
+	public function reset() : int {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Reset the Connection to Mail Server'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('RSET');
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('RSET');
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] Reset the Connection FAILED !';
 			return 0;
 		} //end if
@@ -2126,7 +2149,7 @@ final class SmartMailerPop3Client {
 	 * Closes the communication socket after sending LOGOUT command
 	 * @return INTEGER+ 1 on Success or 0 on Error
 	 */
-	public function quit() {
+	public function quit() : int {
 		//--
 		$this->selected_box = '';
 		$this->is_connected_and_logged_in = false; // must be at the top of this function
@@ -2139,11 +2162,11 @@ final class SmartMailerPop3Client {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('QUIT'); // pop3
+		$reply = (string) $this->send_cmd('QUIT'); // pop3
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
-			$reply = $this->send_cmd('? LOGOUT'); // pop3 over imap
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
+			$reply = (string) $this->send_cmd('? LOGOUT'); // pop3 over imap
 		} //end if else
 		//--
 		@socket_set_blocking($this->socket, 0);
@@ -2165,22 +2188,22 @@ final class SmartMailerPop3Client {
 	 * @param ENUM $mode *Optional* The authentication mode ; can be set to any of: 'login', 'apop', 'auth:cram-md5' ; Default is 'login'
 	 * @return INTEGER+ 1 on Success or 0 on Failure or Error
 	 */
-	public function login($username, $pass, $mode='') {
+	public function login(?string $username, ?string $pass, ?string $mode='') : int {
 		//--
-		$username = (string) Smart::normalize_spaces(SmartUnicode::utf8_to_iso($username)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
-		$pass = (string) Smart::normalize_spaces(SmartUnicode::utf8_to_iso($pass)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
+		$username = (string) Smart::normalize_spaces((string)SmartUnicode::utf8_to_iso($username)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
+		$pass = (string) Smart::normalize_spaces((string)SmartUnicode::utf8_to_iso($pass)); // {{{SYNC-MAILGET-SAFE-FIX-NAMES}}}
 		//--
-		if((string)trim((string)$username) == '') {
+		if((string)trim((string)$username) === '') {
 			$this->error = '[ERR] POP3 Auth: Username is Empty';
 			return 0;
 		} //end if
-		if((string)trim((string)$pass) == '') {
+		if((string)trim((string)$pass) === '') {
 			$this->error = '[ERR] POP3 Auth: Password is Empty';
 			return 0;
 		} //end if
 		//--
 		$mode = (string) strtolower((string)trim((string)$mode));
-		if((string)$mode == '') {
+		if((string)$mode === '') {
 			$mode = 'login'; // the default auth mode
 		} //end if
 		switch((string)$mode) {
@@ -2202,64 +2225,64 @@ final class SmartMailerPop3Client {
 			$this->log .= '[INF] Login to Mail Server (MODE='.$mode.' ; USER='.$username.')'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		if((string)$mode == 'login') { // normal login
+		if((string)$mode === 'login') { // normal login
 			//-- normal login
 			if($this->debug) {
 				$this->log .= '[INF] Login Method: NORMAL (DEFAULT) { UNSECURE over non-encrypted connections }'."\n";
 			} //end if
 			//--
-			$reply = $this->send_cmd('USER '.$username);
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('USER '.$username);
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
-			$test = $this->is_ok($reply);
-			if((string)$test != 'ok') {
+			$test = (string) $this->is_ok($reply);
+			if((string)$test !== 'ok') {
 				$this->error = '[ERR] POP3 Auth: User Failed ['.$reply.']';
 				return 0;
 			} //end if
 			//--
-			$reply = $this->send_cmd('PASS '.$pass);
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('PASS '.$pass);
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
-			$test = $this->is_ok($reply);
-			if((string)$test != 'ok') {
+			$test = (string) $this->is_ok($reply);
+			if((string)$test !== 'ok') {
 				$this->error = '[ERR] POP3 Auth: Pass Failed ['.$reply.']';
 				return 0;
 			} //end if
 			//--
-		} elseif((string)$mode == 'apop') { // apop login
+		} elseif((string)$mode === 'apop') { // apop login
 			//--
 			if($this->debug) {
 				$this->log .= '[INF] Login Method: APOP ; Banner = ['.$this->apop_banner.'] { LESS SECURE ; if an encrypted connection is available is better to use NORMAL instead of APOP }'."\n";
 			} //end if
 			//--
-			if((string)trim((string)$this->apop_banner) == '') {
+			if((string)trim((string)$this->apop_banner) === '') {
 				$this->error = '[ERR] POP3 Auth: APOP Method Failed, Server Banner is Empty';
 				return 0;
 			} //end if
 			//--
-			$reply = $this->send_cmd('APOP '.$username.' '.md5((string)$this->apop_banner.$pass));
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd('APOP '.$username.' '.md5((string)$this->apop_banner.$pass));
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
-			$test = $this->is_ok($reply);
-			if((string)$test != 'ok') {
+			$test = (string) $this->is_ok($reply);
+			if((string)$test !== 'ok') {
 				$this->error = '[ERR] POP3 Auth: APOP Failed ['.$reply.']';
 				return 0;
 			} //end if
 			//--
-		} elseif((string)$mode == 'auth:cram-md5') { // auth:cram-md5 {{{SYNC-AUTH:CRAM-MD5-METHOD}}}
+		} elseif((string)$mode === 'auth:cram-md5') { // auth:cram-md5 {{{SYNC-AUTH:CRAM-MD5-METHOD}}}
 			//--
-			$secret = $this->send_cmd('AUTH CRAM-MD5');
-			if((string)$this->error != '') {
+			$secret = (string) $this->send_cmd('AUTH CRAM-MD5');
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			$secret = (string) trim((string)$secret);
@@ -2268,24 +2291,24 @@ final class SmartMailerPop3Client {
 				return 0;
 			} //end if
 			$secret = (string) trim((string)substr((string)$secret, 2));
-			if((string)$secret == '') {
+			if((string)$secret === '') {
 				$this->error = '[ERR] POP3 Login: CRAM-MD5 Secret is EMPTY';
 				return 0;
 			} //end if
 			$secret = (string) Smart::b64_dec((string)$secret);
-			if((string)trim((string)$secret) == '') {
+			if((string)trim((string)$secret) === '') {
 				$this->error = '[ERR] POP3 Login: CRAM-MD5 Secret is INVALID';
 				return 0;
 			} //end if
 			$digest = (string) hash_hmac('md5', (string)$secret, (string)$pass);
 			//--
-			$reply = $this->send_cmd((string)Smart::b64_enc((string)$username.' '.$digest));
-			if((string)$this->error != '') {
+			$reply = (string) $this->send_cmd((string)Smart::b64_enc((string)$username.' '.$digest));
+			if((string)$this->error !== '') {
 				return 0;
 			} //end if
 			//--
-			$test = $this->is_ok($reply);
-			if((string)$test != 'ok') {
+			$test = (string) $this->is_ok($reply);
+			if((string)$test !== 'ok') {
 				$this->error = '[ERR] POP3 Auth: CRAM-MD5 Failed ['.$reply.']';
 				return 0;
 			} //end if
@@ -2311,39 +2334,42 @@ final class SmartMailerPop3Client {
 	 * Get The Count Information for the selected account MailBox
 	 * @return ARRAY Which contains the following keys [ 'size' => 1024, 'count' => 101 ]
 	 */
-	public function count() {
+	public function count() : ?array {
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Reading the Messages Count and Size for MailBox ...'."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
-			return '';
+		if((string)$this->error !== '') {
+			return null;
 		} //end if
 		//--
-		$reply = $this->send_cmd('STAT');
-		if((string)$this->error != '') {
-			return '';
+		$reply = (string) $this->send_cmd('STAT');
+		if((string)$this->error !== '') {
+			return null;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] POP3 Count Messages Failed ['.$reply.']';
-			return '';
+			return null;
 		} //end if
 		//--
-		$vars 	= (array) explode(' ', (string)$reply);
-		$count 	= trim((string)(isset($vars[1]) ? $vars[1] : ''));
-		$size 	= trim((string)(isset($vars[2]) ? $vars[2] : ''));
+		$vars  = (array)  explode(' ', (string)$reply);
+		$count = (string) trim((string)(isset($vars[1]) ? $vars[1] : ''));
+		$size  = (string) trim((string)(isset($vars[2]) ? $vars[2] : ''));
 		//--
-		$count = (int) $count;
-		$size = (int) $size;
+		$count = (int) intval($count);
+		$size  = (int) intval($size);
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Messages Count [Count='.$count.' ; Size='.$size.']'."\n";
 		} //end if
 		//--
-		return array('count' => $count, 'size' => $size);
+		return [
+			'count' => (int) $count,
+			'size'  => (int) $size,
+		];
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -2355,51 +2381,51 @@ final class SmartMailerPop3Client {
 	 * @param STRING $msg_num *Optional* A specific Message Number for a specific message or leave empty to get the list with all UIDs (all message numbers on the server)
 	 * @return STRING A unique UID or a list with multiple (ar all) UIDs ; returns empty string on error
 	 */
-	public function uid($msg_num='') {
+	public function uid(null|string|int $msg_num='') : string {
 		//--
 		if($this->debug) {
-			if((string)trim((string)$msg_num) != '') {
+			if((string)trim((string)$msg_num) !== '') {
 				$this->log .= '[INF] POP3 UID Message Number: '.$msg_num."\n";
 			} else {
 				$this->log .= '[INF] POP3 UID for all Messages'."\n";
 			} //end if else
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$msg_num) != '') {
+		if((string)trim((string)$msg_num) !== '') {
 			if($this->is_safe_msgnum($msg_num) !== true) {
 				$this->error = '[ERR] POP3 UID Message(s) Failed [Invalid Message Num: '.$msg_num.']';
 				return '';
 			} //end if
-			$reply = $this->send_cmd('UIDL '.$msg_num);
+			$reply = (string) $this->send_cmd('UIDL '.$msg_num);
 		} else {
-			$reply = $this->send_cmd('UIDL'); // returns: ID[SPACE]UID\n
+			$reply = (string) $this->send_cmd('UIDL'); // returns: ID[SPACE]UID\n
 		} //end if else
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] POP3 UID Message(s) Failed ['.$reply.']';
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$msg_num) != '') {
+		if((string)trim((string)$msg_num) !== '') {
 			$tmp_arr = (array) explode(' ', (string)$reply); // The answer is like [OK] [MSGNUM] [UIDL]
 			$uid = (string) trim((string)(isset($tmp_arr[2]) ? $tmp_arr[2] : ''));
 		} else {
 			$uid = (string) $this->retry_data();
-			if((string)$this->error != '') {
+			if((string)$this->error !== '') {
 				return '';
 			} //end if
 		} //end if
 		//--
 		if($this->debug) {
-			if((string)trim((string)$msg_num) != '') {
+			if((string)trim((string)$msg_num) !== '') {
 				$this->log .= '[INF] UID For Message #'.$msg_num.' is: ['.$uid.']'."\n";
 			} else {
 				$this->log .= '[INF] UID For Messages are: [(LIST)]'."\n";
@@ -2417,42 +2443,42 @@ final class SmartMailerPop3Client {
 	 * Get the size for the selected message
 	 * @hints Some servers may not comply with this method and may return empty result
 	 * @param STRING $msg_num The Message Number
-	 * @return STRING the size of the selected message (ussualy in Bytes) or empty string if Error
+	 * @return INTEGER the size of the selected message (ussualy in Bytes) or empty string if Error
 	 */
-	public function size($msg_num) {
+	public function size(null|string|int $msg_num) : ?int {
 		//--
 		if($this->is_safe_msgnum($msg_num) !== true) {
 			$this->error = '[ERR] POP3 Size Message: NUM is Empty or Invalid';
-			return 0;
+			return null;
 		} //end if
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] POP3 Size Message Number: '.$msg_num."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
-			return '';
+		if((string)$this->error !== '') {
+			return null;
 		} //end if
 		//--
-		$reply = $this->send_cmd('LIST '.$msg_num);
-		if((string)$this->error != '') {
-			return '';
+		$reply = (string) $this->send_cmd('LIST '.$msg_num);
+		if((string)$this->error !== '') {
+			return null;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] POP3 Size Message Failed ['.$reply.']';
-			return '';
+			return null;
 		} //end if
 		//--
-		$tmp_arr = (array) explode(' ', (string)$reply); // The answer is like [JUNK] [MSGNUM] [MSGSIZE]
-		$size = (string) trim((string)(isset($tmp_arr[2]) ? $tmp_arr[2] : ''));
+		$tmp_arr = (array)  explode(' ', (string)$reply); // The answer is like [JUNK] [MSGNUM] [MSGSIZE]
+		$size    = (string) trim((string)(isset($tmp_arr[2]) ? $tmp_arr[2] : ''));
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] Size For Message #'.$msg_num.' is: ['.$size.']'."\n";
 		} //end if
 		//--
-		return (string) $size;
+		return (int) intval($size);
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -2464,7 +2490,7 @@ final class SmartMailerPop3Client {
 	 * @param STRING $msg_num The Message Number
 	 * @return INTEGER+ 1 on Success or 0 on Failure or Error
 	 */
-	public function delete($msg_num) {
+	public function delete(null|string|int $msg_num) : int {
 		//--
 		if($this->is_safe_msgnum($msg_num) !== true) {
 			$this->error = '[ERR] POP3 Delete Message: NUM is Empty or Invalid';
@@ -2475,17 +2501,17 @@ final class SmartMailerPop3Client {
 			$this->log .= '[INF] POP3 Delete Message Number: '.$msg_num."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$reply = $this->send_cmd('DELE '.$msg_num);
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('DELE '.$msg_num);
+		if((string)$this->error !== '') {
 			return 0;
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] POP3 Delete Message Failed ['.$reply.']';
 			return 0;
 		} //end if
@@ -2503,28 +2529,32 @@ final class SmartMailerPop3Client {
 	 * @param INTEGER+ $read_lines The number of lines to retrieve 1..255
 	 * @return STRING The first lines of the message body or empty string on ERROR
 	 */
-	public function header($msg_num, $read_lines=5) {
+	public function header(null|string|int $msg_num, ?int $read_lines=5) : string {
 		//--
 		if($this->is_safe_msgnum($msg_num) !== true) {
 			$this->error = '[ERR] POP3 Header Message: NUM is Empty or Invalid';
-			return 0;
+			return '';
+		} //end if
+		//--
+		if((int)$read_lines < 0) {
+			$read_lines = 0; // be sure is not negative
 		} //end if
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] POP3 Header Message Number: '.$msg_num.' // Lines: '.$read_lines."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$reply = $this->send_cmd('TOP '.$msg_num.' '.$read_lines);
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('TOP '.$msg_num.' '.(int)$read_lines);
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] POP3 Header Message Failed ['.$reply.']';
 			return '';
 		} //end if
@@ -2535,7 +2565,7 @@ final class SmartMailerPop3Client {
 		} //end if
 		//--
 		$header_out = (string) $this->retry_data();
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
@@ -2551,28 +2581,28 @@ final class SmartMailerPop3Client {
 	 * @param STRING $msg_num The Message Number
 	 * @return STRING The full message containing the Message Headers and Body as stored on the server or empty string on ERROR
 	 */
-	public function read($msg_num) {
+	public function read(null|string|int $msg_num) : string {
 		//--
 		if($this->is_safe_msgnum($msg_num) !== true) {
 			$this->error = '[ERR] POP3 Read Message: NUM is Empty or Invalid';
-			return 0;
+			return '';
 		} //end if
 		//--
 		if($this->debug) {
 			$this->log .= '[INF] POP3 Read Message Number: '.$msg_num."\n";
 		} //end if
 		//--
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$reply = $this->send_cmd('RETR '.$msg_num);
-		if((string)$this->error != '') {
+		$reply = (string) $this->send_cmd('RETR '.$msg_num);
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
-		$test = $this->is_ok($reply);
-		if((string)$test != 'ok') {
+		$test = (string) $this->is_ok($reply);
+		if((string)$test !== 'ok') {
 			$this->error = '[ERR] POP3 Read Message Failed ['.$reply.']';
 			return '';
 		} //end if
@@ -2583,7 +2613,7 @@ final class SmartMailerPop3Client {
 		} //end if
 		//--
 		$msg_out = $this->retry_data();
-		if((string)$this->error != '') {
+		if((string)$this->error !== '') {
 			return '';
 		} //end if
 		//--
@@ -2601,7 +2631,7 @@ final class SmartMailerPop3Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// for POP3 only numeric IDs can be used on server ; the UID is just for get as reply and store it, cannot issue commands by UID in POP3 protocol
-	private function is_safe_msgnum($msg_num) {
+	private function is_safe_msgnum(null|string|int $msg_num) : bool {
 		//--
 		$msg_num = (int) $msg_num;
 		if($msg_num <= 0) { // POP3 Message Num starts at 1
@@ -2621,7 +2651,7 @@ final class SmartMailerPop3Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// Strips \r\n from server responses
-	private function strip_clf($text) {
+	private function strip_clf(?string $text) : string {
 		//--
 		return (string) str_replace(["\r", "\n"], ['', ''], (string)$text);
 		//--
@@ -2632,13 +2662,13 @@ final class SmartMailerPop3Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// Return 'ok' on +OK or 'error#' on -ERR
-	private function is_ok($reply) {
+	private function is_ok(?string $reply) : string {
 		//--
 		$reply = (string)trim((string)$reply);
 		//--
 		$ok = 'ok';
 		//--
-		if((string)$reply == '') {
+		if((string)$reply === '') {
 			$ok = 'ERROR: Reply is Empty !';
 		} //end if
 		//--
@@ -2655,31 +2685,31 @@ final class SmartMailerPop3Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// parse the APOP banner
-	private function parse_banner($reply) {
+	private function parse_banner(?string $reply) : string {
 		//--
 		$outside = true;
 		$banner = '';
 		//--
 		$reply = (string) trim((string)$reply);
-		if((string)trim((string)$reply) == '') {
+		if((string)trim((string)$reply) === '') {
 			return '';
 		} //end if
 		//--
-		for($i=0; $i<SmartUnicode::str_len($reply); $i++) {
+		for($i=0; $i<strlen($reply); $i++) {
 			//--
-			$digit = SmartUnicode::sub_str($reply, $i, 1);
+			$digit = (string) substr($reply, $i, 1);
 			//--
-			if((string)$digit != '') {
+			if((string)$digit !== '') {
 				//--
-				if((!$outside) AND ((string)$digit != '<') AND ((string)$digit != '>')) {
+				if((!$outside) AND ((string)$digit !== '<') AND ((string)$digit !== '>')) {
 					$banner .= $digit;
 				} //end if
 				//--
-				if((string)$digit == '<') {
+				if((string)$digit === '<') {
 					$outside = false;
 				} //end if
 				//--
-				if((string)$digit == '>') {
+				if((string)$digit === '>') {
 					$outside = true;
 				} //end if
 				//--
@@ -2688,7 +2718,7 @@ final class SmartMailerPop3Client {
 		} //end for
 		//--
 		$banner = (string) trim((string)$this->strip_clf($banner)); // just in case
-		if((string)$banner != '') {
+		if((string)$banner !== '') {
 			$banner = '<'.$banner.'>';
 		} //end if
 		//--
@@ -2706,14 +2736,14 @@ final class SmartMailerPop3Client {
 	// The return value is a standard fgets() call, which will read up to buffer bytes of data,
 	// until it encounters a new line, or EOF, whichever happens first.
 	// This method works best if $cmd responds with only one line of data.
-	private function send_cmd($cmd) {
+	private function send_cmd(?string $cmd) : string {
 		//--
 		if(!$this->socket) {
 			$this->error = '[ERR] POP3 Send Command: No connection to server // '.$cmd;
 			return '';
 		} //end if
 		//--
-		if((string)trim((string)$cmd) == '') {
+		if((string)trim((string)$cmd) === '') {
 			$this->error = '[ERR] POP3 Send Command: Empty command to send !';
 			return '';
 		} //end if
@@ -2723,12 +2753,12 @@ final class SmartMailerPop3Client {
 			return '';
 		} //end if
 		//--
-		$reply = @fgets($this->socket, $this->buffer);
-		$reply = $this->strip_clf($reply);
+		$reply = (string) @fgets($this->socket, $this->buffer);
+		$reply = (string) $this->strip_clf($reply);
 		//--
 		if($this->debug) {
 			//--
-			if((string)substr((string)trim((string)$cmd), 0, 5) == 'PASS ') {
+			if((string)substr((string)trim((string)$cmd), 0, 5) === 'PASS ') {
 				$tmp_cmd = 'PASS *****'; // hide the password protection
 			} else {
 				$tmp_cmd = $cmd;
@@ -2738,7 +2768,7 @@ final class SmartMailerPop3Client {
 			//--
 		} //end if
 		//--
-		return $reply;
+		return (string) $reply;
 		//--
 	} //END FUNCTION
 	//=====================================================================================
@@ -2747,7 +2777,7 @@ final class SmartMailerPop3Client {
 	//=====================================================================================
 	// [PRIVATE]
 	// Retry Data from Server
-	private function retry_data() {
+	private function retry_data() : string {
 		//--
 		if(!$this->socket) {
 			$this->error = '[ERR] POP3 Retry Data: No connection to server';
@@ -2756,13 +2786,13 @@ final class SmartMailerPop3Client {
 		//--
 		$data = '';
 		$line = (string) @fgets($this->socket, $this->buffer);
-		if((string)$line != '') { // don't trim
+		if((string)$line !== '') { // don't trim
 			while(!preg_match("/^\.\r\n/", (string)$line)) {
 				//--
 				$data .= (string) $line;
 				//--
 				$line = (string) @fgets($this->socket, $this->buffer);
-				if((string)$line == '') { // don't trim
+				if((string)$line === '') { // don't trim
 					break;
 				} //end if
 				//--

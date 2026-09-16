@@ -1,12 +1,12 @@
-/**
+/*
  CLEditor SmartFramework/Components Image Plugin v.1.2
  requires CLEditor v1.2.2 or later
 
- Copyright 2011-2019, unix-world.org (unixman)
+ Copyright 2011-present, unix-world.org (unixman)
  Dual licensed under the MIT or GPL Version 2 licenses.
 */
 
-// v.20210411
+// v.20260824
 
 //-- settings
 var CLEditor_SmartFrameworkComponents_fileBrowserCallURL = '';
@@ -41,23 +41,23 @@ function CLEditor_SmartFrameworkComponents_fileBrowserCallExchange(yUrl) {
 		popupName: "smartframeworkcomponents_filemanager_img",
 		popupClass: "cleditorPrompt",
 		popupContent:
-		  '<br><center><table cellpadding="2" cellspacing="0" width="450">' +
-		  '<tr>' +
-		  '<td align="left"><input id="CLEditor__FileManager__FieldSmartFrameworkComponents" class="ux-field" type="text" value="" placeholder="Image URL" title="The Relative Image URL (local/image.png) or the Absolute Image URL (http://remote.url/image.png) or Embedded Image (data:image/png;base64,...)" style="width:255px;" onClick="if(this.value != \'\') { CLEditor_SmartFrameworkComponents_fileBrowserCallExchange(this.value); }" onBlur="if(this.value != \'\') { CLEditor_SmartFrameworkComponents_fileBrowserCallExchange(this.value); }"></td>' +
-		  '<td> &nbsp; </td>' +
-		  '<td align="right">' + CLEditor_SmartFrameworkComponents_fileBrowserImgLibBttn + '</td>' +
-		  '</tr>' +
-		  '<tr>' +
-		  '<td align="center" colspan="3"><input id="CLEditor__FileManager__AltSmartFrameworkComponents" class="ux-field" type="text" value="" maxlength="255" placeholder="Alternate Text" title="Alternate Text" style="width:100%;"></td>' +
-//		  '<td align="center"><input id="CLEditor__FileManager__AltSmartFrameworkComponents" type="text" class="ux-field" value="" maxlength="255" placeholder="Alternate Text" title="Alternate Text" style="width:210px;"></td>' +
-//		  '<td>&nbsp;&nbsp;&nbsp;</td>' +
-//		  '<td align="center"><input id="CLEditor__FileManager__TitleSmartFrameworkComponents" type="text" class="ux-field" value="" maxlength="255" placeholder="Title Text" title="Title Text" style="width:210px;"></td>' +
-		  '</tr>' +
-		  '<tr>' +
-		  '<td colspan="3" align="center"><button id="CLEditor__Bttn__FileManager__SmartFrameworkComponents" title="Insert the selected Image to Editor" class="ux-button ux-button-small ux-button-secondary" style="width:250px;">Insert the Selected Image</button></td>' +
-		  '</tr>' +
-		  '</table></center><br><div id="CLEditor__FileManager__SmartFrameworkComponents" style="width:480px; height:auto; min-height:20px; max-height:320px; background:#FFFFFF; border:1px solid #ECECEC; overflow:auto;"></div>'
-		  ,
+			'<br><center><table cellpadding="2" cellspacing="0" width="450">' +
+			'<tr>' +
+			'<td align="left"><input id="CLEditor__FileManager__FieldSmartFrameworkComponents" class="ux-field" type="text" value="" placeholder="Image URL" title="The Relative Image URL (local/image.png) or the Absolute Image URL (http://remote.url/image.png) or Embedded Image (data:image/png;base64,...)" style="width:255px;" onClick="if(this.value != \'\') { CLEditor_SmartFrameworkComponents_fileBrowserCallExchange(this.value); }" onBlur="if(this.value != \'\') { CLEditor_SmartFrameworkComponents_fileBrowserCallExchange(this.value); }"></td>' +
+			'<td> &nbsp; </td>' +
+			'<td align="right">' + CLEditor_SmartFrameworkComponents_fileBrowserImgLibBttn + '</td>' +
+			'</tr>' +
+			'<tr>' +
+			'<td align="center" colspan="3"><input id="CLEditor__FileManager__AltSmartFrameworkComponents" class="ux-field" type="text" value="" maxlength="255" placeholder="Alternate Text" title="Alternate Text" style="width:100%;"></td>' +
+//		  	'<td align="center"><input id="CLEditor__FileManager__AltSmartFrameworkComponents" type="text" class="ux-field" value="" maxlength="255" placeholder="Alternate Text" title="Alternate Text" style="width:210px;"></td>' +
+//		  	'<td>&nbsp;&nbsp;&nbsp;</td>' +
+//		  	'<td align="center"><input id="CLEditor__FileManager__TitleSmartFrameworkComponents" type="text" class="ux-field" value="" maxlength="255" placeholder="Title Text" title="Title Text" style="width:210px;"></td>' +
+			'</tr>' +
+			'<tr>' +
+			'<td colspan="3" align="center"><button id="CLEditor__Bttn__FileManager__SmartFrameworkComponents" title="Insert the selected Image to Editor" class="ux-button ux-button-small ux-button-secondary" style="width:250px;">Insert the Selected Image</button></td>' +
+			'</tr>' +
+			'</table></center><br><div id="CLEditor__FileManager__SmartFrameworkComponents" style="width:480px; height:auto; min-height:20px; max-height:320px; background:#FFFFFF; border:1px solid #ECECEC; overflow:auto;"></div>'
+			,
 		buttonClick: smartframeworkcomponents_filemanager_img_ButtonClick
 	};
 
@@ -91,11 +91,11 @@ function CLEditor_SmartFrameworkComponents_fileBrowserCallExchange(yUrl) {
 
 			// Insert the html
 			if(html) {
-			  editor.execCommand(data.command, html, null, data.button);
-			  $(data.popup).find('div#CLEditor__FileManager__SmartFrameworkComponents').html(''); // clear the image
-			  $(data.popup).find('input#CLEditor__FileManager__FieldSmartFrameworkComponents').val('');
-			  $(data.popup).find('input#CLEditor__FileManager__AltSmartFrameworkComponents').val('');
-			  $(data.popup).find('input#CLEditor__FileManager__TitleSmartFrameworkComponents').val('');
+				editor.execCommand(data.command, html, null, data.button);
+				$(data.popup).find('div#CLEditor__FileManager__SmartFrameworkComponents').html(''); // clear the image
+				$(data.popup).find('input#CLEditor__FileManager__FieldSmartFrameworkComponents').val('');
+				$(data.popup).find('input#CLEditor__FileManager__AltSmartFrameworkComponents').val('');
+				$(data.popup).find('input#CLEditor__FileManager__TitleSmartFrameworkComponents').val('');
 			} //end if
 
 			// Reset the text, hide the popup and set focus

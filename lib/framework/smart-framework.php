@@ -18,11 +18,11 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
 // [===]+[!==] ready
 
 //======================================================
-// Smart-Framework v.8.7 # r.20260821
+// Smart-Framework v.8.7 # r.20260829
 //======================================================
 // Preferred:     PHP 8.4
-// Stable with:   PHP 8.4, PHP 8.3, PHP 8.2, PHP 8.1
-// Unstable with: PHP 8.5 and later versions
+// Stable with:   PHP 8.5, 8.4, PHP 8.3, PHP 8.2, PHP 8.1
+// Unstable with: PHP 8.6 and later versions
 // Broken with:   PHP 8.0 and earlier versions
 //======================================================
 // this library should be loaded from app web root only

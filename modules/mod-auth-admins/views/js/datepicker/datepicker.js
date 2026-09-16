@@ -263,7 +263,7 @@
 			if (this.loc.timeFormat.match(boundary('aa')) ||
 				this.loc.timeFormat.match(boundary('AA'))
 			) {
-			   this.ampm = true;
+				this.ampm = true;
 			}
 		},
 
@@ -1683,7 +1683,7 @@
 		},
 
 		_getDayHtml: function (date) {
-		   var content = this._getCellContents(date, 'day');
+			var content = this._getCellContents(date, 'day');
 
 			return '<div class="' + content.classes + '" ' +
 				'data-date="' + date.getDate() + '" ' +

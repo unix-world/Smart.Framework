@@ -1,8 +1,8 @@
 
 // jQuery Tabs 2.1.1
-// (c) 2016-2021 unix-world.org
+// (c) 2016-present unix-world.org
 // inspired from: http://www.jacklmoore.com/notes/jquery-tabs/
-// v.20210512
+// v.20260824
 
 // DEPENDS: jQuery, smartJ$Utils, smartJ$CryptoHash
 // REQUIRES-CSS: jquery.tabs.css

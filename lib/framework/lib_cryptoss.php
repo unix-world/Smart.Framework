@@ -64,7 +64,7 @@ if(!function_exists('gmp_binomial')) { // test the newest method from GMP ; req.
  *
  * @depends     classes: Smart, SmartEnvironment, SmartHashCrypto, SmartCryptoCiphersTwofishCBC, SmartCryptoCiphersBlowfishCBC, SmartCryptoCiphersOpenSSL, SmartCryptoCiphersHashCryptOFB, SmartDhKx ; constants: (optional) SMART_FRAMEWORK_SECURITY_CRYPTO
  *
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -2490,7 +2490,7 @@ final class SmartCipherCrypto {
  * @internal
  *
  * @depends     PHP GMP extension ; classes: Smart
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -3272,7 +3272,7 @@ final class SmartCryptoCiphersThreefishCBC {
  * @internal
  *
  * @depends     classes: Smart, SmartEnvironment
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -3658,29 +3658,29 @@ final class SmartCryptoCiphersTwofishCBC { // algo has been adapted to work fast
 		$ki = 7;
 		while($ki < 39) {
 			//--
-			$t0 = $S0[ $R0        & 0xff] ^
-				  $S1[($R0 >>  8) & 0xff] ^
-				  $S2[($R0 >> 16) & 0xff] ^
-				  $S3[($R0 >> 24) & 0xff];
-			$t1 = $S0[($R1 >> 24) & 0xff] ^
-				  $S1[ $R1        & 0xff] ^
-				  $S2[($R1 >>  8) & 0xff] ^
-				  $S3[($R1 >> 16) & 0xff];
-			$R2^= (int)($t0 + $t1 + $K[++$ki]);
-			$R2 = ($R2 >> 1 & 0x7fffffff) | ($R2 << 31);
-			$R3 = ((($R3 >> 31) & 1) | ($R3 << 1)) ^ (int)($t0 + ($t1 << 1) + $K[++$ki]);
+			$t0 = 	$S0[ $R0        & 0xff] ^
+					$S1[($R0 >>  8) & 0xff] ^
+					$S2[($R0 >> 16) & 0xff] ^
+					$S3[($R0 >> 24) & 0xff];
+			$t1 = 	$S0[($R1 >> 24) & 0xff] ^
+					$S1[ $R1        & 0xff] ^
+					$S2[($R1 >>  8) & 0xff] ^
+					$S3[($R1 >> 16) & 0xff];
+			$R2^= 	(int)($t0 + $t1 + $K[++$ki]);
+			$R2 = 	($R2 >> 1 & 0x7fffffff) | ($R2 << 31);
+			$R3 = 	((($R3 >> 31) & 1) | ($R3 << 1)) ^ (int)($t0 + ($t1 << 1) + $K[++$ki]);
 			//--
-			$t0 = $S0[ $R2        & 0xff] ^
-				  $S1[($R2 >>  8) & 0xff] ^
-				  $S2[($R2 >> 16) & 0xff] ^
-				  $S3[($R2 >> 24) & 0xff];
-			$t1 = $S0[($R3 >> 24) & 0xff] ^
-				  $S1[ $R3        & 0xff] ^
-				  $S2[($R3 >>  8) & 0xff] ^
-				  $S3[($R3 >> 16) & 0xff];
-			$R0^= (int)($t0 + $t1 + $K[++$ki]);
-			$R0 = ($R0 >> 1 & 0x7fffffff) | ($R0 << 31);
-			$R1 = ((($R1 >> 31) & 1) | ($R1 << 1)) ^ (int)($t0 + ($t1 << 1) + $K[++$ki]);
+			$t0 = 	$S0[ $R2        & 0xff] ^
+					$S1[($R2 >>  8) & 0xff] ^
+					$S2[($R2 >> 16) & 0xff] ^
+					$S3[($R2 >> 24) & 0xff];
+			$t1 = 	$S0[($R3 >> 24) & 0xff] ^
+					$S1[ $R3        & 0xff] ^
+					$S2[($R3 >>  8) & 0xff] ^
+					$S3[($R3 >> 16) & 0xff];
+			$R0^= 	(int)($t0 + $t1 + $K[++$ki]);
+			$R0 = 	($R0 >> 1 & 0x7fffffff) | ($R0 << 31);
+			$R1 = 	((($R1 >> 31) & 1) | ($R1 << 1)) ^ (int)($t0 + ($t1 << 1) + $K[++$ki]);
 			//--
 		} //end while
 		//--
@@ -3719,29 +3719,29 @@ final class SmartCryptoCiphersTwofishCBC { // algo has been adapted to work fast
 		$ki = 40;
 		while($ki > 8) {
 			//--
-			$t0 = $S0[$R0       & 0xff] ^
-				  $S1[$R0 >>  8 & 0xff] ^
-				  $S2[$R0 >> 16 & 0xff] ^
-				  $S3[$R0 >> 24 & 0xff];
-			$t1 = $S0[$R1 >> 24 & 0xff] ^
-				  $S1[$R1       & 0xff] ^
-				  $S2[$R1 >>  8 & 0xff] ^
-				  $S3[$R1 >> 16 & 0xff];
-			$R3^= (int)($t0 + ($t1 << 1) + $K[--$ki]);
-			$R3 = $R3 >> 1 & 0x7fffffff | $R3 << 31;
-			$R2 = ($R2 >> 31 & 0x1 | $R2 << 1) ^ (int)($t0 + $t1 + $K[--$ki]);
+			$t0 = 	$S0[$R0       & 0xff] ^
+					$S1[$R0 >>  8 & 0xff] ^
+					$S2[$R0 >> 16 & 0xff] ^
+					$S3[$R0 >> 24 & 0xff];
+			$t1 = 	$S0[$R1 >> 24 & 0xff] ^
+					$S1[$R1       & 0xff] ^
+					$S2[$R1 >>  8 & 0xff] ^
+					$S3[$R1 >> 16 & 0xff];
+			$R3^= 	(int)($t0 + ($t1 << 1) + $K[--$ki]);
+			$R3 = 	$R3 >> 1 & 0x7fffffff | $R3 << 31;
+			$R2 = 	($R2 >> 31 & 0x1 | $R2 << 1) ^ (int)($t0 + $t1 + $K[--$ki]);
 			//--
-			$t0 = $S0[$R2       & 0xff] ^
-				  $S1[$R2 >>  8 & 0xff] ^
-				  $S2[$R2 >> 16 & 0xff] ^
-				  $S3[$R2 >> 24 & 0xff];
-			$t1 = $S0[$R3 >> 24 & 0xff] ^
-				  $S1[$R3       & 0xff] ^
-				  $S2[$R3 >>  8 & 0xff] ^
-				  $S3[$R3 >> 16 & 0xff];
-			$R1^= (int)($t0 + ($t1 << 1) + $K[--$ki]);
-			$R1 = $R1 >> 1 & 0x7fffffff | $R1 << 31;
-			$R0 = ($R0 >> 31 & 0x1 | $R0 << 1) ^ (int)($t0 + $t1 + $K[--$ki]);
+			$t0 = 	$S0[$R2       & 0xff] ^
+					$S1[$R2 >>  8 & 0xff] ^
+					$S2[$R2 >> 16 & 0xff] ^
+					$S3[$R2 >> 24 & 0xff];
+			$t1 = 	$S0[$R3 >> 24 & 0xff] ^
+					$S1[$R3       & 0xff] ^
+					$S2[$R3 >>  8 & 0xff] ^
+					$S3[$R3 >> 16 & 0xff];
+			$R1^= 	(int)($t0 + ($t1 << 1) + $K[--$ki]);
+			$R1 = 	$R1 >> 1 & 0x7fffffff | $R1 << 31;
+			$R0 = 	($R0 >> 31 & 0x1 | $R0 << 1) ^ (int)($t0 + $t1 + $K[--$ki]);
 			//--
 		} //end while
 		//--
@@ -4015,7 +4015,7 @@ die();
  * @internal
  *
  * @depends     classes: Smart, SmartHashCrypto
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -4630,7 +4630,7 @@ echo 'plain text: '.$plaintext; // it should be: 'this is some example plain tex
  * @internal
  *
  * @depends     classes: Smart, SmartEnvironment, SmartHashCrypto
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -5044,7 +5044,7 @@ final class SmartCryptoCiphersHashCryptOFB {
  * @internal
  *
  * @depends     extensions: PHP OpenSSL ; classes: Smart, SmartHashCrypto
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */
@@ -5404,7 +5404,7 @@ final class SmartCryptoCiphersOpenSSL {
  * @internal
  *
  * @depends     PHP GMP extension (optional, only if uses BigInt) ; classes: Smart, SmartHashCrypto, SmartCipherCrypto, SmartCryptoCiphersBlowfishCBC
- * @version     v.20260807
+ * @version     v.20260824
  * @package     @Core:Crypto
  *
  */

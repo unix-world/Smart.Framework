@@ -9,7 +9,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 	@http_response_code(500);
 	die('Invalid Runtime Status in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
-//----------------------------------------------------- r.20260218
+//----------------------------------------------------- r.20260908
 
 
 //========================================= Demo-Only Settings
@@ -62,7 +62,7 @@ $configs['sendmail']['auth-password']			= '';						// `` | smtp auth password (S
 //	'callable' 	=> [ 'MyOAuth2Class', 'getToken' ],
 //	'params' 	=> [ 'app-id' => 'app.123', ... ], // custom method params goes here
 //];
-$configs['sendmail']['auth-mode']				= '';						// `` | smtp auth mode (SMTP auth) ; '', 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2'
+$configs['sendmail']['auth-mode']				= '';						// `` | smtp auth mode (SMTP auth) ; '', 'login', 'auth:plain', 'auth:cram-md5', 'auth:xoauth2', 'auth:oauthbearer'
 $configs['sendmail']['from-address']			= 'user@yourdomain.tld';	// the email address From:
 $configs['sendmail']['from-name'] 				= 'Your Name';				// the from name to be set in From:
 $configs['sendmail']['log-messages']			= 'no';						// `no` | `yes` :: Log Send Messages

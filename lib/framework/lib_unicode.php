@@ -152,7 +152,7 @@ if(mb_substitute_character() !== 63) {
  *
  * @access      PUBLIC
  * @depends     extensions: PHP MBString, PHP XML ; constants: SMART_FRAMEWORK_CHARSET, SMART_FRAMEWORK_SECURITY_FILTER_INPUT
- * @version     v.20260807
+ * @version     v.20260902
  * @package     @Core
  *
  */
@@ -910,7 +910,7 @@ final class SmartUnicode {
 			$csetlist = (string) self::CONVERSION_IMPLICIT_CHARSETS;
 		} //end if
 		//--
-		$charset = (string) strtoupper((string)trim((string)@mb_detect_encoding((string)$ystr, (string)$csetlist, true)));
+		$charset = (string) strtoupper((string)trim((string)mb_detect_encoding((string)$ystr, (string)$csetlist, true)));
 		//--
 		if($safefallback === true) {
 			if((string)$charset !== '') {
@@ -940,7 +940,7 @@ final class SmartUnicode {
 			return '';
 		} //end if
 		//--
-		return (string) @mb_convert_case((string)$ystr, MB_CASE_LOWER, (string)SMART_FRAMEWORK_CHARSET); // much better than mb_strtolower($ystr);
+		return (string) mb_convert_case((string)$ystr, MB_CASE_LOWER, (string)SMART_FRAMEWORK_CHARSET); // much better than mb_strtolower($ystr);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -960,7 +960,7 @@ final class SmartUnicode {
 			return '';
 		} //end if
 		//--
-		return (string) @mb_convert_case((string)$ystr, MB_CASE_UPPER, (string)SMART_FRAMEWORK_CHARSET); // much better than mb_strtoupper($ystr);
+		return (string) mb_convert_case((string)$ystr, MB_CASE_UPPER, (string)SMART_FRAMEWORK_CHARSET); // much better than mb_strtoupper($ystr);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -977,7 +977,7 @@ final class SmartUnicode {
 	 */
 	public static function uc_words(?string $ystr) : string {
 		//--
-		return (string) @mb_convert_case((string)$ystr, MB_CASE_TITLE, (string)SMART_FRAMEWORK_CHARSET);
+		return (string) mb_convert_case((string)$ystr, MB_CASE_TITLE, (string)SMART_FRAMEWORK_CHARSET);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1041,11 +1041,15 @@ final class SmartUnicode {
 		$y_charset_from = (string) strtoupper((string)$y_charset_from);
 		$y_charset_to = (string) strtoupper((string)$y_charset_to);
 		//--
-		$ystr = (string) @mb_convert_encoding((string)$ystr, (string)$y_charset_to, $y_charset_from);
+		try {
+			$ystr = (string) mb_convert_encoding((string)$ystr, (string)$y_charset_to, $y_charset_from); // do not cast charset from, can be null
+		} catch(Throwable $e) { // as of PHP 8.0.0, a ValueError is thrown if the value of to_encoding or from_encoding is an invalid encoding
+			$ystr = '';
+		} //end try catch
 		//--
 		if((string)SMART_FRAMEWORK_CHARSET === 'UTF-8') {
 			if((string)$y_charset_to !== (string)SMART_FRAMEWORK_CHARSET) {
-				if($normalize) {
+				if($normalize === true) {
 					$ystr = (string) self::utf8_enc((string)$ystr); // fix: this is needed to normalize the strings into the framework's current charset
 				} //end if
 			} //end if
@@ -1125,7 +1129,13 @@ final class SmartUnicode {
 		} //end if
 		//--
 	//	return (string) utf8_decode((string)$str); // deprecated since PHP 8.2
-		return (string) mb_convert_encoding((string)$str, 'ISO-8859-1', 'UTF-8');
+		try {
+			$str = (string) mb_convert_encoding((string)$str, 'ISO-8859-1', 'UTF-8');
+		} catch(Throwable $e) { // as of PHP 8.0.0, a ValueError is thrown if the value of to_encoding or from_encoding is an invalid encoding
+			$str = '';
+		} //end try catch
+		//--
+		return (string) $str;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1357,6 +1367,26 @@ final class SmartUnicode {
 	//================================================================
 	/**
 	 * Unicode Safe mail() 				:: Send unicode safe mail
+	 *
+	 * @param STRING 	$str			:: String to be processed
+	 *
+	 * @return STRING					:: The processed string
+	 */
+	public static function decode_mimeheader(?string $str) : string {
+		//--
+		if((string)$str === '') {
+			return '';
+		} //end if
+		//--
+		return (string) mb_decode_mimeheader((string)$str);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Unicode Safe mail() 				:: Send unicode safe mail
 	 * This function is provided just for compatibility.
 	 * It is recommended to use advanced mailer functionalities such as SMTP mail send instead of this function
 	 *
@@ -1373,15 +1403,32 @@ final class SmartUnicode {
 	 */
 	public static function mailsend(?string $yto, ?string $ysubj, ?string $ymsg, ?string $yyhead, ?string $yyxtra) : bool {
 		//--
+		$yto = (string) trim((string)$yto);
+		if((string)$yto === '') {
+			return false;
+		} //end if
+		if(strpos((string)$yto, '@') === false) {
+			return false;
+		} //end if
+		//--
+		$ysubj = (string) trim((string)$ysubj);
+		if((string)$ysubj === '') {
+			return false;
+		} //end if
+		//--
+		if((string)trim((string)$ymsg) === '') {
+			return false;
+		} //end if
+		//--
 		$out = false; // init
 		//--
 		if(((string)$yyhead === '') AND ((string)$yyxtra === '')) {
-			$out = @mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg); // simple
+			$out = mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg); // simple
 		} else {
 			if((string)$yyxtra === '') {
-				$out = @mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg, (string)$yyhead); // medium
+				$out = mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg, (string)$yyhead); // medium
 			} else {
-				$out = @mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg, (string)$yyhead, (string)$yyxtra); // full
+				$out = mb_send_mail((string)$yto, (string)$ysubj, (string)$ymsg, (string)$yyhead, (string)$yyxtra); // full
 			} //end if else
 		} //end if else
 		//--

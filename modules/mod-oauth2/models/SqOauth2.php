@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 final class SqOauth2 {
 
 	// ->
-	// v.20260814
+	// v.20260828
 
 	private $db;
 	private $userId;
@@ -421,7 +421,7 @@ final class SqOauth2 {
 	} //END FUNCTION
 
 
-	public function updateRecordAccessToken(string $id, int $access_expire_seconds, string $access_token, string $refresh_token, ?string $id_token=null) : int {
+	public function updateRecordAccessToken(string $id, int $access_expire_seconds, string $access_token, ?string $refresh_token=null, ?string $id_token=null) : int {
 		//--
 		// NEED TO UPDATE MODIFIED TIME, it is a reference only for the Token-Refresh last time, ... if does not change here the things will break
 		//--
@@ -442,8 +442,10 @@ final class SqOauth2 {
 		if((int)\Smart::array_size($rdarr) <= 0) {
 			return -11; // record not found, Invalid ID
 		} //end if
-		if((string)$rdarr['refresh_token'] === '') {
-			return -12; // records without a refresh token must not update the access token
+		if($refresh_token !== null) { // allow update with null by programatic access only
+			if((string)$rdarr['refresh_token'] === '') {
+				return -12; // records without a refresh token must not update the access token
+			} //end if
 		} //end if
 		$rdarr = null;
 		//--
@@ -457,11 +459,15 @@ final class SqOauth2 {
 		} //end if
 		$data['access_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['access_token'], (string)$id.':'.\SMART_FRAMEWORK_SECURITY_KEY);
 		//--
-		$data['refresh_token'] = (string) \trim((string)$refresh_token);
-		if((string)$data['refresh_token'] === '') {
-			return -14; // empty refresh token ; on update, a new refresh token must be provided, it is chained
-		} //end if
-		$data['refresh_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['refresh_token'], (string)$id.':'.\SMART_FRAMEWORK_SECURITY_KEY);
+		if($refresh_token !== null) { // allow update with null by programatic access only
+			$data['refresh_token'] = (string) \trim((string)$refresh_token);
+			if((string)$data['refresh_token'] === '') {
+				return -14; // empty refresh token ; on update, a new refresh token must be provided, it is chained
+			} //end if
+			$data['refresh_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$data['refresh_token'], (string)$id.':'.\SMART_FRAMEWORK_SECURITY_KEY);
+		} else {
+			$data['refresh_token'] = '';
+		} //end if else
 		//--
 		if($id_token !== null) { // optional set, only if provided ... maybe provided just on 1st step !?
 			$data['id_token'] = (string) \SmartCipherCrypto::tf_encrypt((string)$id_token, (string)$id.':'.\SMART_FRAMEWORK_SECURITY_KEY, true); // TF+BF

@@ -37,7 +37,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @internal
  *
  * @depends 	classes: SmartUnicode, Smart, SmartHashCrypto, SmartCipherCrypto, SmartAuth
- * @version 	v.20260728
+ * @version 	v.20260907
  * @package 	Plugins:Mailer
  *
  */
@@ -114,7 +114,7 @@ final class SmartMailerNotes {
 		//--
 		$y_eml = (string) trim((string)self::encrypted_eml_message_as_apple_notes_signature())."\r\n".trim((string)$y_eml); // add header signature
 		//--
-		$cksum = (string) sha1((string)$y_eml);
+		$cksum = (string) SmartHashCrypto::sha384((string)$y_eml); // {{{SYNC-MIME-MESSAGE-HASH-SHA384}}}
 		//--
 		$y_eml = (string) Smart::b64_enc(
 			(string) SmartCipherCrypto::tf_encrypt(
@@ -153,7 +153,7 @@ final class SmartMailerNotes {
 		$msg .= 'Content-Transfer-Encoding: BASE64'."\r\n";
 		$msg .= 'Content-Disposition: inline; filename="apple-note-encrypted-by-smart-framework.eml.bfenc.txt"'."\r\n";
 		$msg .= 'Content-Length: '.(int)strlen((string)$y_eml)."\r\n";
-		$msg .= 'Content-Decoded-Checksum-SHA1: '.Smart::normalize_spaces((string)trim((string)$cksum))."\r\n";
+		$msg .= 'Content-Decoded-Checksum: sha384='.Smart::normalize_spaces((string)trim((string)$cksum))."\r\n"; // {{{SYNC-MIME-MESSAGE-HASH-SHA384}}}
 		$msg .= "\r\n";
 		$msg .= (string) trim((string)chunk_split((string)$y_eml, 76, "\r\n"));
 		$msg .= "\r\n";

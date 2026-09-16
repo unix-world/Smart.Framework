@@ -2368,7 +2368,7 @@
 						for ( k=0, kLen=columns.length ; k<kLen ; k++ )
 						{
 							if ( aTargets[j] == "_all" ||
-							     $(columns[k].nTh).hasClass( aTargets[j] ) )
+								 $(columns[k].nTh).hasClass( aTargets[j] ) )
 							{
 								fn( k, def );
 							}
@@ -2620,8 +2620,7 @@
 				return mSource( data, type, row, meta );
 			};
 		}
-		else if ( typeof mSource === 'string' && (mSource.indexOf('.') !== -1 ||
-			      mSource.indexOf('[') !== -1 || mSource.indexOf('(') !== -1) )
+		else if ( typeof mSource === 'string' && (mSource.indexOf('.') !== -1 || mSource.indexOf('[') !== -1 || mSource.indexOf('(') !== -1) )
 		{
 			/* If there is a . in the source string then the data source is in a
 			 * nested object so we loop over the data for each level to get the next
@@ -2735,8 +2734,7 @@
 				mSource( data, 'set', val, meta );
 			};
 		}
-		else if ( typeof mSource === 'string' && (mSource.indexOf('.') !== -1 ||
-			      mSource.indexOf('[') !== -1 || mSource.indexOf('(') !== -1) )
+		else if ( typeof mSource === 'string' && (mSource.indexOf('.') !== -1 || mSource.indexOf('[') !== -1 || mSource.indexOf('(') !== -1) )
 		{
 			/* Like the get, we need to get data from a nested object */
 			var setData = function (data, val, src) {
@@ -3361,7 +3359,7 @@
 
 					/* Expand the cell to cover as many rows as needed */
 					while ( aoLocal[i+iRowspan] !== undefined &&
-					        aoLocal[i][j].cell == aoLocal[i+iRowspan][j].cell )
+							aoLocal[i][j].cell == aoLocal[i+iRowspan][j].cell )
 					{
 						aApplied[i+iRowspan][j] = 1;
 						iRowspan++;
@@ -3369,7 +3367,7 @@
 
 					/* Expand the cell to cover as many columns as needed */
 					while ( aoLocal[i][j+iColspan] !== undefined &&
-					        aoLocal[i][j].cell == aoLocal[i][j+iColspan].cell )
+							aoLocal[i][j].cell == aoLocal[i][j+iColspan].cell )
 					{
 						/* Must update the applied array over the rows for the columns */
 						for ( k=0 ; k<iRowspan ; k++ )
@@ -3737,7 +3735,7 @@
 		var bUnique;
 		var fnShiftCol = function ( a, i, j ) {
 			var k = a[i];
-	                while ( k[j] ) {
+					while ( k[j] ) {
 				j++;
 			}
 			return j;
@@ -3761,7 +3759,7 @@
 			nCell = nTr.firstChild;
 			while ( nCell ) {
 				if ( nCell.nodeName.toUpperCase() == "TD" ||
-				     nCell.nodeName.toUpperCase() == "TH" )
+					 nCell.nodeName.toUpperCase() == "TH" )
 				{
 					/* Get the col and rowspan attributes from the DOM and sanitise them */
 					iColspan = nCell.getAttribute('colspan') * 1;
@@ -4433,8 +4431,7 @@
 				 regex ||
 				 prevSearch.length > input.length ||
 				 input.indexOf(prevSearch) !== 0 ||
-				 settings.bSorted // On resort, the display master needs to be
-				                  // re-filtered since indexes will have changed
+				 settings.bSorted // On resort, the display master needs to be re-filtered since indexes will have changed
 			) {
 				settings.aiDisplay = displayMaster.slice();
 			}
@@ -4995,7 +4992,7 @@
 
 			if ( start < 0 )
 			{
-			  start = 0;
+				start = 0;
 			}
 		}
 		else if ( action == "next" )
@@ -5589,8 +5586,8 @@
 		 * nor scrolling used
 		 */
 		if ( ie67 || ! userInputs && ! scrollX && ! scrollY &&
-		     columnCount == _fnVisbleColumns( oSettings ) &&
-		     columnCount == headerCells.length
+			 columnCount == _fnVisbleColumns( oSettings ) &&
+			 columnCount == headerCells.length
 		) {
 			for ( i=0 ; i<columnCount ; i++ ) {
 				var colIdx = _fnVisibleToColumnIndex( oSettings, i );
@@ -14257,12 +14254,12 @@
 			 *
 			 * The functions defined take two parameters:
 			 *
-		     *  1. `{*}` Data from the column cell to be analysed
-		     *  2. `{settings}` DataTables settings object. This can be used to
-		     *     perform context specific type detection - for example detection
-		     *     based on language settings such as using a comma for a decimal
-		     *     place. Generally speaking the options from the settings will not
-		     *     be required
+			 *  1. `{*}` Data from the column cell to be analysed
+			 *  2. `{settings}` DataTables settings object. This can be used to
+			 *     perform context specific type detection - for example detection
+			 *     based on language settings such as using a comma for a decimal
+			 *     place. Generally speaking the options from the settings will not
+			 *     be required
 			 *
 			 * Each function is expected to return:
 			 *
@@ -14313,7 +14310,7 @@
 			 *
 			 * The functions defined take a single parameter:
 			 *
-		     *  1. `{*}` Data from the column cell to be prepared for searching
+			 *  1. `{*}` Data from the column cell to be prepared for searching
 			 *
 			 * Each function is expected to return:
 			 *
@@ -14352,7 +14349,7 @@
 			 *
 			 * `{type}-pre`: Functions defined take a single parameter:
 			 *
-		     *  1. `{*}` Data from the column cell to be prepared for ordering
+			 *  1. `{*}` Data from the column cell to be prepared for ordering
 			 *
 			 * And return:
 			 *
@@ -14361,8 +14358,8 @@
 			 * `{type}-asc` and `{type}-desc`: Functions are typical Javascript sort
 			 * functions, taking two parameters:
 			 *
-		     *  1. `{*}` Data to compare to the second parameter
-		     *  2. `{*}` Data to compare to the first parameter
+			 *  1. `{*}` Data to compare to the second parameter
+			 *  2. `{*}` Data to compare to the first parameter
 			 *
 			 * And returning:
 			 *
@@ -15210,8 +15207,8 @@
 		_fnRowAttributes: _fnRowAttributes,
 		_fnExtend: _fnExtend,
 		_fnCalculateEnd: function () {} // Used by a lot of plug-ins, but redundant
-		                                // in 1.10, so this dead-end function is
-		                                // added to prevent errors
+										// in 1.10, so this dead-end function is
+										// added to prevent errors
 	} );
 
 

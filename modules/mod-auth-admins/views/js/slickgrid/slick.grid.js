@@ -7,7 +7,7 @@
  * Syntax: ES6
  *
  * (c) 2012-present unix-world.org
- * SlickGrid v1.4.3.2.smart.20260815.0525 : Smart.Framework
+ * SlickGrid v1.4.3.2.smart.20260902.1858 : Smart.Framework
  * 		List of changes / fixes (unixman):
  * 			1. 	changed the style 'ui-state-active' with 'slickgrid-row-selected'
  *			2. 	bugfix for row into asyncPostRender
@@ -30,6 +30,7 @@
  * 			19. Add column option isNameHtml, default to FALSE ; column Name is rendered as TEXT by default, needs explicit set to isNameHtml=TRUE to be rendered as HTML Code
  * 			20. Code optimizations, support for jQuery 3.7.1+
  * 			21. Fix sorting indicator as display block, position absolute to work with html blocks inside header, ex: [center] ... [/center]
+ * 			22. Add option to disable tooltip on cells
  *
  *
  * TODO:
@@ -276,7 +277,8 @@ if(!jQuery.fn.drag) {
 			cellHighlightCssClass: 'highlighted',
 			cellFlashingCssClass: 'flashing',
 			multiSelect: true,
-			enableTextSelectionOnCells: true
+			enableTextSelectionOnCells: true,
+			disableToolTip: false,
 		};
 
 		let gridData, gridDataGetLength, gridDataGetItem;
@@ -411,7 +413,7 @@ if(!jQuery.fn.drag) {
 				$secondaryHeaderScroller.hide();
 			}
 			//--
-			$viewport = $('<div class="slick-viewport" tabIndex="0" style="width:100%;overflow-x:auto;outline:0;position:relative;overflow-y:auto;" hideFocus></div>').appendTo($container);
+			$viewport = $('<div class="slick-viewport" tabIndex="0" style="width:100%;overflow-x:auto;overflow-y:auto;outline:0;position:relative;" hideFocus></div>').appendTo($container);
 			$canvas = $('<div class="grid-canvas" tabIndex="0" hideFocus></div>').appendTo($viewport);
 			//--
 			// header columns and cells may have different padding/border skewing width calculations (box-sizing, hello?)
@@ -561,7 +563,7 @@ if(!jQuery.fn.drag) {
 				let header = $('<div class="slick-header-column c' + i + ' slick-state-default' + (m.cssHeadClass ? ' ' + escapeHtml(m.cssHeadClass) : '') + '" id="' + escapeHtml('' + uid + m.id) + '"></div>')
 					.html('<span class="slick-column-name">' + (m.isNameHtml ? m.name : escapeHtml(m.name)) + '</span>') // header can be HTML
 					.width((m.currentWidth || m.width) - headerColumnWidthDiff)
-					.attr('title', m.toolTip || m.name || '')
+					.attr('title', (!!options.disableToolTip ? '' : (m.toolTip || m.name || '')))
 					.data('fieldId', m.id)
 					.appendTo($headers);
 				if(options.enableColumnReorder || m.sortable) {
@@ -1494,7 +1496,7 @@ if(!jQuery.fn.drag) {
 			}
 		} //END FUNCTION
 
-		function render() {
+		function render(resetScroll) {
 			const visible = getVisibleRange();
 			const rendered = getRenderedRange();
 			// remove rows no longer in the viewport
@@ -1506,6 +1508,11 @@ if(!jQuery.fn.drag) {
 			startPostProcessing();
 			lastRenderedScrollTop = scrollTop;
 			h_render = null;
+			//-- unixman
+			if(resetScroll === true) {
+				scrollTo(0);
+			}
+			//-- #
 		} //END FUNCTION
 
 		function handleScroll() {
@@ -1839,11 +1846,13 @@ if(!jQuery.fn.drag) {
 			}
 			const $cell = $(e.target).closest('.slick-cell',$canvas);
 			if($cell.length) {
-				if($cell.innerWidth() < $cell[0].scrollWidth) {
-					const text = $.trim($cell.text() || '');
-					$cell.attr('title', (options.toolTipMaxLength && text.length > options.toolTipMaxLength) ?  text.substr(0, options.toolTipMaxLength - 3) + '...' : text);
-				} else {
-					$cell.attr('title', '');
+				if(!options.disableToolTip) {
+					if($cell.innerWidth() < $cell[0].scrollWidth) {
+						const text = $.trim($cell.text() || '');
+						$cell.attr('title', (options.toolTipMaxLength && text.length > options.toolTipMaxLength) ?  text.substr(0, options.toolTipMaxLength - 3) + '...' : text);
+					} else {
+						$cell.attr('title', '');
+					}
 				}
 			}
 		} //END FUNCTION

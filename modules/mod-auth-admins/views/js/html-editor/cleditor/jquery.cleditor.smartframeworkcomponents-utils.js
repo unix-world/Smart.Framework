@@ -1,6 +1,6 @@
 
 // CL Editor - Smart.Framework Utils
-// v.20231125
+// v.20260824
 // (c) unixman, iradu@unix-world.org
 
 // returns the area

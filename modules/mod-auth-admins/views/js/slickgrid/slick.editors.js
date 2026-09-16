@@ -1,10 +1,10 @@
 
 //--------
-// FORMATTERS & EDITORS for SlickGrid v1.4.3.2.smart.20231021
+// FORMATTERS & EDITORS for SlickGrid v1.4.3.2.smart.20260902
 //
 // (c) 2009-2010 Michael Leibman (michael.leibman@gmail.com)
 //
-// (c) 2012-2023 unix-world.org
+// (c) 2012-present unix-world.org
 // DEPENDS: jQuery, smartJ$Utils, smartJ$Browser
 // Syntax: ES6
 //
@@ -413,7 +413,7 @@
 				$input = $('<textarea hidefocus rows="5" class="slick-cell-editor-field slick-cell-editor-field-textarea ux-field" style="width:250px; height:80px; background:#FFFFFF; color:#111111;"></textarea>')
 					.appendTo($wrapper);
 
-				$('<div style="text-align:right"><button class="ux-button ux-button-xsmall ux-button-primary">Cancel</button><button class="ux-button ux-button-xsmall ux-button-special">Save</button></div>')
+				$('<div style="text-align:right"><button class="ux-button ux-button-xsmall">Cancel</button><button class="ux-button ux-button-xsmall ux-button-alt">Save</button></div>')
 					.appendTo($wrapper);
 
 				$wrapper.find('button:first').bind('click', this.cancel);
