@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<!-- r.20261207 -->
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>Dom Test Page</title>
+<link rel="stylesheet" type="text/css" href="../../../../css/default.css">
+<link rel="stylesheet" type="text/css" href="../../../../css/toolkit/ux-toolkit.css"><link rel="stylesheet" type="text/css" href="../../../../css/toolkit/ux-toolkit-responsive.css">
+<!-- SF.Js -->
+<script src="../core_utils.js"></script>
+<!--
+<script src="../../../jquery/jquery.js"></script>
+-->
+<script src="../dom_utils.js"></script>
+<!--script src="../date_utils.js"></script-->
+<!--script src="../crypt_utils.js"></script-->
+<!--script src="../arch_utils.js"></script-->
+</head>
+<body>
+<div id="app" style="background:#FFFFFF; padding:10px; margin:10px;">
+<h4>JSON Request</h4>
+<div id="json" class="display" style="border:1px solid #ECECEC; padding:10px;"></div>
+<form id="my-form" autocomplete="off">
+<select class="my-select" name="s">
+	<option value=""></option>
+	<option value="1">One</option>
+	<option value="2">Two</option>
+</select>
+<fieldset id="my-radio-set">
+	<legend>Radios:</legend>
+	<div>
+		<input type="radio" name="my-radio" id="my-radio-r1" value="r1">
+		<label for="huey">Huey</label>
+	</div>
+	<div>
+		<input type="radio" name="my-radio" id="my-radio-r2" value="r2">
+		<label for="dewey">Dewey</label>
+	</div>
+	<div>
+		<input type="radio" name="my-radio" id="my-radio-r3" value="r3">
+		<label for="louie">Louie</label>
+	</div>
+</fieldset>
+<input id="my-check" type="checkbox" name="c" value="">
+<input id="my-hide" type="hidden" name="h[]" value="">
+<input type="hidden" name="h[]" value="c">
+<input type="text" id="my-text" name="txt" value="">
+<textarea id="txt-area" name="atxt"></textarea>
+</form>
+</div>
+<script>
+
+const $h1 = smartJ$Dom.$('<h1>Main Title</h1>');
+$h1.insertBefore('#app');
+
+const $btn = smartJ$Dom.$('<button>...</button>');
+$btn.insertAfter('#app');
+
+const $display = smartJ$Dom.$('.display');
+$display.empty().html('<b>Json goes here ...</b><' + 'script>console.log("a message from insert HTML");</' + 'script>').attr('data-test', '123').prepend('<span>1, 2, 3 </span><' + 'script>' + 'console.log("a message from prepend");' + '</' + 'script>').append('<span> 4, 5, 6</span><' + 'script>' + 'console.log("a message from append");' + '</' + 'script>');
+$display.each((index, element) => {
+	console.log(index, element);
+});
+smartJ$Dom.$('#txt-area').prop('readOnly', true);
+smartJ$Dom.$('#my-form').on('blur', '#my-text', () => {
+	console.log('Blurrrrrrr ....');
+});
+
+console.log('inArray:', smartJ$Utils.inArray('a', ['b', 2, 'c', 3, 'a']));
+
+console.log('isMobileDevice:', smartJ$Dom.isMobileDevice());
+console.log('isTouchDevice:', smartJ$Dom.isTouchDevice());
+
+const $myForm = smartJ$Dom.$('form#my-form');
+console.log('$myForm.get()', typeof($myForm.get()), $myForm.get());
+console.log('$myForm.get(0)', typeof($myForm.get(0)), $myForm.get(0));
+
+console.log('Form is Visible:', $myForm.is(':visible'), 'Form is Hover:', $myForm.is(':hover'), 'Form Children:', $myForm.children());
+
+const main = () => {
+	const setJsonContent = (txt) => {
+		const $sel = smartJ$Dom.$('select.my-select');
+		$sel.val(2);
+		console.log('select.val', $sel.val());
+		smartJ$Dom.$('input#my-text').val('some text');
+		smartJ$Dom.$('textarea#txt-area').val('one\ntwo');
+		smartJ$Dom.$('#my-check').val('a').prop('checked',true);
+		smartJ$Dom.$('#my-radio-set input[type="radio"]#my-radio-r2').val('r2x').prop('checked',true);
+		smartJ$Dom.$('#my-hide').val('b');
+		console.log('serialize-form-as-array:', $myForm.serializeArray());
+		console.log('serialize-form:', $myForm.serialize());
+		const theObj = { a:1, b:[0, 2, 7], c:{aa:[1, 5], bb:'two', cc:null} };
+		console.log('serialize-param:', smartJ$Dom.$.param(theObj));
+		console.log('serialize-basic:', smartJ$Utils.url_serialize(theObj));
+		const $json = smartJ$Dom.$('#json');
+		const $parent = $json.parent();
+		console.log('parent:', $parent.first());
+		console.log('parent.find:', $parent.find('div#json').last());
+		$parent.find('div#json').attr('data-from-parent', 'ok');
+		$json.addClass('my-Class123').height(200).width(700);
+		console.log('hasClass (after add):', $json.hasClass('my-Class123'));
+		$json.removeClass('my-Class123');
+		console.log('hasClass (after remove):', $json.hasClass('my-Class123'));
+		$json.toggleClass('my-Class123');
+		console.log('hasClass (after toggle/on):', $json.hasClass('my-Class123'));
+		$json.toggleClass('my-Class123');
+		console.log('hasClass (after toggle/off):', $json.hasClass('my-Class123'));
+		console.log('clone:', $json.clone());
+		console.log('outerHtml:', $json.outerHtml());
+		console.log('scrollLeft:', $json.scrollLeft());
+		console.log('scrollTop:', $json.scrollTop());
+		console.log('offset:', $json.offset());
+		console.log('position:', $json.position());
+		console.log('outerWidth:', $json.outerWidth(true));
+		console.log('outerHeight:', $json.outerHeight(true));
+		$json.hide();
+		setTimeout(() => {
+			$json.show();
+		//	$json.toggle();
+		}, 500);
+	//	console.log('css:', $json.css());
+		console.log('css[color]:', $json.css('color'));
+		$json.css({color: '#444444 !important'});
+		console.log('css[color] (after set):', $json.css('color'), '===', smartJ$Utils.hex2rgba('#444444', true));
+		console.log('text:', $json.text());
+		console.log('html:', $json.html());
+		console.log('data-test:', $json.attr('data-test'));
+		$json.attr('data-test', null);
+		console.log('data-test (after reset):', $json.attr('data-test'));
+		console.log('readonly:', $json.prop('readonly'));
+		$json.prop('readonly', false);
+		console.log('readonly (after reset):', $json.prop('readonly'));
+		const evtFx1 = (event) => {
+			smartJ$Dom.$(event.currentTarget).css({'background':'#DDEEFF'})
+			console.log('$json clicked ...');
+			$json.off('click', evtFx1);
+		//	$json.off();
+		}
+		const evtFx2 = (event) => {
+			console.log('$json double-clicked ...');
+		};
+		let txtHtm = smartJ$Dom.$('<pre></pre>').text(txt).outerHtml();
+		txtHtm = smartJ$Dom.$(txtHtm);
+		$json.on('click', evtFx1).empty().text(txtHtm).empty().append(txtHtm).empty().html(txtHtm);
+		$json.on('dblclick doubletap', evtFx2);
+		setTimeout(() => {
+			$json.trigger('click');
+		}, 500);
+		setTimeout(() => {
+			console.log('should remove all json listeners now ...');
+			$json.off();
+			setTimeout(() => {
+				console.log('applying outerHTML ...');
+				smartJ$Dom.$('#json').outerHtml('<div id="json" style="background:#DDEEFF;">replaced by OuterHTML</div>');
+				setTimeout(() => {
+					console.log('should remove json now ...');
+					smartJ$Dom.$('#json').remove(); // operate on a fresh copy after off()
+					console.log('... completed ...');
+				}, 4000);
+			}, 2500);
+		}, 3000);
+	};
+	const ajaxError = (reqObj, textStatus, errMessage) => {
+		const statusMessage = String(reqObj.statusMessage ? reqObj.statusMessage : (reqObj.status + ' ' + reqObj.statusText));
+		errMessage = String(errMessage); // enforce string, can be object type error
+		setJsonContent('statusMessage: ' +  statusMessage + '\n' + 'textStatus:' + textStatus + '\n' + 'errMessage:' + errMessage);
+	};
+	const ajaxSuccess = (data) => {
+		setJsonContent(JSON.stringify(data, null, 2));
+	};
+	const ajaxOpts = {
+		url: 'test.json',
+		type: 'GET',
+		dataType:'json',
+	};
+//	const ajax = smartJ$Dom.fAjax(ajaxOpts);
+	const ajax = smartJ$Dom.xAjax(ajaxOpts);
+	ajax.dispatch(ajaxSuccess, ajaxError);
+};
+setTimeout(() => {
+	main();
+}, 2000);
+</script>
+</body>
+</html>

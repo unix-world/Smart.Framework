@@ -1,12 +1,38 @@
-<link rel="stylesheet" href="modules/mod-auth-users/views/js/launchpad/launchpad.css">
-<script src="modules/mod-auth-users/views/js/launchpad/launchpad.js"></script>
+<!-- Apps LaunchPad -->
+<link href="lib/js/framework/ui/launchpad/launchpad.css" rel="stylesheet">
+<script src="lib/js/framework/ui/launchpad/launchpad.js"></script>
 <script>
-launchpad.setData([###APPS-JSON|jsonpretty###]);
+let isResetByClicks = false;
+const resetLaunchpadInterractions = (byClicks=false) => {
+	if(!!smartJ$UiAppsLaunchPad.haveInterractions()) {
+		const numInterractions = smartJ$UiAppsLaunchPad.getInterractionsCount();
+		if((numInterractions > 0) && ((numInterractions % 10) === 0)) {
+			smartJ$UiAppsLaunchPad.resetInterractions();
+			if(byClicks === true) {
+				isResetByClicks = true;
+			}
+		}
+	}
+};
+smartJ$Dom.$(document).ready(() => {
+	const $ = smartJ$Dom.$;
+	smartJ$UiAppsLaunchPad.setApps([###APPS-JSON|jsonpretty###], {
+		title: '[###MY-APPS|js###]',
+		iClass: 'sfi sfi-apps',
+		iSize: '[###APPS-SIZE|js###]',
+	}, true);
+	resetLaunchpadInterractions();
+	$('a#launchpad-apps-button').on('click', () => {
+		smartJ$UiAppsLaunchPad.toggle(!isResetByClicks); // after 10 clicks reset and keep so until page leave, reason is tooltip hinting cycle each 10 times
+		resetLaunchpadInterractions(true);
+		return false;
+	});
+});
 </script>
 <style>
 div.ux-sidebar {
 	min-height: 100% !important;
-	background-color: #323d4f !important;
+	background-color: #323D4F !important;
 }
 div.ux-sidebar label {
 	margin-left: 18px !important;
@@ -16,8 +42,8 @@ div.ux-sidebar label {
 	<label><i class="sfi sfi-menu sfi-3x"></i></label><input type="checkbox" title="[###CLICK-EXPAND-ON-OFF|html###]">
 	<nav class="ux-sidenav">
 		<ul>
-			<li style="margin-left:-2px;" title="[###MY-APPS|html###] `[###AUTH-USERNAME|html###]`">
-				<a href="javascript:javascript:void(0);" onclick="launchpad.toggle(); return false;">
+			<li id="launchpad-apps-btn-area" style="margin-left:-2px;" title="[###MY-APPS|html###] `[###AUTH-USERNAME|html###]`">
+				<a id="launchpad-apps-button" href="javascript:javascript:void(0);" onclick="return false;">
 					<i class="sfi sfi-apps sfi-3x" style="color: #FFCC00 !important;"></i> <span>[###MY-APPS|html###]</span>
 				</a>
 			</li>
@@ -40,3 +66,18 @@ div.ux-sidebar label {
 	</nav>
 	<img height="64" alt="logo" title="[###WEBSITE-NAME|html###]" src="lib/core/img/app/app.svg" style="cursor:pointer; margin-left:8px; margin-top:48px; margin-bottom:48px; opacity: 0.88; filter: saturate(87%);" onclick="self.location='?'">
 </div>
+<!-- Tooltip -->
+<link href="lib/js/framework/ui/tooltip/tooltip.css" rel="stylesheet"><script src="lib/js/framework/ui/tooltip/tooltip.js"></script>
+<script>
+smartJ$Dom.$(document).ready(() => {
+	const $ = smartJ$Dom.$;
+	const numInterractions = smartJ$UiAppsLaunchPad.getInterractionsCount();
+	if(numInterractions < 3) { // show more than once, 1st time if launchpad is open automatically and user clicks on it will not see the tooltip
+		const $appsBtn = $('li#launchpad-apps-btn-area');
+		smartJ$UiTooltipBubble.bindTo$Element($appsBtn, {mode:'right', top:35, left:-35, text:'[###APPS-N-DASHBOARD-HINT|js###]'});
+		setTimeout(() => {
+			$appsBtn.trigger('tooltip.on');
+		}, 350);
+	}
+});
+</script>

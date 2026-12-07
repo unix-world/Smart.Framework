@@ -1,10 +1,7 @@
-<!-- Js Framework (Default) :: r.20250124 -->
+<!-- Js Framework (Default) :: r.20261124 -->
 [@@@SUB-TEMPLATE:!etc/templates/default/js-check.inc.htm!@@@]
 <script>
 const smartJ$Options = {
-	BrowserTest: {
-		isMobile: 'auto', // '[###CLIENT-IS-MOBILE|js###]'
-	},
 	BrowserUtils: {
 		LanguageId: '[###LANG|js###]',
 		CookieLifeTime: [###CLIENT-UID-COOKIE-LIFETIME|int###],
@@ -17,9 +14,39 @@ const smartJ$Options = {
 	},
 };
 Object.freeze(smartJ$Options); // sec.
+Object.seal(smartJ$Options); // sec.
 window.smartJ$Options = smartJ$Options; // g-exp.
 </script>
 <script src="lib/js/framework/smart-framework.pak.js?[###RELEASE-HASH|url|html###]"></script>
 [%%%IF:DEBUG-MODE:==yes;%%%]<script>smartJ$Browser.setFlag('DebugEnabled', true);</script><!-- DEBUG IS ON -->[%%%/IF:DEBUG-MODE%%%]
-[%%%IF:APP-REALM:==ADM;(87)%%%]<script>(() => { if(!smartJ$TestBrowser.checkCookies()) { const errCokkies = 'NOTICE: Your browser does not support Cookies !'; console.warn(errCokkies); if(typeof(jQuery) != 'undefined') { try { jQuery(() => { jQuery('body').append('<div class="sf--notify--cookies" style="position:fixed; top:5px; right:5px; z-index:2147483646; padding:10px; background:#ED2839; color:#FFFFFF; font-size:1rem; font-weight:bold; opacity:0.88;">' + errCokkies + '</div>'); jQuery('.sf--notify--cookies').delay(3250).fadeOut(); }); } catch(err){} } } })();</script><!-- Cookie check -->[%%%/IF:APP-REALM(87)%%%]
+<!-- esQuery.ui -->
+[%%%IF:SEMAPHORE:&*<styles:dark>;(7788)%%%]
+<script>const smartJ$UiThemeDark = true;</script>
+[%%%ELSE:SEMAPHORE(7788)%%%]
+<script>const smartJ$UiThemeDark = false;</script>
+[%%%/IF:SEMAPHORE(7788)%%%]
+<link href="lib/js/framework/ui/alertable/alertable.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/alertable/alertable.js?[###RELEASE-HASH|url|html###]"></script>
+<link href="lib/js/framework/ui/notify/notify.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/notify/notify.js?[###RELEASE-HASH|url|html###]"></script>
+<link href="lib/js/framework/ui/autocomplete/autocomplete.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="lib/js/framework/ui/autocomplete/autocomplete.js?[###RELEASE-HASH|url|html###]"></script>
+<!-- Cookie check -->
+<script>
+(() => {
+	const _Dom$ = smartJ$Dom;
+	const $ = _Dom$.$;
+	if(!_Dom$.cookiesEnabled()) {
+		const errCokkies = 'NOTICE: Your browser does not have Cookies support enabled !';
+		console.warn(errCokkies);
+		try {
+			$(document).ready(() => {
+				$('body').append('<div id="sf--notify--cookies" style="position:fixed; top:5px; right:5px; z-index:2147483646; padding:10px; background:#ED2839; color:#FFFFFF; font-size:1rem; font-weight:normal; opacity:0.88;">' + $.escapeHtml(errCokkies) + '</div>');
+				setTimeout(() => {
+					$('div#sf--notify--cookies').hide();
+				}, [%%%IF:APP-REALM:==ADM;(87)%%%]3750[%%%ELSE:APP-REALM(87)%%%]3250[%%%/IF:APP-REALM(87)%%%]);
+			});
+		} catch(err) {
+			alert(errCokkies);
+		}
+	}
+})();
+</script>
 <!-- # -->

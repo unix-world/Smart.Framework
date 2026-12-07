@@ -139,6 +139,9 @@ final class TestUnitMain {
 		if(\SmartAppInfo::TestIfModuleExists('mod-wflow-components')) {
 			$demo_mod_ext_components .= (string) \SmartFileSystem::read('modules/mod-wflow-components/testunit/templates/tab-ui-components.inc.htm');
 		} //end if
+		if(\SmartAppInfo::TestIfModuleExists('mod-wflow-addons')) {
+			$demo_mod_ext_components .= (string) \SmartFileSystem::read('modules/mod-wflow-addons/testunit/templates/tab-ui-components.inc.htm');
+		} //end if
 		//--
 		$demo_mod_ui_components = (string) \SmartMarkersTemplating::render_file_template(
 			'modules/mod-samples/libs/templates/testunit/test-unit-tab-components.inc.htm',

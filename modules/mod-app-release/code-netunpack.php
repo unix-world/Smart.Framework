@@ -25,7 +25,7 @@ define('SMART_APP_MODULE_AUTOLOAD', true);
  * @access 		private
  * @internal
  *
- * @version 	v.20260129
+ * @version 	v.20261016
  *
  */
 final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTaskController {
@@ -186,19 +186,19 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 			'APPCODEUNPACK_BASE_STYLES' 		=> 'lib/css/default.css',
 			'APPCODEUNPACK_TOOLKIT_STYLES' 		=> [ 'lib/css/toolkit/ux-toolkit.css', 'lib/css/toolkit/ux-toolkit-responsive.css' ],
 			'APPCODEUNPACK_NOTIFICATION_STYLES' => 'lib/core/css/notifications.css',
-			'APPCODEUNPACK_CSS_ALERTABLE' 		=> 'lib/js/jquery/jquery.alertable.css',
-			'APPCODEUNPACK_CSS_GRITTER' 		=> 'modules/mod-auth-admins/views/js/gritter/jquery.gritter.css',
+			'APPCODEUNPACK_CSS_ALERTABLE' 		=> 'lib/js/framework/ui/alertable/alertable.css',
+			'APPCODEUNPACK_CSS_NOTIFY' 			=> 'lib/js/framework/ui/notify/notify.css',
 			'APPCODEUNPACK_CSS_LOCAL_FX' 		=> 'modules/mod-app-release/appcodeunpack/appcodeunpack-styles.css',
 		];
 		//--
 		$arr_js = [
-			'APPCODEUNPACK_JS_JQUERY' 			=> [ 'lib/js/jquery/jquery.js', 'lib/js/jquery/jquery.smart.compat.js' ],
 			'APPCODEUNPACK_JS_SMART_UTILS' 		=> 'lib/js/framework/src/core_utils.js',
 			'APPCODEUNPACK_JS_SMART_DATE' 		=> 'lib/js/framework/src/date_utils.js',
 			'APPCODEUNPACK_JS_SMART_CRYPTO' 	=> 'lib/js/framework/src/crypt_utils.js',
-			'APPCODEUNPACK_JS_ALERTABLE' 		=> 'lib/js/jquery/jquery.alertable.js',
+			'APPCODEUNPACK_JS_SMART_DOM' 		=> 'lib/js/framework/src/dom_utils.js',
+			'APPCODEUNPACK_JS_ALERTABLE' 		=> 'lib/js/framework/ui/alertable/alertable.js',
+			'APPCODEUNPACK_JS_NOTIFY' 			=> 'lib/js/framework/ui/notify/notify.js',
 			'APPCODEUNPACK_JS_WATCH' 			=> 'lib/js/jswclock/smart-watch.js',
-			'APPCODEUNPACK_JS_GRITTER' 			=> 'modules/mod-auth-admins/views/js/gritter/jquery.gritter.js',
 			'APPCODEUNPACK_JS_LOCAL_FX' 		=> 'modules/mod-app-release/appcodeunpack/appcodeunpack-functions.js',
 		];
 		//--
@@ -227,8 +227,6 @@ final class SmartAppTaskController extends \SmartModExtLib\AppRelease\AbstractTa
 			'lib/framework/plugins/lib_db_sqlite.php'						=> true,
 			//--
 			'lib/framework/extras/lib_utils.php'							=> true,
-			//--
-			'lib/core/lib_filesys.php'										=> true,
 			//--
 			'modules/mod-app-release/lib/AppNetUnPackager.php'				=> true,
 			'modules/mod-app-release/appcodeunpack/appcodeunpack-app.php'	=> false, // do not minify !

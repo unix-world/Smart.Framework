@@ -18,7 +18,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
 // [===]+[!==] ready
 
 //======================================================
-// Smart-Framework v.8.7 # r.20260829
+// Smart-Framework v.8.7 # r.20261207
 //======================================================
 // Preferred:     PHP 8.4
 // Stable with:   PHP 8.5, 8.4, PHP 8.3, PHP 8.2, PHP 8.1

@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -47,19 +49,19 @@ final class AuthEmail {
 	public static function renderTplRegistration(?string $token, ?string $hash, bool $urlContainsHash) : string {
 		//--
 		$token = (string) \trim((string)$token);
-		if((string)$token == '') {
+		if((string)$token === '') {
 			\Smart::log_warning(__METHOD__.' # Token is Empty');
 			return '';
 		} //end if
 		//--
 		$hash  = (string) \trim((string)$hash);
-		if((string)$hash == '') {
+		if((string)$hash === '') {
 			\Smart::log_warning(__METHOD__.' # Hash is Empty');
 			return '';
 		} //end if
 		//--
 		$websiteName = (string) \trim((string)\Smart::get_from_config('app.info-url', 'string'));
-		if((string)$websiteName == '') {
+		if((string)$websiteName === '') {
 			\Smart::log_warning(__METHOD__.' # App Info URL is Empty');
 			return '';
 		} //end if
@@ -81,7 +83,7 @@ final class AuthEmail {
 		$link = (string) \SmartUtils::get_server_current_url().\SmartModExtLib\AuthUsers\AuthRegister::buildUrlActivate((string)$token, (string)$urlHash);
 		//--
 		$tplPath = (string) self::TPL_PATH;
-		if((\defined('\\SMART_AUTHUSERS_EMAIL_TPL_PATH')) AND ((string)\trim((string)\SMART_AUTHUSERS_EMAIL_TPL_PATH) != '')) {
+		if((\defined('\\SMART_AUTHUSERS_EMAIL_TPL_PATH')) AND ((string)\trim((string)\SMART_AUTHUSERS_EMAIL_TPL_PATH) !== '')) {
 			$tplPath = (string) \SMART_AUTHUSERS_EMAIL_TPL_PATH;
 		} //end if
 		//--
@@ -112,12 +114,12 @@ final class AuthEmail {
 		} //end if
 		//--
 		$token = (string) \trim((string)$token);
-		if((string)$token == '') {
+		if((string)$token === '') {
 			return 102;
 		} //end if
 		//--
 		$hash = (string) \trim((string)$hash);
-		if((string)$hash == '') {
+		if((string)$hash === '') {
 			return 103;
 		} //end if
 		//--
@@ -126,7 +128,7 @@ final class AuthEmail {
 			(string) $hash,
 			(bool)   $urlContainsHash
 		);
-		if((string)\trim((string)$message) == '') {
+		if((string)\trim((string)$message) === '') {
 			return 111;
 		} //end if
 		//--
@@ -153,13 +155,13 @@ final class AuthEmail {
 	public static function renderTplRecovery(?string $oneTimePassCode) : string {
 		//--
 		$oneTimePassCode = (string) \trim((string)$oneTimePassCode);
-		if((string)$oneTimePassCode == '') {
+		if((string)$oneTimePassCode === '') {
 			\Smart::log_warning(__METHOD__.' # OneTimePass is Empty');
 			return '';
 		} //end if
 		//--
 		$websiteName = (string) \trim((string)\Smart::get_from_config('app.info-url', 'string'));
-		if((string)$websiteName == '') {
+		if((string)$websiteName === '') {
 			\Smart::log_warning(__METHOD__.' # App Info URL is Empty');
 			return '';
 		} //end if
@@ -177,7 +179,7 @@ final class AuthEmail {
 		$link = (string) \SmartUtils::get_server_current_url().\SmartModExtLib\AuthUsers\Utils::AUTH_USERS_URL_SIGNIN;
 		//--
 		$tplPath = (string) self::TPL_PATH;
-		if((\defined('\\SMART_AUTHUSERS_EMAIL_TPL_PATH')) AND ((string)\trim((string)\SMART_AUTHUSERS_EMAIL_TPL_PATH) != '')) {
+		if((\defined('\\SMART_AUTHUSERS_EMAIL_TPL_PATH')) AND ((string)\trim((string)\SMART_AUTHUSERS_EMAIL_TPL_PATH) !== '')) {
 			$tplPath = (string) \SMART_AUTHUSERS_EMAIL_TPL_PATH;
 		} //end if
 		//--
@@ -208,14 +210,14 @@ final class AuthEmail {
 		} //end if
 		//--
 		$oneTimePassCode = (string) \trim((string)$oneTimePassCode);
-		if((string)$oneTimePassCode == '') {
+		if((string)$oneTimePassCode === '') {
 			return 102;
 		} //end if
 		//--
 		$message = (string) self::renderTplRecovery(
 			(string) $oneTimePassCode
 		);
-		if((string)\trim((string)$message) == '') {
+		if((string)\trim((string)$message) === '') {
 			return 111;
 		} //end if
 		//--
@@ -242,7 +244,7 @@ final class AuthEmail {
 	private static function isValidEmail(string $email) : bool {
 		//--
 		if( // {{{SYNC-AUTH-USERS-EMAIL-AS-USERNAME-SAFE-VALIDATION}}}
-			((string)\trim((string)$email) == '')
+			((string)\trim((string)$email) === '')
 			OR
 			((int)\strlen((string)$email) < 5)
 			OR

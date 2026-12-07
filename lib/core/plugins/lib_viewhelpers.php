@@ -42,7 +42,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20260903
+ * @version 	v.20261117
  * @package 	Application:Plugins:ViewComponents
  *
  */
@@ -1191,12 +1191,10 @@ final class SmartViewHtmlHelpers {
 	 * @param 	$y_js_evcode 				**OPTIONAL** the JS EvCode to be executed on either Success or Error (before redirect or Div Replace)
 	 * @param 	$y_hide_form_on_success 	**OPTIONAL** if set to TRUE will set the flag to Javascript to hide form on success
 	 *
-	 * @return STRING				[JSON data string]
+	 * @return STRING						[JSON data string]
 	 *
 	 */
 	public static function js_ajax_replyto_html_form(?string $y_status, ?string $y_txtTitle, ?string $y_htmlMessage, ?string $y_redirect_url='', ?string $y_replace_div='', ?string $y_replace_html='', ?string $y_js_evcode='', bool $y_hide_form_on_success=false) : string {
-		//--
-		$translator_core_messages = SmartTextTranslations::getTranslator('@core', 'messages'); // OK.rev2
 		//--
 		$y_status = (string) strtoupper((string)trim((string)$y_status));
 		//--
@@ -1218,16 +1216,9 @@ final class SmartViewHtmlHelpers {
 				$y_status = 'FATAL'; // cannot be empty or anything else
 		} //end switch
 		//--
-		if((string)$y_status === 'OK') {
-			$button_text = (string) $translator_core_messages->text('ok');
-		} else {
-			$button_text = (string) $translator_core_messages->text('cancel');
-		} //end if else
-		//--
 		return (string) Smart::json_encode([
 			'completed'				=> 'DONE',
 			'status'				=> (string) $y_status,
-			'action'				=> (string) $button_text,
 			'title'					=> (string) $y_txtTitle,
 			'message'				=> (string) $y_htmlMessage,
 			'js_evcode' 			=> (string) $y_js_evcode,
@@ -1235,6 +1226,65 @@ final class SmartViewHtmlHelpers {
 			'replace_div'			=> (string) $y_replace_div,
 			'replace_html'			=> (string) $y_replace_html,
 			'hide_form_on_success' 	=> (string) (($y_hide_form_on_success === true) ? 'hide' : ''),
+		]);
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Ajax Table Data Response
+	 *
+	 * @param 	$status 					OK / INFO / HINT / NOTICE / WARN / ERROR / FAIL
+	 * @param 	$title 						Dialog Title, plain text
+	 * @param 	$message 					Dialog Message (Optional in the case of Success), html code
+	 * @param 	$data 						**OPTIONAL** Data [ count:0, docs:[] ]
+	 *
+	 * @return STRING						[JSON data string]
+	 *
+	 */
+	public static function js_ajax_data_table_response(array $data, ?string $status='', ?string $title='', ?string $message='') : string {
+		//--
+		$status = (string) strtoupper((string)trim((string)$status));
+		if((string)$status === '') {
+			$status = 'OK'; // to simplify data api assume empty status is OK
+		} //end if
+		//--
+		switch((string)$status) {
+			case 'OK':
+			case 'INFO':
+			case 'HINT':
+			case 'NOTICE':
+			case 'WARN':
+			case 'WARNING':
+			case 'ERR':
+			case 'ERROR':
+			case 'FAIL':
+			case 'FAILED':
+				break;
+			case 'FATAL':
+			default:
+				$status = 'FATAL'; // cannot be empty or anything else
+		} //end switch
+		//--
+		if(
+			(!array_key_exists('count', (array)$data)) || (!is_int($data['count']))
+			||
+			(!array_key_exists('docs',  (array)$data)) || (!is_array($data['docs']))
+		) {
+			$data = [
+				'count' => 0,
+				'docs'  => [],
+			];
+		} //end if
+		//--
+		return (string) Smart::json_encode([
+			'completed'				=> 'DONE',
+			'status'				=> (string) $status,
+			'title'					=> (string) $title,
+			'message'				=> (string) $message,
+			'data' 					=> (array)  $data,
 		]);
 		//--
 	} //END FUNCTION

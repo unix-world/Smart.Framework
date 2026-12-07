@@ -1,4 +1,4 @@
-<!-- deploys list v.20260129 -->
+<!-- deploys list v.20261016 -->
 <style>
 div.deploysRow {
 	background: #ECECEC;
@@ -25,49 +25,41 @@ span.filter-search-value {
 </style>
 <script>
 const getSelectedList = (name) => {
-	let arr = [];
-	name = AppJs.stringPureVal(name, true);
-	if(name == '') {
-		console.warn('getSelectedList', 'Empty Name');
-		return arr;
-	}
-	$('input:checkbox[name=' + name + ']:checked').each((idx, el) => {
-		arr.push($(el).val());
-	});
+	const arr = AppJs.getSelectedCheckBoxesValues(name);
 	if(arr.length <= 0) {
-		AppJs.displayAlertDialog('<div class="operation_notice">Nothing selected</div>', null, 'Selection', 550, 200);
+		AppJs.displayAlertDialog('<div class="operation_notice">Nothing selected</div>', null, 'Selection', 550, 250);
 	}
 	return arr;
 };
 const submitSelectedList = (name) => {
 	const arr = getSelectedList(name);
-	if(arr.length > 0) {
-		AppJs.displayConfirmDialog(
-			'<div class="operation_important">Remove selected Deployments from the Server ? Press OK to Confirm.</div><div class="operation_info">This operation cannot be undone ...</div>',
-			() => {
-				const dTime = new Date();
-				const uuid = AppJs.sha1(dTime) + '-' + AppJs.md5(dTime);
-				const theList = AppJs.b64enc(AppJs.tfEnc(uuid, JSON.stringify(arr)));
-				const theData = {
-					frm: {
-						uuid: uuid,
-						list: theList,
-						checksum: AppJs.sh3a512(theList + '#' + uuid, true),
-					}
-				};
-				showLoader();
-				AppJs.removeAllGrowls();
-				setTimeout(() => {
-					AppJs.SubmitAjaxRequest(AppJs.url_add_suffix('[###SCRIPT|js###]', 'action=deploys-cleanup'), theData, () => { hideLoader(); setTimeout(() => { self.location=self.location; }, 2500); }, () => { hideLoader(); }, () => { hideLoader(); });
-				}, 750);
-			},
-			'DEPLOYMENTS Cleanup Confirmation',
-			700,
-			300
-		);
-	} else {
-		AppJs.displayAlertDialog('<div class="operation_notice">Nothing selected</div>', null, 'Selection', 550, 200);
+	if(arr.length <= 0) {
+		AppJs.displayAlertDialog('<div class="operation_notice">Nothing selected</div>', null, 'Selection', 550, 250);
+		return;
 	}
+	AppJs.displayConfirmDialog(
+		'<div class="operation_important">Remove selected Deployments from the Server ? Press OK to Confirm.</div><div class="operation_info">This operation cannot be undone ...</div>',
+		() => {
+			const dTime = AppJs.getCrrRfcDateTime();
+			const uuid = AppJs.sha1(dTime) + '-' + AppJs.md5(dTime);
+			const theList = AppJs.b64enc(AppJs.tfEnc(uuid, JSON.stringify(arr)));
+			const theData = {
+				frm: {
+					uuid: uuid,
+					list: theList,
+					checksum: AppJs.sh3a512(theList + '#' + uuid, true),
+				}
+			};
+			showLoader();
+			AppJs.removeAllGrowls();
+			setTimeout(() => {
+				AppJs.SubmitAjaxRequest(AppJs.url_add_suffix('[###SCRIPT|js###]', 'action=deploys-cleanup'), theData, () => { hideLoader(); setTimeout(() => { self.location=self.location; }, 2500); }, () => { hideLoader(); }, () => { hideLoader(); });
+			}, 750);
+		},
+		'DEPLOYMENTS Cleanup Confirmation',
+		700,
+		325
+	);
 };
 </script>
 [%%%IF:DEPLOYS-ARR:@>0;%%%]
@@ -78,7 +70,7 @@ const submitSelectedList = (name) => {
 </div>
 <div>
 <div class="deploysRow">
-	<input type="checkbox" onClick="(() => { const isSelected = AppJs.selectAllCheckBoxes('deploys'); $(this).prop('checked', isSelected); })();"> &nbsp;
+	<input type="checkbox" onClick="(() => { const isSelected = AppJs.selectAllCheckBoxes('deploys'); $(this).prop('checked', !! isSelected); })();"> &nbsp;
 	&nbsp;&nbsp;&nbsp;
 	<input type="text" class="ux-field" id="filter-list" maxlength="255"> <button class="ux-button ux-button-info ux-button-small" onClick="filterList(true);">Display by Filter</button> <button class="ux-button ux-button-secondary ux-button-small" onClick="filterList(false);">Display All</button> <span id="filter-info" class="filterInfo">Displaying ALL Results</span><span class="filterInfo"> ; Reverse Order (newest first)</span>
 </div>

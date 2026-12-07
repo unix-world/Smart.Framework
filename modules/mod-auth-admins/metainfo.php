@@ -11,6 +11,8 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'SHARED');
 define('SMART_APP_MODULE_AUTH', true);
 
@@ -23,7 +25,7 @@ class SmartAppTaskController  extends SmartAppAdminController {}
 
 class SmartAppAdminController extends SmartAbstractAppController {
 
-	// v.20260128
+	// v.20261127
 
 
 	public function Initialize() {

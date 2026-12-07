@@ -1,7 +1,7 @@
 /*
 // Smart Code Mirror JS
 // (c) 2016-present unix-world.org
-// r.20260824
+// r.20261110
 */
 
 .CodeMirror-SmartMenu-default {
@@ -28,7 +28,7 @@
 	top: 0;
 	left: 0;
 	width: auto;
-	border-bottom: 1px solid #ECECEC !important;
+	border-bottom: 1px solid #ECECEC;
 	z-index: 99999;
 }
 

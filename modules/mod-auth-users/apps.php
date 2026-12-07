@@ -11,13 +11,15 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX');
 define('SMART_APP_MODULE_AUTH', true);
 
 
 final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAppsController {
 
-	// r.20260128
+	// r.20261128
 
 	// SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS 	is verified by Initialize() in AbstractAppsController via AbstractAccountController
 	// Custom request URI Restriction 			is verified by Initialize() in AbstractAppsController via AbstractAccountController
@@ -48,7 +50,15 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAp
 					'MOD-AUTH-USERS-APP-HTML' => (string) SmartMarkersTemplating::render_file_template(
 						(string) $this->ControllerGetParam('module-view-path').'partials/apps-dashboard.mtpl.inc.htm',
 						[
-							'APPS-N-DASHBOARD-HINT' => (string) $this->translator->text('apps-and-dashboard-hint'),
+							//--
+							'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+							//--
+							'LANG' 						=> (string) $this->ControllerGetParam('lang'),
+							//--
+							'MY-APPS' 					=> (string) $this->translator->text('my-apps'),
+							//--
+							'APPS-N-DASHBOARD-HINT' 	=> (string) $this->translator->text('apps-and-dashboard-hint'),
+							//--
 						]
 					),
 				]

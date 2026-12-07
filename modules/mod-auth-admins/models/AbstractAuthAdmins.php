@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 //# Depends on:
 //	* SmartAuth
 //	* \SmartModExtLib\AuthAdmins\Auth2FTotp
@@ -30,7 +32,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 abstract class AbstractAuthAdmins {
 
 	// ->
-	// v.20260128
+	// v.20261127
 
 	public const MAX_TOKENS_PER_ACCOUNT = 25;
 
@@ -82,7 +84,7 @@ abstract class AbstractAuthAdmins {
 		} //end if
 		//--
 		$hash_pass = (string) \trim((string)$hash_pass);
-		if((string)$hash_pass == '') {
+		if((string)$hash_pass === '') {
 			return '';
 		} //end if
 		//--
@@ -90,7 +92,7 @@ abstract class AbstractAuthAdmins {
 		if(\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			$secret = (string) \SMART_FRAMEWORK_SECURITY_KEY;
 		} //end if
-		if((string)\trim((string)$secret) == '') {
+		if((string)\trim((string)$secret) === '') {
 			\Smart::log_warning(__METHOD__.' # Secret is empty');
 			return '';
 		} //end if
@@ -113,7 +115,7 @@ abstract class AbstractAuthAdmins {
 		} //end if
 		//--
 		$hash_pass = (string) \trim((string)$hash_pass);
-		if((string)$hash_pass == '') {
+		if((string)$hash_pass === '') {
 			return '';
 		} //end if
 		//--
@@ -121,7 +123,7 @@ abstract class AbstractAuthAdmins {
 		if(\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			$secret = (string) \SMART_FRAMEWORK_SECURITY_KEY;
 		} //end if
-		if((string)\trim((string)$secret) == '') {
+		if((string)\trim((string)$secret) === '') {
 			\Smart::log_warning(__METHOD__.' # Secret is empty');
 			return '';
 		} //end if
@@ -141,7 +143,7 @@ abstract class AbstractAuthAdmins {
 	final public function get2FAPinToken(?string $secret) : string {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return '';
 		} //end if
 		//--
@@ -157,12 +159,12 @@ abstract class AbstractAuthAdmins {
 	final public function get2FAUrl(?string $secret, ?string $id) : string {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return '';
 		} //end if
 		//--
 		$id = (string) \trim((string)$id);
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return '';
 		} //end if
 		//--
@@ -176,7 +178,7 @@ abstract class AbstractAuthAdmins {
 	final public function get2FASvgBarCode(?string $secret, ?string $id) : string {
 		//--
 		$url = (string) $this->get2FAUrl((string)$secret, (string)$id);
-		if((string)\trim((string)$url) == '') {
+		if((string)\trim((string)$url) === '') {
 			return '';
 		} //end if
 		//--
@@ -188,12 +190,12 @@ abstract class AbstractAuthAdmins {
 	final public function encrypt2FAKey(?string $secret, ?string $id) : string {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return '';
 		} //end if
 		//--
 		$id = (string) \trim((string)$id);
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return '';
 		} //end if
 		//--
@@ -201,7 +203,7 @@ abstract class AbstractAuthAdmins {
 		if(\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			$seckey = (string) \SMART_FRAMEWORK_SECURITY_KEY;
 		} //end if
-		if((string)\trim((string)$seckey) == '') {
+		if((string)\trim((string)$seckey) === '') {
 			\Smart::log_warning(__METHOD__.' # Secret is empty');
 			return '';
 		} //end if
@@ -217,12 +219,12 @@ abstract class AbstractAuthAdmins {
 	final public function decrypt2FAKey(?string $secret, ?string $id) : string {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return '';
 		} //end if
 		//--
 		$id = (string) \trim((string)$id);
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return '';
 		} //end if
 		//--
@@ -230,7 +232,7 @@ abstract class AbstractAuthAdmins {
 		if(\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			$seckey = (string) \SMART_FRAMEWORK_SECURITY_KEY;
 		} //end if
-		if((string)\trim((string)$seckey) == '') {
+		if((string)\trim((string)$seckey) === '') {
 			\Smart::log_warning(__METHOD__.' # Secret is empty');
 			return '';
 		} //end if

@@ -1,7 +1,8 @@
 <!-- recovery -->
 	<script>
 	const authRecoveryRequest = () => {
-		const user = smartJ$Utils.stringPureVal(jQuery('input#fld-user').val(), true);
+		const $ = smartJ$Dom.$;
+		const user = smartJ$Utils.stringPureVal($('input#fld-user').val(), true);
 		const url = '?page=auth-users.authorize-api.json&action=recovery' + '&frm[user]=' + smartJ$Utils.escape_url(user);
 		smartJ$Browser.SubmitFormByAjax(null, url, 'yes');
 	};

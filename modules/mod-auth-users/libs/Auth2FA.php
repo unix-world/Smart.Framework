@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -48,7 +50,7 @@ final class Auth2FA {
 	public static function is2FASecretValid(string $secret) : bool {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return false;
 		} //end if
 		//--
@@ -64,7 +66,7 @@ final class Auth2FA {
 	public static function get2FAPinToken(?string $secret) : string {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return '';
 		} //end if
 		//--
@@ -80,12 +82,12 @@ final class Auth2FA {
 	public static function get2FAUrl(?string $secret, ?string $id) : string {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return '';
 		} //end if
 		//--
 		$id = (string) \trim((string)$id);
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return '';
 		} //end if
 		//--
@@ -99,7 +101,7 @@ final class Auth2FA {
 	public static function get2FASvgBarCode(?string $secret, ?string $id) : string {
 		//--
 		$url = (string) self::get2FAUrl((string)$secret, (string)$id);
-		if((string)\trim((string)$url) == '') {
+		if((string)\trim((string)$url) === '') {
 			return '';
 		} //end if
 		//--

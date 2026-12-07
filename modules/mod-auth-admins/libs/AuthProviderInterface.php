@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 // [PHP8]
 
 //=====================================================================================
@@ -25,7 +27,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */

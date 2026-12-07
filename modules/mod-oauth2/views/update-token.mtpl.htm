@@ -1,0 +1,78 @@
+<!-- View: update-record v.20261127 -->
+[@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
+<style>
+button#btn-cancel {
+	position: fixed;
+	top: 12px;
+	right: 20px;
+}
+@media all and (max-width:767px) {
+	button#btn-cancel {
+		min-width: 125px !important;
+		max-width: 125px !important;
+	}
+	img#logo-oauths {
+		display: none;
+	}
+}
+</style>
+<script>
+const isModalOrPopUp = () => {
+	return !! (smartJ$Browser.WindowIsiFrame() || smartJ$Browser.WindowIsPopup());
+}
+const btnCustomHandlerCancel = () => {
+	if(isModalOrPopUp()) {
+		smartJ$Browser.RefreshParent();
+		smartJ$Browser.CloseDelayedModalPopUp();
+	} else {
+		try { history.back(); } catch(err){}
+	}
+};
+</script>
+<form id="token-update-form" class="ux-form" method="post" autocomplete="off">
+<input type="hidden" name="id" value="[###ID|html###]">
+<div style="text-align:left; max-width:90vw;">
+	<div style="text-align:left;">
+		<div><img id="logo-oauth" width="48" height="48" src="[%%%IF:APP-TPL-LOGO:!=;%%%][###APP-TPL-LOGO|html###][%%%ELSE:APP-TPL-LOGO%%%]modules/mod-oauth2/views/img/logo-oauth.svg[%%%/IF:APP-TPL-LOGO%%%]" style="vertical-align:middle; margin-top:-24px; margin-right:10px;"> &nbsp; <h1 style="display:inline!important;">[###THE-TITLE|html###] &nbsp;&nbsp;&nbsp;&nbsp;</h1> <h5 style="display:inline-block!important;">[###DATE-NOW|html###]</h5></div>
+	</div>
+	<div class="ux-grid-row" style="padding: 5px; border: 1px solid #FAFAFA; border-bottom: 0; background: #4D5774; color: #FFFFFF;">
+		<div class="ux-grid-col s12 m3 l2" style="font-size:1.5rem;"><b>[###TXT-ID|html###]</b></div>
+		<div class="ux-grid-col s12 m9 l10" style="font-size:1.5rem; color:#FFCC00;">[###ID|html###]</div>
+	</div>
+	<div class="ux-grid-row" style="padding: 5px; border: 1px solid #FAFAFA; border-bottom: 0; background: #FFFFFF; color: #111111;">
+		<div class="ux-grid-col s12 m3 l2" style="font-size:0.9375rem;"><b>[###TXT-ACCESS-TOKEN|html###]</b></div>
+		<div class="ux-grid-col s12 m9 l10" style="font-size:0.9375rem; color:#FFCC00;">
+			<textarea maxlength="4096" class="ux-field" name="frm[access-token]" style="width:100%; height: 100px;"></textarea>
+		</div>
+	</div>
+	<div class="ux-grid-row" style="padding: 5px; border: 1px solid #FAFAFA; border-bottom: 0; background: #FFFFFF; color: #111111;">
+		<div class="ux-grid-col s12 m3 l2" style="font-size:0.9375rem;"><b>[###TXT-ACCESS-EXP-TOKEN|html###]</b></div>
+		<div class="ux-grid-col s12 m9 l10" style="font-size:0.9375rem; color:#FFCC00;">
+			<input type="date" class="ux-field ux-date-field" name="frm[access-expires]" id="fld-date" value="[###DATE-NEXT|epoch|date|html###]">
+		</div>
+	</div>
+	<div class="ux-grid-row" style="padding: 5px; border: 1px solid #FAFAFA; border-bottom: 0; background: #FFFFFF; color: #111111;">
+		<div class="ux-grid-col s12 m3 l2" style="font-size:0.9375rem;"></div>
+		<div class="ux-grid-col s12 m9 l10" style="font-size:0.9375rem; color:#FFCC00;">
+			<button type="button" id="btn-update" class="ux-button ux-button-details"><i class="sfi sfi-power"></i> &nbsp; [###TXT-BTN-UPD|html###]</button>
+		</div>
+	</div>
+	<button id="btn-cancel" type="button" class="ux-button ux-button-dark" style="margin-right:75px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-GO-BACK|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
+</div>
+</form>
+<script>
+smartJ$Dom.$(document).ready(() => {
+	//--
+	const $ = smartJ$Dom.$;
+	//--
+	smartJ$Dom.dateSmartsFields('ux-date-field');
+	//--
+	$('button#btn-update').on('click', () => {
+		smartJ$Browser.SubmitFormByAjax('token-update-form', '[###ACTION-UPDATE-TOKEN|js|html###]', 'auto', () => { setTimeout(() => { self.location = self.location; }, 1500); });
+	});
+	//--
+});
+</script>
+<br>
+<br>
+<!-- View: #end -->

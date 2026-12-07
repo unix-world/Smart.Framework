@@ -30,7 +30,8 @@
 	</style>
 	<script>
 	const authRegisterRequest = () => {
-		const hash = smartJ$Utils.stringPureVal(jQuery('textarea#fld-hash').val(), true);
+		const $ = smartJ$Dom.$;
+		const hash = smartJ$Utils.stringPureVal($('textarea#fld-hash').val(), true);
 		const token = '[###REGISTRATION-TOKEN|js###]';
 		const url = '?page=auth-users.authorize-api.json&action=register.activate' + '&frm[hash]=' + smartJ$Utils.escape_url(hash) + '&frm[token]=' + smartJ$Utils.escape_url(token);
 		smartJ$Browser.SubmitFormByAjax(null, url, 'yes');

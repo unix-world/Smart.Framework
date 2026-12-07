@@ -28,7 +28,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260203
+ * @version 	v.20261130
  *
  */
 final class TestUnitBarcodes {
@@ -39,7 +39,7 @@ final class TestUnitBarcodes {
 	//============================================================
 	public static function test2dBarcodeQRMiniCode() : string {
 		//--
-		$str = (string) \date('Y-m-d H:i:s');
+		$str = (string) 'Current Date.Time is #'."\n".\date('Y-m-d H:i:s O');
 		//--
 		return (string) '<span title="'.\Smart::escape_html((string)$str).'">'.(new \SmartQR2DBarcode('M'))->renderAsSVG((string)$str, ['cm'=>'#555555','wq'=>0]).'</span>';
 		//--

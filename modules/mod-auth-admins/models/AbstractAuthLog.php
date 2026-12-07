@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START [OK: NAMESPACE]
@@ -25,7 +27,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 abstract class AbstractAuthLog {
 
 	// ->
-	// v.20260128
+	// v.20261127
 
 
 	abstract public function __construct(); // THIS SHOULD BE THE ONLY METHOD IN THIS CLASS THAT THROW EXCEPTIONS !!!

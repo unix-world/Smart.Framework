@@ -1,5 +1,5 @@
 
-/* -- CSS Start :: Smart.Framework / Default :: r.20250207 -- */
+/* -- CSS Start :: Smart.Framework / Default :: r.20260925 -- */
 
 * {
 	font-family: 'IBM Plex Sans', 'Noto Sans', arial, sans-serif;
@@ -139,13 +139,16 @@ td {
 /* ----- links ----- */
 
 a, a:link, a:visited, a:hover {
-	color: #000000;
+	color: #222222;
 }
 
 /* ----- forms ----- */
 
-input[type="text"]:disabled {
-	background-color: #FFFFFF;
+input[type="text"]:disabled,
+input[type="date"]:disabled,
+textarea:disabled {
+	background-color: #FCFCFC;
+	color: #555555;
 }
 
 /* #end:sync */

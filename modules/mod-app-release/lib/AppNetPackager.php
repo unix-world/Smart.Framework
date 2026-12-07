@@ -49,9 +49,9 @@ if((!function_exists('gzencode')) OR (!function_exists('gzdecode'))) {
 final class AppNetPackager {
 
 	// ->
-	// v.20260128
+	// v.20261016
 
-	public const APP_NET_PACKAGER_VERSION = 'z.20250107'; // {{{SYNC-SF-APPCODE-PACK-UNPACK-PACKAGE-VERSION}}}
+	public const APP_NET_PACKAGER_VERSION = 'z.20261016'; // {{{SYNC-SF-APPCODE-PACK-UNPACK-PACKAGE-VERSION}}}
 
 	//--
 	private $error_log = '';

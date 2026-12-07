@@ -11,13 +11,15 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX');
 define('SMART_APP_MODULE_AUTH', true);
 
 
 final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAccountController {
 
-	// r.20260629
+	// r.20261128
 
 	// SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS 	is verified by Initialize() in AbstractAccountController
 	// Custom request URI Restriction 			is verified by Initialize() in AbstractAccountController
@@ -26,12 +28,12 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAc
 
 		// this controller can operate ONLY on master server
 
-/*
-// TODO: use this to generate a token with some $data[] signed or hashed by the Security Key ; once the security key changes tokens are invalidated
-// each time the generate API Key button (in the password tab is clicked will send a request to the settings.api and will return a new JWT like below
-// the JWT will display below the password fields in a div of a readonly text area
-$apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', SmartAuth::get_auth_id(), SmartAuth::get_auth_username()); print_r($apiToken); die();
-*/
+		/*
+		// TODO: use this to generate a token with some $data[] signed or hashed by the Security Key ; once the security key changes tokens are invalidated
+		// each time the generate API Key button (in the password tab is clicked will send a request to the settings.api and will return a new JWT like below
+		// the JWT will display below the password fields in a div of a readonly text area
+		$apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', SmartAuth::get_auth_id(), SmartAuth::get_auth_username()); print_r($apiToken); die();
+		*/
 
 		//--
 		if(SmartAuth::is_cluster_master_auth() !== true) {
@@ -74,38 +76,44 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 		//--
 		$mode = (string) $this->RequestVarGet('mode', '', 'string');
 		//--
-		if((string)$mode == '2fa') {
+		if((string)$mode === '2fa') {
 			//--
 			$fa2_code   = (string) \SmartModExtLib\AuthUsers\Auth2FA::generateNewSecret();
 			$fa2_url    = (string) \SmartModExtLib\AuthUsers\Auth2FA::get2FAUrl((string)$fa2_code, (string)SmartAuth::get_auth_username());
 			$fa2_qrcode = (string) \SmartModExtLib\AuthUsers\Auth2FA::get2FASvgBarCode((string)$fa2_code, (string)SmartAuth::get_auth_username());
 			//--
-			$title = 'Modify Your Account Settings - 2FA';
+			$title = (string) $this->translator->text('sett-auth-2fa-ttl');
 			$this->PageViewSetVars([
 				'title' => (string) $title,
 				'main' => (string) SmartMarkersTemplating::render_file_template(
 					(string) $this->ControllerGetParam('module-view-path').'settings-2fa.mtpl.htm',
 					[
-						'2FA-CHK' 				=> (string) SmartHashCrypto::checksum((string)$fa2_code, (string)SmartAuth::get_auth_username()),
-						'2FA-CODE' 				=> (string) $fa2_code,
-						'2FA-URL' 				=> (string) $fa2_url,
-						'2FA-BARCODE' 			=> (string) $fa2_qrcode,
-						'TXT-CANCEL' 			=> (string) $this->translator->text('btn-cancel'),
-						'TXT-2FA-ENABLE' 		=> (string) $this->translator->text('sett-auth-2fa-ttl-enable'),
-						'TXT-IMPORTANT' 		=> (string) $this->translator->text('sett-auth-2fa-important'),
-						'TXT-2FA-NOTICE' 		=> (string) $this->translator->text('sett-auth-2fa-notice-enable'),
-						'TXT-2FA-REC-KEY' 		=> (string) $this->translator->text('sett-auth-2fa-recovery-enable'),
-						'TXT-2FA-HINT' 			=> (string) $this->translator->text('sett-auth-2fa-hint-enable'),
-						'TXT-2FA-BTN-ENABLE' 	=> (string) $this->translator->text('sett-auth-2fa-ttl-enable'),
-						'TXT-2FA-VERIFY-LBL' 	=> (string) $this->translator->text('sett-auth-2fa-totp-code-enter'),
-						'TXT-2FA-VERIFY-HNT' 	=> (string) $this->translator->text('sett-auth-2fa-totp-code-hint'),
-						'TXT-2FA-QUESTION' 		=> (string) $this->translator->text('sett-auth-2fa-confirm-question-enable'),
-						'TXT-2FA-CONFIRM' 		=> (string) $this->translator->text('sett-auth-2fa-confirm-enable'),
-						'TXT-2FA-WARN' 			=> (string) $this->translator->text('sett-auth-2fa-confirm-warn-enable'),
-						'TXT-2FA-APP1' 			=> (string) $this->translator->text('sett-auth-2fa-name-app1'),
-						'URL-2FA-APP1' 			=> (string) $this->translator->text('sett-auth-2fa-url-app1'),
-						'TXT-2FA-APP2' 			=> (string) $this->translator->text('sett-auth-2fa-name-app2'),
-						'URL-2FA-APP2' 			=> (string) $this->translator->text('sett-auth-2fa-url-app2'),
+						//--
+						'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+						//--
+						'LANG' 						=> (string) $this->ControllerGetParam('lang'),
+						//--
+						'2FA-CHK' 					=> (string) SmartHashCrypto::checksum((string)$fa2_code, (string)SmartAuth::get_auth_username()),
+						'2FA-CODE' 					=> (string) $fa2_code,
+						'2FA-URL' 					=> (string) $fa2_url,
+						'2FA-BARCODE' 				=> (string) $fa2_qrcode,
+						'TXT-CANCEL' 				=> (string) $this->translator->text('btn-cancel'),
+						'TXT-2FA-ENABLE' 			=> (string) $this->translator->text('sett-auth-2fa-ttl-enable'),
+						'TXT-IMPORTANT' 			=> (string) $this->translator->text('sett-auth-2fa-important'),
+						'TXT-2FA-NOTICE' 			=> (string) $this->translator->text('sett-auth-2fa-notice-enable'),
+						'TXT-2FA-REC-KEY' 			=> (string) $this->translator->text('sett-auth-2fa-recovery-enable'),
+						'TXT-2FA-HINT' 				=> (string) $this->translator->text('sett-auth-2fa-hint-enable'),
+						'TXT-2FA-BTN-ENABLE' 		=> (string) $this->translator->text('sett-auth-2fa-ttl-enable'),
+						'TXT-2FA-VERIFY-LBL' 		=> (string) $this->translator->text('sett-auth-2fa-totp-code-enter'),
+						'TXT-2FA-VERIFY-HNT' 		=> (string) $this->translator->text('sett-auth-2fa-totp-code-hint'),
+						'TXT-2FA-QUESTION' 			=> (string) $this->translator->text('sett-auth-2fa-confirm-question-enable'),
+						'TXT-2FA-CONFIRM' 			=> (string) $this->translator->text('sett-auth-2fa-confirm-enable'),
+						'TXT-2FA-WARN' 				=> (string) $this->translator->text('sett-auth-2fa-confirm-warn-enable'),
+						'TXT-2FA-APP1' 				=> (string) $this->translator->text('sett-auth-2fa-name-app1'),
+						'URL-2FA-APP1' 				=> (string) $this->translator->text('sett-auth-2fa-url-app1'),
+						'TXT-2FA-APP2' 				=> (string) $this->translator->text('sett-auth-2fa-name-app2'),
+						'URL-2FA-APP2' 				=> (string) $this->translator->text('sett-auth-2fa-url-app2'),
+						//--
 					]
 				)
 			]);
@@ -122,10 +130,10 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 		$SecurityArrKeys = [];
 		$isSecurityKeysOk = false;
 		$hashSecurityKey = '';
-		if((string)$securityKey != '') {
+		if((string)$securityKey !== '') {
 			if(\SmartModExtLib\AuthUsers\Utils::isSecurityKeyAvailable() === true) {
 				$SecurityArrKeys = (array) \SmartModExtLib\AuthUsers\Utils::unpackSecurityKey((string)$securityKey);
-				if((int)\Smart::array_size($SecurityArrKeys) == 2) {
+				if((int)Smart::array_size($SecurityArrKeys) === 2) {
 					$isSecurityKeysOk = true;
 				} //end if
 				$hashSecurityKey = (string) SmartHashCrypto::crc32b((string)$securityKey, false);
@@ -147,13 +155,13 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 		$isUserEncryptedPrivKey = (bool)   \SmartModExtLib\AuthUsers\Utils::isSignPrivateKeyEncrypted((string)$userPrivKey);
 		$hashSignKeys = '';
 		if(
-			((string)$infoCert != '')
+			((string)$infoCert !== '')
 			AND
-			((string)$userCert != '')
+			((string)$userCert !== '')
 			AND
-			((string)$userPrivKey != '')
+			((string)$userPrivKey !== '')
 			AND
-			((string)$userPubKey != '')
+			((string)$userPubKey !== '')
 		) {
 			$hashSignKeys = (string) $infoCert."\n\n".$userCert."\n\n".$userPrivKey."\n\n".$userPubKey;
 			$hashSignKeys = (string) SmartHashCrypto::crc32b((string)$hashSignKeys, false);
@@ -168,6 +176,10 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 				(string) $this->ControllerGetParam('module-view-path').'settings.mtpl.htm',
 				[
 					//--
+					'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+					//--
+					'LANG' 						=> (string) $this->ControllerGetParam('lang'),
+					//--
 					'URL-PREFIX-MASTER' 		=> (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAuthClusterUrlPrefixMaster(),
 					'URL-PREFIX-LOCAL' 			=> (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAuthClusterUrlPrefixLocal(),
 					//--
@@ -178,12 +190,17 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 					'TXT-BTN-SETTINGS' 			=> (string) $this->translator->text('btn-account-settings'),
 					'CURRENT-ACTION' 			=> (string) $this->ControllerGetParam('action'),
 					'TXT-APPS' 					=> (string) $this->translator->text('apps-and-dashboard'),
+					'APPS-N-DASHBOARD-HINT' 	=> (string) $this->translator->text('apps-and-dashboard-hint'),
 					//--
 				]
 			),
 			'aside' => (string) SmartMarkersTemplating::render_file_template(
 				(string) $this->ControllerGetParam('module-view-path').'settings-aside.mtpl.htm',
 				[
+					//--
+					'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+					//--
+					'LANG' 						=> (string) $this->ControllerGetParam('lang'),
 					//--
 					'REDIR-TAB' 				=> (string) $tab,
 					//--
@@ -254,7 +271,7 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 					'TXT-DIGICERT-PUBKEY' 		=> (string) $this->translator->text('digicert-pubkey'),
 					'DAT-DIGICERT-HASH' 		=> (string) $hashSignKeys,
 					'DAT-DIGICERT-TYPE' 		=> (string) $certType,
-					'DAT-DIGICERT-INFOCERT' 	=> (string) (((string)$infoCert != '') ? SmartUtils::pretty_print_var($arrCertInfo) : ''),
+					'DAT-DIGICERT-INFOCERT' 	=> (string) (((string)$infoCert !== '') ? SmartUtils::pretty_print_var($arrCertInfo) : ''),
 					'DAT-DIGICERT-CERTIFICATE' 	=> (string) $userCert,
 					'DAT-DIGICERT-PRIVKEY-LEN' 	=> (int)    strlen((string)$userPrivKey),
 					'DAT-DIGICERT-PRIVKEY-TYP' 	=> (string) (($isUserEncryptedPrivKey === true) ? 'Protected / Encrypted' : 'Protected'),
@@ -264,7 +281,7 @@ $apiToken = \SmartModExtLib\AuthUsers\AuthJwt::newAuthJwtToken('api', '@', '', S
 					'TXT-DIGICERT-EXPIRED' 		=> (string) ($certIsExpired === true ? (string)$txtDigiCertExpired : (string)$txtDigiCertValid),
 					'TXT-AVAILABLE-DIGICERT' 	=> (string) $this->translator->text('digicert-ok'),
 					'NOT-AVAILABLE-DIGICERT' 	=> (string) ((\SmartModExtLib\AuthUsers\Utils::isSignKeysAvailable() !== true) ? $this->translator->text('api-sett-certs-na') : ''),
-					'BTN-DIGICERT-SHOW' 		=> (int)    (((string)$infoCert == '') ? 1 : 0),
+					'BTN-DIGICERT-SHOW' 		=> (int)    (((string)$infoCert === '') ? 1 : 0),
 					'SHOW-DIGICERT' 			=> (string) ((\SmartModExtLib\AuthUsers\Utils::isSignKeysAvailable() !== true) ? 'no' : 'yes'),
 					'TXT-BTN-CERT-ECDSA' 		=> (string) $this->translator->text('sett-btn-gen-certs'),
 					'TXT-BTN-UPD-CINFO' 		=> (string) $this->translator->text('sett-btn-upd-cinfo'),

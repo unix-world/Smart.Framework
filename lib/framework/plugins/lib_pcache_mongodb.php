@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -36,7 +38,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartUnicode, SmartHashCrypto, SmartMongoDb
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	Plugins:PersistentCache:MongoDB
  *
  */
@@ -333,7 +335,7 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 												if(is_array($rd['pcache'])) {
 													if(array_key_exists('checksum', (array)$rd['pcache'])) {
 														if(array_key_exists('data', (array)$rd['pcache'])) {
-															if((string)trim((string)$rd['pcache']['checksum']) != '') {
+															if((string)trim((string)$rd['pcache']['checksum']) !== '') {
 																if((string)$rd['pcache']['checksum'] === (string)SmartHashCrypto::sha512((string)$y_realm.':'.$y_key.':'.$rd['pcache']['data'], true)) { // b64
 																	$data = (string) $rd['pcache']['data'];
 																} //end if
@@ -436,7 +438,7 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end try catch
 		//--
-		if($upsert[1] != 1) {
+		if((int)$upsert[1] !== 1) {
 			return false;
 		} //end if
 		//--
@@ -455,7 +457,7 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 			Smart::log_warning(__METHOD__.' # Invalid Realm: '.$y_realm);
 			return false;
 		} //end if
-		if((string)$y_key != '*') {
+		if((string)$y_key !== '*') {
 			if(!self::validateKey((string)$y_key)) {
 				Smart::log_warning(__METHOD__.' # Invalid Key: '.$y_key);
 				return false;
@@ -467,7 +469,7 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		if((string)$y_key == '*') {
+		if((string)$y_key === '*') {
 			try {
 				$delete = self::$mongo->delete(
 					(string) self::COLLECTION,
@@ -495,7 +497,7 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 				Smart::log_warning(__METHOD__.' # Delete One Error: '.$err->getMessage());
 				return false;
 			} //end try catch
-			// do not check $delete[1] == 1, as it may already be deleted by other process
+			// do not check $delete[1] === 1, as it may already be deleted by other process
 		} //end if else
 		//--
 		return true;
@@ -615,7 +617,7 @@ class SmartMongoDbPersistentCache extends SmartAbstractPersistentCache {
 				//--
 			} //end if
 			//--
-			if(Smart::random_number(0, 100) == 10) { // 1% chance to cleanup
+			if((int)Smart::random_number(0, 100) === 10) { // 1% chance to cleanup
 				try {
 					$clear_expired = self::$mongo->delete(
 						(string) self::COLLECTION,

@@ -1,6 +1,6 @@
-<!-- Partial Template: Core.PdfViewDownload v.20260806 -->
+<!-- Partial Template: Core.PdfViewDownload v.20261008 -->
 <center>
-<iframe id="[###IFRM-ID|htmid|html###]" sandbox="allow-downloads allow-scripts allow-modals" frameborder="0" style="width:[###WIDTH|html###]; height:[###HEIGHT|html###]; font-family:Helvetica!important;" src="data:application/pdf;base64,[###PDF-B64|html###]"></iframe>
+<iframe id="[###IFRM-ID|htmid|html###]" referrerpolicy="same-origin" frameborder="0" style="width:[###WIDTH|html###]; height:[###HEIGHT|html###]; font-family:Helvetica!important;" src="data:application/pdf;base64,[###PDF-B64|html###]"></iframe>
 <script>
 const downloadPdf = () => {
 	const alertEmpty = (code) => {
@@ -11,7 +11,7 @@ const downloadPdf = () => {
 		alertEmpty(1);
 		return;
 	}
-	let dataB64 = smartJ$Utils.stringPureVal(jQuery('iframe#[###IFRM-ID|htmid|js###]').attr('src') || '', true);
+	let dataB64 = smartJ$Utils.stringPureVal(smartJ$Dom.$('iframe#[###IFRM-ID|htmid|js###]').attr('src') || '', true);
 	if(dataB64.length <= 0) {
 		alertEmpty(2);
 		return;
@@ -40,7 +40,7 @@ const downloadPdf = () => {
 </script>
 [%%%IF:DOC-NAME:!=;%%%]
 <div style="position:fixed; top:[###TOP|html###]; right:[###RIGHT|html###]; z-index:88888;">
-	<button type="button" class="ux-button ux-button-small ux-button-special" onclick="downloadPdf(); jQuery(this).prop('disabled', true); return false;" title="Download PDF: `[###DOC-NAME|html###].pdf`[%%%IF:CLOSE-MP:==1;%%%] [x][%%%/IF:CLOSE-MP%%%]"><i class="sfi sfi-lg sfi-cloud-download"><hr><i class="sfi sfi-file-pdf"></i></i></button>
+	<button type="button" class="ux-button ux-button-small ux-button-special" onclick="downloadPdf(); smartJ$Dom.$(this).prop('disabled', true); return false;" title="Download PDF: `[###DOC-NAME|html###].pdf`[%%%IF:CLOSE-MP:==1;%%%] [x][%%%/IF:CLOSE-MP%%%]"><i class="sfi sfi-lg sfi-cloud-download"><hr><i class="sfi sfi-file-pdf"></i></i></button>
 </div>
 [%%%ELSE:DOC-NAME%%%]
 <!-- DocName: N/A, no PDF download -->

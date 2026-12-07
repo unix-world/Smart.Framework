@@ -1,4 +1,4 @@
-<!-- v.20260128 -->
+<!-- v.20261122 -->
 [@@@SUB-TEMPLATE:acc-styles-form.mtpl.inc.htm@@@]
 <script>
 const disable2FAConfirm = () => {
@@ -38,14 +38,14 @@ const disable2FAConfirm = () => {
 		[%%%IF:VIEW-ONLY:==yes;%%%]
 		<div class="ux-control-group">
 			<label>Password</label>
-			<a href="[###ACTIONS-URL|html###]change-pass-form&id=[###ID|url|html###]" class="ux-button ux-button-dark ux-button-small"><i class="sfi sfi-key"></i> &nbsp; Change Password</a>
+			<a href="[###ACTIONS-URL|html###]change-pass-form&id=[###ID|url|html###]" class="ux-button ux-button-magic ux-button-small"><i class="sfi sfi-key"></i> &nbsp; Change Password</a>
 		</div>
 		[%%%IF:SHOW-2FA:==1;%%%]
 		[%%%IF:SELF-FA2:==yes;%%%]
 		<div class="ux-control-group"[%%%IF:2FA-KEY:!=;%%%][%%%IF:2FA-BARCODE:!=;%%%] style="min-height:200px;"[%%%/IF:2FA-BARCODE%%%][%%%/IF:2FA-KEY%%%]>
 			<label>2FA Key[%%%IF:2FA-KEY:!=;%%%][%%%IF:2FA-TEST-TK:!=;%%%]<br><br><br><span style="cursor:help; color:#DDDDDD;" title="Test Token: [###2FA-TEST-TK|html###] ; Date: [###2FA-TEST-DATE|html###] ; Key: [###2FA-KEY|html###]"><i class="sfi sfi-clock sfi-xl"></i></span>[%%%/IF:2FA-TEST-TK%%%][%%%/IF:2FA-KEY%%%]</label>
 			<div style="display:inline-block; font-size:0.875rem;">
-				[%%%IF:2FA-DB-KEY:==1;%%%]<button class="ux-button ux-button-highlight" onClick="disable2FAConfirm(); return false;"><i class="sfi sfi-clock2"></i> &nbsp; Disable Two-Factor Authentication</button>[%%%ELSE:2FA-DB-KEY%%%]<button class="ux-button ux-button-regular" onClick="self.location = '[###ACTIONS-URL|js|html###]enable-2fa-form&id=[###ID|js|html###]'; return false;"><i class="sfi sfi-clock"></i> &nbsp; Enable Two-Factor Authentication</button>[%%%/IF:2FA-DB-KEY%%%]
+				[%%%IF:2FA-DB-KEY:==1;%%%]<button class="ux-button ux-button-secondary" onClick="disable2FAConfirm(); return false;"><i class="sfi sfi-clock2"></i> &nbsp; Disable Two-Factor Authentication</button>[%%%ELSE:2FA-DB-KEY%%%]<button class="ux-button ux-button-dark" onClick="self.location = '[###ACTIONS-URL|js|html###]enable-2fa-form&id=[###ID|js|html###]'; return false;"><i class="sfi sfi-clock"></i> &nbsp; Enable Two-Factor Authentication</button>[%%%/IF:2FA-DB-KEY%%%]
 				[%%%IF:2FA-KEY:!=;%%%][%%%IF:2FA-BARCODE:!=;%%%]<br><span id="2fa-logo" style="cursor:cell; color:#DDDDDD;" title="Click to reveal the QRCode" onclick="jQuery('#2fa-logo').hide(); jQuery('#2fa-qr').show();"><i class="sfi sfi-qrcode sfi-5x"></i></span><img id="2fa-qr" style="display:none; cursor:cell; margin-top:10px;" src="data:image/svg+xml,[###2FA-BARCODE|url###]" title="[###2FA-URL|html###]" onclick="jQuery('#2fa-logo').show(); jQuery('#2fa-qr').hide();">[%%%/IF:2FA-BARCODE%%%][%%%/IF:2FA-KEY%%%]
 			</div>
 		</div>
@@ -54,7 +54,7 @@ const disable2FAConfirm = () => {
 		[%%%IF:ENABLED-TOKENS:==1;%%%]
 		<div class="ux-control-group">
 			<label>Tokens</label>
-			[%%%IF:CRR-ID:==###ID###;%%%]<a href="[###ACTIONS-URL|html###]tokens-list&id=[###ID|url|html###]" class="ux-button ux-button-secondary ux-button-small"><i class="sfi sfi-lock"></i> &nbsp; Manage Tokens</a>&nbsp;[%%%/IF:CRR-ID%%%]<span style="color:#CDCDCD;"><b>[[###NUM-TOKENS|int###] of [###MAX-TOKENS|int###]]</b></span>
+			[%%%IF:CRR-ID:==###ID###;%%%]<a href="[###ACTIONS-URL|html###]tokens-list&id=[###ID|url|html###]" class="ux-button ux-button-info ux-button-small"><i class="sfi sfi-lock"></i> &nbsp; Manage Tokens</a>&nbsp;[%%%/IF:CRR-ID%%%]<span style="color:#CDCDCD;"><b>[[###NUM-TOKENS|int###] of [###MAX-TOKENS|int###]]</b></span>
 		</div>
 		[%%%/IF:ENABLED-TOKENS%%%]
 		[%%%ELSE:VIEW-ONLY%%%]

@@ -11,6 +11,8 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX');
 define('SMART_APP_MODULE_AUTH', true);
 
@@ -19,7 +21,7 @@ define('SMART_APP_MODULE_AUTH', true);
 
 class SmartAppIndexController extends SmartAbstractAppController {
 
-	// v.20260306
+	// v.20261128
 
 
 	public function Initialize() {

@@ -12,10 +12,12 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX
 
 
-final class SmartAppIndexController extends SmartAbstractAppController { // r.20260128
+final class SmartAppIndexController extends SmartAbstractAppController { // r.20261128
 
 	public function Initialize() {
 
@@ -73,7 +75,7 @@ final class SmartAppIndexController extends SmartAbstractAppController { // r.20
 				$message = 'Select the Action: `register` | `recovery`';
 		} //end switch
 		//--
-		if((string)trim((string)$message) == '') {
+		if((string)trim((string)$message) === '') {
 			$this->PageViewSetErrorStatus(500, 'Email Message is Empty, see the error log ...');
 			return;
 		} //end if

@@ -12,13 +12,16 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 abstract class AbstractAccountController extends \SmartAbstractAppController {
 
-	// r.20260629
+	// r.20261128
 
 	protected ?object $translator = null;
 
+	protected bool   $stylesDark = true;
 	protected ?array $semaphores = null;
 	protected string $templatePath = '';
 	protected string $templateFile = '';
@@ -78,12 +81,12 @@ abstract class AbstractAccountController extends \SmartAbstractAppController {
 
 		//--
 		$this->templatePath = (string) \trim((string)$this->templatePath);
-		if((string)$this->templatePath == '') {
+		if((string)$this->templatePath === '') {
 			$this->templatePath = '@';
 		} //end if
 		//--
 		$this->templateFile = (string) \trim((string)$this->templateFile);
-		if((string)$this->templateFile == '') {
+		if((string)$this->templateFile === '') {
 			$this->templateFile = 'template-account.htm';
 		} //end if
 		//--
@@ -96,7 +99,10 @@ abstract class AbstractAccountController extends \SmartAbstractAppController {
 			//--
 			$this->semaphores = [];
 			//--
-			$this->semaphores[] = 'styles:dark';
+			if($this->stylesDark !== false) {
+				$this->semaphores[] = 'styles:dark';
+			} //end if
+			$this->semaphores[] = 'theme:dark';
 			$this->semaphores[] = 'skip:js-ui';
 			$this->semaphores[] = 'skip:js-media';
 			$this->semaphores[] = 'skip:unveil-js';
@@ -106,7 +112,7 @@ abstract class AbstractAccountController extends \SmartAbstractAppController {
 		if(!\is_array($this->semaphores)) {
 			$this->semaphores = [];
 		} //end if
-		if((int)\Smart::array_type_test($this->semaphores) != 1) {
+		if((int)\Smart::array_type_test($this->semaphores) !== 1) {
 			$this->semaphores = [];
 		} //end if
 		//--

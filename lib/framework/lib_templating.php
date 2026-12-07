@@ -52,7 +52,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartHashCrypto, SmartEnvironment, SmartUnicode, SmartFileSysUtils ; constants: SMART_FRAMEWORK_ERR_PCRE_SETTINGS, SMART_SOFTWARE_MKTPL_DEBUG_LEN (optional)
- * @version 	v.20260807
+ * @version 	v.20261127
  * @package 	@Core:TemplatingEngine
  *
  */
@@ -1635,6 +1635,8 @@ final class SmartMarkersTemplating {
 					} elseif((string)$escexpr === '|num') { // Number (Float / Decimal / Integer)
 						$val = (string) (float) $val;
 					//--
+					} elseif((string)$escexpr === '|epoch') { // Expects YYYY-MM-DD or YYYY-MM-DD HH:II:SS or YYYY-MM-DD HH:II:SS +0000 and will format as unix epoch
+						$val = (string) (int) strtotime((string)trim((string)$val));
 					} elseif((string)$escexpr === '|date') { // Expects Unix Epoch Time to format as YYYY-MM-DD
 						$val = (string) date('Y-m-d', (int)intval((string)trim((string)$val)));
 					} elseif((string)$escexpr === '|datetime') { // Expects Unix Epoch Time to format as YYYY-MM-DD HH:II:SS

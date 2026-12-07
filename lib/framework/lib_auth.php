@@ -53,7 +53,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartEnvironment, SmartCipherCrypto
- * @version 	v.20260902
+ * @version 	v.20260921
  * @package 	@Core:Authentication
  *
  */
@@ -2142,7 +2142,7 @@ final class SmartAuth {
 	 * @access 		private
 	 * @internal
 	 *
-	 * @param 	STRING 	$algo 					:: JWT Algo: 'Ed25519' ; 'H3S512' ; 'H3S384' ; 'HS384' ; 'H3S256' ; 'H3S224' ; 'HS224'
+	 * @param 	STRING 	$algo 					:: JWT Algo: 'Ed25519' ; 'H3S512' ; 'HS512' ; 'H3S384' ; 'HS384' ; 'H3S256' ; 'HS256' ; 'H3S224' ; 'HS224'
 	 * @param 	STRING 	$user 					:: The auth user name, as email
 	 * @param 	STRING  $ipaddr 				:: IP address or wildcard *
 	 * @param 	STRING 	$area 					:: The authentication area
@@ -2220,6 +2220,9 @@ final class SmartAuth {
 			case 'H3S224': // sha3-224
 				$hmacAlgo = 'sha3-224';
 				break;
+			case 'HS256': // sha-256
+				$hmacAlgo = 'sha-256';
+				break;
 			case 'H3S256': // sha3-256
 				$hmacAlgo = 'sha3-256';
 				break;
@@ -2229,6 +2232,9 @@ final class SmartAuth {
 				break;
 			case 'H3S384': // sha3-384
 				$hmacAlgo = 'sha3-384';
+				break;
+			case 'HS512': // sha-512
+				$hmacAlgo = 'sha-512';
 				break;
 			case 'H3S512': // sha3-512
 				$hmacAlgo = 'sha3-512';
@@ -2424,9 +2430,11 @@ final class SmartAuth {
 			$sign = (string) trim((string)$edSignature['signatureB64']); // b64
 			//--
 		} else {
+			//--
 			$sign = (string) trim((string)SmartHashCrypto::hmac((string)$hmacAlgo, (string)$safeKey, (string)$token, true)); // b64
+			//--
 		} //end if else
-		if((string)$sign === '') {
+		if((string)trim((string)$sign) === '') {
 			$jwt['error'] = 'JWT Sign Failed: Empty';
 			return (array) $jwt;
 		} //end if

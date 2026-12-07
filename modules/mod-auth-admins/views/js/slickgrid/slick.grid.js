@@ -7,7 +7,7 @@
  * Syntax: ES6
  *
  * (c) 2012-present unix-world.org
- * SlickGrid v1.4.3.2.smart.20260902.1858 : Smart.Framework
+ * SlickGrid v1.4.3.2.smart.20260929.1858 : Smart.Framework
  * 		List of changes / fixes (unixman):
  * 			1. 	changed the style 'ui-state-active' with 'slickgrid-row-selected'
  *			2. 	bugfix for row into asyncPostRender
@@ -18,7 +18,7 @@
  * 			7. 	Add column option defaultSortDir
  * 			8. 	Fix a bug in getMaxSupportedCssHeight() that was preventing IE9-IE11 with jQuery.v3 to work with large tables (1 mil. rows)
  * 			9. 	Disable support for IE < 9 as jQuery current does not support it
- * 			10.	Replace all dependencies for $.browser and use browser detection from v.2.2
+ * 			10.	Replace all dependencies for $ browser and use browser detection from v.2.2
  * 			11. Add Enable Cell Text Selection feature as option (default true)
  * 			12. Many Fixes for borders ; replaced css classes: ui-state-* with slick-state-* / ui-widget* with slick-uiwidget*
  * 			13. Fix scrollbar calculation
@@ -1733,8 +1733,7 @@ if(!jQuery.fn.drag) {
 					if(self.onSelectedRowsChanged) {
 						self.onSelectedRowsChanged();
 					}
-					//if(!$.browser.msie) {
-					if(!navigator.userAgent.toLowerCase().match(/msie/)) { // unixman: fix from v.2.2 to avoid use $.browser
+					if(!navigator.userAgent.toLowerCase().match(/msie/)) { // unixman: fix from v.2.2 to avoid use $ browser
 					//	$canvas[0].focus();
 						$canvas.focus(); // use jquery focus instead of pure js (fix by unixman)
 					}
@@ -1918,11 +1917,7 @@ if(!jQuery.fn.drag) {
 			$(currentCellNode)
 				.attr('tabIndex',0)
 				.attr('hideFocus',true);
-			// IE7 tries to scroll the viewport so that the item being focused is aligned to the left border
-			// IE-specific .setActive() sets the focus, but doesn't scroll
-			//if($.browser.msie && parseInt($.browser.version) < 8)
-			//	currentCellNode.setActive();
-			//else # unixman: disable support for IE < 9
+			// unixman: disable support for IE < 9
 				currentCellNode.focus();
 			let left = $(currentCellNode).position().left,
 				right = left + $(currentCellNode).outerWidth(),
@@ -2022,8 +2017,7 @@ if(!jQuery.fn.drag) {
 			}
 			// if there previously was text selected on a page (such as selected text in the edit cell just removed),
 			// IE can't set focus to anything else correctly
-			//if($.browser.msie) {
-			if(navigator.userAgent.toLowerCase().match(/msie/)) { // unixman: fix from v.2.2 to avoid use $.browser
+			if(navigator.userAgent.toLowerCase().match(/msie/)) { // unixman: fix from v.2.2 to avoid use $ browser
 				clearTextSelection();
 			}
 			options.editorLock.deactivate(editController);

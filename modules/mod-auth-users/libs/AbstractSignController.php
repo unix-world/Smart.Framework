@@ -12,16 +12,19 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 abstract class AbstractSignController extends \SmartAbstractAppController {
 
-	// r.20260629
+	// r.20261128
 
 	protected const URL_ACCOUNT_HREF = '?page=auth-users.account';
-	protected const URL_ACCOUNT_TIME = 150;
+	protected const URL_ACCOUNT_TIME = 475;
 
 	protected ?object $translator = null;
 
+	protected bool   $stylesDark = true;
 	protected ?array $semaphores = null;
 	protected string $templatePath = '';
 	protected string $templateFile = '';
@@ -83,7 +86,7 @@ abstract class AbstractSignController extends \SmartAbstractAppController {
 
 		//--
 		$redir = (string) \trim((string)$this->RequestVarGet('redir', '', 'string'));
-		if((string)$redir != '') {
+		if((string)$redir !== '') {
 			\SmartModExtLib\AuthUsers\Utils::setRedirUrlCookie((string)$redir);
 		} //end if
 		//--
@@ -96,12 +99,12 @@ abstract class AbstractSignController extends \SmartAbstractAppController {
 
 		//--
 		$this->templatePath = (string) \trim((string)$this->templatePath);
-		if((string)$this->templatePath == '') {
+		if((string)$this->templatePath === '') {
 			$this->templatePath = '@';
 		} //end if
 		//--
 		$this->templateFile = (string) \trim((string)$this->templateFile);
-		if((string)$this->templateFile == '') {
+		if((string)$this->templateFile === '') {
 			if(\SmartAuth::is_authenticated() === true) {
 				$this->templateFile = 'template-account.htm';
 			} else {
@@ -119,6 +122,7 @@ abstract class AbstractSignController extends \SmartAbstractAppController {
 			$this->semaphores = [];
 			//--
 			$this->semaphores[] = 'styles:dark';
+			$this->semaphores[] = 'theme:dark';
 			$this->semaphores[] = 'skip:js-ui';
 			$this->semaphores[] = 'skip:js-media';
 			$this->semaphores[] = 'skip:unveil-js';
@@ -128,7 +132,7 @@ abstract class AbstractSignController extends \SmartAbstractAppController {
 		if(!\is_array($this->semaphores)) {
 			$this->semaphores = [];
 		} //end if
-		if((int)\Smart::array_type_test($this->semaphores) != 1) {
+		if((int)\Smart::array_type_test($this->semaphores) !== 1) {
 			$this->semaphores = [];
 		} //end if
 		//--

@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -30,7 +32,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: Smart
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	Plugins:ExportAndImport
  *
  */
@@ -38,7 +40,7 @@ final class SmartSpreadSheetExport {
 
 	//->
 
-	private const VERSION = 'excel.2003.xml.spreadsheet:20260128';
+	private const VERSION = 'excel.2003.xml.spreadsheet:20261203';
 
 	private $cellWidth = 150;
 	private $cellHeight = 15;
@@ -82,7 +84,7 @@ final class SmartSpreadSheetExport {
 	public function getFileContents(?string $y_sheet_name, array $y_arr_fields, array $y_arr_data) {
 		//--
 		$y_sheet_name = (string) Smart::text_cut_by_limit((string)trim((string)$y_sheet_name), 31, false, '...');
-		if((string)trim((string)$y_sheet_name) == '') {
+		if((string)trim((string)$y_sheet_name) === '') {
 			$y_sheet_name = 'Spreadsheet';
 		} //end if
 		//--
@@ -169,7 +171,7 @@ final class SmartSpreadSheetExport {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartXmlParser
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	Plugins:ExportAndImport
  *
  */
@@ -183,7 +185,7 @@ final class SmartSpreadSheetImport {
 	public static function parseContentAsArr(?string $input_str, bool $first_line_is_header=true) {
 		//--
 		$input_str = (string) trim((string)$input_str);
-		if((string)$input_str == '') {
+		if((string)$input_str === '') {
 			return array();
 		} //end if
 		//--

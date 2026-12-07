@@ -668,17 +668,21 @@ function Smart_JsCharts_RadarChart() {
 </tr>
 </table>
 <script>
-	Smart_JsCharts_LineChart();
-	Smart_JsCharts_AreaChart();
-	Smart_JsCharts_StackedAreaChart()
-	Smart_JsCharts_StackedRelativeAreaChart();
-	Smart_JsCharts_ZLineChart();
-	Smart_JsCharts_BubbleChart();
-	Smart_JsCharts_BarChart();
-	Smart_JsCharts_StackedBarChart();
-	Smart_JsCharts_DoughnutChart();
-	Smart_JsCharts_PieChart();
-	Smart_JsCharts_PolarAreaChart();
-	Smart_JsCharts_RadarChart();
+jQuery(document).ready(() => {
+	setTimeout(() => { // use a timeout to allow loading scripts with esQuery
+		Smart_JsCharts_LineChart();
+		Smart_JsCharts_AreaChart();
+		Smart_JsCharts_StackedAreaChart()
+		Smart_JsCharts_StackedRelativeAreaChart();
+		Smart_JsCharts_ZLineChart();
+		Smart_JsCharts_BubbleChart();
+		Smart_JsCharts_BarChart();
+		Smart_JsCharts_StackedBarChart();
+		Smart_JsCharts_DoughnutChart();
+		Smart_JsCharts_PieChart();
+		Smart_JsCharts_PolarAreaChart();
+		Smart_JsCharts_RadarChart();
+	}, 850);
+});
 </script>
 <!-- #END :: Partial Template: TestUnit.SampleCharts -->

@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -60,7 +62,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * if($imgd->getStatusOk() === true) {
  *     $png = (string) $imgd->getImageData('png', 100, 9);
  * } //end if
- * if((string)$png == '') {
+ * if((string)$png === '') {
  *     throw new Exception('S! '.(string)$imgd->getLastMessage());
  * } //end if
  *
@@ -74,7 +76,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends     PHP GD extension with support for: imagecreatetruecolor / imagecreatefromstring / getimagesizefromstring ; classes: Smart, SmartFileSysUtils
- * @version 	v.20260129
+ * @version 	v.20261203
  * @package 	Plugins:Image
  *
  */
@@ -370,7 +372,7 @@ final class SmartImageGdProcess {
 		//--
 
 		//--
-		if((string)$type == '') {
+		if((string)$type === '') {
 			$type = (string) $this->type;
 		} else {
 			$type = (string) strtolower((string)trim((string)$type));
@@ -378,7 +380,7 @@ final class SmartImageGdProcess {
 		//--
 
 		//--
-		if(((string)$type == 'png') || ((string)$type == 'png')) {
+		if((string)$type === 'png') {
 			//--
 			if($preserveTransparency === true) {
 				imagealphablending($this->img, false);
@@ -531,10 +533,10 @@ final class SmartImageGdProcess {
 		//--
 
 		//-- modes (default mode = 0)
-		if(($mode == 1) OR ($mode == 2)) { // preserve if lower
+		if(((int)$mode === 1) OR ((int)$mode === 2)) { // preserve if lower
 			if(($this->width <= $resize_width) AND ($this->height <= $resize_height)) {
 				$this->_debugMsg((string)__METHOD__.' :: '.'Will Preserve Image as it is Lower on Dimensions ...', false); // notice
-				if($mode == 2) {
+				if((int)$mode === 2) {
 					return true;
 				} //end if
 				$newImgW = $this->width;
@@ -544,7 +546,7 @@ final class SmartImageGdProcess {
 			} //end if
 		} //end if
 		//--
-		if($mode == 3) { // relative sizes
+		if((int)$mode === 3) { // relative sizes
 			$this->_debugMsg((string)__METHOD__.' :: '.'Will use Relative Dimensions ...', false); // notice
 			$newImgW = $newImgW - 1;
 			$resize_width = $newImgW;
@@ -585,14 +587,14 @@ final class SmartImageGdProcess {
 		//-- calculate center
 		$center_w = Smart::floor_number($resize_width/2 - $newImgW/2);
 		if($center_w < 0) {
-			if((int)$crop == 1) {
+			if((int)$crop === 1) {
 				$center_w = 0;
 			} //end if
 		} //end if
 		//--
 		$center_h = Smart::floor_number($resize_height/2 - $newImgH/2);
 		if($center_h < 0) {
-			if(((int)$crop == 1) OR ((int)$crop == 2)) {
+			if(((int)$crop === 1) OR ((int)$crop === 2)) {
 				$center_h = 0;
 			} //end if
 		} //end if
@@ -814,8 +816,8 @@ final class SmartImageGdProcess {
 
 		//--
 		$isttf = false;
-		if(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
-			if(function_exists('imagettfbbox') AND ((string)substr((string)$font, -4, 4) == '.ttf')) {
+		if(((string)$font !== '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
+			if(function_exists('imagettfbbox') AND ((string)substr((string)$font, -4, 4) === '.ttf')) {
 				$isttf = true;
 			} //end if
 		} //end if else
@@ -853,7 +855,7 @@ final class SmartImageGdProcess {
 		//--
 		$text = (string) Smart::normalize_spaces((string)$text);
 		$text = (string) trim((string)$text);
-		if((string)$text == '') {
+		if((string)$text === '') {
 			return array();
 		} //end if
 		//--
@@ -921,7 +923,7 @@ final class SmartImageGdProcess {
 		//--
 		$text = (string) Smart::normalize_spaces((string)$text); // only single line text is allowed
 		$text = (string) trim((string)$text);
-		if((string)$text == '') {
+		if((string)$text === '') {
 			$this->_errMsg((string)__METHOD__.' :: '.'Empty Text to Apply on Image');
 			$this->status = false;
 			return false;
@@ -982,8 +984,8 @@ final class SmartImageGdProcess {
 
 		//--
 		$isttf = false;
-		if(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
-			if(function_exists('imagettfbbox') AND ((string)substr((string)$font, -4, 4) == '.ttf')) {
+		if(((string)$font !== '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
+			if(function_exists('imagettfbbox') AND ((string)substr((string)$font, -4, 4) === '.ttf')) {
 				$isttf = true;
 			} //end if
 		} //end if else
@@ -1056,7 +1058,7 @@ final class SmartImageGdProcess {
 		//--
 		$text = (string) Smart::normalize_spaces((string)$text); // only single line text is allowed
 		$text = (string) trim((string)$text);
-		if((string)$text == '') {
+		if((string)$text === '') {
 			$this->_errMsg((string)__METHOD__.' :: '.'Empty Text to Apply on Image');
 			$this->status = false;
 			return false;
@@ -1101,8 +1103,8 @@ final class SmartImageGdProcess {
 		$isttf = false;
 		if(is_int($font) AND ($font > 0)) {
 			$font = (int) $font;
-		} elseif(((string)$font != '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
-			if(function_exists('imagettftext') AND ((string)substr((string)$font, -4, 4) == '.ttf')) {
+		} elseif(((string)$font !== '') AND (SmartFileSysUtils::checkIfSafePath((string)$font)) AND (SmartFileSysUtils::isFile((string)$font, true))) { // use cache
+			if(function_exists('imagettftext') AND ((string)substr((string)$font, -4, 4) === '.ttf')) {
 				$font = (string) $font;
 				$isttf = true;
 			} else { // gdf font
@@ -1308,7 +1310,7 @@ final class SmartImageGdProcess {
 		//--
 
 		//--
-		if((string)$imgstr == '') {
+		if((string)$imgstr === '') {
 			return (array) $arr;
 		} //end if
 		//--

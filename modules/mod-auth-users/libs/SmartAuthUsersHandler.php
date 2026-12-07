@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260716
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -45,12 +47,12 @@ final class SmartAuthUsersHandler
 		$token = '';
 		//--
 		$bearer = (string) self::getApiAuth();
-		if((string)$bearer != '') {
+		if((string)$bearer !== '') {
 			$mode = 'api';
 			$token = (string) $bearer;
 		} else {
 			$cookie = (string) self::getCookieAuth();
-			if((string)$cookie != '') {
+			if((string)$cookie !== '') {
 				$mode = 'cookie';
 				$token = (string) $cookie;
 			} //end if
@@ -58,16 +60,16 @@ final class SmartAuthUsersHandler
 		} //end if else
 		$bearer = null;
 		//--
-		if((string)\trim((string)$mode) == '') {
+		if((string)\trim((string)$mode) === '') {
 			return;
 		} //end if
-		if((string)\trim((string)$token) == '') {
+		if((string)\trim((string)$token) === '') {
 			return;
 		} //end if
 		//--
 		$jwtValidArr = (array) \SmartModExtLib\AuthUsers\AuthJwt::validateAuthJwtToken((string)$mode, (string)$token);
 	//	\Smart::log_notice(__METHOD__.' # '.print_r($jwtValidArr,1));
-		if((string)($jwtValidArr['error'] ?? null) != '') {
+		if((string)($jwtValidArr['error'] ?? null) !== '') {
 			\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 			\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Validation', 401, (string)($jwtValidArr['error'] ?? null));
 			return;
@@ -75,7 +77,7 @@ final class SmartAuthUsersHandler
 		//--
 		$email = (string) \trim((string)($jwtValidArr['user-name'] ?? null));
 		if( // {{{SYNC-AUTH-USERS-EMAIL-AS-USERNAME-SAFE-VALIDATION}}}
-			((string)$email == '')
+			((string)$email === '')
 			OR
 			((int)\strlen((string)$email) < 5)
 			OR
@@ -98,7 +100,7 @@ final class SmartAuthUsersHandler
 			return;
 		} //end if
 		$arrXtras = (array) explode('|', (string)$xtras, 2); // explode only by 1st occurence ; json may contain also |
-		if((int)\Smart::array_size($arrXtras) != 2) {
+		if((int)\Smart::array_size($arrXtras) !== 2) {
 			\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 			\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Validation', 403, 'Xtras are Invalid, split length by separator: `'.$xtras.'` for `'.$email.'`');
 			return;
@@ -106,7 +108,7 @@ final class SmartAuthUsersHandler
 		//--
 		$reqXtras = (string) \trim((string)\SmartModExtLib\AuthUsers\AuthJwt::xtrasMode((string)$mode, (string)$email));
 		if(
-			((string)$reqXtras == '')
+			((string)$reqXtras === '')
 			OR
 			(\strpos((string)$xtras, (string)\ucfirst((string)$mode).'[') !== 0)
 			OR
@@ -139,9 +141,9 @@ final class SmartAuthUsersHandler
 		//--
 		$userID = (string) \trim((string)($jsonXtras['id'] ?? null));
 		if( // {{{SYNC-AUTH-USERS-SAFE-VALIDATE-ID}}}
-			((string)$userID == '')
+			((string)$userID === '')
 			OR
-			((int)\strlen((string)$userID) != 21)
+			((int)\strlen((string)$userID) !== 21)
 			OR
 			(\strpos((string)$userID, '.') === false)
 			OR
@@ -153,11 +155,11 @@ final class SmartAuthUsersHandler
 		} //end if
 		//--
 		$provider = (string) \trim((string)($jsonXtras['provider'] ?? null));
-		if((string)$provider == '') {
+		if((string)$provider === '') {
 			\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 			\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Validation', 403, 'Xtras Provider is Empty: `'.$xtras.'` for `'.$email.'`');
 			return;
-		} else if((string)$provider != '@') { // {{{SYNC-AUTH-USERS-PROVIDER-SELF}}}
+		} else if((string)$provider !== '@') { // {{{SYNC-AUTH-USERS-PROVIDER-SELF}}}
 			if(!\preg_match((string)\SmartModExtLib\AuthUsers\AuthPlugins::AUTH_USERS_PLUGINS_VALID_ID_REGEX, (string)$provider)) {
 				\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 				\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Validation', 403, 'Xtras Provider is Wrong: `'.$xtras.'` for `'.$email.'`');
@@ -179,13 +181,13 @@ final class SmartAuthUsersHandler
 		//--
 		$iplist = (string) \trim((string)($jwtValidArr['ip-list'] ?? null));
 		if(
-			((string)$iplist == '')
+			((string)$iplist === '')
 			OR
 			(
-				((string)$mode == 'cookie')
+				((string)$mode === 'cookie')
 				AND
 				(
-					((string)$iplist == '*') // disallow wildcard IP list on cookie auth JWT
+					((string)$iplist === '*') // disallow wildcard IP list on cookie auth JWT
 					OR
 					(\strpos((string)$iplist, '<') === false)
 					OR
@@ -199,14 +201,14 @@ final class SmartAuthUsersHandler
 		} //end if
 		//--
 		$serial = (string) \trim((string)($jwtValidArr['serial'] ?? null));
-		if(((string)$serial == '') || ((int)\strlen((string)$serial) != 21)) {
+		if(((string)$serial === '') || ((int)\strlen((string)$serial) !== 21)) {
 			\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 			\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Validation', 403, 'Serial is Invalid: `'.$serial.'` for `'.$email.'`');
 			return;
 		} //end if
 		//--
 		$signature = (string) \trim((string)($jwtValidArr['sign'] ?? null));
-		if((string)$signature == '') {
+		if((string)$signature === '') {
 			\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 			\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Validation', 403, 'Signature is Empty for `'.$email.'`');
 			return;
@@ -243,7 +245,7 @@ final class SmartAuthUsersHandler
 			\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 			\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Auth', 403, 'User Account is Disabled: `'.$email.'` / `'.($userData['status'] ?? null).'`');
 			return;
-		} else if(intval($userData['status'] ?? null) == 2) { // {{{SYNC-ACCOUNT-MULTISESSIONS-DISABLED}}}
+		} else if((int)\intval($userData['status'] ?? null) === 2) { // {{{SYNC-ACCOUNT-MULTISESSIONS-DISABLED}}}
 			if((string)($userData['jwtserial'] ?? null) !== (string)$serial) {
 				\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 				\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Auth', 403, 'Token serial is wrong: `'.$serial.'` / `'.($userData['jwtserial'] ?? null).'` for auth `'.$email.'`');
@@ -257,7 +259,7 @@ final class SmartAuthUsersHandler
 		} //end if
 		//--
 		$userEncryptionSecretKey = (string) \SmartModExtLib\AuthUsers\Utils::userSecretKeyForEncryption((string)$userID); // ok ; pre-check ; if returns an empty key by error means settings are bad, cannot login !
-		if((string)\trim((string)$userEncryptionSecretKey) == '') {
+		if((string)\trim((string)$userEncryptionSecretKey) === '') {
 			\SmartModExtLib\AuthUsers\AuthCookie::unsetJwtCookie();
 			\SmartModExtLib\AuthUsers\Utils::logFailedExtAuth('JWT:['.$mode.']Auth', 403, 'Invalid User Encryption Key for auth `'.$email.'`');
 			return;
@@ -265,7 +267,7 @@ final class SmartAuthUsersHandler
 		//--
 		$passalgo = (int) ($userData['passalgo'] ?? null);
 		$passhash = (string) \trim((string)($userData['password'] ?? null));
-		if((string)$provider != '@') { // {{{SYNC-AUTH-USERS-PROVIDER-SELF}}}
+		if((string)$provider !== '@') { // {{{SYNC-AUTH-USERS-PROVIDER-SELF}}}
 			$passalgo = (int) \SmartAuth::ALGO_PASS_SMART_SAFE_WEB_TOKEN;
 			$passhash = (string) ($jwtValidArr['token'] ?? null);
 		} //end if
@@ -380,17 +382,17 @@ final class SmartAuthUsersHandler
 	//	\Smart::log_notice(__METHOD__.' # '.print_r($authData,1));
 		//--
 		if(
-			((string)$authData['auth-error'] == '')
+			((string)$authData['auth-error'] === '')
 			AND
 			((int)$authData['auth-safe'] > 0)
 			AND
-			((string)$authData['auth-bearer'] != '')
+			((string)$authData['auth-bearer'] !== '')
 			AND
-			((string)$authData['auth-token'] == '')
+			((string)$authData['auth-token'] === '')
 			AND
-			((string)$authData['auth-user'] == '')
+			((string)$authData['auth-user'] === '')
 			AND
-			((string)$authData['auth-pass'] == '')
+			((string)$authData['auth-pass'] === '')
 		) { // bearer token auth
 			return (string) $authData['auth-bearer']; // already trimmed above
 		} //end if

@@ -2,7 +2,7 @@
 // jQuery Smart DataTables
 // (c) 2018-present unix-world.org
 // License: BSD
-// v.20260716
+// v.20261110
 
 // DEPENDS: jQuery, smartJ$Utils, DataTable (datatables-responsive.js)
 // REQUIRES-CSS: datatables-responsive.css
@@ -14,21 +14,12 @@
 
 const SmartDataTables = new class{constructor(){ // STATIC CLASS
 	const _N$ = 'SmartDataTables';
+	const VER = '20261110';
 
 	// :: static
 	const _C$ = this; // self referencing
 
 	const _p$ = console;
-
-	let SECURED = false;
-	_C$.secureClass = () => { // implements class security
-		if(SECURED === true) {
-			_p$.warn(_N$, 'Class is already SECURED');
-		} else {
-			SECURED = true;
-			Object.freeze(_C$);
-		} //end if
-	}; //END
 
 	const $ = jQuery; // jQuery referencing
 
@@ -118,14 +109,14 @@ const SmartDataTables = new class{constructor(){ // STATIC CLASS
 		//--
 		const _m$ = 'DataTableInit';
 		//--
-		if(typeof(DataTable) == undefined) {
+		if(typeof($.fn.DataTable) === 'undefined') {
 			_p$.error(_N$, _m$, 'DataTable is not loaded ...');
 			return;
 		} //end if
 		//--
 		elem_id = _Utils$.stringPureVal(elem_id, true); // +trim
 		elem_id = _Utils$.create_htmid(elem_id);
-		if(elem_id == '') {
+		if(elem_id === '') {
 			_p$.warn(_N$, _m$, 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -283,14 +274,14 @@ const SmartDataTables = new class{constructor(){ // STATIC CLASS
 		//--
 		const _m$ = 'DataTableColumnsFilter';
 		//--
-		if(typeof(DataTable) == undefined) {
+		if(typeof($.fn.DataTable) === 'undefined') {
 			_p$.error(_N$, _m$, 'DataTable is not loaded ...');
 			return;
 		} //end if
 		//--
 		elem_id = _Utils$.stringPureVal(elem_id, true); // +trim
 		elem_id = _Utils$.create_htmid(elem_id);
-		if(elem_id == '') {
+		if(elem_id === '') {
 			_p$.warn(_N$, _m$, 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -329,10 +320,14 @@ const SmartDataTables = new class{constructor(){ // STATIC CLASS
 	_C$.DataTableColumnsFilter = DataTableColumnsFilter; // export
 
 
+	//-- lock
+	Object.seal(_C$);
+	Object.freeze(_C$);
+	//-- #
+
+
 }}; //END CLASS
 
-
-SmartDataTables.secureClass(); // implements class security
 
 window.SmartDataTables = SmartDataTables; // global export
 

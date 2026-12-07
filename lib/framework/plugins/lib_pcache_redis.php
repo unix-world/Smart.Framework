@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -36,7 +38,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, SmartUnicode, SmartRedisDb
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	Plugins:PersistentCache:Redis
  *
  */
@@ -134,7 +136,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		if((string)$y_realm != '') {
+		if((string)$y_realm !== '') {
 			$real_key = (string) $y_realm.':'.$y_key;
 		} else {
 			$real_key = (string) $y_key;
@@ -165,7 +167,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 			return -3;
 		} //end if
 		//--
-		if((string)$y_realm != '') {
+		if((string)$y_realm !== '') {
 			$real_key = (string) $y_realm.':'.$y_key;
 		} else {
 			$real_key = (string) $y_key;
@@ -196,7 +198,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 			return null;
 		} //end if
 		//--
-		if((string)$y_realm != '') {
+		if((string)$y_realm !== '') {
 			$real_key = (string) $y_realm.':'.$y_key;
 		} else {
 			$real_key = (string) $y_key;
@@ -237,7 +239,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 		$y_value = (string) SmartUnicode::fix_charset((string)$y_value); // fix
 		$y_expiration = (int) Smart::format_number_int((int)$y_expiration, '+');
 		//--
-		if((string)$y_realm != '') {
+		if((string)$y_realm !== '') {
 			$real_key = (string) $y_realm.':'.$y_key;
 		} else {
 			$real_key = (string) $y_key;
@@ -251,12 +253,12 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 		self::$redis->watch((string)$real_key); // if key is modified after transaction start and before transaction commit will skip to be updated
 		self::$redis->multi();
 		$result = self::$redis->set((string)$real_key, (string)$y_value); // returns: OK or if in transaction: QUEUED
-		if((string)strtoupper((string)trim((string)$result)) == 'QUEUED') {
+		if((string)strtoupper((string)trim((string)$result)) === 'QUEUED') {
 			$result = (string) SmartRedisDb::REDIS_OK; // fix for in-transaction result
 		} //end if
 		if((int)$y_expiration > 0) {
 			$resexp = self::$redis->expire((string)$real_key, (int)$y_expiration); // returns: 0/1 or if in transaction: QUEUED
-			if((string)strtoupper((string)trim((string)$resexp)) == 'QUEUED') {
+			if((string)strtoupper((string)trim((string)$resexp)) === 'QUEUED') {
 				$resexp = '1'; // fix for in-transaction result
 			} //end if
 		} else {
@@ -267,7 +269,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 		if((int)$y_expiration > 0) {
 			$transact_test_arr['resexp'] = (string) $transact_arr[1];
 		} else {
-			if((string)$resexp == '1') {
+			if((string)$resexp === '1') {
 				$transact_test_arr['resexp'] = '1';
 			} //end if
 		} //end if else
@@ -275,9 +277,9 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 		self::$redis->unwatch(); // normally there's no need to manually call UNWATCH after EXEC, but just in case, to avoid locks ...
 		//--
 		if(
-			(((string)strtoupper((string)trim((string)$result)) == (string)SmartRedisDb::REDIS_OK) AND ((string)strtoupper((string)trim((string)$transact_test_arr['result'])) == (string)SmartRedisDb::REDIS_OK))
+			(((string)strtoupper((string)trim((string)$result)) === (string)SmartRedisDb::REDIS_OK) AND ((string)strtoupper((string)trim((string)$transact_test_arr['result'])) === (string)SmartRedisDb::REDIS_OK))
 			AND
-			(((string)trim((string)$resexp) == '1') AND ((string)trim((string)$transact_test_arr['resexp']) == '1'))
+			(((string)trim((string)$resexp) === '1') AND ((string)trim((string)$transact_test_arr['resexp']) === '1'))
 		) {
 			return true;
 		} //end if
@@ -297,7 +299,7 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 			Smart::log_warning(__METHOD__.' # Invalid Realm: '.$y_realm);
 			return false;
 		} //end if
-		if((string)$y_key != '*') {
+		if((string)$y_key !== '*') {
 			if(!self::validateKey((string)$y_key)) {
 				Smart::log_warning(__METHOD__.' # Invalid Key: '.$y_key);
 				return false;
@@ -309,17 +311,17 @@ class SmartRedisPersistentCache extends SmartAbstractPersistentCache {
 			return false;
 		} //end if
 		//--
-		if((string)$y_realm == '') {
+		if((string)$y_realm === '') {
 			return (bool) self::$redis->del((string)$y_key);
 		} else {
-			if((string)$y_key != '*') {
+			if((string)$y_key !== '*') {
 				return (bool) self::$redis->del((string)$y_realm.':'.$y_key);
 			} else {
 				$rarr = (array) self::$redis->keys((string)$y_realm.':*');
 				$err = 0;
 				if(Smart::array_size($rarr) > 0) {
 					foreach($rarr as $key => $rark) {
-						if((string)$rark != '') {
+						if((string)$rark !== '') {
 							$del = self::$redis->del((string)$rark);
 							if($del <= 0) {
 								$err++;

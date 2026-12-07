@@ -86,7 +86,7 @@ if(!defined('SMART_FRAMEWORK_HTACCESS_NOINDEXING')) {
 //##### NOTICE !!! The PHP comparison between string and number is tricky with equal sign #####
 $var = 0;
 //-- incorrect
-if($var == 'some-string') { // the same situation if using '!='
+if($var == 'some-string') { // the same situation if using ' != '
 	echo 'This comparison will give unexpected results !';
 } //end if
 //-- correct use
@@ -138,7 +138,7 @@ if((float)$var !== (float)0){} // this is safe
  *
  * @access      PUBLIC
  * @depends     extensions: PHP JSON ; classes: SmartUnicode, SmartFrameworkSecurity, SmartEnvironment ; constants: SMART_FRAMEWORK_CHARSET ; optional-constants: SMART_FRAMEWORK_SECURITY_KEY, SMART_SOFTWARE_NAMESPACE, SMART_FRAMEWORK_NETSERVER_ID, SMART_FRAMEWORK_INFO_LOG
- * @version     v.20260902
+ * @version     v.20261205
  * @package     @Core
  *
  */
@@ -180,6 +180,9 @@ final class Smart {
 	public const SIZE_BYTES_1M  =  1048576; // Reference Unit  1MB
 	public const SIZE_BYTES_16M = 16777216; // Reference Unit 16MB
 
+	public const REGEX_SAFE_HEX_RGB_COLOR   = '/^\#([A-F0-9]{6})$/i';
+	public const REGEX_SAFE_HEX_RGBA_COLOR 	= '/^\#([A-F0-9]{8})$/i';
+
 	public const SVG_BLANK_CODE 			= '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1" height="1"></svg>';
 
 	public const DATAURL_PREFIX_SVG 		= 'data:image/svg+xml';
@@ -196,16 +199,16 @@ final class Smart {
 		'&nbsp;' 		=> ' ',
 		'&quot;' 		=> '"',
 		'&apos;' 		=> "'",
-		'&#039;' 		=> "'", // alternate for &apos; (HTML4)
-		'&#39;' 		=> "'", // short version of &#039;
+		'&#039;' 		=> "'",   // alternate for &apos; (HTML4)
+		'&#39;' 		=> "'",   // short version of &#039;
 		'&lt;' 			=> '<',
 		'&gt;' 			=> '>',
 		'&sol;' 		=> '/',
-		'&#047;' 		=> '/', // alternate for &sol; better supported by schema.org
-		'&#47;' 		=> '/', // short version of &#047;
+		'&#047;' 		=> '/',   // alternate for &sol; better supported by schema.org
+		'&#47;' 		=> '/',   // short version of &#047;
 		'&bsol;' 		=> '\\',
-		'&#092;' 		=> '\\', // alternate for &bsol; better supported by schema.org
-		'&#92;' 		=> '\\', // short version of &#092;
+		'&#092;' 		=> '\\',  // alternate for &bsol; better supported by schema.org
+		'&#92;' 		=> '\\',  // short version of &#092;
 		'&middot;' 		=> '.',
 		'&centerdot;' 	=> '.',
 		'&bull;' 		=> '.',
@@ -220,8 +223,8 @@ final class Smart {
 		'&quest;'		=> '?',
 		'&num;' 		=> '#',
 		'&commat;' 		=> '@',
-		'&#064;' 		=> '@', // alternate for &commat;
-		'&#64;' 		=> '@', // short version of &#064;
+		'&#064;' 		=> '@',   // alternate for &commat;
+		'&#64;' 		=> '@',   // short version of &#064;
 		'&curren;' 		=> '¤',
 		'&euro;' 		=> '€',
 		'&dollar;' 		=> '$',
@@ -273,6 +276,7 @@ final class Smart {
 		'&sext;' 		=> '✶',
 		'&infin;' 		=> '∞',
 		'&percnt;' 		=> '%',
+		'&permil;' 		=> '‰',
 		'&lpar;' 		=> '(',
 		'&rpar;' 		=> ')',
 		'&equals;' 		=> '=',
@@ -862,36 +866,6 @@ final class Smart {
 
 
 	//================================================================
-	/**
-	 * Build an URL Query (Build a standard RFC3986 URL from an array of parameters) as: a=b&param1=value1&param2=value2&c[0]=a&c[1]=x&d[a]=15&d[b]=z
-	 *
-	 * @param 	ARRAY		$y_params 						:: Associative array as [param1 => value1, Param2 => Value2]
-	 * @param 	BOOLEAN 	$y_allow_late_binding_params	:: Allow late binding params ex: a={{{param}}}&b=true
-	 *
-	 * @return 	STRING										:: The prepared URL in the standard RFC3986 format (all values are escaped using rawurlencode() to be Unicode full compliant
-	 */
-	public static function url_build_query(?array $y_params, bool $y_allow_late_binding_params) : string {
-		//--
-		if((int)self::array_size($y_params) <= 0) {
-			return '';
-		} //end if
-		//--
-		$out = [];
-		if(is_array($y_params)) {
-			foreach($y_params as $key => $val) {
-				if(((string)trim((string)$key) !== '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
-					$out[] = (string) self::url_encode_params((string)$key, $val, (bool)$y_allow_late_binding_params);
-				} //end if
-			} //end foreach
-		} //end if
-		//--
-		return (string) implode('&', (array)$out);
-		//--
-	} //END FUNCTION
-	//================================================================
-
-
-	//================================================================
 	// [PRIVATE]
 	private static function url_encode_value(?string $value, bool $y_allow_late_binding_params) : string {
 		//--
@@ -1080,29 +1054,34 @@ final class Smart {
 		$y_url = (string) trim((string)$y_url);
 		$y_suffix = (string) trim((string)$y_suffix);
 		//--
-		if(((string)$y_suffix === '') OR ((string)$y_suffix === '?') OR ((string)$y_suffix === '&')) {
-			if((string)$y_url !== '') {
-				return (string) $y_url.$y_suffix;
+		if((string)$y_url === '') {
+			$y_url = '?';
+		} //end if
+		//--
+		$needsSeparator = true;
+		if(self::str_startswith((string)$y_suffix, '?') OR self::str_startswith((string)$y_suffix, '&')) {
+			$y_suffix = (string) trim((string)ltrim((string)$y_suffix, '?&'));
+		} elseif(self::str_endswith((string)$y_url, '?') OR self::str_endswith((string)$y_url, '&')) { // ex: URL is `script?a=` and suffix is `%20d` ; should not add the ?|& separator before ; also if url ends with ?|& already there is a separator
+			$needsSeparator = false; // important: this applies just if suffix does not start explicit with ?|&
+		} elseif(self::str_endswith((string)$y_url, '=')) {
+			if(!self::str_contains((string)$y_suffix, '=')) { // if suffix does not contains = assume is a value
+				$needsSeparator = false;
 			} //end if
-		} //end if
-		//--
-		if(((string)substr((string)$y_suffix, 0, 1) === '?') OR ((string)substr((string)$y_suffix, 0, 1) === '&')) {
-			$y_suffix = (string) substr((string)$y_suffix, 1);
-		} //end if
-		//--
-		if((strpos((string)$y_suffix, '?') !== false) OR (strpos((string)$y_suffix, '&') === 0)) {
-			self::log_notice(__METHOD__.' # The URL Suffix should not contain `?` or start with `&` :: URL: `'.$y_url.'` ; Suffix: `'.$y_suffix.'`');
-		} //end if
-		//--
-		if(((string)substr((string)$y_url, -1, 1) === '?') OR ((string)substr((string)$y_url, -1, 1) === '&')) {
-			$url = (string) $y_url.$y_suffix;
-		} elseif(strpos((string)$y_url, '?') === false) {
-			$url = (string) $y_url.'?'.$y_suffix;
-		} else {
-			$url = (string) $y_url.'&'.$y_suffix;
 		} //end if else
+		if((string)$y_suffix === '') {
+			return (string) $y_url;
+		} //end if
 		//--
-		return (string) $url;
+		$separator = '';
+		if($needsSeparator) {
+			if(self::str_contains((string)$y_url, '?')) {
+				$separator = '&';
+			} else {
+				$separator = '?';
+			} //end if else
+		} //end if
+		//--
+		return (string) $y_url.$separator.$y_suffix;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1126,15 +1105,41 @@ final class Smart {
 			return (string) $y_url.$y_anchor;
 		} //end if
 		//--
-		if((string)substr((string)$y_anchor, 0, 1) === '#') {
-			$y_anchor = (string) substr((string)$y_anchor, 1);
+		if(self::str_startswith((string)$y_anchor, '#')) {
+			$y_anchor = (string) trim((string)ltrim((string)$y_anchor, '#'));
 		} //end if
 		//--
-		if(strpos((string)$y_suffix, '#') !== false) {
-			self::log_notice(__METHOD__.' # The URL Anchor should not contain `#` :: URL: `'.$y_url.'` ; Suffix: `'.$y_anchor.'`');
+		return (string) $y_url.'#'.$y_anchor; // for the anchor event if there is empty preserve the # separator
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Build an URL Query (Build a standard RFC3986 URL from an array of parameters) as: a=b&param1=value1&param2=value2&c[0]=a&c[1]=x&d[a]=15&d[b]=z
+	 *
+	 * @param 	ARRAY		$y_params 						:: Associative array as [param1 => value1, Param2 => Value2]
+	 * @param 	BOOLEAN 	$y_allow_late_binding_params	:: Allow late binding params ex: a={{{param}}}&b=true
+	 *
+	 * @return 	STRING										:: The prepared URL in the standard RFC3986 format (all values are escaped using rawurlencode() to be Unicode full compliant
+	 */
+	public static function url_build_query(?array $y_params, bool $y_allow_late_binding_params) : string {
+		//--
+		if((int)self::array_size($y_params) <= 0) {
+			return '';
 		} //end if
 		//--
-		return (string) $y_url.'#'.self::escape_url((string)$y_anchor);
+		$out = [];
+		if(is_array($y_params)) {
+			foreach($y_params as $key => $val) {
+				if(((string)trim((string)$key) !== '') AND (SmartFrameworkSecurity::ValidateUrlVariableName((string)$key))) { // {{{SYNC-REQVARS-VALIDATION}}}
+					$out[] = (string) self::url_encode_params((string)$key, $val, (bool)$y_allow_late_binding_params);
+				} //end if
+			} //end foreach
+		} //end if
+		//--
+		return (string) implode('&', (array)$out);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1218,35 +1223,86 @@ final class Smart {
 
 	//================================================================
 	/**
-	 * Safe escape strings to be injected in CSS code
+	 * Test if string is valid Hex Color
+	 *
+	 * @param 	STRING 		$y_color			:: The string to be tested
+	 * @param 	BOOL 		$allowRGBA 			:: *Optional* Default is FALSE ; if set to TRUE will allow RGBA color
+	 *
+	 * @return 	BOOL							:: TRUE if is Hex color (ex: #A1B2C3 | #A1B2C3FF with RGBA channel), FALSE if NOT a valid Hex Color
+	 */
+	public static function is_hex_color(?string $y_color, bool $allowRGBA=false) : bool {
+		//--
+		$y_color = (string) \trim((string)$y_color);
+		if((string)$y_color === '') {
+			return false;
+		} //end if
+		//--
+		if($allowRGBA === true) {
+			if(!!\preg_match((string)self::REGEX_SAFE_HEX_RGBA_COLOR, (string)$y_color)) {
+				return true;
+			} //end if
+		} //end if
+		//--
+		if(!!\preg_match((string)self::REGEX_SAFE_HEX_RGB_COLOR, (string)$y_color)) {
+			return true;
+		} //end if
+		//--
+		return false;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Safe escape strings to be injected in CSS code, provides a CSS escaper for CSS values
 	 *
 	 * @param 	STRING 		$y_string			:: The string to be escaped
 	 *
-	 * @return 	STRING							:: The escaped string compatible with Twig standard
+	 * @return 	STRING							:: The escaped string compatible with CSS standard for values
 	 */
 	public static function escape_css(?string $y_string) : string {
+		//-- r.20261008
+		if((string)$y_string === '') {
+			return '';
+		} //end if
 		//--
 		if((string)$y_string === '') {
 			return '';
 		} //end if
-		//-- http://www.w3.org/TR/2006/WD-CSS21-20060411/syndata.html#q6
-	//	return (string) addcslashes((string)$y_string, "\x00..\x1F!\"#$%&'()*+,./:;<=>?@[\\]^`{|}~"); // inspired from Latte Templating ; escaped string using the WD-CSS21-20060411 standard
 		//--
-		// The following characters have a special meaning in CSS, in sensitive contexts they have to be escaped:
-		// !, ", #, $, %, &, ', (, ), *, +, ,, -, ., /, :, ;, <, =, >, ?, @, [, \, ], ^, `, {, |, }, ~
-		// Compatible with javascript: MDN: CSS.escape(str)
+		$allowed = [ // unixman
+			 32, // space
+			 33, // ! 		used for `!important`
+			 34, // " 		used in various expressions, ex: url("")
+			 35, // # 		used by hex colors
+			 37, // % 		used by dimensions percent
+			 39, // ' 		used to enclose values as url('')
+			 40, // ( 		used by various, ex: rgb(), rgba(), calc(), url(), filter()
+			 41, // ) 		used by various, ex: rgb(), rgba(), calc(), url(), filter()
+			 42, // * 		used for calc() expressions, ex: rotate(calc(1turn * exp(1))) or `bold smaller*`
+			 43, // + 		b64, also used for calc() expressions
+			 44, // , 		used for enums, ex: rgb(0, 0, 0)
+			 45, // - 		used for units as `-2px`, also used for calc() expressions
+			 46, // . 		used for units as `1.25rem`
+			 47, // / 		b64 ; also used for calc() expressions or color(display-p3 0.6 0.6 0 / 0.3)
+			 61, // = 		b64
+			 63, // ? 		ex: `function([argument]? [, argument]!)`
+			 91, // [ 		ex: `bold [ thin && 200 ]`
+			 93, // ] 		ex: `[ bold? smaller? ]!`
+			 95, // _ 		for image names
+			123, // { 		ex: `bold smaller{1,3}`
+			124, // | 		ex:` normal | big` or `'border-image-outset' || 'border-image-slice'`
+			125, // } 		ex: {min,max}
+		];
 		//--
-		if((string)$y_string === '') {
-			return '';
-		} //end if
-		//-- provides a Twig-compatible CSS escaper
 		$out = '';
 		//--
 		for($i=0; $i<SmartUnicode::str_len((string)$y_string); $i++) {
 			$c = (string) SmartUnicode::sub_str((string)$y_string, $i, 1);
 			$code = (int) SmartUnicode::ord($c);
 			if((string)$c === (string)SmartUnicode::chr((int)$code)) {
-				if((((int)$code >= 65) && ((int)$code <= 90)) || (((int)$code >= 97) && ((int)$code <= 122)) || (((int)$code >= 48) && ((int)$code <= 57))) {
+				if(in_array((int)$code, (array)$allowed) || ((((int)$code >= 48) && ((int)$code <= 57)) || (((int)$code >= 65) && ((int)$code <= 90)) || (((int)$code >= 97) && ((int)$code <= 122)))) {
 					$out .= (string) $c; // a-zA-Z0-9
 				} else {
 					$out .= (string) sprintf("\\%04X", (int)$code); // UTF-8
@@ -2117,7 +2173,7 @@ final class Smart {
 		//--
 		if((int)self::array_size($y_arr) > 0) { // this also check if it is array
 			//--
-			$arr = array();
+			$arr = [];
 			//--
 			foreach($y_arr as $key => $val) {
 				//--
@@ -2127,7 +2183,7 @@ final class Smart {
 					$val = (string) str_replace(['<', '>'], ['‹', '›'], (string)$val); // {{{SYNC-SMARTLIST-BRACKET-REPLACEMENTS}}}
 					$val = (string) str_replace(',', ';', (string)$val); // fix just on value
 					if((string)$val !== '') {
-						if(!in_array('<'.$val.'>', $arr)) {
+						if(!in_array('<'.$val.'>', (array)$arr)) {
 							$arr[] = '<'.$val.'>';
 						} //end if
 					} //end if
@@ -2166,7 +2222,7 @@ final class Smart {
 		$y_list = (string) trim((string)$y_list);
 		//--
 		$arr = (array) explode(',', (string)$y_list);
-		$new_arr = array();
+		$new_arr = [];
 		for($i=0; $i<self::array_size($arr); $i++) {
 			$arr[$i] = (string) trim((string)$arr[$i]); // must trim outside <> entries because was exploded by ',' and list can be also ', '
 			$arr[$i] = (string) str_replace(['<', '>'], ['', ''], (string)$arr[$i]);
@@ -2174,7 +2230,7 @@ final class Smart {
 				$arr[$i] = (string) trim((string)$arr[$i]); // trim <> inside values only if explicit required (otherwise preserve inside spaces)
 			} //end if
 			if((string)trim((string)$arr[$i]) !== '') {
-				if(!in_array((string)$arr[$i], $new_arr)) {
+				if(!in_array((string)$arr[$i], (array)$new_arr)) {
 					$new_arr[] = (string) $arr[$i];
 				} //end if
 			} //end if
@@ -3824,6 +3880,25 @@ final class Smart {
 
 	//================================================================
 	/**
+	 * Convert the first byte of a string to a value between 0 and 255, replaces PHP ord()
+	 * This is a safe replacement for PHP ord(), which since PHP 8.5 expects exactly one byte and will not accept escaped sequence characters
+	 * Prior to PHP 8.5 passing '\n' or "\n" was the same ; also '\0' vs  "\0"
+	 * Also, in PHP 8.5 neither "\b" or "\f" would not be accepted ; still accepts "\n" | "\r" | "\t"
+	 * This is compatible also with PHP 8.4 and lower versions
+	 *
+	 * @param STRING 	$c 							:: A single byte character that can be escaped such as '\0' | "\0"
+	 * @return INTEGER+ 							:: the converted character as byte to a value between 0 and 255
+	 */
+	public static function safeOrd(?string $c) : int {
+		//--
+		return (int) ord((string)stripcslashes((string)$c)); // PHP 8.5 deprecation fix: passing '\n' or "\n" to ord() raise a warning in PHP 8.5 as `ord() providing a string that is not one byte long is deprecated`
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
 	 * The Info logger.
 	 * This will add messages to the App Info Log. (depending if on admin or index, will output into 'tmp/logs/adm/' or 'tmp/logs/idx/')
 	 *
@@ -4208,7 +4283,7 @@ final class Smart {
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartEnvironment ; constants: SMART_FRAMEWORK_CHMOD_DIRS, SMART_FRAMEWORK_CHMOD_FILES, SMART_FRAMEWORK_HTACCESS_FORBIDDEN, SMART_FRAMEWORK_HTACCESS_NOINDEXING
- * @version 	v.20260902
+ * @version 	v.20261205
  * @package 	@Core:FileSystem
  *
  */
@@ -4430,15 +4505,17 @@ final class SmartFileSysUtils {
 
 	//================================================================
 	/**
-	 * Returns true if Path Exists
-	 * If the path is a symlink but is broken will return false !
+	 * Returns true if Path Exists or Path Real Exists, depends if tested with Skip Links or Not
+	 * If the path is a symlink but is broken will return FALSE !
+	 * Also, if tested with Skip Links set to TRUE, if Path is Link will return FALSE
 	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/something)
 	 *
 	 * @param 	STRING 		$relative_path 						:: The relative path to a file or dir to be tested (can be a symlink)
+	 * @param 	BOOL 		$skip_links 						:: Default is FALSE ; If set to TRUE (Path Real Exists) and the path is Link will return FALSE (skip links)
 	 *
 	 * @return 	BOOL											:: if Path exists returns TRUE ; otherwise return FALSE
 	 */
-	public static function pathExists(?string $relative_path) : bool {
+	public static function pathExists(?string $relative_path, bool $skip_links=false) : bool {
 		//--
 		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
@@ -4447,7 +4524,12 @@ final class SmartFileSysUtils {
 		//--
 		$smartRootPath = (string) self::getSmartFsRootPath();
 		//--
-		if((file_exists((string)$smartRootPath.$relative_path)) OR (is_link((string)$smartRootPath.$relative_path))) { // {{{SYNC-SF-PATH-EXISTS}}}
+		$isLink = (bool) is_link((string)$smartRootPath.$relative_path);
+		if(($skip_links === true) AND ($isLink === true)) { // Test for Real Path
+			return false;
+		} //end if
+		//--
+		if((file_exists((string)$smartRootPath.$relative_path)) OR ($isLink === true)) { // {{{SYNC-SF-PATH-EXISTS}}}
 			return true; // file exists will return false on broken links so also test if it is a link
 		} //end if
 		//--
@@ -4467,6 +4549,10 @@ final class SmartFileSysUtils {
 	 * @return 	STRING											:: if not a SymLink or the link origin does not exists (broken link) returns EMPTY STRING ; otherwise return the symlink ORIGIN PATH
 	 */
 	public static function getLinkOrigin(?string $relative_path) : string {
+		//--
+		if((string)substr((string)$relative_path, -1, 1) === '/') {
+			$relative_path = (string) rtrim((string)$relative_path, '/'); // remove trailing slashes
+		} //end if
 		//--
 		if((string)trim((string)$relative_path) === '') {
 			Smart::log_warning(__METHOD__.' # Empty Path');
@@ -4753,6 +4839,160 @@ final class SmartFileSysUtils {
 	//================================================================
 
 
+	//================================================================ READ UPLOADED FILE
+	/**
+	 * Get (Reads and return) one Uploaded File
+	 * Supports just Single File Uploads
+	 *
+	 * @param STRING 	$var_name					:: The HTML Variable Name
+	 * @param INTEGER 	$max_size					:: The max file size in bytes that would be accepted ; set to zero for allow maximum size supported by PHP via INI settings ; DEFAULT is zero
+	 * @param STRING	$allowed_extensions			:: The list of allowed file extensions ; Default is '' ; Example to restrict to several extensions: '<ext1>,<ext2>,...<ext100>,...' ; set to empty string to allow all extenstions supported via Smart.Framework INI: SMART_FRAMEWORK_ALLOW_UPLOAD_EXTENSIONS / SMART_FRAMEWORK_DENY_UPLOAD_EXTENSIONS
+	 * @return ARRAY								:: array [ status => 'OK' | 'WARN' | 'ERR', 'message' => '' | 'WARN Message' | 'ERR Message', 'msg-code' => 0..n, 'filename' => '' | 'filename.ext', 'filetype' => '' | 'ext', 'filesize' => Bytes, 'filecontent' => '' | 'the Contents of the file ...' ]
+	 */
+	public static function getUploadedFile(?string $var_name, int $max_size=0, ?string $allowed_extensions='') : array {
+		//-- {{{SYNC-HANDLE-F-UPLOADS}}} v.20220509
+		$var_name 	= (string) trim((string)$var_name);
+		if((int)$max_size <= 0) {
+			$max_size = (int) self::maxUploadFileSize();
+		} //end if
+		$allowed_extensions = (string) trim((string)$allowed_extensions);
+		//--
+		$out = [
+			'status' 		=> 'ERR', 			// 'OK' | 'WARN' | 'ERR'
+			'message' 		=> '???', 			// '' | 'WARN Message' | 'ERR Message'
+			'msg-code' 		=> -999, 			// Message Code
+			'filename' 		=> '', 				// '' | 'filename.ext'
+			'filetype' 		=> '', 				// '' | 'ext'
+			'filesize' 		=> 0, 				// Bytes
+			'filecontent' 	=> '' 				// '' | 'the Contents of the file ...'
+		];
+		//--
+		if((string)$var_name === '') {
+			$out['status'] = 'ERR';
+			$out['message'] = 'Empty File VarName for Upload';
+			$out['msg-code'] = 2;
+			return (array) $out;
+		} //end if
+		//--
+		if((int)Smart::array_size($_FILES) <= 0) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'No files uploads detected ...';
+			$out['msg-code'] = 1;
+			return (array) $out;
+		} //end if
+		if((!isset($_FILES[$var_name])) OR (!is_array($_FILES[$var_name]))) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'No files uploads detected for `'.$var_name.'` ...';
+			$out['msg-code'] = 1;
+			return (array) $out;
+		} //end if
+		//--
+		$the_upld_file_name 	= (string) $_FILES[$var_name]['name'];
+		$the_upld_file_tmpname 	= (string) $_FILES[$var_name]['tmp_name'];
+		$the_upld_file_error 	= (int)    $_FILES[$var_name]['error'];
+		//--
+		$the_upld_file_tmpname = (string) trim((string)$the_upld_file_tmpname);
+		if((string)$the_upld_file_tmpname === '') {
+			$out['status'] = 'WARN';
+			$out['message'] = 'No File Uploaded (Empty TMP Name) ...';
+			$out['msg-code'] = 3;
+			return (array) $out;
+		} //end if
+		//-- check if file extension is allowed
+		$tmp_fext = (string) strtolower((string)self::extractPathFileExtension((string)$the_upld_file_name)); // get the extension
+		if((string)$allowed_extensions !== '') {
+			if(stripos((string)$allowed_extensions, '<'.$tmp_fext.'>') === false) {
+				$out['status'] = 'WARN';
+				$out['message'] = 'Upload Failed: The uploaded file extension is not in the current custom allowed extensions list for file: '.$the_upld_file_name;
+				$out['msg-code'] = 8;
+				return (array) $out;
+			} //end if
+		} //end if
+		//-- check for upload errors
+		$up_err = '';
+		$up_code = 0;
+		switch((int)$the_upld_file_error) {
+			case UPLOAD_ERR_OK:
+				// OK, no error
+				break;
+			case UPLOAD_ERR_INI_SIZE:
+				$up_code = 101;
+				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the upload_max_filesize directive in php.ini';
+				break;
+			case UPLOAD_ERR_FORM_SIZE:
+				$up_code = 102;
+				$up_err = 'UPLOAD ERROR: The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in the HTML form';
+				break;
+			case UPLOAD_ERR_PARTIAL:
+				$up_code = 103;
+				$up_err = 'UPLOAD ERROR: The uploaded file was only partially uploaded';
+				break;
+			case UPLOAD_ERR_NO_FILE:
+				$up_code = 104;
+				$up_err = 'UPLOAD ERROR: No file was uploaded';
+				break;
+			case UPLOAD_ERR_NO_TMP_DIR:
+				$up_code = 105;
+				$up_err = 'UPLOAD ERROR: Missing a temporary folder';
+				break;
+			case UPLOAD_ERR_CANT_WRITE:
+				$up_code = 106;
+				$up_err = 'UPLOAD ERROR: Failed to write file to disk';
+				break;
+			case UPLOAD_ERR_EXTENSION:
+				$up_code = 107;
+				$up_err = 'UPLOAD ERROR: File upload stopped by extension';
+				break;
+			default:
+				$up_code = 108;
+				$up_err =  'UPLOAD ERROR: Unknown error ...';
+		} //end switch
+		if((string)$up_err !== '') {
+			$out['status'] = 'ERR';
+			$out['message'] = (string) $up_err.' for file: '.$the_upld_file_name;
+			$out['msg-code'] = (int) $up_code;
+			return (array) $out;
+		} //end if
+		//-- check if is a real uploaded file
+		if(!is_uploaded_file((string)$the_upld_file_tmpname)) {
+			$out['status'] = 'ERR';
+			$out['message'] = 'UPLOAD ERROR: Cannot find the uploaded data for file: '.$the_upld_file_name.' at: '.$the_upld_file_tmpname;
+			$out['msg-code'] = 11;
+			return (array) $out;
+		} //end if
+		//-- check size
+		$fsize_upld = (int) filesize((string)$the_upld_file_tmpname); // this is an absolute path, not compatibe with SmartFileSysUtils::fileSize()
+		if((int)$fsize_upld <= 0) { // dissalow upload empty files, does not make sense or there was an error !!!
+			$out['status'] = 'WARN';
+			$out['message'] = 'Upload Failed: File is empty: '.$the_upld_file_name;
+			$out['msg-code'] = 12;
+			return (array) $out;
+		} elseif((int)$fsize_upld > (int)$max_size) {
+			$out['status'] = 'WARN';
+			$out['message'] = 'Upload Failed: File is oversized: '.$the_upld_file_name;
+			$out['msg-code'] = 13;
+			return (array) $out;
+		} //end if
+		//-- all ok
+		$out['status'] = 'OK';
+		$out['message'] = '';
+		$out['msg-code'] = 0;
+		$out['filename'] = (string) $the_upld_file_name;
+		$out['filetype'] = (string) $tmp_fext;
+		$out['filecontent'] = (string) file_get_contents(
+			(string) $the_upld_file_tmpname,
+			false, // don't use include path
+			null,  // context resource
+			0 // start from begining (negative offsets still don't work)
+		);
+		$out['filesize'] = (int) strlen($out['filecontent']);
+		//--
+		return (array) $out;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
 	//================================================================
 	/**
 	 * Read a File
@@ -4870,7 +5110,7 @@ final class SmartFileSysUtils {
 				false, // don't use include path
 				null, // context resource
 				0, // start from begining (negative offsets still don't work)
-				(int) $length // max length to read ; if zero, read the entire file
+				(int) $length // max length to read ; must be greater than zero if used
 			);
 		} else {
 			$fcontent = file_get_contents(
@@ -5056,6 +5296,97 @@ final class SmartFileSysUtils {
 		} //end if
 		//--
 		return true;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	/**
+	 * Rename a File or Symlink or Directory
+	 * WORKS ONLY WITH RELATIVE PATHS (Ex: path/to/a/file.ext ; Or: path/to/a/dir )
+	 * It does not use safe lock checks
+	 *
+	 * if FILE or LINK will rewrite the destination
+	 * if DIR and destination exists will emit a warning
+	 *
+	 * @param 	STRING 		$the_relative_path 					:: The relative path to rename
+	 * @param 	STRING 		$new_relative_path 					:: The destination relative path
+	 * @param 	BOOL 		$overwrite_destination 				:: *Optional* ; default is FALSE ; if TRUE and destination exists will return FALSE
+	 * @param 	BOOL 		$warn_failures 						:: *Optional* ; default is FALSE ; if set to TRUE will log all the warnings otherwise will ignore them
+	 * @param 	BOOL 		$allow_protected_relative_paths 	:: If set to TRUE will allow operating Protected Relative Paths (starting with a `#`)
+	 *
+	 * @return 	BOOL											:: TRUE if success, FALSE if fail
+	 */
+	public static function renameFileOrDir(?string $the_relative_path, ?string $new_relative_path, bool $overwrite_destination=false, bool $warn_failures=false, bool $allow_protected_relative_paths=false) : bool {
+		//--
+		// do not use clearstatcache(), too much overhead and may generate errors on very busy file systems
+		//--
+		$the_relative_path = (string) trim((string)rtrim((string)trim((string)$the_relative_path), '/'));
+		if((string)$the_relative_path === '') {
+			Smart::log_warning(__METHOD__.' # Path is Empty');
+			return false;
+		} //end if
+		//--
+		$new_relative_path = (string) trim((string)rtrim((string)trim((string)$new_relative_path), '/'));
+		if((string)$new_relative_path === '') {
+			Smart::log_warning(__METHOD__.' # Destination Path is Empty');
+			return false;
+		} //end if
+		//--
+		if((string)$the_relative_path === (string)$new_relative_path) {
+			Smart::log_warning(__METHOD__.' # Path and Destination Path are the same `'.$the_relative_path.'` as `'.$new_relative_path.'`');
+		} //end if
+		//--
+		$smartRootPath = (string) self::getSmartFsRootPath();
+		//--
+		$deny_absolute_path = true;
+		if((string)$smartRootPath !== '') { // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}} ; if SMART_FRAMEWORK_FILESYSUTILS_ROOTPATH is non-empty (outside Smart.Framework environment use only), allow absolute paths
+			$deny_absolute_path = false;
+		} //end if
+		//--
+		if(
+			((int)self::checkIfSafePath((string)$the_relative_path,                true,                      (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			OR
+			((int)self::checkIfSafePath((string)$smartRootPath.$the_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+		) {
+			if($warn_failures !== false) {
+				Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Relative Path for `'.$the_relative_path.'`');
+			} //end if
+			return false;
+		} //end if
+		if(
+			((int)self::checkIfSafePath((string)$new_relative_path,                true,                      (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-PATH-ALWAYS}}} ; disallow absolute, this should be always relative path !
+			OR
+			((int)self::checkIfSafePath((string)$smartRootPath.$new_relative_path, (bool)$deny_absolute_path, (bool)$allow_protected_relative_paths) !== 1) // {{{SYNC-SMART-STATIC-EXISTS-READ-WRITE-RELATIVE-OR-ABSOLUTE-PATH-BY-STATIC-ROOT-PATH}}}
+		) {
+			if($warn_failures !== false) {
+				Smart::log_warning(__METHOD__.' # Unsafe or Disallowed Relative Path for `'.$new_relative_path.'`');
+			} //end if
+			return false;
+		} //end if
+		//--
+		if(!self::pathExists((string)$smartRootPath.$the_relative_path)) {
+			Smart::log_warning(__METHOD__.' # Path does Not Exists `'.$the_relative_path.'`');
+			return false;
+		} //end if
+		//--
+		if(($overwrite_destination !== true) OR (self::isDir((string)$smartRootPath.$new_relative_path))) {
+			if(self::pathExists((string)$smartRootPath.$new_relative_path)) {
+				Smart::log_warning(__METHOD__.' # Destination Path Exists `'.$new_relative_path.'`');
+				return false;
+			} //end if
+		} //end if
+		//--
+		$result = rename((string)$smartRootPath.$the_relative_path, (string)$smartRootPath.$new_relative_path); // If renaming a file and newname exists, it will be overwritten. If renaming a directory and newname exists, this function will emit a warning
+		if($result === true) {
+			return true;
+		} //end if
+		//--
+		if($warn_failures !== false) {
+			Smart::log_warning(__METHOD__.' # Failed to Rename `'.$the_relative_path.'` as `'.$new_relative_path.'`');
+		} //end if
+		return false;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -5422,6 +5753,11 @@ final class SmartFileSysUtils {
 			return 'ERR: Folder cannot be Created !';
 		} //end if
 		//--
+		$skip_html_index = false;
+		if((defined('SMART_STANDALONE_APP')) AND (SMART_STANDALONE_APP === true)) {
+			$skip_html_index = true; // skip create index.html if standalone app (AppCodeUnpack fails) on level zero because this operates from a different dir level
+		} //end if
+		//--
 		$dirSegments = (array) explode('/', (string)$dir_relative_path); // use only the relative path to get elements, DO NOT WANT TO CHMOD THE REST OF THE PATH !
 		$crrDir = '';
 		for($i=0; $i<count($dirSegments); $i++) { // fix: to chmod all dir segments (in PHP the mkdir chmod is applied only to the last dir segment if recursive mkdir ...)
@@ -5458,23 +5794,25 @@ final class SmartFileSysUtils {
 							} //end if
 						} //end if
 						//-- create index file in the dir and every sub-dir 1..n levels
-						$fpathIndexHtm = (string) $crrDir.'index.html';
-						if(is_dir((string)$smartRootPath.$fpathIndexHtm)) { // non-fatal
-							Smart::log_warning(__METHOD__.' # Folder index-protection is Dir: '.$smartRootPath.$fpathIndexHtm);
-						} elseif(!file_exists((string)$smartRootPath.$fpathIndexHtm)) {
-							if(!is_link((string)$smartRootPath.$fpathIndexHtm)) { // skip rewrite if linked
-								$resultIndexHtm = file_put_contents(
-									(string) $smartRootPath.$fpathIndexHtm,
-									'', // empty contents
-									LOCK_EX
-								);
-								if($resultIndexHtm === false) { // non-fatal
-									Smart::log_warning(__METHOD__.' # Folder index-protection Write Failed on File: '.$smartRootPath.$fpathIndexHtm);
-								} else { // non-fatal
-									if(!chmod((string)$smartRootPath.$fpathIndexHtm, SMART_FRAMEWORK_CHMOD_FILES)) { // non-fatal, there is already an htaccess
-										Smart::log_warning(__METHOD__.' # Failed to CHMOD the Folder index-protection File: `'.$smartRootPath.$fpathIndexHtm.'`');
-									} //end if
-								} //end if else
+						if($skip_html_index !== true) {
+							$fpathIndexHtm = (string) $crrDir.'index.html';
+							if(is_dir((string)$smartRootPath.$fpathIndexHtm)) { // non-fatal
+								Smart::log_warning(__METHOD__.' # Folder index-protection is Dir: '.$smartRootPath.$fpathIndexHtm);
+							} elseif(!file_exists((string)$smartRootPath.$fpathIndexHtm)) {
+								if(!is_link((string)$smartRootPath.$fpathIndexHtm)) { // skip rewrite if linked
+									$resultIndexHtm = file_put_contents(
+										(string) $smartRootPath.$fpathIndexHtm,
+										'', // empty contents
+										LOCK_EX
+									);
+									if($resultIndexHtm === false) { // non-fatal
+										Smart::log_warning(__METHOD__.' # Folder index-protection Write Failed on File: '.$smartRootPath.$fpathIndexHtm);
+									} else { // non-fatal
+										if(!chmod((string)$smartRootPath.$fpathIndexHtm, SMART_FRAMEWORK_CHMOD_FILES)) { // non-fatal, there is already an htaccess
+											Smart::log_warning(__METHOD__.' # Failed to CHMOD the Folder index-protection File: `'.$smartRootPath.$fpathIndexHtm.'`');
+										} //end if
+									} //end if else
+								} //end if
 							} //end if
 						} //end if
 						//--
@@ -7004,6 +7342,513 @@ final class SmartFileSysUtils {
 				]);
 			} //end if
 		} //end if
+		//--
+		return;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+} //END CLASS
+
+
+//=====================================================================================
+//===================================================================================== CLASS END
+//=====================================================================================
+
+
+//=====================================================================================
+//===================================================================================== CLASS START
+//=====================================================================================
+
+
+/**
+ * Class: SmartGetFileSystem - provides the File System Get/Scan functions.
+ *
+ * This class requires the use of RELATIVE PATHS to force using correct path access in a web environment application.
+ * Relative paths must be relative to the web application folder as folder: `some-folder/` or file: `some-folder/my-file.txt`.
+ * Absolute paths are denied by internal checks as they are NOT SAFE in a Web Application from the security point of view ...
+ * Also the backward path access like `../some-file-or-folder` is denied from the above exposed reasons.
+ * Files and Folders must contain ONLY safe characters as: `[a-z] [A-Z] [0-9] _ - . @ #` ; folders can also contain slashes `/` (as path separators); no spaces are allowed in paths !!
+ *
+ * <code>
+ *
+ * // Get Storage example:
+ * $filesys = new SmartGetFileSystem(true);
+ * $data = $filesys->get_storage('my_dir/my_subdir');
+ * print_r($data);
+ *
+ * // Search for Files example:
+ * $obj = new SmartGetFileSystem();
+ * $arr = $obj->search_files(true, 'uploads/', false, '.svg', 100);
+ * print_r($arr);
+ *
+ * </code>
+ *
+ * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
+ * @hints 		This class can handle thread concurency to the filesystem in a safe way by using the LOCK_EX (lock exclusive) feature on each file written / appended thus making also reads to be safe
+ *
+ * @depends 	classes: Smart, SmartFileSysUtils
+ * @version 	v.20261205
+ * @package 	Application:FileSystem
+ *
+ */
+final class SmartGetFileSystem {
+
+	// ->
+
+
+	//================================================================
+	//--
+	private $allow_protected_paths		= false;
+	private $list_files_and_dirs		= false;
+	private $num_size 					= 0;
+	private $num_dirs_size				= 0;
+	private $num_files_size				= 0;
+	private $num_links 					= 0;
+	private $num_dirs 					= 0;
+	private $num_files 					= 0;
+	private $errors_arr 				= [];
+	private $scanned_folders 			= [];
+	private $pattern_file_matches 		= [];
+	private $pattern_dir_matches 		= [];
+	private $pattern_search_str			= '';
+	private $search_prevent_file		= '';
+	private $search_prevent_override 	= '';
+	private $limit_search_files			= 0;
+	//--
+	//================================================================
+
+
+	//================================================================
+	public function __construct(bool $list_files_and_dirs=false, bool $allow_protected_paths=false) { // CONSTRUCTOR
+		//--
+		$this->list_files_and_dirs   = (bool) $list_files_and_dirs;
+		$this->allow_protected_paths = (bool) $allow_protected_paths;
+		//--
+		$this->init_vars();
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	private function init_vars() : void {
+		//--
+		$this->num_size 			= 0;
+		$this->num_dirs_size 		= 0;
+		$this->num_files_size 		= 0;
+		$this->num_links 			= 0;
+		$this->num_dirs 			= 0;
+		$this->num_files 			= 0;
+		$this->pattern_file_matches = [];
+		$this->pattern_dir_matches 	= [];
+		$this->scanned_folders 		= [];
+		$this->errors_arr 			= [];
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	public function get_storage(?string $dir_name, bool $recurring=true, bool $include_dot_files=false, ?string $search_pattern='') : array {
+		//--
+		$dir_name = (string) $dir_name;
+		$search_pattern = (string) $search_pattern;
+		//--
+		if((string)$dir_name === '') {
+			Smart::log_warning(__METHOD__.' # Dir Name is Empty !');
+			return [];
+		} //end if
+		//-- fix invalid path (must end with /)
+		$dir_name = (string) SmartFileSysUtils::addPathTrailingSlash((string)$dir_name);
+		//-- protection
+		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$dir_name, true, (bool)$this->allow_protected_paths); // deny absolute paths
+		//--
+		$this->init_vars();
+		//--
+		$this->limit_search_files = 0;
+		//-- get
+		$this->folder_iterator((bool)$recurring, (string)$dir_name, (bool)$include_dot_files, (string)$search_pattern); // no search pattern (return only sizes)
+		//-- sort dirs list descending by modified time, newest first
+		$this->pattern_dir_matches = array_keys($this->pattern_dir_matches);
+		natsort($this->pattern_dir_matches);
+		$this->pattern_dir_matches = array_values($this->pattern_dir_matches);
+		//-- sort files list descending by modified time, newest first
+		$this->pattern_file_matches = array_keys($this->pattern_file_matches);
+		natsort($this->pattern_file_matches);
+		$this->pattern_file_matches = array_values($this->pattern_file_matches);
+		//--
+		$arr = []; // {{{SYNC-SmartGetFileSystem-Output}}}
+		//--
+		$arr['quota'] 							= 0; //this will be set later
+		$arr['path'] 							= (string) $dir_name;
+		$arr['reccuring'] 						= (string) $recurring;
+		$arr['search@max-files'] 				= (int)    $this->limit_search_files;
+		$arr['search@pattern'] 					= (string) $this->pattern_search_str;
+		$arr['restrict@dir-containing-file'] 	= (string) $this->search_prevent_file;
+		$arr['restrict@dir-override'] 			= (string) $this->search_prevent_override;
+		//--
+		$arr['errors'] 							= (array) $this->errors_arr;
+		//--
+		$arr['size']							= (int)   $this->num_size;
+		$arr['size-dirs']						= (int)   $this->num_dirs_size;
+		$arr['size-files']						= (int)   $this->num_files_size;
+		$arr['links'] 							= (int)   $this->num_links; // this is just for info, it is contained in the dirs or files num
+		$arr['dirs'] 							= (int)   $this->num_dirs;
+		$arr['files'] 							= (int)   $this->num_files;
+		$arr['list#dirs'] 						= (int)   Smart::array_size($this->pattern_dir_matches);
+		$arr['list#files']						= (int)   Smart::array_size($this->pattern_file_matches);
+		$arr['list-dirs'] 						= (array) $this->pattern_dir_matches;
+		$arr['list-files'] 						= (array) $this->pattern_file_matches;
+		//--
+		return (array) $arr ;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	public function search_files(bool $recurring, ?string $dir_name, bool $include_dot_files, ?string $search_pattern, ?int $limit_search_files, ?string $search_prevent_file='', ?string $search_prevent_override='') : array {
+		//--
+		$dir_name = (string) $dir_name;
+		$search_pattern = (string) $search_pattern;
+		//--
+		if((string)$dir_name === '') {
+			Smart::log_warning(__METHOD__.' # Dir Name is Empty !');
+			return [];
+		} //end if
+		//-- fix invalid path (must end with /)
+		$dir_name = (string) SmartFileSysUtils::addPathTrailingSlash((string)$dir_name);
+		//-- protection
+		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$dir_name, true, (bool)$this->allow_protected_paths); // deny absolute paths
+		//--
+		$this->init_vars();
+		//--
+		$this->limit_search_files = (int) Smart::format_number_int((int)$limit_search_files, '+');
+		//--
+		$this->list_files_and_dirs = true;
+		$this->folder_iterator((bool)$recurring, (string)$dir_name, (bool)$include_dot_files, (string)$search_pattern, (string)$search_prevent_file, (string)$search_prevent_override); // ! search pattern (return found files and dirs up to max matches)
+		//-- sort dirs list descending by modified time, newest first
+		arsort($this->pattern_dir_matches, SORT_NUMERIC);
+		$this->pattern_dir_matches = array_keys($this->pattern_dir_matches);
+		//-- sort files list descending by modified time, newest first
+		arsort($this->pattern_file_matches, SORT_NUMERIC);
+		$this->pattern_file_matches = array_keys($this->pattern_file_matches);
+		//--
+		$arr = []; // {{{SYNC-SmartGetFileSystem-Output}}}
+		//--
+		$arr['quota'] 							= 0; //this will be set later
+		$arr['path'] 							= (string) $dir_name;
+		$arr['reccuring'] 						= (string) $recurring;
+		$arr['search@max-files'] 				= (int)    $this->limit_search_files;
+		$arr['search@pattern'] 					= (string) $this->pattern_search_str;
+		$arr['restrict@dir-containing-file'] 	= (string) $this->search_prevent_file;
+		$arr['restrict@dir-override'] 			= (string) $this->search_prevent_override;
+		//--
+		$arr['errors'] 							= (array) $this->errors_arr;
+		//--
+		$arr['size']							= (int)   $this->num_size;
+		$arr['size-dirs']						= (int)   $this->num_dirs_size;
+		$arr['size-files']						= (int)   $this->num_files_size;
+		$arr['links'] 							= (int)   $this->num_links; // this is just for info, it is contained in the dirs or files num
+		$arr['dirs'] 							= (int)   $this->num_dirs;
+		$arr['files'] 							= (int)   $this->num_files;
+		$arr['list#dirs'] 						= (int)   Smart::array_size($this->pattern_dir_matches);
+		$arr['list#files']						= (int)   Smart::array_size($this->pattern_file_matches);
+		$arr['list-dirs'] 						= (array) $this->pattern_dir_matches;
+		$arr['list-files'] 						= (array) $this->pattern_file_matches;
+		//--
+		return (array) $arr ;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	private function get_std_real_dir_path(?string $relative_or_linked_path) : string {
+		//--
+		$relative_or_linked_path = (string) trim((string)$relative_or_linked_path);
+		if((string)$relative_or_linked_path === '') {
+			return '';
+		} //end if
+		//--
+		$relative_or_linked_path = (string) Smart::real_path((string)$relative_or_linked_path);
+		$relative_or_linked_path = (string) rtrim((string)$relative_or_linked_path, '/');
+		//--
+		return (string) $relative_or_linked_path;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	private function folder_iterator(bool $recurring, ?string $dir_name, bool $include_dot_files, ?string $search_pattern='', ?string $search_prevent_file='', ?string $search_prevent_override='') : void {
+		//--
+		$recurring = (bool) $recurring;
+		$dir_name = (string) $dir_name;
+		$include_dot_files = (bool) $include_dot_files;
+		$search_pattern = (string) $search_pattern;
+		$search_prevent_file = (string) $search_prevent_file;
+		$search_prevent_override = (string) $search_prevent_override;
+		//--
+		if((string)$dir_name === '') {
+			Smart::log_warning(__METHOD__.' # Dir Name is Empty !');
+			return; // this function does not return anything, but just stop here in this case
+		} //end if
+		//-- fix invalid path (must end with /)
+		$dir_name = (string) SmartFileSysUtils::addPathTrailingSlash((string)$dir_name);
+		//-- protection
+		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$dir_name, true, (bool)$this->allow_protected_paths); // deny absolute paths
+		//--
+		clearstatcache(true, (string)$dir_name);
+		//--
+		$this->pattern_search_str 		= (string) $search_pattern;
+		$this->search_prevent_file 		= (string) $search_prevent_file;
+		$this->search_prevent_override 	= (string) $search_prevent_override;
+		//--
+		if((SmartFileSysUtils::pathExists((string)$dir_name)) AND (!SmartFileSysUtils::isFile((string)$dir_name))) { // can be dir or link
+			//-- circular reference check for linked dirs that can trap execution into an infinite loop ; catch here ... otherwise will be catched by the max path lenth allowance
+			if(!array_key_exists((string)$this->get_std_real_dir_path((string)$dir_name), $this->scanned_folders)) {
+				$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$dir_name)] = 0; // PHP8 Fix
+			} //end if
+			if((int)$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$dir_name)] > 1) {
+			//	Smart::log_notice(__METHOD__.' # Cycle Trap Linked Dir Detected for: '.$dir_name);
+				$this->errors_arr[] = (string) $dir_name;
+				return; // this function does not return anything, but just stop here in this case
+			} //end if
+			//-- list
+			$arr_dir_files = scandir((string)$dir_name); // mixed: can be array or false
+			//--
+			//if($handle = opendir($dir_name)) {
+			if(($arr_dir_files !== false) AND ((int)Smart::array_size($arr_dir_files) > 0)) {
+				//---------------------------------------
+				//while(false !== ($file = readdir($handle))) {
+				for($i=0; $i<Smart::array_size($arr_dir_files); $i++) {
+					//--
+					$file = (string) $arr_dir_files[$i]; // used by for loop
+					//--
+					if(((string)$file !== '') AND ((string)$file !== '.') AND ((string)$file !== '..')) { // fix empty, skip get the unsafe file names to avoid errors
+						//--
+						if(SmartFileSysUtils::checkIfSafeFileOrDirName((string)$file, true, (bool)$this->allow_protected_paths) !== 1) { // deny absolute paths
+							Smart::log_warning(__METHOD__.' # Skip Unsafe FileName or DirName `'.$file.'` detected in path: '.$dir_name);
+							continue; // skip
+						} //end if
+						//--
+						if(($include_dot_files) OR ((!$include_dot_files) AND ((string)substr((string)$file, 0, 1) !== '.'))) {
+							//--
+							SmartFileSysUtils::raiseErrorIfUnsafePath((string)$dir_name.$file, true, (bool)$this->allow_protected_paths); // deny absolute paths
+							//-- params to see if counted or added to pattern matches
+							$tmp_allow_addition = 1;
+							$tmp_add_pattern = 0;
+							//-- this is for #private folders, will prevent searching in folders containing for example this file: .private-folder but can be overriden by the $search_prevent_override option exluding a particular path like folder/private/user1
+							if(((int)strlen((string)$search_prevent_file) > 0) AND (SmartFileSysUtils::isFile((string)$dir_name.$search_prevent_file))) {
+								if(((int)strlen((string)$search_prevent_override) <= 0) OR (((int)strlen((string)$search_prevent_override) > 0) AND (!SmartFileSysUtils::isFile((string)$dir_name.$search_prevent_override)))) {
+									$tmp_allow_addition = 0;
+								} //end if
+							} //end if
+							//-- this is a search pattern (search pattern does not apply to folders !!) ; if no empty will populate the pattern matches array with all files and folders matching ; to include all, use * or a particular search for the rest like myfile1
+							if(((string)$search_pattern === '') OR (SmartFileSysUtils::isDir((string)$dir_name.$file))) {
+								if($tmp_allow_addition) {
+									if($this->list_files_and_dirs) {
+										$tmp_add_pattern = 1;
+									} //end if
+								} //end if
+							} else {
+								if(((int)$this->limit_search_files <= 0) OR ((int)Smart::array_size($this->pattern_file_matches) < (int)$this->limit_search_files)) {
+									if(
+										((string)$search_pattern === '*') OR
+										(
+											((string)$search_pattern === '[image]') AND
+											(
+												((string)substr((string)$file, -4, 4) === '.svg')  OR
+												((string)substr((string)$file, -4, 4) === '.gif')  OR
+												((string)substr((string)$file, -4, 4) === '.png')  OR
+												((string)substr((string)$file, -4, 4) === '.jpg')  OR
+												((string)substr((string)$file, -5, 5) === '.jpeg') OR
+												((string)substr((string)$file, -5, 5) === '.webp')
+											)
+										) OR
+										(
+											((string)$search_pattern !== '*') AND
+											((string)$search_pattern !== '[image]') AND
+											(
+												((strpos((string)$search_pattern, '*') !== false) AND (stripos((string)$file, (string)str_replace('*', '', (string)$search_pattern)) !== false)) // search for file contains the pattern # TODO: try to parse this in a more fancy way ...
+												OR
+												((strpos((string)$search_pattern, '*') === false) AND (stripos((string)strrev((string)$file), (string)strrev((string)$search_pattern)) === 0)) // search for file ends with pattern
+											)
+										)
+									) {
+										if($tmp_allow_addition) {
+											if($this->list_files_and_dirs) {
+												$tmp_add_pattern = 1;
+											} //end if
+										} //end if
+									} else {
+										$tmp_allow_addition = 0;
+									} //end if else
+								} //end if
+							} //end if
+							//--
+							if((int)$this->limit_search_files > 0) { // the dir should not be taken in count here
+								if((int)((int)$this->num_files + (int)$this->num_links) >= (int)$this->limit_search_files) {
+									break;
+								} //end if
+							} //end if
+							//--
+							if(!SmartFileSysUtils::isLink((string)$dir_name.$file)) {
+								//--
+								if(SmartFileSysUtils::isDir((string)$dir_name.$file)) {
+									//-- dir
+									if($tmp_allow_addition) {
+										//--
+										$tmp_fsize = (int) Smart::format_number_int(SmartFileSysUtils::fileSize((string)$dir_name.$file),'+');
+										//--
+										$this->num_dirs++;
+										$this->num_size += (int) $tmp_fsize;
+										$this->num_dirs_size += (int) $tmp_fsize;
+										//--
+										$tmp_fsize = 0;
+										//--
+										if($tmp_add_pattern) {
+											if($recurring) { // if recurring, add the full path
+												$this->pattern_dir_matches[(string)$dir_name.$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+											} else { // if not recurring, add just base path, without dir name prefix
+												$this->pattern_dir_matches[(string)$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+											} //end if else
+										} //end if
+										//--
+									} //end if
+									//--
+									if(!array_key_exists((string)$this->get_std_real_dir_path((string)$dir_name.$file), $this->scanned_folders)) {
+										$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$dir_name.$file)] = 0; // PHP8 Fix
+									} //end if
+									$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$dir_name.$file)]++;
+									//--
+									if($recurring) {
+										//-- we go search inside even if this folder name may not match the search pattern, it is a folder, except if dissalow addition from above
+										$this->folder_iterator((bool)$recurring, (string)SmartFileSysUtils::addPathTrailingSlash((string)$dir_name.$file), (bool)$include_dot_files, (string)$search_pattern, (string)$search_prevent_file, (string)$search_prevent_override);
+										//--
+									} //end if
+									//--
+								} else {
+									//-- file
+									if($tmp_allow_addition) {
+										//--
+										$tmp_fsize = (int) Smart::format_number_int(SmartFileSysUtils::fileSize((string)$dir_name.$file),'+');
+										//--
+										$this->num_files++;
+										$this->num_size += (int) $tmp_fsize;
+										$this->num_files_size += (int) $tmp_fsize;
+										//--
+										$tmp_fsize = 0;
+										//--
+										if($tmp_add_pattern) {
+											if($recurring) { // if recurring, add the full path
+												$this->pattern_file_matches[(string)$dir_name.$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+											} else { // if not recurring, add just base path, without dir name prefix
+												$this->pattern_file_matches[(string)$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+											} //end if else
+										} //end if
+										//--
+									} //end if
+									//--
+								} //end else
+								//--
+							} else {
+								//-- link: dir or file or broken link
+								if($tmp_allow_addition) {
+									//--
+									$link_origin = (string) SmartFileSysUtils::getLinkOrigin((string)$dir_name.$file); // deny absolute paths
+									if(!SmartFileSysUtils::checkIfSafePath((string)$dir_name.$file, true, (bool)$this->allow_protected_paths)) { // deny absolute paths
+										$link_origin = '';
+									} //end if
+									//--
+									if(((string)$link_origin === '') OR (!SmartFileSysUtils::pathExists((string)$link_origin))) {
+										//--
+										// case of broken link or protected path ; do not include any of these
+										//--
+									} else {
+										//--
+										$tmp_size_arr = [];
+										$tmp_fsize = 0; // checking the size with lstat() may break compare if on a different file system or in distributed storage on various OS
+										//--
+										$this->num_links++;
+										//--
+										if(SmartFileSysUtils::pathExists((string)$dir_name.$file, true)) { // here the real path must exists to be tested because if broken link and stat on it (file modif time) will log un-necessary errors ...
+											//-- bugfix: not if broken link
+											$this->num_size += (int) $tmp_fsize;
+											if($tmp_add_pattern) {
+												if(SmartFileSysUtils::isDir((string)$dir_name.$file)) {
+													//--
+													$this->num_dirs++;
+													$this->num_dirs_size += (int) $tmp_fsize;
+													if(!!$recurring) { // if recurring, add the full path
+														$this->pattern_dir_matches[(string)$dir_name.$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+													} else { // if not recurring, add just base path, without dir name prefix
+														$this->pattern_dir_matches[(string)$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+													} //end if else
+													//--
+													if((string)$this->get_std_real_dir_path((string)$link_origin) !== (string)$this->get_std_real_dir_path((string)$dir_name.$file)) { // avoid register if this is the same as the linked folder (this happen in rare situations ; ex: with the 1st sub-level linked folders)
+														if(!array_key_exists((string)$this->get_std_real_dir_path((string)$link_origin), $this->scanned_folders)) {
+															$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$link_origin)] = 0; // PHP8 Fix
+														} //end if
+														$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$link_origin)]++; // if link origin real path is different, register it too
+													} //end if
+													if(!array_key_exists((string)$this->get_std_real_dir_path((string)$dir_name.$file), $this->scanned_folders)) {
+														$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$dir_name.$file)] = 0; // PHP8 Fix
+													} //end if
+													$this->scanned_folders[(string)$this->get_std_real_dir_path((string)$dir_name.$file)]++;
+													//--
+													if(!!$recurring) {
+														//-- we go search inside even if this folder name may not match the search pattern, it is a folder, except if dissalow addition from above
+														$this->folder_iterator((bool)$recurring, (string)SmartFileSysUtils::addPathTrailingSlash((string)$dir_name.$file), (bool)$include_dot_files, (string)$search_pattern, (string)$search_prevent_file, (string)$search_prevent_override);
+														//--
+													} //end if
+													//--
+												} else {
+													//--
+													$this->num_files++;
+													$this->num_files_size += (int) $tmp_fsize;
+													if($recurring) { // if recurring, add the full path
+														$this->pattern_file_matches[(string)$dir_name.$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+													} else { // if not recurring, add just base path, without dir name prefix
+														$this->pattern_file_matches[(string)$file] = SmartFileSysUtils::fileOrDirMTime((string)$dir_name.$file);
+													} //end if else
+													//--
+												} //end if else
+											} //end if
+											//--
+										} //end if
+										//--
+										$tmp_fsize = 0;
+										$tmp_size_arr = [];
+										//--
+									} //end if else
+									//--
+								} //end if
+								//--
+							} //end if else
+							//--
+						} //end if
+						//--
+					} //end if (. ..)
+					//--
+				} //end for
+				//---------------------------------------
+				//@closedir($handle);
+				//---------------------------------------
+			} else {
+				//---------------------------------------
+				$this->errors_arr[] = (string) $dir_name;
+				//---------------------------------------
+			} //end else
+			//--
+		} else {
+			//---------------------------------------
+			// nothing ...
+			//---------------------------------------
+		} //end if else
 		//--
 		return;
 		//--

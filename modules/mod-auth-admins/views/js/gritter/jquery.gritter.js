@@ -9,9 +9,10 @@
  * Version: 1.7.4.8
  *
  * (c) 2021-present unix-world.org
- * fixes by unixman r.20250205:
- * 		- jQuery 3.5.0 ready (fixed XHTML Tags)
+ * fixes by unixman r.20261006:
+ * 		- jQuery 3.7.1 ready (fixed XHTML Tags + deprecations)
  * 		- added support for translateCssClasses
+ *  	- changed var to const/let
  *
  */
 
@@ -30,7 +31,7 @@
 		class_name: '', // could be set to 'gritter-light' to use white notifications
 		fade_in_speed: 'medium', // how fast notifications fade in
 		fade_out_speed: 500, // how fast the notices fade out
-		time: 6000 // hang on the screen for...
+		time: 7000 // hang on the screen for...
 	}
 
 	/**
@@ -41,6 +42,7 @@
 		class_name = String(class_name || '');
 		class_name = class_name.replace('toast-', '');
 		class_name = class_name.replace('gritter-', '');
+		class_name = class_name.replace('notify-', '');
 		switch(class_name) {
 			case 'summer': // std
 			case 'light': // gritter, std
@@ -95,8 +97,8 @@
 		try {
 			return Gritter.add(params || {});
 		} catch(e) {
-			var err = 'Gritter Error: ' + e;
-			(typeof(console) != 'undefined' && console.error) ?
+			const err = 'Gritter Error: ' + e;
+			(typeof(console) !== 'undefined' && console.error) ?
 				console.error(err, params) :
 				alert(err);
 		}
@@ -122,7 +124,7 @@
 	* Big fat Gritter object
 	* @constructor (not really since its object literal)
 	*/
-	var Gritter = {
+	const Gritter = {
 
 		// Public - options to over-ride with $.gritter.options in "add"
 		position: '',
@@ -146,13 +148,16 @@
 		*/
 		add: function(params){
 			// Handle straight text
-			if(typeof(params) == 'string'){
-				params = {text:params};
+			if(typeof(params) === 'string'){
+				params = {
+					text: params,
+				};
 			}
 
 			// We might have some issues if we don't have a title or text!
 			if(!params.text){
 				throw 'You must supply "text" parameter.';
+				return;
 			}
 
 			// Check the options and set them once
@@ -161,7 +166,7 @@
 			}
 
 			// Basics
-			var title = params.title,
+			let title = params.title,
 				text = params.text,
 				image = params.image || '',
 				sticky = params.sticky || false,
@@ -172,12 +177,12 @@
 			this._verifyWrapper();
 
 			this._item_count++;
-			var number = this._item_count,
+			let number = this._item_count,
 				tmp = this._tpl_item;
 
 			// Assign callbacks
 			$(['before_open', 'after_open', 'before_close', 'after_close']).each(function(i, val){
-				Gritter['_' + val + '_' + number] = ($.isFunction(params[val])) ? params[val] : function(){}
+				Gritter['_' + val + '_' + number] = (typeof(params[val]) === 'function') ? params[val] : function(){}
 			});
 
 			// Reset
@@ -188,13 +193,13 @@
 				this._custom_timer = time_alive;
 			}
 
-			var image_str = (image != '') ? '<img src="' + image + '" class="gritter-image">' : '',
+			let image_str = (image != '') ? '<img src="' + image + '" class="gritter-image">' : '',
 				class_name = (image != '') ? 'gritter-with-image' : 'gritter-without-image';
 
 			// String replacements on the template
-			if(title){
-				title = this._str_replace('[[title]]',title,this._tpl_title);
-			}else{
+			if(title) {
+				title = this._str_replace('[[title]]', title, this._tpl_title);
+			} else {
 				title = '';
 			}
 
@@ -210,7 +215,7 @@
 
 			$('#gritter-notice-wrapper').addClass(position).append(tmp);
 
-			var item = $('#gritter-item-' + this._item_count);
+			const item = $('#gritter-item-' + this._item_count);
 
 			item.fadeIn(this.fade_in_speed, function(){
 				Gritter['_after_open_' + number]($(this));
@@ -221,13 +226,12 @@
 			}
 
 			// Bind the hover/unhover states
-			$(item).bind('mouseenter mouseleave', function(event){
+			$(item).on('mouseenter mouseleave', function(event){
 				if(event.type == 'mouseenter'){
 					if(!sticky){
 						Gritter._restoreItemIfFading($(this), number);
 					}
-				}
-				else {
+				} else {
 					if(!sticky){
 						Gritter._setFadeTimer($(this), number);
 					}
@@ -236,13 +240,13 @@
 			});
 
 			// Clicking (X) makes the perdy thing close
-			$(item).find('.gritter-close').click(function(){
+			$(item).find('.gritter-close').on('click', function(){
 				Gritter.removeSpecific(number, {}, null, true);
 			});
 
 			//-- unixman # close on click it (even if no sticky, on mobiles is hard to manage close if using it as notification with js action on close ; when mouse is over it sleeps thus may be hard to close on mobiles)
 			//if(!sticky){
-			$(item).find('.gritter-without-image').click(function(){
+			$(item).find('.gritter-without-image').on('click', function(){
 				Gritter.removeSpecific(number, {}, null, true);
 			});
 			//}
@@ -282,8 +286,9 @@
 		*/
 		_fade: function(e, unique_id, params, unbind_events){
 
-			var params = params || {},
-				fade = (typeof(params.fade) != 'undefined') ? params.fade : true,
+			params = params || {};
+
+			let	fade = (typeof(params.fade) != 'undefined') ? params.fade : true,
 				fade_out_speed = params.speed || this.fade_out_speed,
 				manual_close = unbind_events;
 
@@ -291,11 +296,12 @@
 
 			// If this is true, then we are coming from clicking the (X)
 			if(unbind_events){
-				e.unbind('mouseenter mouseleave');
+			//	e.off('mouseenter mouseleave');
+				e.off();
 			}
 
 			// Fade it out or remove it
-			if(fade){
+			if(fade) {
 
 				e.animate({
 					opacity: 0
@@ -305,8 +311,7 @@
 					})
 				})
 
-			}
-			else {
+			} else {
 
 				this._countRemoveWrapper(unique_id, e);
 
@@ -330,9 +335,7 @@
 				// Show close button
 				e.find('.gritter-close').show();
 
-			}
-			// Remove the border styles and hide (X) close button when you mouse out
-			else {
+			} else { // Remove the border styles and hide (X) close button when you mouse out
 
 				e.removeClass('hover');
 
@@ -353,7 +356,7 @@
 		removeSpecific: function(unique_id, params, e, unbind_events){
 
 			if(!e){
-				var e = $('#gritter-item-' + unique_id);
+				e = $('#gritter-item-' + unique_id);
 			}
 
 			// We set the fourth param to let the _fade function know to
@@ -381,7 +384,7 @@
 		*/
 		_runSetup: function(){
 
-			for(var opt in $.gritter.options){
+			for(const opt in $.gritter.options){
 				this[opt] = $.gritter.options[opt];
 			}
 			this._is_setup = 1;
@@ -396,7 +399,7 @@
 		*/
 		_setFadeTimer: function(e, unique_id){
 
-			var timer_str = (this._custom_timer) ? this._custom_timer : this.time;
+			const timer_str = (this._custom_timer) ? this._custom_timer : this.time;
 			this['_int_id_' + unique_id] = setTimeout(function(){
 				Gritter._fade(e, unique_id);
 			}, timer_str);
@@ -410,10 +413,10 @@
 		stop: function(params){
 
 			// callbacks (if passed)
-			var before_close = ($.isFunction(params.before_close)) ? params.before_close : function(){};
-			var after_close = ($.isFunction(params.after_close)) ? params.after_close : function(){};
+			const before_close = (typeof(params.before_close) === 'function') ? params.before_close : function(){};
+			const after_close = (typeof(params.after_close) === 'function') ? params.after_close : function(){};
 
-			var wrap = $('#gritter-notice-wrapper');
+			const wrap = $('#gritter-notice-wrapper');
 			before_close(wrap);
 			wrap.fadeOut(function(){
 				$(this).remove();
@@ -431,7 +434,7 @@
 		*/
 		_str_replace: function(search, replace, subject, count){
 
-			var i = 0, j = 0, temp = '', repl = '', sl = 0, fl = 0,
+			let i = 0, j = 0, temp = '', repl = '', sl = 0, fl = 0,
 				f = [].concat(search),
 				r = [].concat(replace),
 				s = subject,
@@ -449,7 +452,6 @@
 				}
 
 				for (j = 0, fl = f.length; j < fl; j++){
-
 					temp = s[i] + '';
 					repl = ra ? (r[j] !== undefined ? r[j] : '') : r[0];
 					s[i] = (temp).split(f[j]).join(repl);
@@ -457,7 +459,6 @@
 					if(count && s[i] !== temp){
 						this.window[count] += (temp.length-s[i].length) / f[j].length;
 					}
-
 				}
 			}
 
@@ -480,3 +481,5 @@
 	}
 
 })(jQuery);
+
+// #end

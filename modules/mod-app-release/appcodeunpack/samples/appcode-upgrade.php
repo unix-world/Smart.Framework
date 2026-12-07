@@ -14,7 +14,7 @@ if(!defined('APPCODEPACK_APP_ID')) { // this must be defined in the first line o
 //-----------------------------------------------------
 
 //=====
-// AppCodePack Upgrade Script, v.20260129
+// AppCodePack Upgrade Script, v.20261016
 //=====
 
 //--
@@ -35,7 +35,7 @@ if((string)trim((string)$server_id) == '') {
 AppCodePackUpgrade::RemoveAppFile('tmp/logs/index.html');
 //-- remove a dir after release (sample)
 AppCodePackUpgrade::RemoveAppDir('tmp/cache/');
-AppCodePackUpgrade::CreateAppDir('tmp/cache/', true);
+AppCodePackUpgrade::CreateAppDir('tmp/cache/');
 //--
 
 //-- release the maintenance.html file (may need to release maintenance mode before runing commands that may hit via http, not the case here but this is a sample)
@@ -159,10 +159,10 @@ final class AppCodePackUpgrade {
 			return false;
 		} //end if
 		//--
-		if(SmartFileSystem::is_type_file((string)$file_app_path)) { // this scripts runs in the parent of {app-id}/
-			SmartFileSystem::delete((string)$file_app_path);
+		if(SmartFileSysUtils::isFile((string)$file_app_path)) { // this scripts runs in the parent of {app-id}/
+			SmartFileSysUtils::deleteFileOrDir((string)$file_app_path);
 		} //end if
-		if(SmartFileSystem::path_exists((string)$file_app_path)) {
+		if(SmartFileSysUtils::pathExists((string)$file_app_path)) {
 			throw new Exception(__METHOD__.'() # FAILED to remove the file: '.(string)$file_app_path);
 			return false;
 		} //end if
@@ -198,10 +198,10 @@ final class AppCodePackUpgrade {
 			return false;
 		} //end if
 		//--
-		if(SmartFileSystem::is_type_dir((string)$dir_app_path)) { // this scripts runs in the parent of {app-id}/
-			SmartFileSystem::dir_delete((string)$dir_app_path);
+		if(SmartFileSysUtils::isDir((string)$dir_app_path)) { // this scripts runs in the parent of {app-id}/
+			SmartFileSysUtils::deleteFileOrDir((string)$dir_app_path);
 		} //end if
-		if(SmartFileSystem::path_exists((string)$dir_app_path)) {
+		if(SmartFileSysUtils::pathExists((string)$dir_app_path)) {
 			throw new Exception(__METHOD__.'() # FAILED to remove the dir: '.(string)$dir_app_path);
 			return false;
 		} //end if
@@ -214,7 +214,7 @@ final class AppCodePackUpgrade {
 	// create a folder inside app base folder (may be needed for some upgrades to create temporary dirs ...)
 	// works with protected paths because operates from outside app dir thus paths will not start with #
 	// returns: true/false ; Throws Error if not successful
-	public static function CreateAppDir(?string $dir_path, bool $recursive=false) : bool {
+	public static function CreateAppDir(?string $dir_path) : bool {
 		//--
 		if(!self::IsValidWebsiteInstanceId()) {
 			throw new Exception(__METHOD__.'() # Empty or Invalid APPCODEPACK_APP_ID');
@@ -237,11 +237,11 @@ final class AppCodePackUpgrade {
 			return false;
 		} //end if
 		//--
-		if(!SmartFileSystem::dir_create((string)$dir_app_path, (bool)$recursive)) {
+		if(!SmartFileSysUtils::createDir((string)$dir_app_path)) {
 			throw new Exception(__METHOD__.'() # Failed to Create Dir: '.$dir_app_path);
 			return false;
 		} //end if
-		if(!SmartFileSystem::is_type_dir((string)$dir_app_path)) {
+		if(!SmartFileSysUtils::isDir((string)$dir_app_path)) {
 			throw new Exception(__METHOD__.'() # Cannot Find the Created Dir: '.$dir_app_path);
 			return false;
 		} //end if
@@ -277,7 +277,7 @@ final class AppCodePackUpgrade {
 			return false;
 		} //end if
 		//--
-		return (bool) SmartFileSystem::is_type_dir((string)$dir_app_path);
+		return (bool) SmartFileSysUtils::isDir((string)$dir_app_path);
 		//--
 	} //END FUNCTION
 
@@ -308,7 +308,7 @@ final class AppCodePackUpgrade {
 			return false;
 		} //end if
 		//--
-		return (bool) SmartFileSystem::path_exists((string)$the_app_path);
+		return (bool) SmartFileSysUtils::pathExists((string)$the_app_path);
 		//--
 	} //END FUNCTION
 
@@ -339,7 +339,7 @@ final class AppCodePackUpgrade {
 			return false;
 		} //end if
 		//--
-		return (bool) SmartFileSystem::is_type_file((string)$file_app_path);
+		return (bool) SmartFileSysUtils::isFile((string)$file_app_path);
 		//--
 	} //END FUNCTION
 

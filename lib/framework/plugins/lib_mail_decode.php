@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -37,7 +39,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	classes: SmartUnicode, Smart, SmartFileSysUtils, SmartDetectImages
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	Plugins:Mailer
  *
  */
@@ -80,11 +82,11 @@ final class SmartMailerMimeDecode {
 	/**
 	 * Class constructor
 	 */
-	public function __construct($encoding='') {
+	public function __construct(?string $encoding='') {
 		//--
-		if((string)$encoding == '') {
+		if((string)$encoding === '') {
 			if(defined('SMART_FRAMEWORK_CHARSET')) {
-				if((string)SMART_FRAMEWORK_CHARSET != '') {
+				if((string)SMART_FRAMEWORK_CHARSET !== '') {
 					$this->local_charset = (string) SMART_FRAMEWORK_CHARSET;
 				} //end if
 			} //end if
@@ -103,7 +105,7 @@ final class SmartMailerMimeDecode {
 	 * Get the local decoder encoding (Ex: UTF-8)
 	 * @return STRING the current decoder CharSet
 	 */
-	public function get_working_charset() {
+	public function get_working_charset() : string {
 		//--
 		return (string) $this->local_charset;
 		//--
@@ -115,11 +117,11 @@ final class SmartMailerMimeDecode {
 	/**
 	 * Reset this class after a parsing to avoid re-create a new clean object
 	 */
-	public function reset() {
+	public function reset() : void {
 		//--
-		$this->arr_heads = array();
-		$this->arr_parts = array();
-		$this->arr_atts = array();
+		$this->arr_heads = [];
+		$this->arr_parts = [];
+		$this->arr_atts = [];
 		//--
 		$this->last_charset = '';
 		$this->last_fname = 'attachment.file';
@@ -135,9 +137,9 @@ final class SmartMailerMimeDecode {
 	 * Get the parsed Bodies and Attachments
 	 * @return ARRAY parsed Bodies and Attachments as [ 'texts' => [ 0..n array of text bodies ], 'attachments' => [ 0..n array of attachments ] ]
 	 */
-	public function get_bodies($message, $part_id) {
+	public function get_bodies(?string $message, ?string $part_id) : array {
 		//-- decode params
-		$params 					= array();
+		$params 					= [];
 		$params['decode_headers'] 	= true;		// Whether to decode headers
 		$params['include_bodies'] 	= true;		// Whether to include the body in the returned object.
 		$params['decode_bodies'] 	= true; 	// Whether to decode the bodies of the parts. (Transfer encoding)
@@ -153,7 +155,10 @@ final class SmartMailerMimeDecode {
 		$obj = null;
 		$params = null;
 		//-- what to return
-		return array('texts'=>$this->arr_parts, 'attachments'=>$this->arr_atts);
+		return [
+			'texts'=>$this->arr_parts,
+			'attachments'=>$this->arr_atts,
+		];
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -164,17 +169,17 @@ final class SmartMailerMimeDecode {
 	 * Utility: separe email from name as: 'Name <email@address>'
 	 * @return ARRAY [ STRING $name, STRING $email ]
 	 */
-	public function separe_email_from_name($y_address) {
+	public function separe_email_from_name(?string $y_address) : array {
 		//--
-		if(SmartUnicode::str_contains($y_address, '<')) {
+		if(SmartUnicode::str_contains((string)$y_address, '<')) {
 			//--
-			$tmp_expl = array();
+			$tmp_expl = [];
 			$tmp_expl = (array) explode('<', (string)$y_address);
 			$tmp_name = (string) trim((string)(isset($tmp_expl[0]) ? $tmp_expl[0] : ''));
 			$tmp_name = (string) trim((string)str_replace(array("'", '"', '`'), array('', '', ''), $tmp_name));
 			$tmp_expl = (array) explode('>', (string)(isset($tmp_expl[1]) ? $tmp_expl[1] : ''));
 			$tmp_email = (string) trim((string)(isset($tmp_expl[0]) ? $tmp_expl[0] : ''));
-			$tmp_expl = array();
+			$tmp_expl = [];
 			//--
 		} else {
 			//--
@@ -183,7 +188,10 @@ final class SmartMailerMimeDecode {
 			//--
 		} //end if
 		//--
-		return array($tmp_email, $tmp_name);
+		return [
+			$tmp_email,
+			$tmp_name,
+		];
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -194,7 +202,7 @@ final class SmartMailerMimeDecode {
 	 * Get the parsed Header as array
 	 * @return ARRAY [ key => value, ... ]
 	 */
-	public function get_header($message) {
+	public function get_header(?string $message) : array {
 
 		//== [INITS]
 		//--
@@ -213,7 +221,7 @@ final class SmartMailerMimeDecode {
 		$export_priority = '';
 		$export_attachments = '';
 		//--
-		$headers = array();
+		$headers = [];
 		//--
 		//==
 
@@ -229,7 +237,7 @@ final class SmartMailerMimeDecode {
 
 		//== DECODING
 		//--
-		$params = array();
+		$params = [];
 		$params['decode_headers'] = true;	// Whether to decode headers
 		$params['include_bodies'] = false;	// Whether to include the body in the returned object.
 		$params['decode_bodies'] = false; 	// Whether to decode the bodies of the parts. (Transfer encoding)
@@ -261,7 +269,7 @@ final class SmartMailerMimeDecode {
 			$from = (string) trim((string)$headers['from']);
 		} //end if else
 		//--
-		if((string)$from == '') { // if from is not specified we use return path
+		if((string)$from === '') { // if from is not specified we use return path
 			if(is_array($headers['return-path'])) {
 				$from = (string) trim((string)$headers['return-path'][0]);
 			} else {
@@ -269,16 +277,16 @@ final class SmartMailerMimeDecode {
 			} //end if else
 		} //end if
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$tmp_arr = $this->separe_email_from_name($from);
 		//--
 		$export_from_addr = (string) trim((string)$tmp_arr[0]);
 		$export_from_name = (string) trim((string)$tmp_arr[1]);
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$from = '';
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$from = '';
 		//--
 		//==
@@ -293,7 +301,7 @@ final class SmartMailerMimeDecode {
 			$to = (string) trim((string)$headers['to']);
 		} //end if else
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$tmp_arr = $this->separe_email_from_name($to);
 		//--
 		$export_to_addr = (string) trim((string)$tmp_arr[0]);
@@ -310,7 +318,7 @@ final class SmartMailerMimeDecode {
 			$export_to_name = '';
 		} //end if
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$to = '';
 		//--
 		//==
@@ -318,8 +326,8 @@ final class SmartMailerMimeDecode {
 		//== [CC]
 		$cc = '';
 		//--
-		$export_cc_addr = array();
-		$export_cc_name = array();
+		$export_cc_addr = [];
+		$export_cc_name = [];
 		//--
 		$headers['cc'] = $headers['cc'] ?? null;
 		if(is_array($headers['cc'])) {
@@ -328,7 +336,7 @@ final class SmartMailerMimeDecode {
 			$cc = (string) trim((string)$headers['cc']);
 		} //end if else
 		//--
-		$arr_cc = array();
+		$arr_cc = [];
 		//--
 		if(SmartUnicode::str_contains($cc, ',')) {
 			$arr_cc = (array) explode(',', (string)$cc);
@@ -338,13 +346,13 @@ final class SmartMailerMimeDecode {
 		//--
 		for($z=0; $z<Smart::array_size($arr_cc); $z++) {
 			//--
-			$tmp_arr = array();
+			$tmp_arr = [];
 			$tmp_arr = $this->separe_email_from_name($arr_cc[$z]);
 			//--
 			$export_cc_addr[] = (string) trim((string)($tmp_arr[0] ?? null));
 			$export_cc_name[] = (string) trim((string)($tmp_arr[1] ?? null));
 			//--
-			$tmp_arr = array();
+			$tmp_arr = [];
 			//--
 		} //end for
 		//--
@@ -365,13 +373,13 @@ final class SmartMailerMimeDecode {
 			$bcc = (string) trim((string)$headers['bcc']);
 		} //end if else
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$tmp_arr = $this->separe_email_from_name($bcc);
 		//--
 		$export_bcc_addr = (string) trim((string)$tmp_arr[0]);
 		$export_bcc_name = (string) trim((string)$tmp_arr[1]);
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		//--
 		$bcc = '';
 		//--
@@ -389,7 +397,7 @@ final class SmartMailerMimeDecode {
 		//--
 		$export_subject = (string) trim((string)$subj);
 		//--
-		if((string)$export_subject == '') {
+		if((string)$export_subject === '') {
 			$export_subject = '[?]';
 		} //end if
 		//--
@@ -409,7 +417,7 @@ final class SmartMailerMimeDecode {
 		//--
 		$export_date = (string) trim((string)preg_replace('/[^0-9a-zA-Z,\+\:\-]/', ' ', (string)$date)); // fix: remove invalid characters in date
 		//--
-		if((string)$export_date == '') {
+		if((string)$export_date === '') {
 			$export_date = '(?)';
 		} //end if
 		//--
@@ -481,12 +489,12 @@ final class SmartMailerMimeDecode {
 			$replyto = (string) trim((string)$headers['reply-to']);
 		} //end if else
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		$tmp_arr = $this->separe_email_from_name($replyto);
 		//--
 		$export_replyto = (string) trim((string)$tmp_arr[0]);
 		//--
-		$tmp_arr = array();
+		$tmp_arr = [];
 		//--
 		$replyto = '';
 		//--
@@ -537,7 +545,7 @@ final class SmartMailerMimeDecode {
 		//==
 
 		//== [EXPORT DATA AS ARRAY]
-		return array(
+		return [
 			'from_addr' 	=> (string) $export_from_addr,
 			'from_name' 	=> (string) $export_from_name,
 			'to_addr' 		=> (string) $export_to_addr,
@@ -554,7 +562,7 @@ final class SmartMailerMimeDecode {
 			'reply-to' 		=> (string) $export_replyto,
 			'priority' 		=> (string) $export_priority,
 			'attachments' 	=> (string) $export_attachments
-		);
+		];
 		//==
 
 	} //END FUNCTION
@@ -563,7 +571,7 @@ final class SmartMailerMimeDecode {
 
 	//================================================================
 	// PRIVATE
-	private function expand_structure($data, $part_id) {
+	private function expand_structure($data, ?string $part_id) : void {
 
 		//--
 		$this->cycle += 1;
@@ -595,11 +603,11 @@ final class SmartMailerMimeDecode {
 						//--
 						$value['charset'] = (string) ($value['charset'] ?? null);
 						//--
-						if((string)trim($value['charset']) != '') {
+						if((string)trim($value['charset']) !== '') {
 							//--
-							$tmp_charset = (string) trim((string)SmartUnicode::str_tolower((string)($value['charset'] ?? null)));
+							$tmp_charset = (string) strtolower((string)trim((string)($value['charset'] ?? null)));
 							//--
-							if(((string)$tmp_charset == '') OR ((string)$tmp_charset == 'us-ascii')) {
+							if(((string)$tmp_charset === '') OR ((string)$tmp_charset === 'us-ascii')) {
 								$tmp_charset = 'iso-8859-1'; // correction :: {{{SYNC-CHARSET-FIX}}}
 							} //end if
 							//--
@@ -613,7 +621,7 @@ final class SmartMailerMimeDecode {
 						//--
 						$value['content-id'] = (string) ($value['content-id'] ?? null);
 						//--
-						if((string)trim($value['content-id']) != '') {
+						if((string)trim($value['content-id']) !== '') {
 							$this->last_cid = (string) str_replace([' ', '<', '>'], ['', '', ''], (string)$value['content-id']);
 						} //end if
 						//--
@@ -636,9 +644,9 @@ final class SmartMailerMimeDecode {
 					} elseif($key === 'body') {
 						//-- calculate part id
 						if(
-							((string)$vxf_mail_part_type == 'text') OR
-							(((string)$vxf_mail_part_type == 'message') AND ((string)$vxf_mail_part_stype == 'delivery-status')) OR
-							(((string)$vxf_mail_part_type == 'application') AND ((string)$vxf_mail_part_stype == 'pgp-encrypted')) // {{{SYNC-MIMETXTPART}}}
+							((string)$vxf_mail_part_type === 'text') OR
+							(((string)$vxf_mail_part_type === 'message') AND ((string)$vxf_mail_part_stype === 'delivery-status')) OR
+							(((string)$vxf_mail_part_type === 'application') AND ((string)$vxf_mail_part_stype === 'pgp-encrypted')) // {{{SYNC-MIMETXTPART}}}
 						) {
 							//--
 							$tmp_part_id = 'txt_'.md5((string)trim((string)$value)); // text parts are not very long
@@ -647,13 +655,13 @@ final class SmartMailerMimeDecode {
 							//--
 							$tmp_part_len = (int) strlen((string)$value); // this is the file size in bytes
 							//--
-							if((string)$this->last_cid == '') {
+							if((string)$this->last_cid === '') {
 								$tmp_part_id = 'att_'.sha1((string)$this->last_fname.$tmp_part_len.SmartUnicode::sub_str((string)$value, 0, 8192).SmartUnicode::sub_str((string)$value, -8192, 8192)); // try to be unique
 								$tmp_att_mod = 'normal';
 							} else {
 								$tmp_img_lfname_ext = '';
 								$tmp_img_bycontent_ext = '';
-								if((string)$this->last_fname != '') {
+								if((string)$this->last_fname !== '') {
 									$tmp_img_lfname_ext = (string) SmartFileSysUtils::extractPathFileExtension((string)$this->last_fname);
 									$tmp_img_bycontent_ext = (string) SmartDetectImages::guess_image_extension_by_img_content((string)$value, false); // do not use GD here, is too expensive ...
 									$tmp_img_bycontent_ext = (string) trim((string)trim((string)$tmp_img_bycontent_ext, '.'));
@@ -669,7 +677,7 @@ final class SmartMailerMimeDecode {
 										//-- + allow several other types ...
 										case 'jpe':
 										case 'jpeg':
-											if((string)$tmp_img_bycontent_ext != '') {
+											if((string)$tmp_img_bycontent_ext !== '') {
 												$tmp_part_id = 'cid_'.$this->last_cid; // we have an ID from cid ...
 												$tmp_att_mod = 'cid';
 											} else {
@@ -682,7 +690,7 @@ final class SmartMailerMimeDecode {
 												$tmp_att_mod = 'cid';
 											break;
 										default:
-											if((string)$tmp_img_bycontent_ext != '') {
+											if((string)$tmp_img_bycontent_ext !== '') {
 												$tmp_part_id = 'cid_'.$this->last_cid; // we have an ID from cid ...
 												$tmp_att_mod = 'cid';
 											} else {
@@ -697,36 +705,36 @@ final class SmartMailerMimeDecode {
 						//--
 						$tmp_part_id = (string) strtolower((string)$tmp_part_id);
 						//--
-						if(((string)$tmp_part_id != '') AND (((string)$part_id == '') OR (((string)trim((string)strtolower((string)$part_id)) == (string)$tmp_part_id) OR ((string)trim((string)strtolower((string)str_replace(' ', '', (string)$part_id))) == (string)$tmp_part_id)))) {
+						if(((string)$tmp_part_id !== '') AND (((string)$part_id === '') OR (((string)trim((string)strtolower((string)$part_id)) === (string)$tmp_part_id) OR ((string)trim((string)strtolower((string)str_replace(' ', '', (string)$part_id))) === (string)$tmp_part_id)))) {
 							// DEFAULT
 							if(
-								((string)$vxf_mail_part_type == 'text') OR
-								(((string)$vxf_mail_part_type == 'message') AND ((string)$vxf_mail_part_stype == 'delivery-status')) OR
-								(((string)$vxf_mail_part_type == 'application') AND ((string)$vxf_mail_part_stype == 'pgp-encrypted')) // {{{SYNC-MIMETXTPART}}}
+								((string)$vxf_mail_part_type === 'text') OR
+								(((string)$vxf_mail_part_type === 'message') AND ((string)$vxf_mail_part_stype === 'delivery-status')) OR
+								(((string)$vxf_mail_part_type === 'application') AND ((string)$vxf_mail_part_stype === 'pgp-encrypted')) // {{{SYNC-MIMETXTPART}}}
 							) {
 								//--
 								// TEXT / HTML PART
 								//--
-								if((string)trim((string)$this->last_charset) == '') {
+								if((string)trim((string)$this->last_charset) === '') {
 									$this->last_charset = (string) strtolower((string)SmartUnicode::detect_encoding((string)$value, (string)self::CONVERSION_IMPLICIT_CHARSETS, true)); // use an extended list than default used on SmartUnicode as this can really match a large variety ; fallback on UTF-7 when detecting !
 								} //end if
-								if((string)trim((string)$this->last_charset) == '') {
+								if((string)trim((string)$this->last_charset) === '') {
 									$this->last_charset = (string) SMART_FRAMEWORK_CHARSET; // don't leave empty to re-detect as SmartUnicode::CONVERSION_IMPLICIT_CHARSETS is just a subset of self::CONVERSION_IMPLICIT_CHARSETS
 								} //end if
 								$value = (string) SmartUnicode::convert_charset((string)$value, (string)$this->last_charset, (string)$this->local_charset); // {{{SYNC-CHARSET-CONVERT}}}
 								//--
-								if(((string)$vxf_mail_part_type == 'application') AND ((string)$vxf_mail_part_stype == 'pgp-encrypted')) { // {{{SYNC-EMAIL-DECODE-SMIME}}}
+								if(((string)$vxf_mail_part_type === 'application') AND ((string)$vxf_mail_part_stype === 'pgp-encrypted')) { // {{{SYNC-EMAIL-DECODE-SMIME}}}
 									$value = '----- S/MIME: '.$vxf_mail_part_type.'/'.$vxf_mail_part_stype.' -----'."\n".$value;
 								} //end if
 								//--
-								if((string)trim((string)$value) != '') { // avoid empty text parts
+								if((string)trim((string)$value) !== '') { // avoid empty text parts
 									$this->arr_parts[(string)$tmp_part_id] = array(
 										'type'			=> (string) 'text',
 										'mode'			=> (string) $vxf_mail_part_type.'/'.$vxf_mail_part_stype,
 										'charset'		=> (string) $this->last_charset,
 										'description'	=> (string) 'Text Part: '.$vxf_mail_part_type.'/'.$vxf_mail_part_stype,
 										'content'		=> (string) trim((string)$value),
-										'@smart-log' 	=> (((string)$this->last_fname == 'smart-framework-email-send.log') ? (string)$this->last_fname : '') // the smart send log is the last part in a mime
+										'@smart-log' 	=> (((string)$this->last_fname === 'smart-framework-email-send.log') ? (string)$this->last_fname : '') // the smart send log is the last part in a mime
 									);
 								} //end if
 								//--
@@ -734,7 +742,7 @@ final class SmartMailerMimeDecode {
 								//--
 								// ATTACHMENT / CID PART
 								//--
-								if((string)$vxf_mail_part_type == 'message') {
+								if((string)$vxf_mail_part_type === 'message') {
 									$this->last_fname = 'message-part-'.sha1((string)$value).'.txt';
 								} //end if
 								//--
@@ -744,7 +752,7 @@ final class SmartMailerMimeDecode {
 									'filename'	=> (string) $this->last_fname,
 									'filesize'	=> (int)    $tmp_part_len
 								);
-								if((string)$part_id == '') { // avoid include bodies for attachments except when they are express required
+								if((string)$part_id === '') { // avoid include bodies for attachments except when they are express required
 									$this->arr_atts[(string)$tmp_part_id]['description'] = 'Attachment: not includded (by default...)';
 									$this->arr_atts[(string)$tmp_part_id]['content'] = '';
 								} else {
@@ -823,7 +831,7 @@ final class SmartMailerMimeDecode {
  * @internal
  *
  * @depends 	classes: Smart, SmartUnicode, SmartMailerNotes
- * @version 	v.20260128
+ * @version 	v.20261203
  *
  */
 final class SmartMailerMimeExtract {
@@ -856,9 +864,9 @@ final class SmartMailerMimeExtract {
 	// @access public
 	public function __construct($input, $encoding='') {
 		//--
-		if((string)$encoding == '') {
+		if((string)$encoding === '') {
 			if(defined('SMART_FRAMEWORK_CHARSET')) {
-				if((string)SMART_FRAMEWORK_CHARSET != '') {
+				if((string)SMART_FRAMEWORK_CHARSET !== '') {
 					$this->charset = (string) SMART_FRAMEWORK_CHARSET;
 				} //end if
 			} //end if
@@ -977,8 +985,8 @@ final class SmartMailerMimeExtract {
 			switch((string)$headers[(string)$key]['name']) {
 				case 'content-type':
 					$content_type = $this->_parseHeaderValue($headers[(string)$key]['value']);
-					$regs = array();
-					if(preg_match('/([0-9a-z+.-]+)\/([0-9a-z+.-]+)/i', (string)$content_type['value'], $regs)) {
+					$regs = [];
+					if(preg_match('/^([0-9a-z+.-]+)\/([0-9a-z+.-]+)$/i', (string)$content_type['value'], $regs)) {
 						$return->ctype_primary   = $regs[1];
 						$return->ctype_secondary = $regs[2];
 					} //end if
@@ -987,7 +995,7 @@ final class SmartMailerMimeExtract {
 					if(is_array($content_type['other'])) {
 						foreach($content_type['other'] as $p_name => $p_value) {
 							//--
-							if((string)$p_name == 'charset') {
+							if((string)$p_name === 'charset') {
 								$content_charset = $p_value ; // charset
 							} //end if
 							//--
@@ -1073,13 +1081,13 @@ final class SmartMailerMimeExtract {
 				case 'message/smart-framework-msg-notes-bfenc-by-acc':
 					//--
 					$len_body = (int) strlen((string)$body);
-					if((string)trim((string)strtolower((string)$content_transfer_encoding['value'])) == 'base64') {
+					if((string)strtolower((string)trim((string)$content_transfer_encoding['value'])) === 'base64') {
 						$body = (string) SmartMailerNotes::decrypt_apple_notes_as_eml_message($body, true); // decrypt and get back b64 encoded
 					} else {
 						$body = '[ERROR] Content Transfer Encoding for Notes must be Base64'; // invalid body encoding, expects base64
 					} //end if
 					//--
-					if(((string)trim((string)$body) == '') OR (strpos((string)$body, (string)SmartMailerNotes::encrypted_eml_message_as_apple_notes_signature()."\r\n") !== 0)) { // on error, display an error message (if failed to decode)
+					if(((string)trim((string)$body) === '') OR (strpos((string)$body, (string)SmartMailerNotes::encrypted_eml_message_as_apple_notes_signature()."\r\n") !== 0)) { // on error, display an error message (if failed to decode)
 						//-- if error, re-compose a mime message to display this error because at this stage requires the part to be message/rfc822, as it is expected below
 						$newboundary = '_=====-_MimePart._0000000000_.-0000000000-_-=====_';
 						$errbody = (string) SmartUnicode::sub_str($body, 0, 2048); // {{{SYNC-INVALID-APPLENOTE-MAXLEN-BODY-ERR}}} ; must be 1024 + something, but not too much
@@ -1165,7 +1173,7 @@ final class SmartMailerMimeExtract {
 	// @access private
 	private function _splitBodyHeader($input) {
 		//--
-		$match = array();
+		$match = [];
 		if(preg_match("/^(.*?)\r?\n\r?\n(.*)/s", (string)$input, $match)) {
 			return array((string)$match[1], (string)$match[2]);
 		} //end if
@@ -1187,7 +1195,7 @@ final class SmartMailerMimeExtract {
 	// @access private
 	private function _parseHeaders($input) {
 		//--
-		$return = array();
+		$return = [];
 		//--
 		if((string)$input !== '') {
 			//-- Unfold the input
@@ -1204,11 +1212,6 @@ final class SmartMailerMimeExtract {
 					$hdr_name  = (string) SmartUnicode::sub_str((string)$value, 0, $pos);
 					$hdr_value = (string) SmartUnicode::sub_str((string)$value, $pos+1);
 					//--
-					/*
-					if((string)$hdr_value[0] == ' ') {
-						$hdr_value = (string) SmartUnicode::sub_str($hdr_value, 1);
-					} //end if
-					*/
 					$hdr_name  = (string) trim((string)$hdr_name);
 					$hdr_value = (string) trim((string)$hdr_value, ' '); // trim spaces on both sides ; this is a bug fix of the above commented code
 					//--
@@ -1223,7 +1226,7 @@ final class SmartMailerMimeExtract {
 			//--
 		} else {
 			//--
-			$return = array();
+			$return = [];
 			//--
 		} //end if else
 		//--
@@ -1253,7 +1256,7 @@ final class SmartMailerMimeExtract {
 			$return['value'] = (string) trim((string)SmartUnicode::sub_str($input, 0, $pos));
 			$input = (string) trim((string)SmartUnicode::sub_str($input, $pos+1));
 			//--
-			if((string)$input != '') {
+			if((string)$input !== '') {
 				//-- This splits on a semi-colon, if there's no preceeding backslash. Can't handle if it's in double quotes however. (Of course anyone sending that needs a good slap).
 				$parameters = (array) preg_split('/\s*(?<!\\\\);\s*/i', (string)$input);
 				//--
@@ -1266,11 +1269,6 @@ final class SmartMailerMimeExtract {
 						$param_name  = (string) trim((string)SmartUnicode::sub_str((string)$parameters[$i], 0, $pos)); // added TRIM to fix invalid ' = ' case
 						$param_value = (string) trim((string)SmartUnicode::sub_str((string)$parameters[$i], $pos + 1)); // added TRIM to fix invalid ' = ' case
 						//--
-						/*
-						if((string)$param_value[0] == '"') {
-							$param_value = (string) SmartUnicode::sub_str((string)$param_value, 1, -1);
-						} //end if
-						*/
 						$param_value = (string) trim((string)$param_value, '"'); // trim quotes on both sides ; this is a bug fix of the above commented code
 						//--
 						$return['other'] = $return['other'] ?? null;
@@ -1333,7 +1331,7 @@ final class SmartMailerMimeExtract {
 		//-- Remove white space between encoded-words
 		$input = (string) preg_replace('/(=\?[^?]+\?(q|b)\?[^?]*\?=)(\s)+=\?/i', '\1=?', (string)$input); // insensitive
 		//-- For each encoded-word...
-		$matches = array();
+		$matches = [];
 		while(preg_match('/(=\?([^?]+)\?(q|b)\?([^?]*)\?=)/i', (string)$input, $matches)) { // insensitive
 			//--
 			$encoded  = (string) ($matches[1] ?? null);
@@ -1341,7 +1339,7 @@ final class SmartMailerMimeExtract {
 			$encoding = (string) ($matches[3] ?? null);
 			$text     = (string) ($matches[4] ?? null);
 			//--
-			if(((string)$charset == '') OR ((string)strtolower((string)$charset) == 'us-ascii')) {
+			if(((string)$charset === '') OR ((string)strtolower((string)$charset) === 'us-ascii')) {
 				$charset = 'iso-8859-1'; // correction :: {{{SYNC-CHARSET-FIX}}}
 			} //end if
 			//--
@@ -1410,7 +1408,7 @@ final class SmartMailerMimeExtract {
 		//--
 		$error = (string) trim((string)$error);
 		//--
-		if((string)$error == '') {
+		if((string)$error === '') {
 			$this->errors[] = (string) $error;
 		} //end if
 		//--

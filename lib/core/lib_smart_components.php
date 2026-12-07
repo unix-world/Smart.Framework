@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -28,7 +30,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	css: notifications.css ; classes: Smart, SmartUtils, SmartFileSysUtils, SmartTextTranslations, SmartMarkersTemplating
- * @version 	v.20260806
+ * @version 	v.20261203
  * @package 	Application:ViewComponents
  *
  */
@@ -76,7 +78,7 @@ final class SmartComponents {
 		} //end if
 		//--
 		self::$default_css = (string) trim((string)SmartFileSysUtils::readStaticFile('lib/css/default.css'));
-		if((string)self::$default_css == '') {
+		if((string)self::$default_css === '') {
 			Smart::log_warning(__METHOD__.' # The Default CSS `default.css` is not accessible or empty !');
 		} //end if
 		//--
@@ -142,7 +144,7 @@ final class SmartComponents {
 				'BASE-URL' 			=> (string) SmartUtils::get_server_current_url(),
 				'TITLE' 			=> (string) $y_title,
 				'SIGNATURE-HTML' 	=> (string) '<b>Smart.Framework :: WebApp</b><br>'.Smart::escape_html((string)SmartUtils::get_server_current_url(false)),
-				'MESSAGE-HTML' 		=> (string) (((string)trim((string)$y_message) != '') ? $msg_html : ''),
+				'MESSAGE-HTML' 		=> (string) (((string)trim((string)$y_message) !== '') ? $msg_html : ''),
 				'EXTMSG-HTML' 		=> (string) $y_html_message
 			]
 			// use caching, as default
@@ -211,7 +213,7 @@ final class SmartComponents {
 			$customErrPages = (string) SMART_FRAMEWORK_CUSTOM_ERR_PAGES;
 		} //end if
 		//--
-		if((string)$customErrPages != '') {
+		if((string)$customErrPages !== '') {
 			//--
 			if(is_file($customErrPages.'401.php')) {
 				require_once($customErrPages.'401.php');
@@ -724,12 +726,12 @@ final class SmartComponents {
 	private static function notifications_template(?string $y_html, ?string $y_notification_class, ?string $y_width, ?string $y_css_classes='') : string {
 		//--
 		$style = '';
-		if((string)$y_width != '') {
+		if((string)$y_width !== '') {
 			$style = (string) 'width:'.self::fix_css_elem_dim((string)$y_width).';';
 		} //end if else
 		//--
 		$y_css_classes = (string) trim((string)$y_css_classes);
-		if((string)$y_css_classes != '') {
+		if((string)$y_css_classes !== '') {
 			$y_css_classes = ' '.$y_css_classes;
 		} //end if
 		//--
@@ -749,7 +751,7 @@ final class SmartComponents {
 	 */
 	private static function fix_css_elem_dim(?string $css_w_or_h) : string {
 		//--
-		if((string)$css_w_or_h == '') {
+		if((string)$css_w_or_h === '') {
 			return '';
 		} //end if
 		//--
@@ -816,7 +818,7 @@ final class SmartComponents {
 	 */
 	public static function pdf_view_download(?string $pdf, ?string $docName='', bool $closeModalOrPopup=false, ?string $ifrmId='', ?string $width='98vw', ?string $height='98vh', ?string $spaceV='75px', ?string $spaceH='75px') {
 		//--
-		if((string)$pdf == '') {
+		if((string)$pdf === '') {
 			return (string) self::operation_warn('PDF is Empty');
 		} //end if
 		if(strpos((string)$pdf, '%PDF-') !== 0) { // {{{SYNC-PDF-FILE-TEST}}}
@@ -824,7 +826,7 @@ final class SmartComponents {
 		} //end if
 		//--
 		$docName = (string) trim((string)$docName);
-		if((string)$docName != '') {
+		if((string)$docName !== '') {
 			$docName = (string) Smart::safe_validname((string)strtr((string)$docName, [ '.' => '_' ]), '', true); // allow uppercase
 		} //end if
 		if((int)strlen((string)$docName) > 128) {
@@ -832,7 +834,7 @@ final class SmartComponents {
 		} //end if
 		//--
 		$ifrmId = (string) trim((string)$ifrmId);
-		if((string)$ifrmId == '') {
+		if((string)$ifrmId === '') {
 			$ifrmId = 'smart-pdf-view';
 		} //end if
 		//--
@@ -872,6 +874,8 @@ final class SmartComponents {
 		//--
 		global $configs;
 		//--
+		$y_show_versions = (string) strtolower((string)trim((string)$y_show_versions));
+		//--
 		$base_url = (string) SmartUtils::get_server_current_url();
 		//-- framework
 		$software_name = 'Smart.Framework, a PHP / Javascript Web Framework';
@@ -897,7 +901,7 @@ final class SmartComponents {
 		//-- web server
 		$tmp_arr_web_server = (array) SmartUtils::get_webserver_version();
 		$name_webserver = (string) $tmp_arr_web_server['name'].' Web Server';
-		if((string)$y_show_versions == 'yes') { // expose versions (not recommended in web area, except for auth admins)
+		if((string)$y_show_versions === 'yes') { // expose versions (not recommended in web area, except for auth admins)
 			$name_webserver .= ' :: '.$tmp_arr_web_server['version'];
 		} //end if
 		if(stripos((string)$name_webserver, 'apache') !== false) {
@@ -917,7 +921,7 @@ final class SmartComponents {
 		];
 		//-- php
 		$php_name = 'PHP Server-Side Scripting Language';
-		if((string)$y_show_versions == 'yes') { // expose versions (not recommended in web area, except for auth admins)
+		if((string)$y_show_versions === 'yes') { // expose versions (not recommended in web area, except for auth admins)
 			$php_name .= ' :: '.PHP_VERSION;
 		} //end if
 		$arr_powered_sside[] = [
@@ -1009,15 +1013,15 @@ final class SmartComponents {
 			for($i=0; $i<Smart::array_size($y_plugins); $i++) {
 				$tmp_arr = [];
 				if(is_array($y_plugins[$i])) {
-					if(array_key_exists('name', $y_plugins[$i]) AND ((string)$y_plugins[$i]['name'] != '') AND array_key_exists('logo', $y_plugins[$i]) AND ((string)$y_plugins[$i]['logo'] != '')) {
+					if(array_key_exists('name', $y_plugins[$i]) AND ((string)$y_plugins[$i]['name'] !== '') AND array_key_exists('logo', $y_plugins[$i]) AND ((string)$y_plugins[$i]['logo'] !== '')) {
 						$tmp_arr = [
 							'name' 	=> (string) $y_plugins[$i]['name'],
 							'logo' 	=> (string) $y_plugins[$i]['logo'],
 							'url' 	=> (string) $y_plugins[$i]['url']
 						];
-						if((string)$y_plugins[$i]['type'] == 'sside') {
+						if((string)$y_plugins[$i]['type'] === 'sside') {
 							$arr_powered_sside[] = (array) $tmp_arr;
-						} elseif((string)$y_plugins[$i]['type'] == 'cside') {
+						} elseif((string)$y_plugins[$i]['type'] === 'cside') {
 							$arr_powered_cside[] = (array) $tmp_arr;
 						} //end if else
 					} else {
@@ -1074,7 +1078,7 @@ final class SmartComponents {
 		$arr_data = (array) array_change_key_case((array)$arr_data, CASE_LOWER); // make all keys lower (only 1st level, not nested), to comply with SmartAbstractAppController handling mode
 		//--
 		$netport = (string) SmartUtils::get_server_current_port();
-		$srvport = (string) ((($netport == 80) || ($netport == 443)) ? '' : ':'.$netport);
+		$srvport = (string) ((((string)$netport === '80') || ((string)$netport === '443')) ? '' : ':'.$netport);
 		$srvproto = (string) SmartUtils::get_server_current_protocol();
 		//--
 		$charset = (string) (defined('SMART_FRAMEWORK_CHARSET') ? SMART_FRAMEWORK_CHARSET : '');
@@ -1110,11 +1114,12 @@ final class SmartComponents {
 		$arr_data['srv-domain'] 				= (string) SmartUtils::get_server_current_domain_name(); 							// crr-subdomain.crr-domain.ext | crr-domain.ext | IP
 		$arr_data['srv-ip-addr'] 				= (string) SmartUtils::get_server_current_ip(); 									// current server IP (ex: 127.0.0.1)
 		$arr_data['srv-proto'] 					= (string) $srvproto; 																// http:// | https://
-		$arr_data['net-proto'] 					= (string) ((string)$srvproto == 'https://') ? 'https' : 'http'; 					// http | https
-		$arr_data['prefix-proto'] 				= (string) ((string)$srvproto == 'https://') ? 'https:' : 'http:'; 					// http: | https: ; required for constructs like '[###PREFIX-PROTO|html###]//some.url/'
+		$arr_data['net-proto'] 					= (string) ((string)$srvproto === 'https://') ? 'https'  : 'http'; 					// http | https
+		$arr_data['prefix-proto'] 				= (string) ((string)$srvproto === 'https://') ? 'https:' : 'http:'; 				// http: | https: ; required for constructs like '[###PREFIX-PROTO|html###]//some.url/'
 		$arr_data['srv-port'] 					= (string) $srvport; 																// '' | ''  | ':8080' ... (the current server port address ; empty for port 80 and 443 ; for the rest of ports will be :portnumber)
 		$arr_data['net-port'] 					= (string) $netport; 																// 80 | 443 | 8080 ... (the current server port)
 		$arr_data['srv-script'] 				= (string) SmartUtils::get_server_current_script(); 								// index.php | admin.php | task.php
+		$arr_data['srv-sscript'] 				= (string) SmartUtils::get_server_current_script(true); 							// '' as index.php | admin.php | task.php
 		$arr_data['srv-urlquery'] 				= (string) SmartUtils::get_server_current_queryurl(); 								// ?page=some.page&ofs=...
 		$arr_data['srv-requri'] 				= (string) SmartUtils::get_server_current_request_uri(); 							// page.html
 		$arr_data['timeout-execution'] 			= (int)    $timeout_execution; 														// execution timeout (req. by qunit)
@@ -1192,7 +1197,7 @@ final class SmartComponents {
 
 		//-- read TPL
 		$tpl = (string) trim((string)SmartMarkersTemplating::read_template_file((string)$template_path.$template_file)); // no caching by default, the app template is loaded once
-		if((string)$tpl == '') {
+		if((string)$tpl === '') {
 			Smart::raise_error(
 				'#SMART-FRAMEWORK-RENDER-APP-TEMPLATE#'."\n".'The Template File is either: Empty / Does not Exists / Cannot be Read: '.$template_path.$template_file,
 				'App Template Render ERROR :: (See Error Log for More Details)'

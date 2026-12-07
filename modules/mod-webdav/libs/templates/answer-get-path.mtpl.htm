@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Smart.Framework::DAV @ UserInfo: [DAV-FsMount] # [###INFO-ROOT|html###] # r.20260903 -->
+<!-- Smart.Framework::DAV @ UserInfo: [DAV-FsMount] # [###INFO-ROOT|html###] # r.20261006 -->
 <html>
 <head>
 <meta charset="[###CHARSET|html###]">
@@ -28,12 +28,9 @@ a {
 }
 </style>
 [%%%IF:SHOW-POST-FORM:==yes;%%%]
-<!-- JS-BASE jQuery :: r.20260903 -->
-<!-- jQuery --><script src="[###BASE-URL|html###]lib/js/jquery/jquery.js?[###RELEASE-HASH|url|html###]"></script><script>jQuery.ajaxSetup({ timeout: 0, cache: false });</script><script src="[###BASE-URL|html###]lib/js/jquery/jquery.smart.compat.js?[###RELEASE-HASH|url|html###]"></script>
-<!-- Notifications Growl (toastr) --><link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jquery/growl/jquery.toastr.css?[###RELEASE-HASH|url|html###]"><script src="[###BASE-URL|html###]lib/js/jquery/growl/jquery.toastr.js?[###RELEASE-HASH|url|html###]"></script>
-<!-- Notifications Dialog --><link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jquery/jquery.alertable.css?[###RELEASE-HASH|url|html###]"><script src="[###BASE-URL|html###]lib/js/jquery/jquery.alertable.js?[###RELEASE-HASH|url|html###]"></script>
-<!-- # -->
-<!-- Js Framework :: r.20260903 -->
+<!-- JS-BASE jQuery :: r.20261006 -->
+<!-- jQuery --><script src="[###BASE-URL|html###]lib/js/jquery/jquery.js?[###RELEASE-HASH|url|html###]"></script><script>jQuery.ajaxSetup({ timeout: 0, cache: false });</script>
+<!-- Js Framework :: r.20261006 -->
 <script>
 const smartJ$Options = {
 	BrowserUtils: {
@@ -49,11 +46,16 @@ const smartJ$Options = {
 	},
 };
 Object.freeze(smartJ$Options); // sec.
+Object.seal(smartJ$Options); // sec.
 if(typeof(window) != 'undefined') {
 	window.smartJ$Options = smartJ$Options; // g-exp.
 } //end if
 </script>
 <script src="[###BASE-URL|html###]lib/js/framework/smart-framework.pak.js?[###RELEASE-HASH|url|html###]"></script>
+<!-- esQuery.ui -->
+<link href="[###BASE-URL|html###]lib/js/framework/ui/alertable/alertable.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="[###BASE-URL|html###]lib/js/framework/ui/alertable/alertable.js?[###RELEASE-HASH|url|html###]"></script>
+<link href="[###BASE-URL|html###]lib/js/framework/ui/notify/notify.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="[###BASE-URL|html###]lib/js/framework/ui/notify/notify.js?[###RELEASE-HASH|url|html###]"></script>
+<link href="[###BASE-URL|html###]lib/js/framework/ui/autocomplete/autocomplete.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="[###BASE-URL|html###]lib/js/framework/ui/autocomplete/autocomplete.js?[###RELEASE-HASH|url|html###]"></script>
 <!-- # -->
 [%%%ELSE:SHOW-POST-FORM%%%]
 <!-- no js / no post form -->

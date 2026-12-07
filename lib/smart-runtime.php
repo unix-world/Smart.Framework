@@ -17,7 +17,7 @@ if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR (((string)SMART_FRAMEWORK_RUNTI
 
 // [===]+[!==] ready
 
-//====================================================== r.20260807
+//====================================================== r.20260921
 // Smart-Framework - App Runtime (this should be loaded only from app web root)
 // DEPENDS: Smart.Framework + Smart.Framework/Components
 // DO NOT MODIFY THIS FILE OR ANY OTHER FILE(S) UNDER lib/* or index.php or admin.php or task.php [They will be all overwritten on any future framework updates or upgrades] !!!
@@ -236,7 +236,7 @@ SmartFrameworkRuntime::SingleUser_Mode_Monitor(); // detect Maintenance SingleUs
 SmartFrameworkRuntime::High_Load_Monitor(); // detect and handle High Loads ; if detected Return 503 Too Busy
 SmartFrameworkRuntime::Redirection_Monitor(); // controller redirection monitor: detect path info allowed, detect frontend or backend disabled
 //========================= REGISTER UNIQUE ID COOKIE (required before run)
-SmartFrameworkRuntime::SetVisitorEntropyIDCookie(); // will define the constant SMART_APP_VISITOR_COOKIE ; cookie will be set only if SMART_FRAMEWORK_UUID_COOKIE_NAME is non empty
+SmartFrameworkRuntime::SetVisitorUuidCookie(); // will define the constant SMART_APP_VISITOR_COOKIE ; cookie will be set only if SMART_FRAMEWORK_UUID_COOKIE_NAME is non empty
 SmartCache::setKey('smart-app-runtime', 'visitor-cookie', (string)SMART_APP_VISITOR_COOKIE);
 //========================= APP.BOOTSTRAP: RUN
 SmartAppBootstrap::Run(); // MUST load the modules/app/app-bootstrap.inc.php
@@ -268,7 +268,7 @@ define('SMART_FRAMEWORK_APP_RUNTIME', 'SET'); // stop here !
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260921
  *
  */
 interface SmartInterfaceAppBootstrap {
@@ -329,7 +329,7 @@ interface SmartInterfaceAppBootstrap {
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20260921
  *
  */
 interface SmartInterfaceAppInfo {

@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- r.20261207 -->
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>BW Test Page</title>
+<link rel="stylesheet" type="text/css" href="../../../../css/default.css">
+<link rel="stylesheet" type="text/css" href="../../../../css/toolkit/ux-toolkit.css"><link rel="stylesheet" type="text/css" href="../../../../css/toolkit/ux-toolkit-responsive.css">
+<!-- SF.Js -->
+<script src="../core_utils.js"></script>
+<script src="../date_utils.js"></script>
+<script src="../crypt_utils.js"></script>
+<script src="../arch_utils.js"></script>
+<script src="../dom_utils.js"></script>
+<!-- req. by ifmodalbox, browser utils -->
+<script>
+// settings are optional, but in this context are needed (by Browser Utils and ModalBox), to disable load images and use html loader
+//const smartJ$OptPrefix = '../../../../../';
+const smartJ$OptPrefix = '#'; // this is a special flag, hashtag means not using images or html loader
+</script>
+<!--
+<script src="../../../jquery/jquery.js"></script><script src="../../../jquery/settings-jquery.js"></script>
+-->
+<!-- #end:req -->
+<script src="../ifmodalbox.js"></script>
+<script src="../browser_utils.js"></script>
+<script src="../ifmodalbox_scanner.js"></script>
+
+<link href="../../ui/alertable/alertable.css" rel="stylesheet" type="text/css"><script src="../../ui/alertable/alertable.js"></script>
+<link href="../../ui/notify/notify.css" rel="stylesheet" type="text/css"><script src="../../ui/notify/notify.js"></script>
+<link href="../../ui/autocomplete/autocomplete.css" rel="stylesheet" type="text/css"><script src="../../ui/autocomplete/autocomplete.js"></script>
+</head>
+<body>
+<script>
+const confirmSubmit = (isPopup) => {
+	const $form = smartJ$Dom.$('form#my-form');
+	if(!isPopup) {
+		$form.attr('action', 'sample-crypto-hash.html');
+	} else {
+		$form.attr('action', 'sample-crypto-cipher.html');
+	} //end if else
+	smartJ$Browser.confirmSubmitForm('Submit this form ?', $form[0], 'tgt_form', 0, 0, isPopup, 0); // force popup
+};
+const sampleAlert = (title) => {
+	smartJ$Browser.AlertDialog('A Message', () => { console.log('Alert Closed'); }, title);
+};
+const sampleDialog = (title) => {
+	smartJ$Browser.ConfirmDialog('<h5>Another Message</h5>And another line ...', () => { console.log('Dialog Closed'); }, title);
+}
+const sampleGrowl = (time=2000) => {
+	smartJ$Browser.GrowlNotificationAdd('Abc', 'Def', null, time);
+};
+</script>
+<div id="app" style="background:#FFFFFF; border:1px solid #ECECEC; padding:10px; margin:10px;">
+<h1>BW Test Page</h1>
+<form id="my-form" class="ux-form" method="get" action="#" autocomplete="off" onsubmit="return false;">
+	<div id="text-fields" style="margin-bottom:10px;">
+		<input id="fld-txt" type="text" name="frm[]" value="">
+	</div>
+	<button type="button" class="ux-button ux-button-primary" onclick="confirmSubmit(0); return false;">Submit Modal Form</button>
+	<button type="button" class="ux-button ux-button-secondary" onclick="confirmSubmit(1); return false;">Submit Pop-Up Form</button>
+	<a class="ux-button ux-button-highlight" href="sample-crypto-hash.html" data-smart="open.modal">Open Modal Link</a>
+	<a class="ux-button ux-button-regular" href="sample-crypto-cipher.html" data-smart="open.popup">Open Pop-Up Link</a>
+</form>
+<br>
+<button class="ux-button" onclick="sampleAlert('Title goes here ...'); return false;">Sample Alert</button>
+<button class="ux-button" onclick="sampleDialog(''); return false;">Sample Dialog (No Title)</button>
+<button class="ux-button" onclick="sampleGrowl(); return false;">Sample Growl</button>
+</div>
+<script>
+smartJ$Browser.createMaxContainer('app', false, true); // set as dynamic ; non-dynamic can be tested with Sf.PageBuilder
+smartJ$Browser.CloneElement('fld-txt', 'text-fields', 'text-input', 5);
+</script>
+<div style="text-align:center;">
+	<a href="//demo.unix-world.org/smart-framework/" data-smart="open.modal">&copy; 2026-present, unix-world.org</a>
+</div>
+</body>
+</html>

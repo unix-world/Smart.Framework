@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 //# Depends on:
 //	* SmartFrameworkSecurity
 
@@ -31,7 +33,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @ignore
  *
- * @version 	v.20260716
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -96,9 +98,9 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 			$credentials['auth-bearer'] = ''; // safety reset
 			$credentials['auth-token'] 	= ''; // safety reset
 			//--
-			if((string)\trim((string)$credentials['auth-user']) == '') {
+			if((string)\trim((string)$credentials['auth-user']) === '') {
 				$credentials['auth-error'] = 'UserName is Empty';
-			} elseif((string)\trim((string)$credentials['auth-pass']) == '') {
+			} elseif((string)\trim((string)$credentials['auth-pass']) === '') {
 				$credentials['auth-error'] = 'Password is Empty';
 			} else {
 				$credentials['auth-error'] = ''; // reset, auth is OK
@@ -114,7 +116,7 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 			if(\function_exists('\\getallheaders')) { // FPM SAPI under Apache ; since PHP 7.3 getallheaders works also FPM SAPI ...
 				//--
 				foreach((array)\getallheaders() as $key => $val) {
-					if((string)\strtoupper((string)\trim((string)$key)) == 'AUTHORIZATION') {
+					if((string)\strtoupper((string)\trim((string)$key)) === 'AUTHORIZATION') {
 						$authheader = (string) \trim((string)$val);
 						$authmode = (string) 'HEADER-APACHE-AUTHORIZATION';
 						$credentials['auth-safe'] += 5;
@@ -155,22 +157,22 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 				//--
 			} //end if else
 			//--
-			if(((string)$authheader != '') AND ((int)\strlen((string)$authheader) <= (int)(4096 + 512)) AND ((string)$authmode != '')) { // {{{SYNC-BEARER-JWT-ALLOW-MAX-LEN}}} ; fix: allow 4096+512 header length for Bearer, JWT
+			if(((string)$authheader !== '') AND ((int)\strlen((string)$authheader) <= (int)(4096 + 512)) AND ((string)$authmode !== '')) { // {{{SYNC-BEARER-JWT-ALLOW-MAX-LEN}}} ; fix: allow 4096+512 header length for Bearer, JWT
 				if(($disable_basic !== true) AND (\stripos((string)$authheader, 'Basic ') === 0)) { // 1st try Basic Auth
 					$authheader = (string) \trim((string)\substr((string)$authheader, 6));
-					if((string)$authheader != '') {
+					if((string)$authheader !== '') {
 						$authheader = (string) \base64_decode((string)$authheader, true); // B64 STRICT
-						if(((string)\trim((string)$authheader) != '') AND (\strpos((string)$authheader, ':') !== false)) {
+						if(((string)\trim((string)$authheader) !== '') AND (\strpos((string)$authheader, ':') !== false)) {
 							$authheader = \explode(':', (string)$authheader, 2); // get just first 2 parts, by first `:` occurence, even if there are multiple :
-							if(\is_array($authheader) AND ((int)\count($authheader) == 2)) {
+							if(\is_array($authheader) AND ((int)\count($authheader) === 2)) {
 								$authmode = (string) self::AUTH_MODE_PREFIX_HTTP_BASIC.$authmode;
 								$credentials['auth-user'] 	= (string) \trim((string)($authheader[0] ?? null)); // trim username
 								$credentials['auth-pass'] 	= (string) \trim((string)($authheader[1] ?? null)); // trim password
 								$credentials['auth-bearer'] = ''; // safety reset
 								$credentials['auth-token'] 	= ''; // safety reset
-								if((string)\trim((string)$credentials['auth-user']) == '') {
+								if((string)\trim((string)$credentials['auth-user']) === '') {
 									$credentials['auth-error'] = 'UserName is Empty';
-								} elseif((string)\trim((string)$credentials['auth-pass']) == '') {
+								} elseif((string)\trim((string)$credentials['auth-pass']) === '') {
 									$credentials['auth-error'] = 'Password is Empty';
 								} else {
 									$credentials['auth-error'] = ''; // reset, auth is OK
@@ -181,13 +183,13 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 					} //end if
 				} elseif(($enable_tokens === true) AND (\stripos((string)$authheader, 'Bearer ') === 0)) { // 2nd try Bearer Auth (Tokens)
 					$authheader = (string) \trim((string)\substr((string)$authheader, 7));
-					if((string)$authheader != '') {
+					if((string)$authheader !== '') {
 						$authmode = (string) self::AUTH_MODE_PREFIX_HTTP_BEARER.$authmode;
 						$credentials['auth-user'] 	= ''; // safety reset
 						$credentials['auth-pass'] 	= ''; // safety reset
 						$credentials['auth-token'] 	= ''; // safety reset
 						$credentials['auth-bearer'] = (string) \trim((string)$authheader); // trim bearer token
-						if((string)\trim((string)$credentials['auth-bearer']) == '') {
+						if((string)\trim((string)$credentials['auth-bearer']) === '') {
 							$credentials['auth-error'] = 'Bearer Token is Empty';
 						} else {
 							$credentials['auth-error'] = ''; // reset, auth is OK
@@ -196,13 +198,13 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 					} //end if
 				} elseif(($enable_tokens === true) AND (\stripos((string)$authheader, 'Token ') === 0)) { // 2nd try Token Auth (Tokens)
 					$authheader = (string) \trim((string)\substr((string)$authheader, 6));
-					if((string)$authheader != '') {
+					if((string)$authheader !== '') {
 						$authmode = (string) self::AUTH_MODE_PREFIX_HTTP_TOKEN.$authmode;
 						$credentials['auth-user'] 	= ''; // safety reset
 						$credentials['auth-pass'] 	= ''; // safety reset
 						$credentials['auth-bearer'] = ''; // safety reset
 						$credentials['auth-token'] = (string) \trim((string)$authheader); // trim token
-						if((string)\trim((string)$credentials['auth-token']) == '') {
+						if((string)\trim((string)$credentials['auth-token']) === '') {
 							$credentials['auth-error'] = 'Token is Empty';
 						} else {
 							$credentials['auth-error'] = ''; // reset, auth is OK
@@ -235,7 +237,7 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 
 		//-- validations checks
 		if(
-			((string)$credentials['auth-user'] != '') // only if a username has been set explicit, avoid validate if empty
+			((string)$credentials['auth-user'] !== '') // only if a username has been set explicit, avoid validate if empty
 			AND
 			(
 				((int)\strlen((string)$credentials['auth-user']) < 3)
@@ -246,18 +248,18 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 			)
 		) {
 			//--
-			if((string)$credentials['auth-bearer'] != '') {
+			if((string)$credentials['auth-bearer'] !== '') {
 				$credentials['auth-error'] = 'When UserName/Password is set, the Bearer Token should not be set';
-			} else if((string)$credentials['auth-token'] != '') {
+			} else if((string)$credentials['auth-token'] !== '') {
 				$credentials['auth-error'] = 'When UserName/Password is set, the Token should not be set';
-			} elseif((string)$credentials['auth-pass'] == '') {
+			} elseif((string)$credentials['auth-pass'] === '') {
 				$credentials['auth-error'] = 'When UserName is set, the Password should be set too';
 			} else {
 				$credentials['auth-error'] = 'UserName is Invalid, must be between 3 and 64 characters long and contain only ASCII printable characters';
 			} //end if else
 			//--
 		} elseif(
-			((string)$credentials['auth-bearer'] != '') // only if a bearer token has been set explicit, avoid validate if empty
+			((string)$credentials['auth-bearer'] !== '') // only if a bearer token has been set explicit, avoid validate if empty
 			AND
 			(
 				((int)\strlen((string)$credentials['auth-bearer']) < 16)
@@ -269,9 +271,9 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 		) {
 			//--
 			if(
-				((string)$credentials['auth-user'] != '')
+				((string)$credentials['auth-user'] !== '')
 				OR
-				((string)$credentials['auth-pass'] != '')
+				((string)$credentials['auth-pass'] !== '')
 			) {
 				$credentials['auth-error'] = 'When Bearer Token is set, the UserName/Password should not be set';
 			} else {
@@ -279,7 +281,7 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 			} //end if else
 			//--
 		} elseif(
-			((string)$credentials['auth-token'] != '') // only if a token has been set explicit, avoid validate if empty
+			((string)$credentials['auth-token'] !== '') // only if a token has been set explicit, avoid validate if empty
 			AND
 			( // {{{SYNC-VALIDATE-STK-TOKEN-LENGTH}}}
 				((int)\strlen((string)$credentials['auth-token']) < 46) // (user:min=3) + # + (token:min=42)
@@ -291,9 +293,9 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 		) {
 			//--
 			if(
-				((string)$credentials['auth-user'] != '')
+				((string)$credentials['auth-user'] !== '')
 				OR
-				((string)$credentials['auth-pass'] != '')
+				((string)$credentials['auth-pass'] !== '')
 			) {
 				$credentials['auth-error'] = 'When Token is set, the UserName/Password should not be set';
 			} else {
@@ -304,7 +306,7 @@ final class AuthProviderHttp implements \SmartModExtLib\AuthAdmins\AuthProviderI
 		//--
 
 		//-- final check
-		if((string)$credentials['auth-error'] != '') {
+		if((string)$credentials['auth-error'] !== '') {
 			//-- reset
 			$credentials['auth-user'] 	= '';
 			$credentials['auth-pass'] 	= '';

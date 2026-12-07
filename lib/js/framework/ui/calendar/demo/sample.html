@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<!-- r.20261207 -->
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Calendar Demo</title>
+<style>* { font-family: 'IBM Plex Sans',arial,sans-serif; }</style>
+<script src="../../../src/core_utils.js"></script>
+<script src="../../../src/date_utils.js"></script>
+<!--
+<script src="../../../../jquery/jquery.js"></script>
+-->
+<script src="../../../src/dom_utils.js"></script>
+
+<link rel="stylesheet" href="../calendar.css">
+<script src="../calendar.js"></script>
+<!--
+<script src="../calendar-locale-ro.js"></script>
+-->
+</head>
+<body>
+<center>
+<h3>Events Calendar</h3>
+<select id="view-mode" autocomplete="off">
+	<option value="year:small">Year (small)</option>
+	<option value="year:large">Year (large)</option>
+	<option value="month:large">Month (large)</option>
+	<option value="month:small">Month (small)</option>
+</select>
+<input type="checkbox" id="start-on-monday" autocomplete="off"> Start on Monday
+<div class="events-calendar-area" id="mycalendar"></div>
+</center>
+<script>
+(() => {
+
+	const dateToday = new Date();
+	const currentYear = dateToday.getFullYear();
+
+	const selectedDays = {};
+	selectedDays[String(smartJ$Date.getIsoDate(dateToday))] 					= 	''; // today
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 0, 1)))] 	= 	'1st day of year !';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 1, 14)))] 	= 	'valentine`s day :-)';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 2, 1)))] 	= 	'spring starts ...';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 2, 12)))] 	= 	'Victor`s birthsday';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 2, 23)))] 	=	'spring Equinox';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 5, 1)))] 	=	'summer starts ... !!!';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 5, 21)))] 	=	'summer Solstice';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 6, 14)))] 	=	'Radu`s birthsday';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 7, 31)))] 	=	[
+		'... last day of summer :-(',
+		'and is not good ...',
+	];
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 8, 1)))] 	= 	'autumn starts ...';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 8, 23)))] 	= 	'autumn Equinox';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 11, 1)))] 	= 	'winter starts ...';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 11, 21)))] = 	'winter Solstice';
+	selectedDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 11, 31)))] = 	'last day of year !';
+
+	const eventsDays = {};
+	eventsDays[String(smartJ$Date.getIsoDate(dateToday))] 						= 	'3 events'; // today
+	eventsDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 2, 16)))] 	= 	[
+		'Event One',
+		'Event Two',
+		'Event Three',
+	];
+	eventsDays[String(smartJ$Date.getIsoDate(new Date(currentYear, 7, 31)))] 	=	[
+		'Party Chios',
+		'other parties ...',
+	];
+
+	//--
+	let startOnMonday = true;
+	let month = null;
+	let sizeLarge = true;
+	let viewMode = 'year:large';
+	let calendarInitialized = false;
+	const elemId = 'mycalendar';
+	const $ = smartJ$Dom.$;
+	const $select = $('select#view-mode');
+	$select.on('change', (evt) => {
+		viewMode = $(evt.currentTarget).val();
+		switch(viewMode) {
+			case 'month:small':
+				month = 0; // use current month
+				sizeLarge = false;
+				break;
+			case 'month:large':
+				month = 0; // use current month
+				sizeLarge = true;
+				break;
+			case 'year:small':
+				month = null;
+				sizeLarge = false;
+				break;
+			case 'year:large':
+			default:
+				month = null;
+				sizeLarge = true;
+				break;
+		} //end switch
+		//--
+		if(calendarInitialized) {
+			smartJ$UiCalendar.unbindFromDomElement(elemId);
+		} //end if
+		calendarInitialized = true;
+		//--
+		smartJ$UiCalendar.bindToDomElement(elemId, {
+			year: currentYear,
+			month: month, // use current month
+			weekStart: startOnMonday ? 1 : 0, // 0 = Sunday ; 1 = Monday
+			sizeLarge: sizeLarge,
+			maxTitleEntries: 0, // default
+			selectedDays: JSON.stringify(selectedDays),
+			eventsDays: JSON.stringify(eventsDays),
+			dayHandler: (dayObj, $dayDomSelector) => { console.log(dayObj, $dayDomSelector); $dayDomSelector.addClass('selected'); },
+		});
+		//--
+	});
+	//--
+	$('input[type="checkbox"]#start-on-monday').prop('checked', startOnMonday).on('click', (evt) => {
+		startOnMonday = !! $(evt.currentTarget).prop('checked');
+		$select.trigger('change');
+	});
+	//--
+	$select.trigger('change');
+	//--
+
+})();
+</script>
+</body>
+</html>

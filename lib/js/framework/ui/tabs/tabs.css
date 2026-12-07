@@ -1,0 +1,101 @@
+
+/*
+UI Tabs (SmartLightUI)
+(c) 2016-present unix-world.org
+v.20261207
+*/
+
+div.smart_jstabs_container {
+	text-align: left;
+	margin-top: 1px;
+	margin-bottom: 5px;
+}
+
+div.smart_jstabs_load_err {
+	line-height: 36px;
+	text-align: left;
+	font-size: 1.25rem;
+	font-weight: normal;
+	font-style: normal;
+	padding-left: 16px;
+	padding-right: 16px;
+	padding-top: 12px;
+	padding-bottom: 8px;
+	margin-top: 8px;
+	margin-bottom: 8px;
+	max-width: calc(100% - 10px) !important;
+	min-width: 100px;
+	min-height: 40px;
+	height: auto !important;
+	border-radius: 5px;
+	box-shadow: 1px 1px 2px 2px #ECECEC;
+	box-sizing: content-box !important;
+	opacity: 1 !important;
+	background-color: #555555 !important;
+	color: #FAFAFA !important;
+}
+
+ul.smart_jstabs_head {
+	margin: 0;
+	margin-bottom: -1px;
+	padding: 0;
+	padding-top: 2px;
+	padding-left: 4px;
+}
+
+ul.smart_jstabs_head li {
+	list-style: none;
+	display: inline;
+}
+
+ul.smart_jstabs_head li a.smart_jstabs_inactive {
+	font-weight: normal;
+	text-decoration: none !important;
+	margin-top: 5px;
+	margin-right: 1px;
+	padding: 5px 10px;
+	display: inline-block;
+	border: 1px solid #F2F2F2;
+	border-bottom: 1px solid #F2F2F2;
+	background: #FFFFFF;
+	color: #555555;
+	border-top-left-radius: 3px;
+	border-top-right-radius: 3px;
+}
+
+ul.smart_jstabs_head li a.smart_jstabs_disabled {
+	opacity: 0.5 !important;
+	cursor: not-allowed !important;
+}
+
+ul.smart_jstabs_head li a.smart_jstabs_active {
+	background: #555555;
+	color: #FFFFFF;
+	border: 1px solid #555555;
+	border-bottom: 1px solid #555555;
+	cursor: default !important;
+}
+
+ul.smart_jstabs_head li a.smart_jstabs_active img {
+	filter: invert(1) !important;
+}
+
+ul.smart_jstabs_head li a img {
+	margin-top: -3px;
+	margin-right: 5px;
+}
+
+div.smart_jstabs_content {
+	border: 1px solid #F2F2F2;
+	border-top: 1px solid #F2F2F2;
+	padding-top: 10px;
+	padding-left: 15px;
+	padding-right: 15px;
+	padding-bottom: 10px;
+}
+
+div.smart_jstabs_loader {
+	text-align: right;
+}
+
+/* END */

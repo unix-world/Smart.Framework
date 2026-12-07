@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -35,7 +37,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartPersistentCache, SmartAdapterTextTranslations, SmartFrameworkRegistry
- * @version 	v.20260821
+ * @version 	v.20261203
  * @package 	Application:Translations
  *
  */
@@ -100,11 +102,11 @@ final class SmartTextTranslations {
 	 */
 	public static function isDefaultLanguage(?string $y_language='') {
 		//--
-		if((string)$y_language == '') {
+		if((string)$y_language === '') {
 			$y_language = (string) self::getDefaultLanguage();
 		} //end if else
 		//--
-		if((string)self::getLanguage() == (string)$y_language) {
+		if((string)self::getLanguage() === (string)$y_language) {
 			return true;
 		} else {
 			return false;
@@ -149,7 +151,7 @@ final class SmartTextTranslations {
 	 */
 	public static function getLanguage() {
 		//--
-		if((array_key_exists('#LANGUAGE#', self::$cache)) AND (strlen((string)self::$cache['#LANGUAGE#']) == 2)) {
+		if((array_key_exists('#LANGUAGE#', self::$cache)) AND ((int)strlen((string)self::$cache['#LANGUAGE#']) === 2)) {
 			if(SmartEnvironment::ifInternalDebug()) {
 				if(SmartEnvironment::ifDebug()) {
 					SmartEnvironment::setDebugMsg('extra', '***REGIONAL-TEXTS***', [
@@ -211,11 +213,11 @@ final class SmartTextTranslations {
 				} //end if
 			} //end if
 			//--
-			if((int)strlen((string)$tmp_lang) == 2) { // if language id have only 2 characters
+			if((int)strlen((string)$tmp_lang) === 2) { // if language id have only 2 characters
 				if(preg_match('/^[a-z]+$/', (string)$tmp_lang)) { // language id must contain only a..z characters (iso-8859-1)
 					if(is_array($all_languages)) {
 						if(isset($all_languages[(string)$tmp_lang])) { // if that lang is set in languages array
-							if((string)$tmp_lang != (string)$id_cfg_lang) { // if it is the same, don't make sense to set it again !
+							if((string)$tmp_lang !== (string)$id_cfg_lang) { // if it is the same, don't make sense to set it again !
 								$configs['regional']['language-id'] = (string) $tmp_lang;
 								if((int)Smart::array_size($all_languages[(string)$tmp_lang]) > 0) {
 									// set also the rest of regional params if available and set custom for that language ...
@@ -262,7 +264,7 @@ final class SmartTextTranslations {
 	 */
 	public static function validateLanguage(?string $y_language) {
 		//--
-		if((string)trim((string)$y_language) == '') {
+		if((string)trim((string)$y_language) === '') {
 			return false;
 		} //end if
 		//--
@@ -270,7 +272,7 @@ final class SmartTextTranslations {
 		//--
 		$ok = false;
 		//--
-		if(strlen((string)$y_language) == 2) { // if language id have only 2 characters
+		if((int)strlen((string)$y_language) === 2) { // if language id have only 2 characters
 			if(preg_match('/^[a-z]+$/', (string)$y_language)) { // language id must contain only a..z characters (iso-8859-1)
 				if(is_array($all_languages)) {
 					if(isset($all_languages[(string)$y_language])) { // if that lang is set in languages array
@@ -297,7 +299,7 @@ final class SmartTextTranslations {
 	 */
 	public static function validateArea(?string $y_area) {
 		//--
-		if(((string)$y_area != '') AND (preg_match('/^[a-z0-9_\-@]+$/', (string)$y_area))) {
+		if(((string)$y_area !== '') AND (preg_match('/^[a-z0-9_\-@]+$/', (string)$y_area))) {
 			return (string) $y_area;
 		} else {
 			return 'invalid__area';
@@ -318,7 +320,7 @@ final class SmartTextTranslations {
 	 */
 	public static function validateSubArea(?string $y_subarea) {
 		//--
-		if((string)$y_subarea != '') {
+		if((string)$y_subarea !== '') {
 			return (string) $y_subarea;
 		} else {
 			return 'invalid__subarea';
@@ -343,7 +345,7 @@ final class SmartTextTranslations {
 		$y_area 	= (string) self::validateArea($y_area);
 		$y_subarea 	= (string) self::validateSubArea($y_subarea);
 		//--
-		if(((string)$y_custom_language != '') AND (self::validateLanguage($y_custom_language) === true)) { // get for a custom language
+		if(((string)$y_custom_language !== '') AND (self::validateLanguage($y_custom_language) === true)) { // get for a custom language
 			$the_lang = (string) $y_custom_language;
 		} else {
 			$the_lang = (string) self::getLanguage(); // use default language
@@ -484,7 +486,7 @@ final class SmartTextTranslations {
 			'language-direction',
 		]);
 		//--
-		if((string)strtoupper((string)trim((string)$arr['language-direction'])) == 'RTL') {
+		if((string)strtoupper((string)trim((string)$arr['language-direction'])) === 'RTL') {
 			$arr['language-direction'] = 'RTL'; // right to left
 		} else {
 			$arr['language-direction'] = 'LTR'; // left to right
@@ -503,7 +505,7 @@ final class SmartTextTranslations {
 			default:
 				$arr['thousands-separator'] = ',';
 		} //end switch
-		if((string)$arr['decimal-separator'] == (string)$arr['thousands-separator']) {
+		if((string)$arr['decimal-separator'] === (string)$arr['thousands-separator']) {
 			$arr['decimal-separator'] = '.';
 			$arr['thousands-separator'] = ',';
 		} //end if
@@ -565,7 +567,7 @@ final class SmartTextTranslations {
 		} //end if
 		//--
 		$sign = '';
-		if((string)substr((string)$y_number, 0, 1) == '-') {
+		if((string)substr((string)$y_number, 0, 1) === '-') {
 			$sign = '-';
 		} //end if
 		//--
@@ -651,7 +653,7 @@ final class SmartTextTranslations {
 			return (string) $y_number; // it is zero, so no sign should be used
 		} //end if
 		//-- inverse the sign
-		if((string)substr((string)$y_number, 0, 1) == '-') {
+		if((string)substr((string)$y_number, 0, 1) === '-') {
 			$y_number = (string) trim((string)substr((string)$y_number, 1)); // remove the minus sign -
 		} else {
 			$y_number = (string) '-'.$y_number; // add the minus sign -
@@ -688,7 +690,7 @@ final class SmartTextTranslations {
 		$y_area 	= (string) self::validateArea($y_area);
 		$y_subarea 	= (string) self::validateSubArea($y_subarea);
 		//--
-		if(((string)$y_custom_language != '') AND (self::validateLanguage($y_custom_language) === true)) { // get for a custom language
+		if(((string)$y_custom_language !== '') AND (self::validateLanguage($y_custom_language) === true)) { // get for a custom language
 			$the_lang = (string) $y_custom_language;
 		} else {
 			$the_lang = (string) self::getLanguage(); // use default language
@@ -729,7 +731,7 @@ final class SmartTextTranslations {
 		$y_area 	= (string) self::validateArea($y_area);
 		$y_subarea 	= (string) self::validateSubArea($y_subarea);
 		//--
-		if(((string)$y_custom_language != '') AND (self::validateLanguage($y_custom_language) === true)) { // get for a custom language
+		if(((string)$y_custom_language !== '') AND (self::validateLanguage($y_custom_language) === true)) { // get for a custom language
 			$the_lang = (string) $y_custom_language;
 		} else {
 			$the_lang = (string) self::getLanguage(); // use default language
@@ -802,13 +804,13 @@ final class SmartTextTranslations {
 		if(!array_key_exists('translations:persistent-cache-version', self::$cache)) {
 			self::$cache['translations:persistent-cache-version'] = null;
 		} //end if
-		if((string)self::$cache['translations:persistent-cache-version'] != '') {
+		if((string)self::$cache['translations:persistent-cache-version'] !== '') {
 			return (string) self::$cache['translations:persistent-cache-version'];
 		} //end if
 		//--
 		if(self::checkSourceParser() === true) {
 			$version = (string) SmartAdapterTextTranslations::getTranslationsVersion();
-			if((string)$version == '') {
+			if((string)$version === '') {
 				$version = (string) date('Y-m-d');
 				Smart::log_warning('SmartAdapterTextTranslations::getTranslationsVersion() must return a non-empty string ...');
 			} //end if
@@ -889,7 +891,7 @@ final class SmartTextTranslations {
 				]);
 			} //end if
 		} //end if
-		if((string)self::getDefaultLanguage() == (string)$y_language) {
+		if((string)self::getDefaultLanguage() === (string)$y_language) {
 			Smart::log_warning('Cannot get from source Text Translations for Key: '.$the_cache_key); // show this if default language
 		} elseif(SmartEnvironment::ifDebug()) {
 			Smart::log_notice('The Text Translations Key is not available ; will fallback to default language ['.self::getDefaultLanguage().'] for: '.$the_cache_key); // show this if debug
@@ -908,12 +910,12 @@ final class SmartTextTranslations {
 		//--
 		if(SmartPersistentCache::isActive() AND (!SmartPersistentCache::isFileSystemBased()) AND (SmartPersistentCache::isMemoryBased() OR SmartPersistentCache::isDbBased())) {
 			//-- if not set translations versions, set them to internal cache :: this will be executed just once per session and is necessary to keep sync between Persistent Cache Translations and Real Translation Sources
-			if((string)$version_translations == '') {
+			if((string)$version_translations === '') {
 				Smart::log_warning('Empty Version for Text Translations ... It is needed for store them in the Persistent Cache !');
 			} //end if
 			//-- check if persistent cache texts are outdated
 			$check_version = true;
-			if(array_key_exists('#VERSION#', self::$cache) AND ((string)self::$cache['#VERSION#'] != '')) {
+			if(array_key_exists('#VERSION#', self::$cache) AND ((string)self::$cache['#VERSION#'] !== '')) {
 				$check_version = false;
 			} elseif((string)$version_translations === (string)SmartPersistentCache::getKey('smart-regional-texts', 'version')) {
 				$check_version = false;
@@ -988,7 +990,7 @@ final class SmartTextTranslations {
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart, SmartTextTranslations, SmartFrameworkRegistry
- * @version 	v.20260821
+ * @version 	v.20261203
  * @package 	Application:Translations
  *
  */
@@ -1007,7 +1009,7 @@ final class SmartTextTranslator {
 	 */
 	public function __construct(?string $y_language, ?string $y_area, ?string $y_subarea) {
 		//--
-		if((string)$y_language != '') {
+		if((string)$y_language !== '') {
 			if(SmartTextTranslations::validateLanguage((string)$y_language) === true) {
 				$this->language = (string) $y_language;
 			} else {
@@ -1019,10 +1021,10 @@ final class SmartTextTranslator {
 			Smart::log_warning('Empty Language :: Text Context Translator Area: `'.$y_area.'` ; SubArea: `'.$y_subarea.'`');
 		} //end if
 		//--
-		if((string)$y_area != '') {
+		if((string)$y_area !== '') {
 			$validArea = (string) SmartTextTranslations::validateArea((string)$y_area);
 			$this->area = (string) $y_area;
-			if((string)$validArea != (string)$y_area) {
+			if((string)$validArea !== (string)$y_area) {
 				Smart::log_warning('Invalid Area ['.$y_area.'] :: Text Context Translator SubArea: `'.$y_subarea.'` ; Language `'.$this->language.'`');
 			} //end if else
 		} else {
@@ -1030,10 +1032,10 @@ final class SmartTextTranslator {
 			Smart::log_warning('Empty Area :: Text Context Translator SubArea: `'.$y_subarea.'` ; Language `'.$this->language.'`');
 		} //end if else
 		//--
-		if((string)$y_subarea != '') {
+		if((string)$y_subarea !== '') {
 			$validSubArea = (string) SmartTextTranslations::validateSubArea((string)$y_subarea);
 			$this->subarea = (string) $validSubArea;
-			if((string)$validSubArea != (string)$y_subarea) {
+			if((string)$validSubArea !== (string)$y_subarea) {
 				Smart::log_warning('Invalid SubArea ['.$y_subarea.'] :: Text Context Translator Area: `'.$y_area.'` ; Language `'.$this->language.'`');
 			} //end if
 		} else {
@@ -1067,7 +1069,7 @@ final class SmartTextTranslator {
 		//--
 		// texts are returned as raw, they must be escaped when used with HTML or JS
 		//--
-		if((string)$y_textkey == '') {
+		if((string)$y_textkey === '') {
 			Smart::log_warning('Empty Key for Text Context Translator - Area: '.$this->area.' ; SubArea: '.$this->subarea);
 			return '{Empty Translation Key}';
 		} //end if
@@ -1080,10 +1082,10 @@ final class SmartTextTranslator {
 		} //end if else
 		//--
 		$text = (string) SmartTextTranslations::getTranslationByKey((string)$this->area, (string)$this->subarea, (string)$y_textkey, (string)$this->language);
-		if(((string)trim((string)$text) == '') AND ((string)$y_fallback_language != (string)$this->language)) {
+		if(((string)trim((string)$text) === '') AND ((string)$y_fallback_language !== (string)$this->language)) {
 			$text = (string) SmartTextTranslations::getTranslationByKey((string)$this->area, (string)$this->subarea, (string)$y_textkey, (string)$y_fallback_language);
 		} //end if
-		if((string)trim((string)$text) == '') {
+		if((string)trim((string)$text) === '') {
 			if($y_ignore_empty !== true) {
 				Smart::log_warning('Undefined Key ['.$y_textkey.'] for Text Context Translator :: Language: `'.$this->language.'` ; Area: `'.$this->area.'` ; SubArea: `'.$this->subarea.'`');
 				$text = '{Undefined Translation Key ['.$this->language.']: '.$this->area.'.'.$this->subarea.'.'.$y_textkey.'}';
@@ -1116,7 +1118,7 @@ final class SmartTextTranslator {
  * @access 		private
  * @internal
  *
- * @version 	v.20260821
+ * @version 	v.20261203
  * @package 	development:Application
  *
  */

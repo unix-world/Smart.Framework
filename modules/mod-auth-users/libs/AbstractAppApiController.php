@@ -12,10 +12,12 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 abstract class AbstractAppApiController extends \SmartAbstractAppController {
 
-	// r.20260629
+	// r.20261128
 
 	// this controller can operate ONLY on current user's workspace (server)
 
@@ -56,15 +58,15 @@ abstract class AbstractAppApiController extends \SmartAbstractAppController {
 		//--
 
 		//--
-		if(\SmartAuth::is_cluster_current_workspace() !== true) {
-			$this->PageViewSetErrorStatus(502, 'Not an Auth Cluster Current Workspace Server');
+		if(\SmartAuth::is_authenticated() !== true) {
+			$this->PageViewSetErrorStatus(403, 'Authentication is Required');
 			return false;
 		} //end if
 		//--
 
 		//--
-		if(\SmartAuth::is_authenticated() !== true) {
-			$this->PageViewSetErrorStatus(403, 'Authentication is Required');
+		if(\SmartAuth::is_cluster_current_workspace() !== true) {
+			$this->PageViewSetErrorStatus(502, 'Not an Auth Cluster Current Workspace Server');
 			return false;
 		} //end if
 		//--
@@ -100,7 +102,7 @@ abstract class AbstractAppApiController extends \SmartAbstractAppController {
 		//--
 		$this->PageViewSetVar(
 			'main',
-			(string) $this->jsonApiResponse(
+			(string) $this->jsonFormApiResponse(
 				(string) $status,
 				(string) $title,
 				(string) $message,
@@ -114,7 +116,7 @@ abstract class AbstractAppApiController extends \SmartAbstractAppController {
 	} //END FUNCTION
 
 
-	final protected function jsonApiResponse(string $status, string $title, string $message, string $redirect='', string $jsevcode='') : string {
+	final protected function jsonFormApiResponse(string $status, string $title, string $message, string $redirect='', string $jsevcode='') : string {
 		//--
 		return (string) \SmartViewHtmlHelpers::js_ajax_replyto_html_form(
 			(string) $status,
@@ -124,6 +126,18 @@ abstract class AbstractAppApiController extends \SmartAbstractAppController {
 			'',
 			'',
 			(string) $jsevcode
+		);
+		//--
+	} //END FUNCTION
+
+
+	final protected function jsonDataApiResponse(array $data, string $status='', string $title='', string $message='') : string {
+		//--
+		return (string) \SmartViewHtmlHelpers::js_ajax_data_table_response(
+			(array)  $data,
+			(string) $status,
+			(string) $title,
+			(string) \Smart::nl_2_br((string)\Smart::escape_html((string)$message))
 		);
 		//--
 	} //END FUNCTION

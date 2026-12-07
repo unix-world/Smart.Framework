@@ -1,0 +1,146 @@
+
+/*
+// UI Calendar (SmartLightUI)
+// (c) 2015-present unix-world.org
+// License: BSD
+// v.20261207
+*/
+
+div.events-calendar-area {
+	padding: 32px;
+	max-width: 1600px; /* this setting is for the year view to use 4 columns in a row in small view or 2 columns in a row for large view */
+	color: #444444;
+}
+div.events-calendar-area.dark {
+	color: #F0F0F0;
+}
+
+div.events-calendar-area div.events-calendar-title {
+	font-size: 1.125rem;
+	text-align: center;
+	font-weight: bold;
+	margin-bottom: 8px;
+}
+
+div.events-calendar-area div.events-calendar-month {
+	border: 1px solid #EFEFEF;
+	display: inline-block;
+	margin: 0;
+	margin-right: 32px;
+	margin-bottom: 32px;
+	padding: 16px;
+	border-radius: 7px;
+}
+div.events-calendar-area.dark div.events-calendar-month {
+	border: 1px solid #555555;
+}
+div.events-calendar-area div.events-calendar-month th,
+div.events-calendar-area div.events-calendar-month td {
+	position: relative;
+	font-size: 1rem;
+	width: 32px;
+	height: 32px;
+	overflow: hidden;
+	text-align: center;
+}
+div.events-calendar-area div.events-calendar-month th {
+	font-weight: bold;
+	color: #777888;
+}
+div.events-calendar-area.dark div.events-calendar-month th {
+	color: #888888;
+}
+div.events-calendar-area div.events-calendar-month td {
+	background: #F8F8F8;
+	border: 1px solid #F8F8F8;
+	font-weight: normal;
+	border-radius: 3px;
+}
+div.events-calendar-area.dark div.events-calendar-month td {
+	background: #555555;
+	border: 1px solid #555555;
+}
+
+div.events-calendar-area div.events-calendar-month td.events-calendar-day {
+	background: #FFFFFF;
+}
+div.events-calendar-area.dark div.events-calendar-month td.events-calendar-day {
+	background: #383838;
+}
+
+div.events-calendar-area div.events-calendar-month-small,
+div.events-calendar-area div.events-calendar-month-large {
+	background: #F8F8F8;
+}
+div.events-calendar-area.dark div.events-calendar-month-small,
+div.events-calendar-area.dark div.events-calendar-month-large {
+	background: #3F3F3F;
+}
+
+div.events-calendar-area div.events-calendar-month-large th,
+div.events-calendar-area div.events-calendar-month-large td {
+	width: 96px !important;
+}
+div.events-calendar-area div.events-calendar-month-large th {
+	height: 48px !important;
+	font-size: 0.9375rem !important;
+	color: #FFFFFF;
+	background: #777888;
+}
+div.events-calendar-area.dark div.events-calendar-month-large th {
+	background: #434343;
+}
+div.events-calendar-area div.events-calendar-month-large td {
+	height: 96px !important;
+}
+div.events-calendar-area div.events-calendar-month-large td.events-calendar-day {
+	font-size: 1.5rem !important;
+	background: #FFFFFF;
+}
+
+div.events-calendar-area td.events-calendar-day:hover {
+	background: #DDDEEE !important;
+}
+div.events-calendar-area.dark td.events-calendar-day:hover {
+	background: #444555 !important;
+}
+div.events-calendar-area td.events-calendar-day.selected,
+div.events-calendar-area.dark td.events-calendar-day.selected {
+	border-left: 1px solid #FFCC00 !important;
+	border-right: 1px solid #FFCC00 !important;
+}
+
+div.events-calendar-area td.events-calendar-day-0,
+div.events-calendar-area td.events-calendar-day-6 { /* weekend days */
+	color: #AAAAAA !important;
+}
+
+div.events-calendar-area td.events-calendar-current-day {
+	color: #ED2558 !important;
+	font-weight: bold !important;
+}
+
+div.events-calendar-area td.events-calendar-selected-day {
+	border: 1px solid #ED2558 !important;
+}
+
+div.events-calendar-area td.events-calendar-events-day::after {
+	cursor: context-menu !important;
+	content: "\2027" !important;
+	width: 2rem;
+	height: 2rem;
+	font-weight: bold !important;
+	color: #ED2558 !important;
+	position: absolute !important;
+	top: 8px !important;
+	right: 0 !important;
+	font-size: 2rem !important;
+}
+div.events-calendar-area div.events-calendar-month-large td.events-calendar-events-day::after {
+	position: absolute !important;
+	top: 0 !important;
+	right: 4px !important;
+	font-size: 8rem !important;
+}
+
+/* END */

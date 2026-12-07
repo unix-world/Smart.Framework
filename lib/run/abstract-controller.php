@@ -124,7 +124,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  *
  * @access 		PUBLIC
  * @depends 	-
- * @version 	v.20260808
+ * @version 	v.20261203
  * @package 	development:Application
  *
  */
@@ -601,7 +601,7 @@ abstract class SmartAbstractAppController { // {{{SYNC-ARRAY-MAKE-KEYS-LOWER}}}
 				$out = $this->urlscript;
 				break;
 			case 'url-sscript':
-				$out = (($this->urlscript === 'index.php') ? '' : $this->urlscript);
+				$out = (((string)$this->urlscript === 'index.php') ? '' : $this->urlscript);
 				break;
 			case 'url-path':
 				$out = $this->urlpath;

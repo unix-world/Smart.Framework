@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 // [PHP8]
 
 
@@ -30,7 +32,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @ignore
  *
  * @depends     classes: Smart, SmartAuth
- * @version 	v.20260128
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -69,7 +71,7 @@ final class AuthTokens {
 		//--
 		$id = (string) \trim((string)$id); // account
 		if(
-			((string)$id == '')
+			((string)$id === '')
 			OR
 			(\SmartAuth::validate_auth_username((string)$id, true) !== true) // {{{SYNC-AUTH-VALIDATE-USERNAME}}} ; check for reasonable length, as 5 chars
 		) {
@@ -79,9 +81,9 @@ final class AuthTokens {
 		//--
 		$seed = (string) \trim((string)$seed);
 		if(
-			((string)$seed == '')
+			((string)$seed === '')
 			OR
-			((int)\strlen((string)$seed) != 35)
+			((int)\strlen((string)$seed) !== 35)
 			OR
 			(!\preg_match((string)self::REGEX_VALID_TOKEN_SEED, (string)$seed)) // regex validate ; {{{SYNC-AUTH-ADMINS-TOKEN-SEED}}}
 		) {
@@ -93,7 +95,7 @@ final class AuthTokens {
 		if(\defined('\\SMART_SOFTWARE_NAMESPACE')) {
 			$namespace = (string) \SMART_SOFTWARE_NAMESPACE;
 		} //end if
-		if((string)\trim((string)$namespace) == '') {
+		if((string)\trim((string)$namespace) === '') {
 			\Smart::log_warning(__METHOD__.' # Namespace is empty');
 			return '';
 		} //end if
@@ -102,7 +104,7 @@ final class AuthTokens {
 		if(\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			$secret = (string) \SMART_FRAMEWORK_SECURITY_KEY;
 		} //end if
-		if((string)\trim((string)$secret) == '') {
+		if((string)\trim((string)$secret) === '') {
 			\Smart::log_warning(__METHOD__.' # Secret is empty');
 			return '';
 		} //end if
@@ -134,13 +136,13 @@ final class AuthTokens {
 		$enc_token = (string) \trim((string)$enc_token);
 		//--
 		if(
-			((string)$token_hex == '')
+			((string)$token_hex === '')
 			OR
 			((int)\strlen((string)$token_hex) !== 128) // 128 hex
 			OR
 			(!\preg_match((string)\Smart::REGEX_SAFE_HEX_STR, (string)$token_hex)) // {{{SYNC-STK-128BIT-HEXHASH}}}
 			OR
-			((string)$enc_token == '')
+			((string)$enc_token === '')
 		) {
 			return '';
 		} //end if
@@ -167,7 +169,7 @@ final class AuthTokens {
 			$valid['ernum'] = 88;
 			return (array) $valid;
 		} //end if
-		if((string)\trim((string)\SMART_SOFTWARE_NAMESPACE) == '') {
+		if((string)\trim((string)\SMART_SOFTWARE_NAMESPACE) === '') {
 			$valid['error'] = 'Auth Realm is Empty';
 			$valid['ernum'] = 87;
 			return (array) $valid;
@@ -186,7 +188,7 @@ final class AuthTokens {
 		} //end if
 		//--
 		$token = (string) \trim((string)$token);
-		if((string)$token == '') {
+		if((string)$token === '') {
 			$valid['error'] = 'Token is Empty';
 			$valid['ernum'] = 68;
 			return (array) $valid;
@@ -224,7 +226,7 @@ final class AuthTokens {
 		$token = (string) \trim((string)($tokarr[1] ?? null));
 		$tksum = (string) \trim((string)($tokarr[2] ?? null));
 		$tokarr = null;
-		if((string)$token == '') {
+		if((string)$token === '') {
 			$valid['error'] = 'Token Core Part is Invalid';
 			$valid['ernum'] = 58;
 			return (array) $valid;
@@ -237,7 +239,7 @@ final class AuthTokens {
 		$tksum = '';
 		$json = (string) \Smart::b64s_dec((string)$token, true); // B64 STRICT
 		$token = '';
-		if((string)\trim((string)$json) == '') {
+		if((string)\trim((string)$json) === '') {
 			$valid['error'] = 'Base64S decoding Failed';
 			$valid['ernum'] = 56;
 			return (array) $valid;
@@ -250,12 +252,12 @@ final class AuthTokens {
 			$valid['ernum'] = 55;
 			return (array) $valid;
 		} //end if
-		if((int)\Smart::array_size($arr) != 6) {
+		if((int)\Smart::array_size($arr) !== 6) {
 			$valid['error'] = 'JSON object size is Invalid';
 			$valid['ernum'] = 54;
 			return (array) $valid;
 		} //end if
-		if((int)\Smart::array_type_test($arr) != 2) {
+		if((int)\Smart::array_type_test($arr) !== 2) {
 			$valid['error'] = 'JSON object type is Invalid';
 			$valid['ernum'] = 53;
 			return (array) $valid;
@@ -269,13 +271,13 @@ final class AuthTokens {
 				OR
 				!\is_string($arr[(string)$keys[$i]])
 				OR
-				((string)\trim((string)$arr[(string)$keys[$i]]) == '')
+				((string)\trim((string)$arr[(string)$keys[$i]]) === '')
 			) {
 				$err = 'key `'.$keys[$i].'` is empty or invalid';
 				break;
 			} //end if
 		} //end for
-		if((string)$err != '') {
+		if((string)$err !== '') {
 			$valid['error'] = 'JSON object validation: '.$err;
 			$valid['ernum'] = 52;
 			return (array) $valid;
@@ -298,7 +300,7 @@ final class AuthTokens {
 		} //end if
 		//--
 		if(
-			((string)\trim((string)$arr['!']) == '')
+			((string)\trim((string)$arr['!']) === '')
 			OR
 			((string)$arr['!'] !== (string)$expires)
 			OR
@@ -310,7 +312,7 @@ final class AuthTokens {
 		} //end if
 		//--
 		if( // {{{SYNC-STK-TOKEN-PRIVILEGES}}}
-			((string)\trim((string)$arr['^']) == '')
+			((string)\trim((string)$arr['^']) === '')
 			OR
 			((int)\strlen((string)$arr['^']) > (int)(2*255)) // use double size of 255 as it may have <>,
 		) {
@@ -318,7 +320,7 @@ final class AuthTokens {
 			$valid['ernum'] = 45;
 			return (array) $valid;
 		} //end if
-		if((string)$arr['^'] == '<*>') {
+		if((string)$arr['^'] === '<*>') {
 			//--
 			$valid['restr-priv'] = ['*']; // explicit
 			//--
@@ -336,9 +338,9 @@ final class AuthTokens {
 		} //end if else
 		//--
 		if(
-			((string)$arr['$'] == '')
+			((string)$arr['$'] === '')
 			OR
-			((int)\strlen((string)$arr['$']) != 35)
+			((int)\strlen((string)$arr['$']) !== 35)
 			OR
 			(!\preg_match((string)self::REGEX_VALID_TOKEN_SEED, (string)$arr['$'])) // regex validate ; {{{SYNC-AUTH-ADMINS-TOKEN-SEED}}}
 		) {
@@ -351,7 +353,7 @@ final class AuthTokens {
 			(string) self::STK_VERSION_SIGNATURE."\n".\SMART_SOFTWARE_NAMESPACE."\n".$arr['@']."\n".$arr['!']."\n".$arr['^']."\n".$arr['$'],
 			'' // default (empty), will use a derivation of SMART_FRAMEWORK_SECURITY_KEY
 		);
-		if((string)$arr['='] != (string)$hash) {
+		if((string)$arr['='] !== (string)$hash) {
 			$valid['error'] = 'JSON object have an Invalid Checksum';
 			$valid['ernum'] = 42;
 			return (array) $valid;
@@ -390,7 +392,7 @@ final class AuthTokens {
 			$stk['ernum'] = -1;
 			return (array) $stk;
 		} //end if
-		if((string)\trim((string)\SMART_SOFTWARE_NAMESPACE) == '') {
+		if((string)\trim((string)\SMART_SOFTWARE_NAMESPACE) === '') {
 			$stk['error'] = 'Auth Realm is Empty';
 			$stk['ernum'] = -2;
 			return (array) $stk;
@@ -416,7 +418,7 @@ final class AuthTokens {
 		//--
 		$token_priv = (string) \trim((string)$token_priv);
 		if( // {{{SYNC-STK-TOKEN-PRIVILEGES}}}
-			((string)$token_priv == '')
+			((string)$token_priv === '')
 			OR
 			((int)\strlen((string)$token_priv) > 255)
 		) {
@@ -428,7 +430,7 @@ final class AuthTokens {
 		//-- {{{SYNC-STK-TOKEN-COMPOSE-PRIVILEGES}}}
 		$privs_list = '';
 		//--
-		if((string)$token_priv == '*') {
+		if((string)$token_priv === '*') {
 			//--
 			$privs_list = '<*>';
 			//--
@@ -442,7 +444,7 @@ final class AuthTokens {
 				foreach($privs_arr as $key => $val) {
 					if(\Smart::is_nscalar($val)) {
 						$val = (string) \trim((string)$val);
-						if((string)$val != '') {
+						if((string)$val !== '') {
 							if(\SmartAuth::validate_privilege_or_restriction_key((string)$val) === true) { // if valid privilege key name
 								$valid_privs[] = (string) $val;
 							} else {
@@ -480,16 +482,16 @@ final class AuthTokens {
 			//--
 		} //end if else
 		//--
-		if((string)\trim((string)$privs_list) == '') {
+		if((string)\trim((string)$privs_list) === '') {
 			$stk['error'] = 'Privileges List is Empty';
 			$stk['ernum'] = -26;
 			return (array) $stk;
 		} //end if
 		//--
 		if(
-			((string)$seed == '')
+			((string)$seed === '')
 			OR
-			((int)\strlen((string)$seed) != 35)
+			((int)\strlen((string)$seed) !== 35)
 			OR
 			(!\preg_match((string)self::REGEX_VALID_TOKEN_SEED, (string)$seed)) // regex validate ; {{{SYNC-AUTH-ADMINS-TOKEN-SEED}}}
 		) {
@@ -511,14 +513,14 @@ final class AuthTokens {
 		];
 		//--
 		$json = (string) \Smart::json_encode((array)$arr, false, true, false);
-		if((string)\trim((string)$json) == '') {
+		if((string)\trim((string)$json) === '') {
 			$stk['error'] = 'JSON encoding Failed';
 			$stk['ernum'] = -8;
 			return (array) $stk;
 		} //end if
 		//--
 		$b64s = (string) \Smart::b64s_enc((string)$json);
-		if((string)\trim((string)$b64s) == '') {
+		if((string)\trim((string)$b64s) === '') {
 			$stk['error'] = 'Base64S encoding Failed';
 			$stk['ernum'] = -9;
 			return (array) $stk;
@@ -545,30 +547,30 @@ final class AuthTokens {
 		$b64s_token = (string) \trim((string)$b64s_token);
 		//--
 		if(
-			((string)$id == '')
+			((string)$id === '')
 			OR
-			((string)$token_hex == '')
+			((string)$token_hex === '')
 			OR
 			((int)\strlen((string)$token_hex) !== 128)
 			OR
 			(!\preg_match((string)\Smart::REGEX_SAFE_HEX_STR, (string)$token_hex))
 			OR
-			((string)$b64s_token == '')
+			((string)$b64s_token === '')
 		) {
 			return '';
 		} //end if
 		//--
 		$ek = (string) \Smart::base_from_hex_convert((string)$token_hex, 92);
-		if((string)\trim((string)$ek) == '') {
+		if((string)\trim((string)$ek) === '') {
 			return '';
 		} //end if
 		//--
 		$hashpass = (string) \SmartHashCrypto::hmac('sha3-512', (string)$id, (string)$ek, false); // hex
-		if((string)\trim((string)$hashpass) == '') {
+		if((string)\trim((string)$hashpass) === '') {
 			return '';
 		} //end if
 		$hashpass = (string) \Smart::base_from_hex_convert((string)$hashpass, 92);
-		if((string)\trim((string)$hashpass) == '') {
+		if((string)\trim((string)$hashpass) === '') {
 			return '';
 		} //end if
 		//--
@@ -576,7 +578,7 @@ final class AuthTokens {
 		if(\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			$secret = (string) \SMART_FRAMEWORK_SECURITY_KEY;
 		} //end if
-		if((string)\trim((string)$secret) == '') {
+		if((string)\trim((string)$secret) === '') {
 			\Smart::log_warning(__METHOD__.' # Secret is empty');
 			return '';
 		} //end if
@@ -597,34 +599,34 @@ final class AuthTokens {
 		$checksum = (string) \trim((string)$checksum);
 		//--
 		if(
-			((string)$id == '')
+			((string)$id === '')
 			OR
-			((string)$token_hex == '')
+			((string)$token_hex === '')
 			OR
 			((int)\strlen((string)$token_hex) !== 128)
 			OR
 			(!\preg_match((string)\Smart::REGEX_SAFE_HEX_STR, (string)$token_hex))
 			OR
-			((string)$enc_token == '')
+			((string)$enc_token === '')
 			OR
-			((string)$checksum == '')
+			((string)$checksum === '')
 			OR
-			((string)$checksum != (string)self::createChecksum((string)$token_hex, (string)$enc_token))
+			((string)$checksum !== (string)self::createChecksum((string)$token_hex, (string)$enc_token))
 		) {
 			return '';
 		} //end if
 		//--
 		$ek = (string) \Smart::base_from_hex_convert((string)$token_hex, 92);
-		if((string)\trim((string)$ek) == '') {
+		if((string)\trim((string)$ek) === '') {
 			return '';
 		} //end if
 		//--
 		$hashpass = (string) \SmartHashCrypto::hmac('sha3-512', (string)$id, (string)$ek, false); // hex
-		if((string)\trim((string)$hashpass) == '') {
+		if((string)\trim((string)$hashpass) === '') {
 			return '';
 		} //end if
 		$hashpass = (string) \Smart::base_from_hex_convert((string)$hashpass, 92);
-		if((string)\trim((string)$hashpass) == '') {
+		if((string)\trim((string)$hashpass) === '') {
 			return '';
 		} //end if
 		//--
@@ -632,7 +634,7 @@ final class AuthTokens {
 		if(\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			$secret = (string) \SMART_FRAMEWORK_SECURITY_KEY;
 		} //end if
-		if((string)\trim((string)$secret) == '') {
+		if((string)\trim((string)$secret) === '') {
 			\Smart::log_warning(__METHOD__.' # Secret is empty');
 			return '';
 		} //end if

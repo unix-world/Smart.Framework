@@ -11,12 +11,14 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX
 
 
 final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractSignController {
 
-	// r.20260128
+	// r.20261128
 
 	// SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS 	is verified by Initialize() in AbstractSignController
 	// Custom request URI Restriction 			is verified by Initialize() in AbstractAccountController
@@ -48,6 +50,10 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractSi
 				(string) $this->ControllerGetParam('module-view-path').'recovery.mtpl.htm',
 				[
 					//--
+					'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+					//--
+					'LANG' 						=> (string) $this->ControllerGetParam('lang'),
+					//--
 					'URL-PREFIX-MASTER' 		=> (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAuthClusterUrlPrefixMaster(),
 					'URL-PREFIX-LOCAL' 			=> (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAuthClusterUrlPrefixLocal(),
 					//--
@@ -73,6 +79,7 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractSi
 					'TXT-BTN-SETTINGS' 			=> (string) $this->translator->text('btn-account-settings'),
 					'CURRENT-ACTION' 			=> (string) $this->ControllerGetParam('action'),
 					'TXT-APPS' 					=> (string) $this->translator->text('apps-and-dashboard'),
+					'APPS-N-DASHBOARD-HINT' 	=> (string) $this->translator->text('apps-and-dashboard-hint'),
 					//--
 				]
 			),
@@ -80,9 +87,16 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractSi
 				(string)$this->ControllerGetParam('module-view-path').'recovery-aside.mtpl.htm',
 				[
 					//--
+					'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+					//--
+					'LANG' 						=> (string) $this->ControllerGetParam('lang'),
+					//--
 					'WEBSITE-NAME' 				=> (string) Smart::get_from_config('app.info-url', 'string'),
 					'IS-AUTHENTICATED' 			=> (int)    (SmartAuth::is_authenticated() === true) ? 1 : 0,
 					'AUTH-USERNAME' 			=> (string) SmartAuth::get_auth_username(),
+					//--
+					'URL-ACCOUNT' 				=> (string) self::URL_ACCOUNT_HREF,
+					'URL-REDIR-ACCOUNT-MSEC' 	=> (int)    self::URL_ACCOUNT_TIME,
 					//--
 					'CAPTCHA-HTML' 				=> (string) $captchaHtmlCode,
 					'TXT-CAPTCHA-HINT' 			=> (string) $this->translator->text('recovery-captcha-hint'),

@@ -11,6 +11,8 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'SHARED'); // ADMIN or TASK (INDEX is denied)
 define('SMART_APP_MODULE_AUTH', true);
 define('SMART_APP_MODULE_REALM_AUTH', 'SMART-ADMINS-AREA'); // if set will check the login realm
@@ -23,7 +25,7 @@ define('SMART_APP_MODULE_REALM_AUTH', 'SMART-ADMINS-AREA'); // if set will check
  */
 abstract class AbstractAdminLoginsController extends SmartAbstractAppController {
 
-	// v.20260128
+	// v.20261127
 
 
 	public function Initialize() {
@@ -122,7 +124,7 @@ abstract class AbstractAdminLoginsController extends SmartAbstractAppController 
 				$url = $this->RequestVarGet('url', '', 'string');
 				$redirect = (string) $this->decryptUrl((string)$url); // {{{SYNC-AUTH-LOGIN-URLS-ENC/DEC}}}
 				//--
-				if((string)$redirect == '') {
+				if((string)$redirect === '') {
 					$redirect = (string) $this->ControllerGetParam('url-script');
 				} elseif(strpos((string)$redirect, '#') === 0) { // fix: if it is anchor, prefix with the current script !
 					$redirect = (string) $this->ControllerGetParam('url-script').$redirect;
@@ -140,7 +142,7 @@ abstract class AbstractAdminLoginsController extends SmartAbstractAppController 
 
 			default: // other invalid actions
 				//--
-				if((string)$action == '') {
+				if((string)$action === '') {
 					$this->PageViewSetCfg('error', 'Auth Admins Login :: No Action has been requested ...');
 				} else {
 					$this->PageViewSetCfg('error', 'Auth Admins Login :: Invalid Action request: `'.$action.'`');

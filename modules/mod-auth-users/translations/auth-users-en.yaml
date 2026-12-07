@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: EN
   @area: mod-auth-users
-  @version: 2026-06-25
+  @version: 2026-12-03
   auth-users:
     homepage: 'Home Page'
     auth-required: 'Sign-In is Required'
@@ -72,9 +72,9 @@ TRANSLATIONS:
     api-pass-recovery-eml-subj: 'Password recovery - your One Time Pass Code'
     api-pass-recovery-eml-txt-recovery: 'Forgot your Password - Recovery'
     api-pass-recovery-eml-txt-pass-recovery: 'Password Recovery'
-    api-pass-recovery-eml-txt-hint: 'Find below your single-use code to use for Sign-In so you can reset your Password.'
-    api-pass-recovery-eml-txt-valid: 'This code is valid just once, and is cleared on your first Sign-In to your Account. After you Sign-In to your Account you can change your password.'
-    api-pass-recovery-eml-txt-warn: 'Only enter this code to Sign-In on our official Website or App. Do not share it with anyone. Never use it outside our platforms.'
+    api-pass-recovery-eml-txt-hint: 'Use the Unique Access Code listed below as your access password (along with your username) to log in to your account, where you can then reset your password.'
+    api-pass-recovery-eml-txt-valid: 'This Unique Access Code is valid just once, and is cleared on your first Sign-In to your Account. After you Sign-In to your Account you can change your password.'
+    api-pass-recovery-eml-txt-warn: 'Only enter this Unique Access Code to Sign-In on our official Website or App. Do not share it with anyone. Never use it outside our platforms.'
     api-pass-recovery-eml-txt-code: 'Your One Time Pass Code'
     welcome: 'Welcome to Your Account'
     my-account: 'My Account'
@@ -134,6 +134,7 @@ TRANSLATIONS:
     sign-up-reg-a-step2: 'The Activation Code and Link has already been sent to you by email'
     sign-up-reg-a-step2-desc: 'The Account Activation Code can be found in your Account Registration Email message.'
     sign-recovery: 'Forgot Your Password ?'
+    signin-captcha-hint: 'Captcha is required for Sign-In using email/password.'
     signed-in: 'You are Signed-In'
     signed-in-info: 'Your Sign-In Info'
     signed-up-info: 'Your Sign-Up Info'
@@ -174,13 +175,16 @@ TRANSLATIONS:
     btn-account-display: 'Display Your Account'
     btn-account-settings: 'Your Account Settings'
     apps-and-dashboard: 'Apps and Dashboard'
-    apps-and-dashboard-hint: 'Applications list can be found by accessing the menu'
+    apps-and-dashboard-hint: 'The Applications available for your user account can be accessed using the menu'
     nav-account: 'Your Account'
     nav-settings: 'Settings'
     id-cluster: 'ClusterID'
     id-user: 'UserID'
     email-user: 'Email Address'
     registration-date: 'Registration Date'
+    account-security-info-vfy: "The security analysis of your internet browser is not available for the moment, some services are unavailable. Can't determine right now if your browser is up-to-date and trusted enough in order to offer an acceptable security level for this session ..."
+    account-security-info-ko: 'The security analysis of your internet browser indicates a score below the acceptable threshold. It is recommended to use a different browser or to upgrade your current browser version to ensure an acceptable security level for this session and keep secure your user account.'
+    account-security-info-ok: 'The security analysis of your internet browser indicates an acceptable score. However, as a reminder, it is highly recommended to use only the most up-to-date browser versions to keep secure your user account.'
     sett-confirm-action: 'Please confirm this action'
     sett-welcome: 'Modify Your Account Settings'
     sett-full-name: 'Full Name'
@@ -207,6 +211,7 @@ TRANSLATIONS:
     sett-auth-2fa-disabled: 'Disabled'
     sett-auth-2fa-btn-enable: 'Enable Two Factor Authentication'
     sett-auth-2fa-btn-disable: 'Disable Two Factor Authentication'
+    sett-auth-2fa-ttl: 'Modify Your Account Settings - 2FA'
     sett-auth-2fa-ttl-enable: 'Enable 2FA for Account'
     sett-auth-2fa-ttl-disable: 'Disable 2FA for Account'
     sett-auth-2fa-notice-disable: 'Are you sure you want to DISABLE 2FA for your Account on this platform ?'

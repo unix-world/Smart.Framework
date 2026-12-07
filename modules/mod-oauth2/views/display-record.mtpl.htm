@@ -1,4 +1,4 @@
-<!-- View: display-record v.20260814 -->
+<!-- View: display-record v.20261127 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
 button#btn-cancel {
@@ -17,22 +17,31 @@ button#btn-cancel {
 }
 </style>
 <script>
+const isModalOrPopUp = () => {
+	return !! (smartJ$Browser.WindowIsiFrame() || smartJ$Browser.WindowIsPopup());
+}
 const btnCustomHandlerCancel = () => {
-	const isModalOrPopUp = !! (smartJ$Browser.WindowIsiFrame() || smartJ$Browser.WindowIsPopup());
-	if(isModalOrPopUp) {
+	if(isModalOrPopUp()) {
+		smartJ$Browser.RefreshParent();
 		smartJ$Browser.CloseDelayedModalPopUp();
 	} else {
 		try { history.back(); } catch(err){}
 	}
 };
+const ajaxRefreshToken = () => {
+	smartJ$Browser.SubmitFormByAjax(null, '[###ACTION-REFRESH-TOKEN|js|html###]', 'auto', () => { setTimeout(() => { self.location = self.location; }, 1500); });
+};
+const ajaxDeleteToken = () => {
+	smartJ$Browser.SubmitFormByAjax(null, '[###ACTION-DELETE-TOKEN|js|html###]', 'auto', () => { setTimeout(() => { self.location = String(self.location).replace('&action=view-data&', '&action=view-or-register&'); }, 1500); });
+};
 </script>
 <div style="text-align:center; max-width:90vw;">
 	<div style="text-align:left;">
-		<div><img id="logo-oauth" width="48" height="48" src="modules/mod-oauth2/views/img/logo-oauth.svg" style="vertical-align:middle; margin-top:-24px; margin-right:10px;"> &nbsp; <h1 style="display:inline!important;">[###THE-TITLE|html###] &nbsp;&nbsp;&nbsp;&nbsp;</h1> <h5 style="display:inline-block!important;">[###DATE-NOW|html###]</h5></div>
+		<div><img id="logo-oauth" width="48" height="48" src="[%%%IF:APP-TPL-LOGO:!=;%%%][###APP-TPL-LOGO|html###][%%%ELSE:APP-TPL-LOGO%%%]modules/mod-oauth2/views/img/logo-oauth.svg[%%%/IF:APP-TPL-LOGO%%%]" style="vertical-align:middle; margin-top:-24px; margin-right:10px;"> &nbsp; <h1 style="display:inline!important;">[###THE-TITLE|html###] &nbsp;&nbsp;&nbsp;&nbsp;</h1> <h5 style="display:inline-block!important;">[###DATE-NOW|html###]</h5></div>
 		[%%%LOOP:DATA-ARR%%%]
 		<div class="ux-grid-row" style="padding: 5px; border: 1px solid #FAFAFA; border-bottom: 0; background: [%%%IF:DATA-ARR._-KEY-_:==id;(0)%%%]#4D5774[%%%ELSE:DATA-ARR._-KEY-_(0)%%%][%%%IF:DATA-ARR._-KEY-_:==logs;(1)%%%]#EEEEEE[%%%ELSE:DATA-ARR._-KEY-_(1)%%%]#FFFFFF[%%%/IF:DATA-ARR._-KEY-_(1)%%%][%%%/IF:DATA-ARR._-KEY-_(0)%%%]; color: [%%%IF:DATA-ARR._-KEY-_:==id;%%%]#FFFFFF[%%%ELSE:DATA-ARR._-KEY-_%%%]#111111[%%%/IF:DATA-ARR._-KEY-_%%%];">
-			<div class="ux-grid-col s12 m3 l2" style="font-size:[%%%IF:DATA-ARR._-KEY-_:==id;%%%]1.25rem[%%%ELSE:DATA-ARR._-KEY-_%%%]0.9375rem[%%%/IF:DATA-ARR._-KEY-_%%%];"><b>[###DATA-ARR._-KEY-LBL_|html###]</b></div>
-			<div class="ux-grid-col s12 m9 l10" style="font-size:[%%%IF:DATA-ARR._-KEY-_:==id;%%%]1.25rem; color:#FFCC00[%%%ELSE:DATA-ARR._-KEY-_%%%]0.9375rem[%%%/IF:DATA-ARR._-KEY-_%%%];">
+			<div class="ux-grid-col s12 m3 l2" style="font-size:[%%%IF:DATA-ARR._-KEY-_:==id;%%%]1.5rem[%%%ELSE:DATA-ARR._-KEY-_%%%]0.9375rem[%%%/IF:DATA-ARR._-KEY-_%%%];"><b>[###DATA-ARR._-KEY-LBL_|html###]</b></div>
+			<div class="ux-grid-col s12 m9 l10" style="font-size:[%%%IF:DATA-ARR._-KEY-_:==id;%%%]1.5rem; color:#FFCC00[%%%ELSE:DATA-ARR._-KEY-_%%%]0.9375rem[%%%/IF:DATA-ARR._-KEY-_%%%];">
 		[%%%IF:DATA-ARR._-KEY-_:?scope|access_expire_seconds|access_expire_time|modified|created;%%%]
 			[%%%IF:DATA-ARR._-KEY-_:==scope;(0)%%%]
 				<span style="color:#3367C2; font-weight:bold;"><i class="sfi sfi-target"></i>&nbsp;&nbsp;&nbsp;&nbsp;[###DATA-ARR._-VAL-_|html###]</span>
@@ -82,7 +91,7 @@ const btnCustomHandlerCancel = () => {
 					[%%%ELSE:DATA-ARR._-KEY-_(2)%%%]
 						[%%%IF:DATA-ARR._-KEY-_:==access_token;(3)%%%]
 							<div style="border-top:1px dashed #4D5774; border-bottom:1px dashed #4D5774;">
-							<i class="sfi sfi-shield" style="cursor:help;" title="[###DATA-ARR._-VAL-_|emptye|html###]"></i>&nbsp;&nbsp;[%%%IF:IS-EXPIRED:==yes;%%%]<i class="sfi sfi-cross" style="color:#ED2839; cursor:help;" title="[###TXT-TK-EXPIRED|html###]"></i>[%%%ELSE:IS-EXPIRED%%%]<i class="sfi sfi-checkmark" style="color:#44AA55; cursor:help;" title="[###TXT-TK-VALID|html###]"></i>[%%%/IF:IS-EXPIRED%%%] &nbsp;&nbsp; <button type="button" class="ux-button ux-button-small[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] ux-button-alt[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:==yes;%%%] ux-button-info[%%%ELSE:IS-ACTIVE%%%] ux-button-secondary ux-button-disabled[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%ELSE:IS-EXPIRED%%%] ux-button-details[%%%/IF:IS-EXPIRED%%%]" style="margin-top:4px;" onClick="self.location='[###ACTION-GET-TOKEN|js|html###]'; return false;" title="[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%][###BTN-TK-DISPLAY-HINT2|html###][%%%ELSE:HAVE-REFRESH-TOKEN%%%][###BTN-TK-DISPLAY-HINT1|html###][%%%/IF:HAVE-REFRESH-TOKEN%%%]"[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] disabled[%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%/IF:IS-EXPIRED%%%]> [%%%IF:IS-EXPIRED:==yes;%%%][###BTN-TK-DISPLAY-EXP|html###][%%%ELSE:IS-EXPIRED%%%][###BTN-TK-DISPLAY|html###][%%%/IF:IS-EXPIRED%%%] &nbsp; <i class="sfi sfi-spinner10"></i></button> [%%%IF:IS-JWT:==yes;%%%]&nbsp; <img id="logo-openid" title="OpenID JWT" height="24" src="modules/mod-oauth2/views/img/logo-openid.svg">[%%%ELSE:IS-JWT%%%]<!-- NOT JWT -->[%%%/IF:IS-JWT%%%]
+							<i class="sfi sfi-shield" style="cursor:help;" title="[###DATA-ARR._-VAL-_|emptye|html###]"></i>&nbsp;&nbsp;[%%%IF:IS-EXPIRED:==yes;%%%]<i class="sfi sfi-cross" style="color:#ED2839; cursor:help;" title="[###TXT-TK-EXPIRED|html###]"></i>[%%%ELSE:IS-EXPIRED%%%]<i class="sfi sfi-checkmark" style="color:#44AA55; cursor:help;" title="[###TXT-TK-VALID|html###]"></i>[%%%/IF:IS-EXPIRED%%%] &nbsp;&nbsp; <button type="button" class="ux-button ux-button-small[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] ux-button-magic[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:==yes;%%%] ux-button-info[%%%ELSE:IS-ACTIVE%%%] ux-button-secondary ux-button-disabled[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%ELSE:IS-EXPIRED%%%] ux-button-regular[%%%/IF:IS-EXPIRED%%%]" style="margin-top:4px;" onClick="const theUrl = '[###ACTION-GET-TOKEN|js|html###]'; if(isModalOrPopUp()) { self.location=theUrl; } else { smartJ$Browser.PopUpLink(theUrl, 'tgt-oauth2-get-token'); } return false;" title="[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%][###BTN-TK-DISPLAY-HINT2|html###][%%%ELSE:HAVE-REFRESH-TOKEN%%%][###BTN-TK-DISPLAY-HINT1|html###][%%%/IF:HAVE-REFRESH-TOKEN%%%]"[%%%IF:IS-EXPIRED:==yes;%%%][%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] disabled[%%%/IF:HAVE-REFRESH-TOKEN%%%][%%%/IF:IS-EXPIRED%%%]> [%%%IF:IS-EXPIRED:==yes;%%%][###BTN-TK-DISPLAY-EXP|html###][%%%ELSE:IS-EXPIRED%%%][###BTN-TK-DISPLAY|html###][%%%/IF:IS-EXPIRED%%%] &nbsp; <i class="sfi sfi-spinner10"></i></button> [%%%IF:IS-JWT:==yes;%%%]&nbsp; <img id="logo-openid" title="OpenID JWT" height="24" src="modules/mod-oauth2/views/img/logo-openid.svg">[%%%ELSE:IS-JWT%%%]<!-- NOT JWT -->[%%%/IF:IS-JWT%%%][%%%IF:LINK-MANUAL-UPDATE:!=;%%%] &nbsp; <a href="[###LINK-MANUAL-UPDATE|html###]" class="ux-button ux-button-small ux-button-details" style="margin-top:4px;" title="[###TXT-MANUAL-UPDATE|html###]"><i class="sfi sfi-power"></i></a>[%%%ELSE:LINK-MANUAL-UPDATE%%%]<!-- no manual update -->[%%%/IF:LINK-MANUAL-UPDATE%%%]
 							</div>
 						[%%%ELSE:DATA-ARR._-KEY-_(3)%%%]
 							[%%%IF:DATA-ARR._-KEY-_:==description;(7)%%%]<!-- description -->
@@ -124,9 +133,9 @@ const btnCustomHandlerCancel = () => {
 		[%%%/LOOP:DATA-ARR%%%]
 		<div style="text-align:center; border-top: 1px solid #FAFAFA;">
 			<br>
-			<button id="btn-cancel" type="button" class="ux-button ux-button-dark" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-GO-BACK|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
-			<button id="btn-token-refresh" type="button" class="ux-button ux-button-primary" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h3>[###TXT-REFRESH-QUESTION|html###]</h3><span style=&quot;color:#3C4663;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-REFRESH-HINT|html###]</span>', function(){ self.location='[###ACTION-REFRESH-TOKEN|js|html###]'; }, '[###TXT-REFRESH-TITLE|js|html###]', 720, 300); return false;"[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] title="[###TXT-REFRESH-CANNOT|html###]" disabled[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:!=yes;%%%] title="[###TXT-REFRESH-CANNOT-HINT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-REFRESH-EXPLAIN|html###]"[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%]> [###TXT-REFRESH-BTN|html###] &nbsp; <i class="sfi sfi-loop"></i></button>
-			<button id="btn-token-del" type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h2>[###TXT-DELETE-QUESTION|html###]</h2><span style=&quot;color:#FF3300;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-DELETE-HINT|html###]</span>', function(){ self.location='[###ACTION-DELETE-TOKEN|js|html###]'; }, '[###TXT-DELETE-TITLE|js|html###]', 720, 250); return false;"[%%%IF:IS-ACTIVE:==yes;%%%] title="[###TXT-DELETE-CANNOT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-DELETE-CANNOT-HINT|html###]"[%%%/IF:IS-ACTIVE%%%]> [###TXT-DELETE-BTN|html###] &nbsp; <i class="sfi sfi-bin"></i></button>
+			<button id="btn-cancel" type="button" class="ux-button ux-button-dark" style="margin-right:75px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-GO-BACK|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
+			<button id="btn-token-refresh" type="button" class="ux-button ux-button-primary" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h3>[###TXT-REFRESH-QUESTION|html###]</h3><span style=&quot;color:#3C4663;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-REFRESH-HINT|html###]</span>', () => { ajaxRefreshToken(); }, '[###TXT-REFRESH-TITLE|js|html###]', 720, 300); return false;"[%%%IF:HAVE-REFRESH-TOKEN:==no;%%%] title="[###TXT-REFRESH-CANNOT|html###]" disabled[%%%ELSE:HAVE-REFRESH-TOKEN%%%][%%%IF:IS-ACTIVE:!=yes;%%%] title="[###TXT-REFRESH-CANNOT-HINT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-REFRESH-EXPLAIN|html###]"[%%%/IF:IS-ACTIVE%%%][%%%/IF:HAVE-REFRESH-TOKEN%%%]> [###TXT-REFRESH-BTN|html###] &nbsp; <i class="sfi sfi-loop"></i></button>
+			<button id="btn-token-del" type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="smartJ$Browser.ConfirmDialog('<h2>[###TXT-DELETE-QUESTION|html###]</h2><span style=&quot;color:#FF3300;&quot;><b>[###TXT-NOTICE|html###]:</b> [###TXT-DELETE-HINT|html###]</span>', () => { ajaxDeleteToken(); }, '[###TXT-DELETE-TITLE|js|html###]', 720, 250); return false;"[%%%IF:IS-ACTIVE:==yes;%%%] title="[###TXT-DELETE-CANNOT|html###]" disabled[%%%ELSE:IS-ACTIVE%%%] title="[###TXT-DELETE-CANNOT-HINT|html###]"[%%%/IF:IS-ACTIVE%%%]> [###TXT-DELETE-BTN|html###] &nbsp; <i class="sfi sfi-bin"></i></button>
 		</div>
 	</div>
 </div>

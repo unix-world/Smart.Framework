@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: EN
   @area: mod-oauth2
-  @version: 2026-08-16
+  @version: 2026-11-27
   oauth2:
     yes: 'Yes'
     no: 'No'
@@ -44,7 +44,7 @@ TRANSLATIONS:
     hint-frm-url_redirect: 'OAuth2 Redirect URL ; Example'
     hint-frm-url_auth: 'OAuth2 Authorization URL ; Example'
     hint-frm-url_token: 'OAuth2 Token URL ; Example'
-    hint-frm-code: 'Enter the OAuth2 Code (from Step 1)'
+    hint-frm-code: 'Enter the OAuth2 Code'
     hint-tbl-op: 'Display / Refresh / Delete'
     hint-fld-id: 'A Unique ID for the APP'
     hint-fld-active: 'Active or Inactive Status'
@@ -95,10 +95,14 @@ TRANSLATIONS:
     display-delete-btn: 'Delete Oauth2 APP'
     display-notice: 'Notice'
     display-empty-value: 'Value is Empty'
+    token-update-ttl: 'Manual Update - OAuth2 Access Token'
+    token-update-btn: 'Update the Access Token'
     token-display-ttl: 'OAuth2 Access Token'
     token-status: 'Status'
     token-id: 'ID'
     token-label: 'Token'
+    token-private: 'Private Information: Do Not Disclose to 3rd parties !'
+    token-restricted: 'Restricted Information !'
     copy-to-clipboard: 'Copy to Clipboard'
     copy-to-clipboard-ok: 'Token has been Copied to Clipboard'
     copy-to-clipboard-err: 'FAILED to Copy the Token to Clipboard'
@@ -131,8 +135,9 @@ TRANSLATIONS:
     code-exch-code-oauth2: 'Authorization Code'
     code-exch-code-copy-btn: 'Copy the Code'
     code-exch-go-back-btn: 'Finalize the Code Exchange'
-    tpl-title: 'OAuth2 APP Templates'
-    tpl-hint: 'Pre-Defined OAuth2 Apps'
+    tpl-title: 'Pre-Defined OAuth2 Apps'
+    tpl-hint: 'Select a Template from below'
+    tpl-none: 'No Templates are available'
     tpl-free-entry: 'Free OAuth2 App Definition'
     tpl-button: 'Continue to Next Step'
 #END

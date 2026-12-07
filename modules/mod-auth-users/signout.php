@@ -11,12 +11,14 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX, ADMIN, TASK, SHARED
 
 
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// r.20260128
+	// r.20261128
 
 	private ?object $translator = null;
 
@@ -68,6 +70,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 		$semaphores = [];
 		//--
 		$semaphores[] = 'styles:dark';
+		$semaphores[] = 'theme:dark';
 		$semaphores[] = 'skip:js-ui';
 		$semaphores[] = 'skip:js-media';
 		$semaphores[] = 'skip:unveil-js';
@@ -116,12 +119,18 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 			'main' 		=> (string) SmartMarkersTemplating::render_file_template(
 				(string) $this->ControllerGetParam('module-view-path').'signout.mtpl.htm',
 				[
-					'IS-ERROR' 		=> (string) ($isOk ? '0' : '1'),
-					'TXT-TITLE' 	=> (string) $title,
-					'TXT-WAIT' 		=> (string) $waitmsg,
-					'TXT-SIGNOUT' 	=> (string) $message,
-					'TXT-BTN-REDIR' => (string) $this->translator->text('sign-out-return'),
-					'URL-REDIR' 	=> (string) \SmartModExtLib\AuthUsers\Utils::AUTH_USERS_URL_SIGNIN,
+					//--
+					'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+					//--
+					'LANG' 						=> (string) $this->ControllerGetParam('lang'),
+					//--
+					'IS-ERROR' 					=> (string) ($isOk ? '0' : '1'),
+					'TXT-TITLE' 				=> (string) $title,
+					'TXT-WAIT' 					=> (string) $waitmsg,
+					'TXT-SIGNOUT' 				=> (string) $message,
+					'TXT-BTN-REDIR' 			=> (string) $this->translator->text('sign-out-return'),
+					'URL-REDIR' 				=> (string) \SmartModExtLib\AuthUsers\Utils::AUTH_USERS_URL_SIGNIN,
+					//--
 				]
 			)
 		]);

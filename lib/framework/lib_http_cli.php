@@ -85,7 +85,7 @@ array_map(function($const){ if(!defined((string)$const)) { @http_response_code(5
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	extensions: PHP OpenSSL (optional, just for HTTPS) ; classes: Smart, SmartFrameworkSecurity, SmartFileSysUtils, SmartHttpUtils ; constants: SMART_FRAMEWORK_SSL_MODE, SMART_FRAMEWORK_SSL_CIPHERS, SMART_FRAMEWORK_SSL_VFY_HOST, SMART_FRAMEWORK_SSL_VFY_PEER, SMART_FRAMEWORK_SSL_VFY_PEER_NAME, SMART_FRAMEWORK_SSL_ALLOW_SELF_SIGNED, SMART_FRAMEWORK_SSL_DISABLE_COMPRESS ; optional-constant: SMART_FRAMEWORK_SSL_CA_FILE
- * @version 	v.20260808
+ * @version 	v.20261126
  * @package 	@Core:Network
  *
  */
@@ -971,9 +971,7 @@ final class SmartHttpClient {
 			if((string)$this->cafile !== '') {
 				$cafile = (string) $this->cafile;
 			} elseif(defined('SMART_FRAMEWORK_SSL_CA_FILE')) {
-				if((string)SMART_FRAMEWORK_SSL_CA_FILE !== '') {
-					$cafile = (string) SMART_FRAMEWORK_SSL_CA_FILE;
-				} //end if
+				$cafile = (string) SMART_FRAMEWORK_SSL_CA_FILE;
 			} //end if
 			//--
 			if((string)$cafile !== '') {
@@ -982,7 +980,11 @@ final class SmartHttpClient {
 			//--
 			@stream_context_set_option($stream_context, 'ssl', 'ciphers', 				(string)SMART_FRAMEWORK_SSL_CIPHERS); // allow only high ciphers
 			if($this->securemode === true) { // if true, all the below values must be as default
-				$this->txtsecurestrictmode = 'HTTPS:StrictSecureMode:ON:Use:Defaults';
+				$this->txtsecurestrictmode = 'HTTPS:StrictSecureMode:ON:Use:Verify:CA-Cert:'.$cafile;
+				@stream_context_set_option($stream_context, 'ssl', 'verify_host', 		true); // verify host
+				@stream_context_set_option($stream_context, 'ssl', 'verify_peer', 		true); // verify certificate
+				@stream_context_set_option($stream_context, 'ssl', 'verify_peer_name', 	true); // allow also wildcard names *
+				@stream_context_set_option($stream_context, 'ssl', 'allow_self_signed', false); // must not allow self-signed certificates in this mode
 			} else {
 				$this->txtsecurestrictmode = 'HTTPS:StrictSecureMode:OFF:Use:Config';
 				@stream_context_set_option($stream_context, 'ssl', 'verify_host', 		(bool)SMART_FRAMEWORK_SSL_VFY_HOST); // allways must be set to true !
@@ -1519,6 +1521,7 @@ final class SmartHttpUtils {
 
 	// ::
 
+	// {{{SYNC-AUTH-BY-TOKEN}}}
 	public const AUTH_USER_BEARER = ':BEARER';
 	public const AUTH_USER_APIKEY = ':APIKEY';
 	public const AUTH_USER_TOKEN  = ':TOKEN';

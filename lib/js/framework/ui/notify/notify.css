@@ -1,0 +1,261 @@
+
+/*
+UI Notify (SmartLightUI) v.3.1.7.8
+(c) 2021-present unix-world.org
+License: BSD
+v.20261207
+
+Based on Toastr v.2.1.1 @ github.com/CodeSeven/toastr # License: MIT
+(c) 2012-2015, John Papa, Hans Fjällemark, Tim Ferrell, Greta Krafsig
+*/
+
+.notify-title {
+	font-weight: bold;
+	word-wrap: break-word;
+}
+
+.notify-message {
+	margin-top: 8px;
+	word-wrap: break-word;
+}
+
+.notify-message a:hover {
+	text-decoration: none;
+}
+
+.notify-message h1 {
+	font-size: 1.75rem;
+}
+.notify-message h2 {
+	font-size: 1.5rem;
+}
+.notify-message h3 {
+	font-size: 1.375rem;
+}
+.notify-message h4 {
+	font-size: 1.25rem;
+}
+.notify-message h5 {
+	font-size: 1.125rem;
+}
+.notify-message h6 {
+	font-size: 1rem;
+}
+
+.notify-close-button {
+	z-index: 2147483001;
+	position: relative;
+	right: -0.3em;
+	top: -0.3em;
+	float: right;
+	font-size: 20px;
+	font-weight: bold;
+	text-shadow: 0 1px 0 #FFFFFF;
+	opacity: 0.6;
+}
+.notify-close-button:hover,
+.notify-close-button:focus {
+	text-decoration: none;
+	cursor: pointer;
+	opacity: 0.8;
+}
+button.notify-close-button { /* Additional properties for button version iOS requires the button element instead of an anchor tag. If you want the anchor version, it requires `href="#"`. */
+	padding: 0;
+	cursor: pointer;
+	background: transparent;
+	border: 0;
+}
+
+.notify-top-center {
+	top: 0;
+	right: 0;
+	width: 100%;
+}
+.notify-bottom-center {
+	bottom: 0;
+	right: 0;
+	width: 100%;
+}
+.notify-top-full-width {
+	top: 0;
+	right: 0;
+	width: 100%;
+}
+.notify-bottom-full-width {
+	bottom: 0;
+	right: 0;
+	width: 100%;
+}
+.notify-top-left {
+	top: 6px;
+	left: 12px;
+}
+.notify-top-right {
+	top: 6px;
+	right: 12px;
+}
+.notify-bottom-left {
+	bottom: 12px;
+	left: 12px;
+}
+.notify-bottom-right {
+	right: 12px;
+	bottom: 12px;
+}
+
+#notify-container {
+	position: fixed;
+	z-index: 2147483000;
+}
+#notify-container * {
+	box-sizing: border-box;
+}
+#notify-container > div {
+	font-size: 14px;
+	position: relative;
+	overflow: hidden;
+	margin: 0 0 10px 0;
+	padding: 15px 15px 15px 20px;
+	width: 400px;
+	max-width: 44vw;
+	max-height: 96vh !important;
+	overflow-y: auto;
+	overflow-x: hidden;
+	border-radius: 3px 3px 3px 3px;
+	background-position: 15px center;
+	background-repeat: no-repeat;
+	box-shadow: 0 0 4px rgba(136, 136, 136, 0.72);
+	opacity: 0.98;
+}
+@media all and (max-width:767px) {
+	#notify-container > div {
+		max-width: 88vw;
+	}
+}
+#notify-container > :hover {
+	box-shadow: 0 0 6px #888888;
+	opacity: 1;
+/*	cursor: pointer; */
+}
+#notify-container.notify-top-center > div,
+#notify-container.notify-bottom-center > div {
+	margin: auto;
+}
+#notify-container.notify-top-full-width > div,
+#notify-container.notify-bottom-full-width > div {
+	min-width: 96%;
+	max-width: 96%;
+	margin: auto;
+}
+
+.notify-progress {
+	position: absolute;
+	left: 0;
+	top: 0;
+	height: 4px;
+	opacity: 0.6;
+}
+
+/* appearance */
+
+.notify-message input,
+.notify-message button {
+	margin: 2px;
+	border: 1px solid #DDDDDD;
+}
+.notify-message input {
+	background: #FFFFFF;
+	color: #444444;
+}
+.notify-message button {
+	background: #EEEEEE;
+	color: #222222;
+}
+.notify-message button:hover {
+	background: #DDDDDD;
+}
+
+/* themes */
+
+.notify-default,
+.notify-default * {
+	color: #FFFFFF;
+	background: #337EBD;
+}
+.notify-default > .notify-progress {
+	background: #EEEEEE;
+}
+
+.notify-dark,
+.notify-dark * {
+	color: #FFFFFF;
+	background: #444444;
+}
+.notify-dark > .notify-progress {
+	background: #FFFFFF;
+}
+
+.notify-light,
+.notify-light * {
+	color: #222222;
+	background: #FFFFDD;
+}
+.notify-light > .notify-progress {
+	background: #888888;
+}
+
+.notify-info,
+.notify-info * {
+	color: #555555;
+	background: #FFFFFF;
+}
+.notify-info > .notify-progress {
+	background: #778888;
+}
+
+.notify-notice,
+.notify-notice * {
+	color: #FFFFFF;
+	background: #4D5774;
+}
+.notify-notice > .notify-progress {
+	background: #FFFFFF;
+}
+
+.notify-success,
+.notify-success * {
+	color: #FFFFFF;
+	background: #7CAE0A;
+}
+.notify-success > .notify-progress {
+	background: #FFFFFF;
+}
+
+.notify-warning,
+.notify-warning * {
+	color: #333333;
+	background: #FDC300;
+}
+.notify-warning > .notify-progress {
+	background: #FFFFFF;
+}
+
+.notify-error,
+.notify-error * {
+	color: #FFFFFF;
+	background: #ED2839;
+}
+.notify-error > .notify-progress {
+	background: #FFFFFF;
+}
+
+.notify-colored,
+.notify-colored * {
+	color: #FFFFFF;
+	background: #FF4173;
+}
+.notify-colored > .notify-progress {
+	background: #FFFFFF;
+}
+
+/* END */

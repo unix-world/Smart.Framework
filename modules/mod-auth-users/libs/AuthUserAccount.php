@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260629
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */

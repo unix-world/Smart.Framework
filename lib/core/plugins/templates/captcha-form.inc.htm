@@ -1,9 +1,7 @@
-<!-- Partial Template: Plugins.CaptchaForm r.20260221 ; Form: [###CAPTCHA-FORM|html###] ; Seed: [###CAPTCHA-RAND|html###] -->
+<!-- Partial Template: Plugins.CaptchaForm r.20261006 ; Form: [###CAPTCHA-FORM|html###] ; Seed: [###CAPTCHA-RAND|html###] -->
 [%%%IF:ALL-REQUIREMENTS:==yes;%%%]
 <!-- Sf.Icons --><link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/css/toolkit/sf-icons.css?[###RELEASE-HASH|url|html###]">
-<!-- jQuery --><script src="[###BASE-URL|html###]lib/js/jquery/jquery.js?[###RELEASE-HASH|url|html###]"></script><script>jQuery.ajaxSetup({ timeout: 0, cache: false });</script><script src="[###BASE-URL|html###]lib/js/jquery/jquery.smart.compat.js?[###RELEASE-HASH|url|html###]"></script>
-<!-- Notifications Growl (toastr) --><link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jquery/growl/jquery.toastr.css?[###RELEASE-HASH|url|html###]"><script src="[###BASE-URL|html###]lib/js/jquery/growl/jquery.toastr.js?[###RELEASE-HASH|url|html###]"></script>
-<!-- Notifications Dialog --><link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jquery/jquery.alertable.css?[###RELEASE-HASH|url|html###]"><script src="[###BASE-URL|html###]lib/js/jquery/jquery.alertable.js?[###RELEASE-HASH|url|html###]"></script>
+<!-- jQuery --><script src="[###BASE-URL|html###]lib/js/jquery/jquery.js?[###RELEASE-HASH|url|html###]"></script><script>jQuery.ajaxSetup({ timeout: 0, cache: false });</script>
 <!-- Js Framework -->
 <script>
 const smartJ$Options = {
@@ -19,21 +17,26 @@ const smartJ$Options = {
 	},
 };
 Object.freeze(smartJ$Options);
+Object.seal(smartJ$Options);
 window.smartJ$Options = smartJ$Options;
 </script>
 <script src="[###BASE-URL|html###]lib/js/framework/smart-framework.pak.js?[###RELEASE-HASH|url|html###]"></script>
+<!-- esQuery.ui -->
+<link href="[###BASE-URL|html###]lib/js/framework/ui/alertable/alertable.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="[###BASE-URL|html###]lib/js/framework/ui/alertable/alertable.js?[###RELEASE-HASH|url|html###]"></script>
+<link href="[###BASE-URL|html###]lib/js/framework/ui/notify/notify.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="[###BASE-URL|html###]lib/js/framework/ui/notify/notify.js?[###RELEASE-HASH|url|html###]"></script>
+<link href="[###BASE-URL|html###]lib/js/framework/ui/autocomplete/autocomplete.css?[###RELEASE-HASH|url|html###]" rel="stylesheet" type="text/css"><script src="[###BASE-URL|html###]lib/js/framework/ui/autocomplete/autocomplete.js?[###RELEASE-HASH|url|html###]"></script>
 <!-- # -->
 [%%%ELSE:ALL-REQUIREMENTS%%%]
 <!-- standalone deps: skip -->
 [%%%/IF:ALL-REQUIREMENTS%%%]
 <script>const smartCaptchaType = 'smart'; window.smartCaptchaType = smartCaptchaType;</script>
-<link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/core/plugins/templates/captcha.css?[###RELEASE-HASH|html###]">
-<link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jscaptcha/jquery.iconsCaptcha.css?[###RELEASE-HASH|html###]">
-<script src="[###BASE-URL|html###]lib/js/jscaptcha/jquery.iconsCaptcha.js?[###RELEASE-HASH|html###]"></script>
-<link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jscaptcha/jquery.motionCaptcha.css?[###RELEASE-HASH|html###]">
-<script src="[###BASE-URL|html###]lib/js/jscaptcha/jquery.motionCaptcha.js?[###RELEASE-HASH|html###]"></script>
-<script src="[###BASE-URL|html###]lib/core/plugins/templates/captcha-form-input.js?[###RELEASE-HASH|html###]"></script>
-<script src="[###BASE-URL|html###]lib/core/plugins/templates/captcha-form.js?[###RELEASE-HASH|html###]"></script>
+<link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/core/plugins/templates/captcha.css?[###RELEASE-HASH|url|html###]">
+<link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jscaptcha/jquery.iconsCaptcha.css?[###RELEASE-HASH|url|html###]">
+<script src="[###BASE-URL|html###]lib/js/jscaptcha/jquery.iconsCaptcha.js?[###RELEASE-HASH|url|html###]"></script>
+<link rel="stylesheet" type="text/css" href="[###BASE-URL|html###]lib/js/jscaptcha/jquery.motionCaptcha.css?[###RELEASE-HASH|url|html###]">
+<script src="[###BASE-URL|html###]lib/js/jscaptcha/jquery.motionCaptcha.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="[###BASE-URL|html###]lib/core/plugins/templates/captcha-form-input.js?[###RELEASE-HASH|url|html###]"></script>
+<script src="[###BASE-URL|html###]lib/core/plugins/templates/captcha-form.js?[###RELEASE-HASH|url|html###]"></script>
 <script>
 jQuery(() => {
 

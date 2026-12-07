@@ -1,5 +1,5 @@
 
-/* ------------------------------------------------ CSS3, Styles Fix START :: r.20260208 */
+/* ------------------------------------------------ CSS3, Styles Fix START :: r.20261018 */
 
 h1, h2, h3, h4, h5, h6 {
 	font-weight: normal;
@@ -10,9 +10,6 @@ h1, h2, h3, h4, h5, h6 {
 }
 .ux-tab > label,
 .ux-tab > label *:not(.sfi) {
-	font-weight: normal !important;
-}
-.simple_tabs_active, .simple_tabs_inactive {
 	font-weight: normal !important;
 }
 div#operation_display,   div.operation_display,

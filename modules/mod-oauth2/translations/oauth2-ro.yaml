@@ -2,7 +2,7 @@
 TRANSLATIONS:
   @language: RO
   @area: mod-oauth2
-  @version: 2026-08-16
+  @version: 2026-11-27
   oauth2:
     yes: 'Da'
     no: 'Nu'
@@ -44,7 +44,7 @@ TRANSLATIONS:
     hint-frm-url_redirect: 'URL Redirecționare OAuth2 ; Exemplu'
     hint-frm-url_auth: 'URL Autorizare OAuth2 ; Exemplu'
     hint-frm-url_token: 'URL Token OAuth2 ; Exemplu'
-    hint-frm-code: 'Introdu Codul OAuth2 (de la Pasul 1)'
+    hint-frm-code: 'Introdu Codul OAuth2'
     hint-tbl-op: 'Afișare / Actualizare / Ștergere'
     hint-fld-id: 'Un ID Unic pentru APP'
     hint-fld-active: 'Stare, Activ sau Inactiv'
@@ -95,10 +95,14 @@ TRANSLATIONS:
     display-delete-btn: 'Ștergere APP Oauth2'
     display-notice: 'Atenție'
     display-empty-value: 'Valoare Nulă'
+    token-update-ttl: 'Actualizare Manuală - Token de Acces OAuth2'
+    token-update-btn: 'Actualizează Token-ul de Acces'
     token-display-ttl: 'Token Acces OAuth2'
     token-status: 'Stare'
     token-id: 'ID'
     token-label: 'Token'
+    token-private: 'Informație Privată: Nu transmiteți către alte persoane !'
+    token-restricted: 'Informație Restricționată !'
     copy-to-clipboard: 'Copiază în Clipboard'
     copy-to-clipboard-ok: 'Token-ul a fost copiat în Clipboard'
     copy-to-clipboard-err: 'Copierea Token-ului în Clipboard a EȘUAT'
@@ -131,8 +135,9 @@ TRANSLATIONS:
     code-exch-code-oauth2: 'Cod Autorizare'
     code-exch-code-copy-btn: 'Copiază Codul'
     code-exch-go-back-btn: 'Finalizează Transferul de Cod'
-    tpl-title: 'Template-uri OAuth2 APP'
-    tpl-hint: 'Aplicații OAuth2 Pre-Definite'
+    tpl-title: 'Aplicații OAuth2 Pre-Definite'
+    tpl-hint: 'Selectează un Template din lista de mai jos'
+    tpl-none: 'Nu există nici un Template disponibil'
     tpl-free-entry: 'Definire Manuală Aplicație OAuth2'
     tpl-button: 'Continuă - Pasul Următor'
 #END

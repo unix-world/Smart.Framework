@@ -1,0 +1,47 @@
+
+/*
+UI AutoComplete (SmartLightUI)
+(c) 2015-present unix-world.org
+License: BSD
+v.20261207
+*/
+
+#smart-acomplete {
+	width: 100%;
+	font-size: 0.875rem !important;
+	background: #FFFFFF;
+	color: #111111;
+	border: 1px solid #ECECEC;
+	border-radius: 3px;
+}
+
+#smart-acomplete table {
+	width: 100%;
+	border-spacing: 0;
+	border-collapse: collapse;
+}
+
+#smart-acomplete table tr {
+	color: #333333;
+	background: #FFFFFF;
+	border: 1px solid #ECECEC;
+}
+#smart-acomplete table tr:hover {
+	cursor: pointer;
+	opacity: 0.78;
+	filter: invert(80%);
+}
+#smart-acomplete table td {
+	padding: 5px;
+	font-size: 0.875rem !important;
+}
+#smart-acomplete table td.hilite {
+	color: #ED272B;
+}
+#smart-acomplete table th {
+	padding: 5px;
+	font-size: 0.875rem !important;
+	font-weight: bold !important;
+}
+
+/* END */

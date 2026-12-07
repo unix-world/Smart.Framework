@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 \define('SMART_APP_MODULE_DIRECT_OUTPUT', true);
 
 //=====================================================================================
@@ -24,7 +26,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260208
+ * @version 	v.20261127
  *
  */
 abstract class AbstractTaskController extends \SmartAbstractAppController {
@@ -89,7 +91,7 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 
 	final protected function FixMessageMultiNewLines(string $message) {
 		//--
-		if((string)\trim((string)$message) == '') {
+		if((string)\trim((string)$message) === '') {
 			return '';
 		} //end if
 		//--
@@ -105,7 +107,7 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 
 	final protected function EchoTextMessage(string $message, bool $strong=false, bool $highlight=false) {
 		//--
-		if((string)\trim((string)$message) == '') {
+		if((string)\trim((string)$message) === '') {
 			echo '<br>'; // for TEXT messages this can be a space / tab / newline, don't enclose in a box as below, simply echo it
 			return;
 		} //end if
@@ -130,7 +132,7 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 
 	final protected function EchoHtmlMessage(string $message, bool $highlight=false) {
 		//--
-		if((string)\trim((string)$message) == '') {
+		if((string)\trim((string)$message) === '') {
 			return; // for HTML messages make non sense !
 		} //end if
 		//--
@@ -163,7 +165,7 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 		} //end if
 		$test = ob_get_contents();
 		ob_end_clean();
-		if((string)$test != '') {
+		if((string)$test !== '') {
 			\SmartFrameworkRuntime::Raise500Error(__METHOD__.' # InitTask() must not output anything by echo !');
 			return false;
 		} //end if
@@ -172,16 +174,16 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 			return false;
 		} //end if
 		if(\Smart::array_size($arr_vars) > 0) {
-			if(\Smart::array_type_test($arr_vars) != 2) {
+			if((int)\Smart::array_type_test($arr_vars) !== 2) {
 				\SmartFrameworkRuntime::Raise500Error(__METHOD__.' # InitTask() the returned array() must be associative !');
 				return false;
 			} //end if
 		} //end if
 		//--
-		if((string)\trim((string)$this->app_tpl) != '') {
+		if((string)\trim((string)$this->app_tpl) !== '') {
 			if(
 				((int)\strlen((string)$this->app_tpl) < 10) OR
-				(\substr((string)$this->app_tpl, -9, 9) != '.mtpl.htm') OR
+				((string)\substr((string)$this->app_tpl, -9, 9) !== '.mtpl.htm') OR
 				(!\SmartFileSysUtils::checkIfSafePath((string)$this->app_tpl)) OR
 				(!\SmartFileSysUtils::isFile((string)$this->app_tpl))
 			) {
@@ -194,7 +196,7 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 		} //end if
 		//--
 		if(\is_string($this->workvar)) {
-			if((string)$this->workvar != '') { // conditional by workvar
+			if((string)$this->workvar !== '') { // conditional by workvar
 				if(\SmartFrameworkSecurity::ValidateUrlVariableName((string)$this->workvar)) {
 					if(!$this->RequestVarGet((string)$this->workvar)) {
 						$this->working = false;
@@ -204,7 +206,7 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 		} //end if
 		//--
 		$this->app_main_url = (string) \trim((string)$this->app_main_url);
-		if((string)$this->app_main_url == '') {
+		if((string)$this->app_main_url === '') {
 			$this->app_main_url = (string) $this->ControllerGetParam('url-script').'?page=auth-admins.tasks';
 		} //end if
 		//--
@@ -245,22 +247,22 @@ abstract class AbstractTaskController extends \SmartAbstractAppController {
 		if(\is_array($this->sficon) AND (\Smart::array_size($this->sficon) > 0)) {
 			foreach($this->sficon as $key => $val) {
 				if(\Smart::is_nscalar($val)) {
-					if((string)\trim((string)$val) != '') {
+					if((string)\trim((string)$val) !== '') {
 						$icon .= ' &nbsp;&nbsp; <i class="sfi sfi-xl sfi-'.\Smart::escape_html((string)$val).'"></i>';
 					} //end if
 				} //end if
 			} //end foreach
-		} elseif((string)trim((string)$this->sficon) != '') {
+		} elseif((string)\trim((string)$this->sficon) !== '') {
 			$icon = ' &nbsp;&nbsp; <i class="sfi sfi-xl sfi-'.\Smart::escape_html((string)$this->sficon).'"></i>';
 		} //end if
 		//--
-		if((string)$err != '') { // error
+		if((string)$err !== '') { // error
 			echo (string) \SmartComponents::operation_error((string)\Smart::nl_2_br((string)\Smart::escape_html((string)$err)).$icon);
-		} elseif((string)$warn != '') { // warning
+		} elseif((string)$warn !== '') { // warning
 			echo (string) \SmartComponents::operation_warn((string)\Smart::nl_2_br((string)\Smart::escape_html((string)$warn)).$icon);
-		} elseif((string)$notice != '') { // notice, with extra support for an extra note in HTML format
+		} elseif((string)$notice !== '') { // notice, with extra support for an extra note in HTML format
 			echo (string) \SmartComponents::operation_notice((string)\Smart::nl_2_br((string)\Smart::escape_html((string)$notice)).$icon);
-			if((string)\trim((string)$this->notehtml) != '') {
+			if((string)\trim((string)$this->notehtml) !== '') {
 				echo "\n";
 				echo (string) $this->notehtml;
 			} //end if

@@ -11,13 +11,15 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'TASK'); // TASK
 define('SMART_APP_MODULE_AUTH', true);
 
 
 final class SmartAppTaskController extends SmartAbstractAppController {
 
-	// r.20260128
+	// r.20261128
 
 	// this is the auth users cluster account sync
 
@@ -75,7 +77,7 @@ final class SmartAppTaskController extends SmartAbstractAppController {
 			case 'auth-users:cluster:set:account.json':
 				//--
 				$status = (int) $this->authUsersClusterSetAccountJson((string)$action, (string)$data, (string)$checksum);
-				if((int)$status == 200) {
+				if((int)$status === 200) {
 					$message = 'OK';
 				} else {
 					$message = 'Operation Failed';
@@ -108,13 +110,13 @@ final class SmartAppTaskController extends SmartAbstractAppController {
 
 	private function authUsersClusterSetAccountJson(string $action, string $data, string $checksum) : int {
 		//--
-		if((!defined('SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) == '')) {
+		if((!defined('SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)trim((string)SMART_FRAMEWORK_SECURITY_KEY) === '')) {
 			Smart::log_warning(__METHOD__.' # SMART_FRAMEWORK_SECURITY_KEY is not defined or empty !');
 			return 750;
 		} //end if
 		//--
 		$cluster = (string) trim((string)SmartAuth::get_cluster_id());
-		if((string)$cluster == '') {
+		if((string)$cluster === '') {
 			Smart::log_warning(__METHOD__.' # Invalid Request, this Auth Cluster Server (not master) have an Empty Cluster ID');
 			return 752;
 		} //end if
@@ -123,28 +125,28 @@ final class SmartAppTaskController extends SmartAbstractAppController {
 			return 753;
 		} //end if
 		//--
-		if((string)strtolower((string)$action) != 'auth-users:cluster:set:account.json') {
+		if((string)strtolower((string)$action) !== 'auth-users:cluster:set:account.json') {
 			Smart::log_warning(__METHOD__.' # Action is Invalid: `'.$action.'`');
 			return 754;
 		} //end if
 		//--
-		if((string)trim((string)$data) == '') {
+		if((string)trim((string)$data) === '') {
 			Smart::log_warning(__METHOD__.' # Data is Empty');
 			return 755;
 		} //end if
 		//--
-		if((string)trim((string)$checksum) == '') {
+		if((string)trim((string)$checksum) === '') {
 			Smart::log_warning(__METHOD__.' # Data Checksum is Empty');
 			return 756;
 		} //end if
 		//--
-		if((string)$checksum != (string)SmartHashCrypto::checksum((string)$action."\r".$data)) {
+		if((string)$checksum !== (string)SmartHashCrypto::checksum((string)$action."\r".$data)) {
 			Smart::log_warning(__METHOD__.' # Data Checksum Failed');
 			return 757;
 		} //end if
 		//--
 		$data = (string) trim((string)SmartCipherCrypto::t3f_decrypt((string)$data, 'AuthUsers:Cluster:'."\r".SMART_FRAMEWORK_SECURITY_KEY, true)); // {{{SYNC-USER-AUTH-CLUSTER-CRYPTO-EXCHANGE-KEY}}}
-		if((string)$data == '') {
+		if((string)$data === '') {
 			Smart::log_warning(__METHOD__.' # Data Decryption Failed');
 			return 760;
 		} //end if
@@ -156,7 +158,7 @@ final class SmartAppTaskController extends SmartAbstractAppController {
 		} //end if
 		//--
 		$data['cluster'] = (string) trim((string)($data['cluster'] ?? null));
-		if((string)$data['cluster'] == '') {
+		if((string)$data['cluster'] === '') {
 			Smart::log_warning(__METHOD__.' # Account Data Cluster is Empty');
 			return 770;
 		} //end if
@@ -164,14 +166,14 @@ final class SmartAppTaskController extends SmartAbstractAppController {
 			Smart::log_warning(__METHOD__.' # Account Data Cluster is Invalid');
 			return 771;
 		} //end if
-		if((string)$data['cluster'] != (string)$cluster) {
+		if((string)$data['cluster'] !== (string)$cluster) {
 			Smart::log_warning(__METHOD__.' # Account Data Cluster is Wrong');
 			return 772;
 		} //end if
 		//--
 		$email = (string) trim((string)($data['email'] ?? null));
 		if( // {{{SYNC-AUTH-USERS-EMAIL-AS-USERNAME-SAFE-VALIDATION}}}
-			((string)$email == '')
+			((string)$email === '')
 			OR
 			((int)strlen((string)$email) < 5)
 			OR
@@ -186,15 +188,15 @@ final class SmartAppTaskController extends SmartAbstractAppController {
 		} //end if
 		//--
 		$data['id'] = (string) trim((string)($data['id'] ?? null));
-		if((string)$data['id'] == '') {
+		if((string)$data['id'] === '') {
 			Smart::log_warning(__METHOD__.' # Account User ID is Empty for `'.$email.'`');
 			return 774;
 		} //end if
 		$id = (string) trim((string)\SmartModExtLib\AuthUsers\Utils::userAccountIdToUserName((string)$data['id']));
 		if( // {{{SYNC-AUTH-USERS-SAFE-VALIDATE-ID}}}
-			((string)$id == '')
+			((string)$id === '')
 			OR
-			((int)strlen((string)$id) != 21)
+			((int)strlen((string)$id) !== 21)
 			OR
 			(strpos((string)$id, '.') === false)
 			OR

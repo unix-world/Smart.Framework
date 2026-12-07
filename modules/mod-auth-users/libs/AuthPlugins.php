@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -45,7 +47,7 @@ final class AuthPlugins {
 	public static function pluginExists(string $id) : bool {
 		//--
 		$id = (string) \strtolower((string)\trim((string)$id));
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return false;
 		} //end if
 		//--
@@ -67,7 +69,7 @@ final class AuthPlugins {
 	public static function getPluginIdentity(string $id) : array {
 		//--
 		$id = (string) \strtolower((string)\trim((string)$id));
-		if((string)$id == '') {
+		if((string)$id === '') {
 			return [];
 		} //end if
 		//--
@@ -162,7 +164,7 @@ final class AuthPlugins {
 			return [];
 		} //end if
 		//--
-		if((int)\Smart::array_type_test($plugins) != 2) { // associative
+		if((int)\Smart::array_type_test($plugins) !== 2) { // associative
 			\Smart::log_warning(__METHOD__.' # Invalid Auth Plugins Definitions in Config');
 			return [];
 		} //end if
@@ -194,7 +196,7 @@ final class AuthPlugins {
 					return [];
 				} //end if
 				$val[(string)$keys[$i]] = (string) \trim((string)($val[(string)$keys[$i]] ?? null));
-				if((string)\trim((string)($val[(string)$keys[$i]] ?? null)) == '') {
+				if((string)\trim((string)($val[(string)$keys[$i]] ?? null)) === '') {
 					\Smart::log_warning(__METHOD__.' # Invalid Auth Plugins Definitions in Config at entry: '.$key.' ; Empty Value for Key: `'.$keys[$i].'`');
 					return [];
 				} //end if

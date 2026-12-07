@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 // [PHP8]
 
 //=====================================================================================
@@ -39,7 +41,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @ignore
  *
  * @depends     PHP classes: Smart, SmartHashCrypto, SmartQR2DBarcode
- * @version 	v.20260128
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -66,7 +68,7 @@ final class Auth2FTotp {
 		//--
 		// The Bits selected here must be lower or equal with the hashing algo to have ZERO possible collisions !
 		//--
-		if((int)((int)$bits % 8) != 0) {
+		if((int)((int)$bits % 8) !== 0) {
 			\Smart::log_warning(__METHOD__.' # ERROR: Bits must be a multiple of 8');
 			return '';
 		} //end if
@@ -95,7 +97,7 @@ final class Auth2FTotp {
 		// https://github.com/google/google-authenticator/wiki/Key-Uri-Format
 		//--
 		$issuer = (string) \trim((string)$issuer);
-		if((string)$issuer == '') {
+		if((string)$issuer === '') {
 			$issuer = 'SmartTwoFactorAuthTOTP';
 		} //end if
 		//--
@@ -110,7 +112,7 @@ final class Auth2FTotp {
 		//--
 		$barcode_2faurl = (string) \trim((string)$barcode_2faurl);
 		if(
-			((string)$barcode_2faurl == '')
+			((string)$barcode_2faurl === '')
 			OR
 			(\strpos((string)$barcode_2faurl, (string)self::URL_OTPAUTH) !== 0)
 		) {
@@ -127,7 +129,7 @@ final class Auth2FTotp {
 	public static function IsSecretValid(string $secret) : bool {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			return false;
 		} //end if
 		//--
@@ -137,7 +139,7 @@ final class Auth2FTotp {
 		} //end if
 		//--
 		$key = (string) self::b32dec((string)$secret); // do not trim decoded key !
-		if((string)\trim((string)$key) == '') {
+		if((string)\trim((string)$key) === '') {
 			return false;
 		} //end if
 		//--
@@ -152,7 +154,7 @@ final class Auth2FTotp {
 	public static function GenerateToken(string $secret, string $algo='sha512', int $length=8, int $tint=30, int $adjsec=0) : string {
 		//--
 		$secret = (string) \trim((string)$secret);
-		if((string)$secret == '') {
+		if((string)$secret === '') {
 			\Smart::log_warning(__METHOD__.' # ERROR: Empty Hex Key');
 			return '';
 		} elseif((int)\strlen((string)$secret) < 20) { // actually is 26 (128 bit), but be more flexible
@@ -169,7 +171,7 @@ final class Auth2FTotp {
 		} //end if
 		//--
 		$key = (string) self::b32dec((string)$secret); // do not trim decoded key !
-		if((string)\trim((string)$key) == '') {
+		if((string)\trim((string)$key) === '') {
 			\Smart::log_warning(__METHOD__.' # ERROR: Empty Key');
 			return '';
 		} //end if

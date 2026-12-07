@@ -11,12 +11,14 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX
 
 
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// r.20260128
+	// r.20261128
 
 	// it runs just on auth master server
 	// this is the auth users public authorize (api) used for: signin, register, recovery
@@ -102,7 +104,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 			$title    = (string) $this->translator->text('api-session-expired');
 			$message  = (string) $this->translator->text('api-session-error-persist');
 			//--
-			if((string)\SmartModExtLib\AuthUsers\Utils::setCsrfCookie() != '') {
+			if((string)\SmartModExtLib\AuthUsers\Utils::setCsrfCookie() !== '') {
 				$message = (string) $this->translator->text('api-session-new');
 			} //end if
 			//--
@@ -132,9 +134,9 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$redirect = '';
 					//--
 					$message = '';
-					if((string)trim((string)$frm['user']) == '') {
+					if((string)trim((string)$frm['user']) === '') {
 						$message = (string) $this->translator->text('api-auth-user-empty');
-					} else if((string)trim((string)$frm['pass']) == '') {
+					} else if((string)trim((string)$frm['pass']) === '') {
 						$message = (string) $this->translator->text('api-auth-pass-empty');
 					} else if((SmartAuth::validate_auth_ext_username((string)$frm['user']) !== true) AND (SmartAuth::validate_auth_username((string)$frm['user']) !== true)) { // can be email or user id
 						$message = (string) $this->translator->text('api-auth-user-invalid');
@@ -152,19 +154,19 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						$isCaptchaValid = true; // captcha is not enabled, consider it true
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
-						if((strpos((string)$frm['user'], '@') === false) && ((int)strlen((string)$frm['user']) == 21)) {
+						if((strpos((string)$frm['user'], '@') === false) && ((int)strlen((string)$frm['user']) === 21)) {
 							$userData = (array) \SmartModDataModel\AuthUsers\AuthUsersFrontend::getAccountById((string)$frm['user']);
 							if((int)Smart::array_size($userData) > 0) { // {{{SYNC-VALIDATE-AUTH-BY-USERNAME}}}
 								if(
-									((string)trim((string)($userData['id'] ?? null)) != '') // acount id is not empty
+									((string)trim((string)($userData['id'] ?? null)) !== '') // acount id is not empty
 									AND
-									((int)strlen((string)($userData['id'] ?? null)) == 21) // account id is 21 chars, valid
+									((int)strlen((string)($userData['id'] ?? null)) === 21) // account id is 21 chars, valid
 									AND
 									((string)($userData['id'] ?? null) === (string)\SmartModExtLib\AuthUsers\Utils::userNameToUserAccountId((string)$frm['user'])) // account id match the login user id
 									AND
-									((string)trim((string)($userData['email'] ?? null)) != '') // account have an email address
+									((string)trim((string)($userData['email'] ?? null)) !== '') // account have an email address
 									AND
 									(strpos((string)($userData['email'] ?? null), '@') !== false) // which is valid
 									AND
@@ -182,11 +184,11 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//Smart::log_notice(print_r($userData,1));
 						if((int)Smart::array_size($userData) > 0) {
 							if(
-								((string)trim((string)($userData['id'] ?? null)) == '') // if ID is empty
+								((string)trim((string)($userData['id'] ?? null)) === '') // if ID is empty
 								OR
-								((int)strlen((string)($userData['id'] ?? null)) != 21) // or have an invalid length
+								((int)strlen((string)($userData['id'] ?? null)) !== 21) // or have an invalid length
 								OR
-								((string)trim((string)($userData['email'] ?? null)) == '') // if email is empty
+								((string)trim((string)($userData['email'] ?? null)) === '') // if email is empty
 								OR
 								(strpos((string)($userData['email'] ?? null), '@') === false) // or email not valid, redundant safety check
 								OR
@@ -200,12 +202,12 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						if((int)Smart::array_size($userData) > 0) {
 							$isUserExists = true;
 							if(
-								((string)trim((string)($userData['password'] ?? null)) != '') // if pass hash is not empty
+								((string)trim((string)($userData['password'] ?? null)) !== '') // if pass hash is not empty
 								AND
 								( // {{{SYNC-ALLOWED-PASS-ALGOS}}}
-									((int)($userData['passalgo'] ?? null) == (int)SmartAuth::ALGO_PASS_SMART_SAFE_SF_PASS)
+									((int)($userData['passalgo'] ?? null) === (int)SmartAuth::ALGO_PASS_SMART_SAFE_SF_PASS)
 									OR
-									((int)($userData['passalgo'] ?? null) == (int)SmartAuth::ALGO_PASS_SMART_SAFE_BCRYPT)
+									((int)($userData['passalgo'] ?? null) === (int)SmartAuth::ALGO_PASS_SMART_SAFE_BCRYPT)
 								)
 								AND
 								(\SmartModExtLib\AuthUsers\Utils::verifyPassword((string)$frm['user'], (string)$frm['pass'], (int)($userData['passalgo'] ?? null), (string)($userData['password'] ?? null)) === true)
@@ -214,7 +216,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							} elseif(
 								((int)intval($userData['passresetcnt'] ?? null) > 0)
 								AND
-								((string)trim((string)($userData['passresetotc'] ?? null)) != '') // if passcode hash is not empty
+								((string)trim((string)($userData['passresetotc'] ?? null)) !== '') // if passcode hash is not empty
 								AND
 								(\SmartModExtLib\AuthUsers\Utils::isValidOneTimePassCodePlain((string)$frm['pass']) === true)
 								AND
@@ -237,16 +239,16 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if((int)$userData['status'] <= 0) { // {{{SYNC-ACCOUNT-STATUS-DISABLED}}}
 							$status = 'NOTICE';
 							$message = (string) $this->translator->text('api-auth-account-disabled');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(\SmartModExtLib\AuthUsers\Utils::isAuth2FAEnabled() !== false) { // 2FA is active
-							if((string)trim((string)$frm['2fa']) == '') { // 2FA code is empty
+							if((string)trim((string)$frm['2fa']) === '') { // 2FA code is empty
 								$status = 'WARN';
 								$title = (string) $this->translator->text('api-auth-2fa-required');
 								$message = (string) $this->translator->text('api-auth-2fa-empty');
@@ -256,8 +258,8 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 								$message = (string) $this->translator->text('api-auth-2fa-invalid');
 							} //end if else
 							if(\SmartModExtLib\AuthUsers\Utils::isAuth2FARequired() === false) { // 2FA is active but not mandatory
-								if((string)trim((string)$frm['2fa']) == '') { // 2FA code is empty
-									if((string)trim((string)($userData['fa2'] ?? null)) != '') { // user has 2FA enabled
+								if((string)trim((string)$frm['2fa']) === '') { // 2FA code is empty
+									if((string)trim((string)($userData['fa2'] ?? null)) !== '') { // user has 2FA enabled
 										$status = 'INFO';
 										$title = (string) $this->translator->text('api-auth-2fa-required');
 										$message = (string) $this->translator->text('api-auth-2fa-hint');
@@ -273,11 +275,11 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						} //end if else
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if($is2FASkipped === true) {
 							$is2FACodeOK = true; // 2FA verification is skipped because is inactive or user has not 2FA enabled, consider it OK
 						} else {
-							if((string)$frm['2fa'] != '') {
+							if((string)$frm['2fa'] !== '') {
 								if(\SmartModExtLib\AuthUsers\Utils::verify2FACode((string)\SmartModExtLib\AuthUsers\Utils::userAccountIdToUserName((string)($userData['id'] ?? null)), (string)$frm['2fa'], (string)($userData['fa2'] ?? null), true) === true) { // ok ; is encrypted
 									$is2FACodeOK = true; // 2FA verification is OK
 								} else {
@@ -288,7 +290,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(($isCaptchaValid === true) AND ($isUserExists === true) AND ($isPasswordMatch === true) AND ($is2FACodeOK === true)) {
 							//-- all OK, auth success, can issue the JWT Token
 							$provider = '@'; // {{{SYNC-AUTH-USERS-PROVIDER-SELF}}}
@@ -296,18 +298,18 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							if($jwt['err'] !== false) {
 								$status = 'FAIL';
 								$message = (string) $this->translator->text('api-auth-jwt-failed').': '.(int)$jwt['err'];
-							} else if((string)trim((string)$jwt['token']) == '') {
+							} else if((string)trim((string)$jwt['token']) === '') {
 								$status = 'FAIL';
 								$message = (string) $this->translator->text('api-auth-jwt-failed').': 501';
-							} if((string)trim((string)$jwt['serial']) == '') {
+							} if((string)trim((string)$jwt['serial']) === '') {
 								$status = 'FAIL';
 								$message = (string) $this->translator->text('api-auth-jwt-failed').': 502';
-							} if((string)trim((string)$jwt['sign']) == '') {
+							} if((string)trim((string)$jwt['sign']) === '') {
 								$status = 'FAIL';
 								$message = (string) $this->translator->text('api-auth-jwt-failed').': 503';
 							} //end if else
 							//--
-							if((string)$message == '') {
+							if((string)$message === '') {
 								$arrLoginInfo = [
 									'auth:date-time' 		=> (string) date('Y-m-d H:i:s O'),
 									'auth:ip-address' 		=> (string) SmartUtils::get_ip_client(),
@@ -341,7 +343,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 								} //end if
 							} //end if
 							//--
-							if((string)$message == '') {
+							if((string)$message === '') {
 								if(\SmartModExtLib\AuthUsers\AuthCookie::setJwtCookie((string)$jwt['token']) !== true) {
 									$status = 'NOTICE';
 									$message = (string) $this->translator->text('api-auth-cookie-failed').': 506';
@@ -355,14 +357,14 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						} //end if else
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-auth-success');
 						$message = (string) $this->translator->text('api-auth-signed-in');
 						//-- {{{SYNC-AUTH-USERS-LOGIN-REDIRECT}}}
 						$redirect = (string) trim((string)\SmartModExtLib\AuthUsers\Utils::getRedirUrlCookie());
-						if((string)$redirect == '') {
+						if((string)$redirect === '') {
 							$redirect = (string) \SmartModExtLib\AuthUsers\Utils::AUTH_USERS_URL_ACCOUNT;
 						} //end if
 						//-- {{{SYNC-AUTH-USERS-CLEAR-COOKIES}}}
@@ -389,11 +391,11 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$redirect = '';
 					//--
 					$message = '';
-					if((string)trim((string)$frm['email']) == '') {
+					if((string)trim((string)$frm['email']) === '') {
 						$message = (string) $this->translator->text('api-auth-user-empty');
-					} else if((string)trim((string)$frm['pass']) == '') {
+					} else if((string)trim((string)$frm['pass']) === '') {
 						$message = (string) $this->translator->text('api-auth-pass-empty');
-					} else if((string)trim((string)$frm['rpass']) == '') {
+					} else if((string)trim((string)$frm['rpass']) === '') {
 						$message = (string) $this->translator->text('api-auth-repass-empty');
 					} else if((string)$frm['pass'] !== (string)$frm['rpass']) {
 						$message = (string) $this->translator->text('api-auth-repass-invalid');
@@ -413,19 +415,19 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						$isCaptchaValid = true; // captcha is not enabled, consider it true
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(\SmartModExtLib\AuthUsers\AuthRegister::isRegistrationAllowedFromClientIp() !== true) {
 							$message = (string) $this->translator->text('api-register-ip-failed');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(\SmartModDataModel\AuthUsers\AuthUsersFrontend::canRegisterAccount((string)$frm['email']) !== true) {
 							$message = (string) $this->translator->text('api-register-acc-fail');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$regToken = (array) \SmartModExtLib\AuthUsers\AuthRegister::tokenCreate((string)$frm['email'], (string)$frm['pass']);
 						//print_r($regToken);
@@ -433,7 +435,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							$message = (string) $this->translator->text('api-register-failed').': '.(int)$regToken['err'];
 						} //end if
 						//--
-						if((string)$message == '') {
+						if((string)$message === '') {
 							$vfyRegToken = (array) \SmartModExtLib\AuthUsers\AuthRegister::tokenValidate((string)$regToken['token'], (string)$regToken['hash']);
 							//print_r($vfyRegToken);
 							if($vfyRegToken['err'] !== 0) {
@@ -443,17 +445,17 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
-						if((string)trim((string)($regToken['hash'] ?? null)) == '') {
+					if((string)$message === '') {
+						if((string)trim((string)($regToken['hash'] ?? null)) === '') {
 							$message = (string) $this->translator->text('api-register-internal-err').': (C)'; // Code is N/A
-						} else if((string)trim((string)($regToken['token'] ?? null)) == '') {
+						} else if((string)trim((string)($regToken['token'] ?? null)) === '') {
 							$message = (string) $this->translator->text('api-register-internal-err').': (T)'; // Token is N/A
 						} //end if else
 					} //end if
 					//--
-					//if((string)$message == '') { $message = 'OK:test'; }
+					//if((string)$message === '') { $message = 'OK:test'; }
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						if((defined('SMART_AUTHUSERS_REGISTER_NOEMAIL')) AND (SMART_AUTHUSERS_REGISTER_NOEMAIL === true)) {
 							$redirect = (string) \SmartModExtLib\AuthUsers\AuthRegister::buildUrlActivate((string)($regToken['token'] ?? null), (string)($regToken['hash'] ?? null));
@@ -463,7 +465,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 								$urlContainsHash = true;
 							} //end if
 							$success = (int) \SmartModExtLib\AuthUsers\AuthEmail::mailSendRegistration((string)$frm['email'], (string)($regToken['token'] ?? null), (string)($regToken['hash'] ?? null), (bool)$urlContainsHash);
-							if((int)$success == 1) {
+							if((int)$success === 1) {
 								$redirect = (string) \SmartModExtLib\AuthUsers\AuthRegister::buildUrlActivate((string)($regToken['token'] ?? null)); // don't send hash in URL in this case, will be sent by email
 							} else {
 								$message = (string) $this->translator->text('api-register-email-failed').': '.(int)$success;
@@ -472,7 +474,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-register-success');
@@ -497,41 +499,41 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$redirect = '';
 					//--
 					$message = '';
-					if((string)trim((string)$frm['token']) == '') {
+					if((string)trim((string)$frm['token']) === '') {
 						$message = (string) $this->translator->text('api-activate-acc-empty-token');
-					} else if((string)trim((string)$frm['hash']) == '') {
+					} else if((string)trim((string)$frm['hash']) === '') {
 						$message = (string) $this->translator->text('api-activate-acc-empty-code');
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(\SmartModExtLib\AuthUsers\AuthRegister::isRegistrationAllowedFromClientIp() !== true) {
 							$message = (string) $this->translator->text('api-register-ip-failed');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$vfyRegToken = (array) \SmartModExtLib\AuthUsers\AuthRegister::tokenValidate((string)$frm['token'], (string)$frm['hash']);
 						//print_r($vfyRegToken);
 						if($vfyRegToken['err'] !== 0) {
-							if((int)$vfyRegToken['err'] == 178) { // {{{SYNC-ACTIVATION-CODE-HASH-CHECK-CODE}}}
+							if((int)$vfyRegToken['err'] === 178) { // {{{SYNC-ACTIVATION-CODE-HASH-CHECK-CODE}}}
 								$message = (string) $this->translator->text('api-activate-acc-invalid-code');
 							} else {
 								$message = (string) $this->translator->text('api-activate-acc-failed').': '.(int)$vfyRegToken['err'];
 							} //end if else
 						} //end if
 						//--
-						if((string)$message == '') {
+						if((string)$message === '') {
 							if(\SmartModDataModel\AuthUsers\AuthUsersFrontend::canRegisterAccount((string)trim((string)$vfyRegToken['token']['e'])) !== true) {
 								$message = (string) $this->translator->text('api-activate-acc-error');
 							} //end if
 						} //end if
 						//--
-						if((string)$message == '') {
+						if((string)$message === '') {
 							if((int)Smart::array_size($vfyRegToken['token']) <= 0) {
 								$message = (string) $this->translator->text('api-activate-acc-empty-data');
 							} //end if
-							if((string)$message == '') {
+							if((string)$message === '') {
 								$success = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::createAccount([
 									'email' 	=> (string) strtolower((string)trim((string)$vfyRegToken['token']['e'])),
 									'password' 	=> (string) trim((string)$vfyRegToken['token']['p']),
@@ -548,7 +550,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-activate-acc-success');
@@ -579,7 +581,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$redirect = '';
 					//--
 					$message = '';
-					if((string)trim((string)$frm['user']) == '') {
+					if((string)trim((string)$frm['user']) === '') {
 						$message = (string) $this->translator->text('api-pass-recovery-empty-user-email');
 					} //end if else
 					//--
@@ -593,19 +595,19 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						$isCaptchaValid = true; // captcha is not enabled, consider it true
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
-						if((strpos((string)$frm['user'], '@') === false) && ((int)strlen((string)$frm['user']) == 21)) {
+						if((strpos((string)$frm['user'], '@') === false) && ((int)strlen((string)$frm['user']) === 21)) {
 							$userData = (array) \SmartModDataModel\AuthUsers\AuthUsersFrontend::getAccountById((string)$frm['user']);
 							if((int)Smart::array_size($userData) > 0) { // {{{SYNC-VALIDATE-AUTH-BY-USERNAME}}}
 								if(
-									((string)trim((string)($userData['id'] ?? null)) != '') // acount id is not empty
+									((string)trim((string)($userData['id'] ?? null)) !== '') // acount id is not empty
 									AND
-									((int)strlen((string)($userData['id'] ?? null)) == 21) // account id is 21 chars, valid
+									((int)strlen((string)($userData['id'] ?? null)) === 21) // account id is 21 chars, valid
 									AND
 									((string)($userData['id'] ?? null) === (string)\SmartModExtLib\AuthUsers\Utils::userNameToUserAccountId((string)$frm['user'])) // account id match the login user id
 									AND
-									((string)trim((string)($userData['email'] ?? null)) != '') // account have an email address
+									((string)trim((string)($userData['email'] ?? null)) !== '') // account have an email address
 									AND
 									(strpos((string)($userData['email'] ?? null), '@') !== false) // which is valid
 									AND
@@ -623,11 +625,11 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//Smart::log_notice(print_r($userData,1));
 						if((int)Smart::array_size($userData) > 0) {
 							if(
-								((string)trim((string)($userData['id'] ?? null)) == '') // if ID is empty
+								((string)trim((string)($userData['id'] ?? null)) === '') // if ID is empty
 								OR
-								((int)strlen((string)($userData['id'] ?? null)) != 21) // or have an invalid length
+								((int)strlen((string)($userData['id'] ?? null)) !== 21) // or have an invalid length
 								OR
-								((string)trim((string)($userData['email'] ?? null)) == '') // if email is empty
+								((string)trim((string)($userData['email'] ?? null)) === '') // if email is empty
 								OR
 								(strpos((string)($userData['email'] ?? null), '@') === false) // or email not valid, redundant safety check
 								OR
@@ -649,7 +651,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							//--
 							$lastDtReset = (string) trim((string)($userData['passresetldt'] ?? null));
 							$lastReset = 0;
-							if((string)$lastReset != '') {
+							if((string)$lastReset !== '') {
 								$lastReset = (int) strtotime((string)$lastDtReset);
 							} //end if
 							$diffReset = 0;
@@ -703,11 +705,11 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(($isCaptchaValid === true) AND ($isUserExists === true)) {
-							if((string)$oneTimePass != '') { // send email
+							if((string)$oneTimePass !== '') { // send email
 								$success = (int) \SmartModExtLib\AuthUsers\AuthEmail::mailSendRecovery(($userData['email'] ?? null), (string)$oneTimePass);
-								if((int)$success != 1) {
+								if((int)$success !== 1) {
 									$message = (string) $this->translator->text('api-pass-recovery-email-failed').' ('.(int)$success.')';
 								} //end if
 							} else {
@@ -719,7 +721,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						} //end if else
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('recovery-title');
@@ -732,7 +734,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if(((string)$frm['user'] != '') AND ($isCaptchaValid === true)) {
+					if(((string)$frm['user'] !== '') AND ($isCaptchaValid === true)) {
 						\SmartModExtLib\AuthUsers\Utils::clearAuthUsersCaptchaHtml(); // clear captcha cookies on every try
 					} //end if
 					//--

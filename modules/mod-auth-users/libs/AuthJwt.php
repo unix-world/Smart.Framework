@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -30,7 +32,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -72,7 +74,7 @@ final class AuthJwt {
 		//--
 		$email = (string) \strtolower((string)\trim((string)$email));
 		if( // {{{SYNC-AUTH-USERS-EMAIL-AS-USERNAME-SAFE-VALIDATION}}}
-			((string)$email == '')
+			((string)$email === '')
 			OR
 			((int)\strlen((string)$email) < 5)
 			OR
@@ -87,22 +89,22 @@ final class AuthJwt {
 		} //end if
 		//--
 		$id = (string) \trim((string)$id);
-		if(((string)$id == '') OR ((int)\strlen((string)$id) != 21)) {
+		if(((string)$id === '') OR ((int)\strlen((string)$id) !== 21)) {
 			$jwt['err'] = 904;
 			return (array) $jwt;
 		} //end if
 		$id = (string) \trim((string)\SmartModExtLib\AuthUsers\Utils::userAccountIdToUserName((string)$id));
-		if(((string)$id == '') OR ((int)\strlen((string)$id) != 21)) {
+		if(((string)$id === '') OR ((int)\strlen((string)$id) !== 21)) {
 			$jwt['err'] = 905;
 			return (array) $jwt;
 		} //end if
 		//--
 		$provider = (string) \trim((string)$provider);
-		if((string)$provider == '') {
+		if((string)$provider === '') {
 			$jwt['err'] = 906;
 			return (array) $jwt;
 		} //end if
-		if((string)$provider != '@') { // {{{SYNC-AUTH-USERS-PROVIDER-SELF}}}
+		if((string)$provider !== '@') { // {{{SYNC-AUTH-USERS-PROVIDER-SELF}}}
 			if(!\preg_match((string)\SmartModExtLib\AuthUsers\AuthPlugins::AUTH_USERS_PLUGINS_VALID_ID_REGEX, (string)$provider)) {
 				$jwt['err'] = 907;
 				return (array) $jwt;
@@ -142,7 +144,7 @@ final class AuthJwt {
 		];
 		//--
 		$xtras = (string) \trim((string)self::xtrasMode((string)$mode, (string)$email));
-		if((string)$xtras == '') {
+		if((string)$xtras === '') {
 			\Smart::log_warning(__METHOD__.' # JWT Xtras are Empty');
 			$jwt['err'] = 921;
 			return (array) $jwt;
@@ -151,10 +153,10 @@ final class AuthJwt {
 		$xtras .= '|'.\Smart::json_encode((array)$xtrarr, false, true, false, 2); // max 2 sub-levels ; {{{SYNC-JWT-XTRARR-JSON-LEVELS}}}
 		//--
 		$ipaddr = '*'; // api
-		if((string)$mode == 'cookie') {
+		if((string)$mode === 'cookie') {
 			$ipaddr = (string) \SmartUtils::get_ip_client(); // this must be the current client IP address to bind the token by
 		} //end if
-		if((string)\trim((string)$ipaddr) == '') {
+		if((string)\trim((string)$ipaddr) === '') {
 			\Smart::log_warning(__METHOD__.' # JWT IP Address is Empty');
 			$jwt['err'] = 922;
 			return (array) $jwt;
@@ -162,7 +164,7 @@ final class AuthJwt {
 		//--
 		$token = (array) \SmartAuth::jwt_token_create((string)self::AUTH_USERS_JWT_ALGO, (string)$email, (string)$ipaddr, (string)\SmartModExtLib\AuthUsers\Utils::AUTH_USERS_AREA, (string)$issuer, (int)$expire, (array)$privs, (array)$restr, (string)$xtras, 2); // TF:enc
 		// \Smart::log_notice(__METHOD__.' # '.\print_r($token,1));
-		if((string)($token['error'] ?? null) != '') {
+		if((string)($token['error'] ?? null) !== '') {
 			\Smart::log_warning(__METHOD__.' # JWT ERR: '.($token['error'] ?? null));
 			$jwt['err'] = 951;
 			return (array) $jwt;
@@ -194,7 +196,7 @@ final class AuthJwt {
 				return '';
 		} //end switch
 		//--
-		if((string)\trim((string)$uid) == '') {
+		if((string)\trim((string)$uid) === '') {
 			return '';
 		} //end if
 		//--
@@ -221,7 +223,7 @@ final class AuthJwt {
 		} //end switch
 		//--
 		$ipaddr = '*';
-		if((string)$mode == 'cookie') {
+		if((string)$mode === 'cookie') {
 			$ipaddr = (string) \SmartUtils::get_ip_client(); // this must be the current client IP address to validate with
 		} //end if
 		//--

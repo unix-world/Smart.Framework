@@ -21,7 +21,7 @@ define('SMART_APP_MODULE_AREA', 'SHARED');
  */
 abstract class abstractController extends SmartAbstractAppController {
 
-	private const MAX_RECORDS = 200; // max supported by jQuery Table Pagination is 1000 ; {{{SYNC-MAX-ROWS-JQUERY-TABLE-PAGINATION}}}
+	private const MAX_RECORDS = 1000; // max supported by Table Pagination is 1000 ; {{{SYNC-MAX-ROWS-ESQUERY-TABLE-PAGINATION}}}
 	private const ROWS_PER_PAGE = 10;
 
 	public function Run() {
@@ -43,15 +43,18 @@ abstract class abstractController extends SmartAbstractAppController {
 			'lib/core/plugins/fonts/typo/sans/ibm-plex-sans.css',
 			'lib/css/default.css',
 			'lib/css/toolkit/ux-toolkit.css',
-			'lib/css/toolkit/ux-toolkit-responsive.css'
+			'lib/css/toolkit/ux-toolkit-responsive.css',
+			'lib/js/framework/ui/table/table.css',
 		];
 		$headCss = (string) SmartViewHtmlHelpers::html_css_links((array)$arrCss);
 		//--
 
 		//--
 		$arrJs = [
-			'lib/js/jquery/jquery.js',
-			'lib/js/jquery/jquery.table-pagination.js',
+		//	'lib/js/jquery/jquery.js', // unused, replaced by esQuery
+			'lib/js/framework/smart-framework.pak.js',
+		//	'lib/js/framework/ui/pager/pager.js', // TODO
+			'lib/js/framework/ui/table/table.js',
 		];
 		$headJs = (string) SmartViewHtmlHelpers::html_js_scripts((array)$arrJs);
 		//--
@@ -70,7 +73,7 @@ abstract class abstractController extends SmartAbstractAppController {
 		//--
 		$numPages = (int) ceil(self::MAX_RECORDS / self::ROWS_PER_PAGE);
 		//--
-		$crrPage = (int) $this->RequestVarGet('ofs', '8', 'integer+');
+		$crrPage = (int) $this->RequestVarGet('ofs', '0', 'integer+');
 		if((int)$crrPage < 1) {
 			$crrPage = 1;
 		} elseif((int)$crrPage > (int)$numPages) {

@@ -1,9 +1,10 @@
 <!-- sign-up -->
 	<script>
 	const authSignUpRequest = () => {
-		const email = smartJ$Utils.stringPureVal(jQuery('input#fld-email').val(), true);
-		const pass = smartJ$Utils.stringPureVal(jQuery('input#fld-pass').val(), true);
-		const rpass = smartJ$Utils.stringPureVal(jQuery('input#fld-rpass').val(), true);
+		const $ = smartJ$Dom.$;
+		const email = smartJ$Utils.stringPureVal($('input#fld-email').val(), true);
+		const pass = smartJ$Utils.stringPureVal($('input#fld-pass').val(), true);
+		const rpass = smartJ$Utils.stringPureVal($('input#fld-rpass').val(), true);
 		const url = '?page=auth-users.authorize-api.json&action=register' + '&frm[email]=' + smartJ$Utils.escape_url(email) + '&frm[pass]=' + smartJ$Utils.escape_url(pass) + '&frm[rpass]=' + smartJ$Utils.escape_url(rpass);
 		smartJ$Browser.SubmitFormByAjax(null, url, 'yes');
 	};

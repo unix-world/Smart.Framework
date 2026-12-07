@@ -1,9 +1,11 @@
 <!DOCTYPE html>
+<!-- r.20261207 -->
 <html>
 <head>
 <meta charset="UTF-8">
 <link rel="icon" href="data:,">
 <title>CriptoJS</title>
+<style>* { font-family: 'IBM Plex Sans',arial,sans-serif; }</style>
 <style>
 button {
 	font-size: 1rem;
@@ -20,6 +22,17 @@ const unicodeString = 'Unicode String:		şŞţŢăĂîÎâÂșȘțȚ (05-09#';
 const hmacKey = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ.-:+=^!/*?&<>()[]{}@%$#|;,_~`"';
 </script>
 <script>
+const shake256Test = (str) => {
+	const hashHex = smartJ$CryptoHash.shake256(str, 0);
+	const hashB64 = smartJ$CryptoHash.shake256(str, 0, true);
+	console.log('SHAKE-256', '\n', 'HEX: ' + hashHex, '\n', 'B64: ' + hashB64, '\n', 'String: `' + str + '`');
+};
+const shake128Test = (str) => {
+	const hashHex = smartJ$CryptoHash.shake128(str, 0);
+	const hashB64 = smartJ$CryptoHash.shake128(str, 0, true);
+	console.log('SHAKE-128', '\n', 'HEX: ' + hashHex, '\n', 'B64: ' + hashB64, '\n', 'String: `' + str + '`');
+};
+
 const sh3a512Test = (str) => {
 	const hashHex = smartJ$CryptoHash.sh3a512(str);
 	const hashB64 = smartJ$CryptoHash.sh3a512(str, true);
@@ -146,6 +159,18 @@ const pbkdf2Test = (algo, str, key) => {
 <body>
 <h1>CriptoJS Test Page</h1>
 <ul>
+	<!-- SHAKE-256 -->
+	<li>
+		<button type="button" onclick="shake256Test(emptyString); return false;">SHAKE-256 (Empty)</button>
+		<button type="button" onclick="shake256Test(isoString); return false;">SHAKE-256 (ISO)</button>
+		<button type="button" onclick="shake256Test(unicodeString); return false;">SHAKE-256 (Unicode)</button>
+	</li>
+	<!-- SHAKE-128 -->
+	<li>
+		<button type="button" onclick="shake128Test(emptyString); return false;">SHAKE-128 (Empty)</button>
+		<button type="button" onclick="shake128Test(isoString); return false;">SHAKE-128 (ISO)</button>
+		<button type="button" onclick="shake128Test(unicodeString); return false;">SHAKE-128 (Unicode)</button>
+	</li>
 	<!-- SHA-3-512 / SHA-3-512-Hmac -->
 	<li>
 		<button type="button" onclick="sh3a512Test(emptyString); return false;">SHA3-512 (Empty)</button>

@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 // [PHP8]
 
 //=====================================================================================
@@ -28,7 +30,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * DEPENDS classes: 	Smart, SmartAuth, SmartEnvironment, SmartUtils, \SmartModExtLib\AuthAdmins\AuthProviderHttp
  * DEPENDS constants: 	SMART_FRAMEWORK_SECURITY_KEY
  *
- * @version 	v.20260128
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -177,14 +179,14 @@ abstract class AbstractAuthHandler {
 		if(!\defined('\\SMART_SOFTWARE_NAMESPACE')) {
 			return 'A required constant is missing: SMART_SOFTWARE_NAMESPACE !';
 		} //end if
-		if((string)\trim((string)\SMART_SOFTWARE_NAMESPACE) == '') {
+		if((string)\trim((string)\SMART_SOFTWARE_NAMESPACE) === '') {
 			return 'A required constant is empty: SMART_SOFTWARE_NAMESPACE !';
 		} //end if
 		//--
 		if(!\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) {
 			return 'A required constant is missing: SMART_FRAMEWORK_SECURITY_KEY !';
 		} //end if
-		if((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) == '') {
+		if((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) === '') {
 			return 'A required constant is empty: SMART_FRAMEWORK_SECURITY_KEY !';
 		} //end if
 		//--
@@ -328,21 +330,21 @@ abstract class AbstractAuthHandler {
 		//--
 
 		//--
-		if((string)$authData['auth-error'] == '') { // IF NO ERRORS
+		if((string)$authData['auth-error'] === '') { // IF NO ERRORS
 			//--
 			$authData['auth-user'] 		= (string) \trim((string)$authData['auth-user']);
 			$authData['auth-pass'] 		= (string) \trim((string)$authData['auth-pass']);
 			$authData['auth-bearer'] 	= (string) \trim((string)$authData['auth-bearer']);
 			$authData['auth-token'] 	= (string) \trim((string)$authData['auth-token']);
 			//--
-			if((string)$authData['auth-bearer'] != '') { // bearer token auth ; SWT
+			if((string)$authData['auth-bearer'] !== '') { // bearer token auth ; SWT
 				//--
 				if(
-					((string)$authData['auth-user'] == '')
+					((string)$authData['auth-user'] === '')
 					AND // explicit user/pass must not be set either
-					((string)$authData['auth-pass'] == '')
+					((string)$authData['auth-pass'] === '')
 					AND
-					((string)$authData['auth-token'] == '')
+					((string)$authData['auth-token'] === '')
 				) {
 					//--
 					// SWT Token have a lot of info embedded, just like JWT ; SWT provides the username and also provides the pass-hash (the salted, one-way hash of the password) that can be used to identify the user account and decide later if match a valid user account or not
@@ -350,11 +352,11 @@ abstract class AbstractAuthHandler {
 					$token_swt = (string) $authData['auth-bearer']; // already trimmed above
 					//--
 					if(
-						((string)$token_swt != '') // check again, after trim
+						((string)$token_swt !== '') // check again, after trim
 						AND
-						((string)\trim((string)\SmartAuth::SWT_VERSION_PREFIX) != '')
+						((string)\trim((string)\SmartAuth::SWT_VERSION_PREFIX) !== '')
 						AND
-						((string)\trim((string)\SmartAuth::SWT_VERSION_SUFFIX) != '')
+						((string)\trim((string)\SmartAuth::SWT_VERSION_SUFFIX) !== '')
 						AND
 						(\strpos((string)$token_swt, (string)\SmartAuth::SWT_VERSION_PREFIX.';') === 0)
 						AND
@@ -423,14 +425,14 @@ abstract class AbstractAuthHandler {
 					//--
 				} //end if else
 				//--
-			} elseif((string)$authData['auth-token'] != '') { // token auth ; STK ; ex: `user#THIS-IS-THE-TOKEN`
+			} elseif((string)$authData['auth-token'] !== '') { // token auth ; STK ; ex: `user#THIS-IS-THE-TOKEN`
 				//--
 				if(
-					((string)$authData['auth-user'] == '')
+					((string)$authData['auth-user'] === '')
 					AND // explicit user/pass must not be set either
-					((string)$authData['auth-pass'] == '')
+					((string)$authData['auth-pass'] === '')
 					AND
-					((string)$authData['auth-bearer'] == '')
+					((string)$authData['auth-bearer'] === '')
 				) {
 					//--
 					$authData['auth-user'] = '';
@@ -510,9 +512,9 @@ abstract class AbstractAuthHandler {
 				//	* STANDARD HTTP Auth using UserName / Password is (example):
 				//--
 				if(
-					((string)$authData['auth-user'] != '')
+					((string)$authData['auth-user'] !== '')
 					AND // explicit user/pass ; needs both
-					((string)$authData['auth-pass'] != '')
+					((string)$authData['auth-pass'] !== '')
 				) {
 					//--
 					$auth_userpass_data = (array) $authCredentials['user-pass']; // create a copy
@@ -616,11 +618,11 @@ abstract class AbstractAuthHandler {
 		//--
 
 		//-- final check
-		if((string)$authData['auth-error'] != '') { // IF ERRORS
+		if((string)$authData['auth-error'] !== '') { // IF ERRORS
 			$authCredentials['auth-ermsg'] = (string) $authData['auth-error'];
 		} //end if
 		//-- internal consistency check and final set auth-valid
-		if((string)$authCredentials['auth-ermsg'] != '') { // IF ERRORS
+		if((string)$authCredentials['auth-ermsg'] !== '') { // IF ERRORS
 			$authCredentials['auth-valid'] = false;
 		} else { // IF NO ERRORS, run a consistency check !
 			$authCredentials['auth-valid'] = false; // pre-set as FALSE, later on first error/invalid reset it as FALSE
@@ -634,7 +636,7 @@ abstract class AbstractAuthHandler {
 						if(
 							($val['is-valid'] === true)
 							AND // only if is valid and have empty error message
-							((string)$val['error-msg'] == '')
+							((string)$val['error-msg'] === '')
 						) {
 							$authCredentials['auth-valid'] = true; // found at least one auth entry which is valid
 							$authCredentials['auth-select'] = (string) $key;
@@ -663,7 +665,7 @@ abstract class AbstractAuthHandler {
 	 * For all the rest of situations will return TRUE (ask Try Auth)
 	 * There is no need to check for COOKIES, this is an HTTP Auth Handler, not managing Auth by Cookies ...
 	 *
-	 * REQUEST_URI != SCRIPT_NAME (it means have query variables)
+	 * REQUEST_URI !== SCRIPT_NAME (it means have query variables)
 	 *
 	 * RETURN: BOOL ; if TRUE, Auth is required, otherwise if FALSE should not
 	 */
@@ -674,21 +676,21 @@ abstract class AbstractAuthHandler {
 		if(\is_array($_SERVER)) {
 			if(isset($_SERVER['REQUEST_METHOD'])) {
 				if(
-					((string)\strtoupper((string)\trim((string)$_SERVER['REQUEST_METHOD'])) == 'GET')
+					((string)\strtoupper((string)\trim((string)$_SERVER['REQUEST_METHOD'])) === 'GET')
 					OR
-					((string)\strtoupper((string)\trim((string)$_SERVER['REQUEST_METHOD'])) == 'HEAD')
+					((string)\strtoupper((string)\trim((string)$_SERVER['REQUEST_METHOD'])) === 'HEAD')
 				//	OR
-				//	((string)\strtoupper((string)\trim((string)$_SERVER['REQUEST_METHOD'])) == 'OPTIONS')
+				//	((string)\strtoupper((string)\trim((string)$_SERVER['REQUEST_METHOD'])) === 'OPTIONS')
 				) {
 					if(isset($_SERVER['SCRIPT_NAME']) AND isset($_SERVER['REQUEST_URI'])) {
 						if(
-							((string)\strtolower((string)\substr((string)\trim((string)$_SERVER['SCRIPT_NAME']), -4, 4)) == '.php') // make sure the script ends in PHP, also test at once if it is correct and non-empty
+							((string)\strtolower((string)\substr((string)\trim((string)$_SERVER['SCRIPT_NAME']), -4, 4)) === '.php') // make sure the script ends in PHP, also test at once if it is correct and non-empty
 						) {
 							if((string)\trim((string)$_SERVER['SCRIPT_NAME']) === (string)\trim((string)$_SERVER['REQUEST_URI'])) {
 								if( // assume these keys may not be set except if they are non-empty ; apache vs PHP CGI
-									((string)\trim((string)($_SERVER['QUERY_STRING'] ?? null)) == '')
+									((string)\trim((string)($_SERVER['QUERY_STRING'] ?? null)) === '')
 									AND
-									((string)\trim((string)($_SERVER['PATH_INFO'] ?? null)) == '')
+									((string)\trim((string)($_SERVER['PATH_INFO'] ?? null)) === '')
 								) {
 									if(
 										empty($_REQUEST)
@@ -780,7 +782,7 @@ abstract class AbstractAuthHandler {
 		$auth_desc_mode = (string) \trim((string)$auth_desc_mode);
 		$html_inc_code_poweredby_area = (string) \trim((string)$html_inc_code_poweredby_area);
 		//--
-		if((string)$html_inc_code_poweredby_area == '') {
+		if((string)$html_inc_code_poweredby_area === '') {
 			//--
 			$arr_bw = (array) \SmartComponents::get_imgdesc_by_bw_id((string)\SmartUtils::get_os_browser_ip('bw'));
 			//--
@@ -812,9 +814,9 @@ abstract class AbstractAuthHandler {
 		$rand_enc = (int) rand(0, 2);
 		$opacity = '1.00';
 		$ciphmark = '[N/A]';
-		if(((int)$rand_enc == 0) OR ((int)$rand_enc == 1)) { // TF or TF+BF
+		if(((int)$rand_enc === 0) OR ((int)$rand_enc === 1)) { // TF or TF+BF
 			$login_url = (string) \SmartCipherCrypto::tf_encrypt((string)$login_url, '', (bool)$rand_enc);
-			if((int)$rand_enc == 1) {
+			if((int)$rand_enc === 1) {
 				$opacity = '0.37';
 				$ciphmark = '[TF:BF]';
 			} else {
@@ -876,16 +878,16 @@ abstract class AbstractAuthHandler {
 		$hash_of_pass = (string) \trim((string)$hash_of_pass);
 		//--
 		if(
-			((string)$auth_user_name == '') // Auth UserName cannot be empty
+			((string)$auth_user_name === '') // Auth UserName cannot be empty
 			OR
 			(\SmartAuth::validate_auth_username( // {{{SYNC-AUTH-VALIDATE-USERNAME}}}
 				(string) $auth_user_name,
 				true // check for reasonable length, as 5 chars
 			) !== true)
 			OR
-			((string)$hash_of_pass == '') // Auth PassHash cannot be empty
+			((string)$hash_of_pass === '') // Auth PassHash cannot be empty
 			OR
-			((int)\strlen((string)$hash_of_pass) != (int)\SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTH-HASHPASS-LENGTH}}}
+			((int)\strlen((string)$hash_of_pass) !== (int)\SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTH-HASHPASS-LENGTH}}}
 		) {
 			return false; // UserName and/or PassHash are empty or invalid
 		} //end if
@@ -897,7 +899,7 @@ abstract class AbstractAuthHandler {
 			AND
 			((int)\Smart::array_size($account_data) === 23) // be sure all fields of the account record (if found) are returned ; this also ensures ~ that is in sync with the current DB structure ...
 			AND
-			((int)\Smart::array_type_test($account_data) == 2) // must be associative array
+			((int)\Smart::array_type_test($account_data) === 2) // must be associative array
 			AND
 			//-- {{{SYNC-ADMINS-ACCOUNT-DATA-STRUCTURE}}}
 			isset($account_data['id']) AND !!\Smart::is_nscalar($account_data['id'])
@@ -947,7 +949,7 @@ abstract class AbstractAuthHandler {
 			isset($account_data['created']) AND !!\Smart::is_nscalar($account_data['created'])
 			AND
 			//--
-			((string)\trim((string)$account_data['id']) != '')
+			((string)\trim((string)$account_data['id']) !== '')
 			AND
 			(\SmartAuth::validate_auth_username( // {{{SYNC-AUTH-VALIDATE-USERNAME}}}
 				(string) $account_data['id'],
@@ -956,13 +958,13 @@ abstract class AbstractAuthHandler {
 			AND
 			((string)$account_data['id'] === (string)$auth_user_name) // must be exact the same Auth UserName
 			AND
-			((string)\trim((string)$account_data['pass']) != '')
+			((string)\trim((string)$account_data['pass']) !== '')
 			AND
-			((int)\strlen((string)$account_data['pass']) == (int)\SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTH-HASHPASS-LENGTH}}}
+			((int)\strlen((string)$account_data['pass']) === (int)\SmartHashCrypto::PASSWORD_HASH_LENGTH) // {{{SYNC-AUTH-HASHPASS-LENGTH}}}
 			AND
 			((string)$account_data['pass'] === (string)$hash_of_pass) // must be exact the same Auth PassHash
 			AND
-			((string)$account_data['active'] == '1') // must be explicit Active = 1
+			((string)$account_data['active'] === '1') // must be explicit Active = 1
 			AND
 			((int)$account_data['quota'] >= 0) // quota cannot be negative ; zero = no quota ; > 0, is restricted quota
 		) {
@@ -999,7 +1001,7 @@ abstract class AbstractAuthHandler {
 	//	} //end if
 		//--
 		$auth_user_name = (string) \trim((string)$auth_user_name);
-		if((string)$auth_user_name == '') {
+		if((string)$auth_user_name === '') {
 			return false; // auth user name is mandatory !
 		} //end if
 		//--
@@ -1008,7 +1010,7 @@ abstract class AbstractAuthHandler {
 		} //end if
 		//--
 		if(
-			((string)\trim((string)$valid_2fa_pin_token) == '')
+			((string)\trim((string)$valid_2fa_pin_token) === '')
 			OR
 			(!\preg_match((string)self::AUTH_2FA_REGEX_TOKEN, (string)$valid_2fa_pin_token)) // 2FA token
 		) {
@@ -1021,24 +1023,24 @@ abstract class AbstractAuthHandler {
 			//--
 			$cookie2FA = (string) \trim((string)\SmartUtils::get_cookie((string)self::AUTH_2FA_COOKIE_NAME));
 			if(
-				((string)$cookie2FA != '')
+				((string)$cookie2FA !== '')
 				AND
 				((int)\strlen((string)$cookie2FA) <= 128) // hardcoded max length supported to avoid overloads
 			) {
 				if(\strpos((string)$cookie2FA, '#') === 0) {
 					$cookie2FA = (string) \trim((string)\trim((string)$cookie2FA, '#'));
-					if((string)$cookie2FA != '') {
+					if((string)$cookie2FA !== '') {
 						$cookie2FA = (string) \trim((string)\Smart::base_to_hex_convert((string)$cookie2FA, 32));
 						$cookie2FA = (string) \trim((string)\SmartUnicode::utf8_to_iso((string)$cookie2FA)); // safety
 						if(
-							((string)$cookie2FA != '')
+							((string)$cookie2FA !== '')
 							AND
 							((int)\strlen((string)$cookie2FA) === (int)\strspn((string)$cookie2FA, (string)\Smart::CHARSET_BASE_16))
 						) {
 							$cookie2FA = (string) \trim((string)\Smart::safe_hex_2_bin((string)$cookie2FA, true, false)); // ignore case, don't log, it is from untrusted source !
 							if(\strpos((string)$cookie2FA, '#') === 0) {
 								$cookie2FA = (string) \trim((string)\trim((string)$cookie2FA, '#'));
-								if((string)$cookie2FA != '') {
+								if((string)$cookie2FA !== '') {
 									if(!\preg_match((string)self::AUTH_2FA_REGEX_TOKEN, (string)$cookie2FA)) { // 2FA token
 										$cookie2FA = ''; // wrong value, expected having the numeric token
 									} //end if
@@ -1049,10 +1051,10 @@ abstract class AbstractAuthHandler {
 				} //end if
 			} //end if
 			//--
-			if((string)$cookie2FA != '') {
+			if((string)$cookie2FA !== '') {
 				//--
 				$uuidCookieVal = '';
-				if(defined('\\SMART_APP_VISITOR_COOKIE') AND ((string)trim((string)\SMART_APP_VISITOR_COOKIE) != '')) { // {{{SYNC-SMART-UNIQUE-VAL-COOKIE}}}
+				if(defined('\\SMART_APP_VISITOR_COOKIE') AND ((string)trim((string)\SMART_APP_VISITOR_COOKIE) !== '')) { // {{{SYNC-SMART-UNIQUE-VAL-COOKIE}}}
 					$uuidCookieVal = (string) \SMART_APP_VISITOR_COOKIE;
 				} //end if
 				//--
@@ -1063,7 +1065,7 @@ abstract class AbstractAuthHandler {
 					$valid_2fa_pin_token = (string) \trim((string)$valid_2fa_pin_token);
 					//-- 2FA over HTTP (not HTTPS) will not work in new browsers, ex: Chromium because it does not support cookie None policy over plain HTTP but just over HTTPS
 					if(
-						((string)$valid_2fa_pin_token != '')
+						((string)$valid_2fa_pin_token !== '')
 						AND
 						((string)$cookie2FA === (string)$valid_2fa_pin_token)
 					) { // check if 2FA token is valid
@@ -1121,7 +1123,7 @@ abstract class AbstractAuthHandler {
 		//--
 		$restricted_ip_list = (string) \trim((string)$restricted_ip_list);
 		//--
-		if((string)$restricted_ip_list != '') { // if we have a list of restrictions
+		if((string)$restricted_ip_list !== '') { // if we have a list of restrictions
 			//--
 			$admin_arr_allowed_ips = (array) self::parseAccountIpRestrictionsList((string)$restricted_ip_list);
 			//--
@@ -1160,7 +1162,7 @@ abstract class AbstractAuthHandler {
 	private static function parseAccountIpRestrictionsList(string $acc_restr_ips) : array {
 		//--
 		$acc_restr_ips = (string) \trim((string)$acc_restr_ips);
-		if((string)$acc_restr_ips == '') {
+		if((string)$acc_restr_ips === '') {
 			return [];
 		} //end if
 		//--
@@ -1168,9 +1170,9 @@ abstract class AbstractAuthHandler {
 		//--
 		$arr_tmp_ips = (array) \Smart::list_to_array((string)$acc_restr_ips);
 		foreach($arr_tmp_ips as $key => $val) {
-			if((string)\trim((string)\SmartValidator::validate_filter_ip_address((string)$val)) != '') { // if valid IP address
+			if((string)\trim((string)\SmartValidator::validate_filter_ip_address((string)$val)) !== '') { // if valid IP address
 				$val = (string) \trim((string)\Smart::ip_addr_compress((string)$val)); // {{{SYNC-IPV6-STORE-SHORTEST-POSSIBLE}}} ; IPV6 addresses may vary .. find a standard form, ex: shortest
-				if((string)$val != '') {
+				if((string)$val !== '') {
 					$arr_ips[] = (string) $val;
 				} //end if
 			} //end if

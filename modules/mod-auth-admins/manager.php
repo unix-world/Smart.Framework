@@ -11,6 +11,8 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'ADMIN');
 define('SMART_APP_MODULE_AUTH', true);
 define('SMART_APP_MODULE_REALM_AUTH', 'SMART-ADMINS-AREA'); // if set will check the login realm
@@ -23,7 +25,7 @@ define('SMART_APP_MODULE_REALM_AUTH', 'SMART-ADMINS-AREA'); // if set will check
  */
 final class SmartAppAdminController extends SmartAbstractAppController {
 
-	// v.20260128
+	// v.20261127
 
 	// TODO:
 	// 	* Edit: support to bind to a specific IP address list, for extra security
@@ -129,8 +131,8 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$frm['priv'] 	= (string) trim((string)($frm['priv'] ?? null));
 				$frm['exp'] 	= (string) trim((string)($frm['exp'] ?? null));
 				//--
-				if((string)$frm['priv'] != '') {
-					if((string)$frm['priv'] != '*') {
+				if((string)$frm['priv'] !== '') {
+					if((string)$frm['priv'] !== '*') {
 						$frm['priv'] = (array) SmartAuth::safe_arr_privileges_or_restrictions((array)explode(',', (string)str_replace([' ', "\t", "\r", "\n"], '', (string)strtolower((string)$frm['priv']))), true); // non-associative
 						$frm['priv'] = (array) array_values( // security: even if the STK tokens privileges are safe intersected on login via STK, to avoid confusion do this intersect also here
 							(array) array_intersect( // {{{SYNC-AUTH-TOKEN-PRIVS-INTERSECT}}}
@@ -144,27 +146,27 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				//--
 				$message = '';
 				if(
-					((string)$frm['id'] != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$frm['id'] !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					$message = 'You are not authorized to create this new token';
-				} elseif((string)trim((string)$frm['name']) == '') {
+				} elseif((string)trim((string)$frm['name']) === '') {
 					$message = 'Name is Empty';
 				} elseif((int)strlen((string)$frm['name']) < 5) {
 					$message = 'Name is too short (min: 5)';
 				} elseif((int)strlen((string)$frm['name']) > 25) {
 					$message = 'Name is too long (max: 25)';
-				} elseif((string)trim((string)$frm['priv']) == '') {
+				} elseif((string)trim((string)$frm['priv']) === '') {
 					$message = 'Privileges list is Empty or Contain only Invalid Privileges';
 				} elseif((int)strlen((string)$frm['priv']) > 255) {
 					$message = 'Privileges list is too long (max: 255)';
 				} elseif(
-					((string)$frm['priv'] != '*')
+					((string)$frm['priv'] !== '*')
 					AND // {{{SYNC-STK-TOKEN-PRIVILEGES}}} ; {{{SYNC-STK-TOKEN-COMPOSE-PRIVILEGES}}}
 					((int)Smart::array_size((array)SmartAuth::safe_arr_privileges_or_restrictions((array)explode(',', (string)str_replace([' ', "\t", "\r", "\n"], '', (string)strtolower((string)$frm['priv']))))) <= 0)
 				) { // sync below message with related TPL html message: tokens manage
 					$message = 'Privileges list is Invalid ; Must be either `*` or `priv-a, privb, ...` ; max 255 chars ; min 1 char ; valid privilege key length: min 3 / max 28 chars ; accepted chars: `a-z` and `-` ; privileges have to be separed by a comma `,`';
 				} elseif(
-					((string)$frm['exp'] != '')
+					((string)$frm['exp'] !== '')
 					AND
 					(!\preg_match((string)\SmartValidator::regex_stringvalidation_expression('date'), (string)$frm['exp']))
 				) {
@@ -172,10 +174,10 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				} //end if else
 				//--
 				$expires = 0; // no expiration
-				if((string)$frm['exp'] != '') { // if not empty, calculate time in seconds as required
+				if((string)$frm['exp'] !== '') { // if not empty, calculate time in seconds as required
 					$expires = (int) strtotime((string)$frm['exp']); // expected format YYYY-MM-DD already validated above
 					if((int)$expires < (int)time()) {
-						if((string)$message == '') {
+						if((string)$message === '') {
 							$message = 'Expiration Date is invalid or in the past';
 						} //end if
 					} //end if
@@ -184,7 +186,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -202,12 +204,12 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$model = null; // close connection
 				} //end if
 				//--
-				if(((int)$wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Token has been Created for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>].';
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to Created Token for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>].'.' / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
@@ -215,7 +217,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$redirect = '';
 				//--
 				$timeout = 3500;
-				if((string)$status == 'OK') {
+				if((string)$status === 'OK') {
 					$timeout = 1000;
 				} //end if
 				$jsevcode = 'setTimeout(() => { self.location = self.location; }, '.(int)$timeout.');';
@@ -253,21 +255,21 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				//--
 				$message = '';
 				if(
-					((string)$frm['id'] != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$frm['id'] !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					$message = 'You are not authorized to delete this token';
-				} elseif((string)trim((string)$frm['id']) == '') {
+				} elseif((string)trim((string)$frm['id']) === '') {
 					$message = 'INVALID ID (empty)';
-				} elseif((string)trim((string)$frm['hs']) == '') {
+				} elseif((string)trim((string)$frm['hs']) === '') {
 					$message = 'Invalid Token Hash: Empty';
-				} elseif((int)strlen((string)$frm['hs']) != 128) {
+				} elseif((int)strlen((string)$frm['hs']) !== 128) {
 					$message = 'Invalid Token Hash: Length';
 				} //end if else
 				//--
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -282,12 +284,12 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$model = null; // close connection
 				} //end if
 				//--
-				if(((int)$wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Token has been Deleted for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>]. UUID:&nbsp;'.Smart::escape_html((string)$frm['hs']);
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to Delete Token for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>].'.' UUID:&nbsp;'.Smart::escape_html((string)$frm['hs']).' / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
@@ -295,7 +297,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$redirect = '';
 				//--
 				$timeout = 3500;
-				if((string)$status == 'OK') {
+				if((string)$status === 'OK') {
 					$timeout = 1000;
 				} //end if
 				$jsevcode = 'setTimeout(() => { self.location = self.location; }, '.(int)$timeout.');';
@@ -334,23 +336,23 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				//--
 				$message = '';
 				if(
-					((string)$frm['id'] != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$frm['id'] !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					$message = 'You are not authorized to change status for this token';
-				} elseif((string)trim((string)$frm['id']) == '') {
+				} elseif((string)trim((string)$frm['id']) === '') {
 					$message = 'INVALID ID (empty)';
-				} elseif((string)trim((string)$frm['hs']) == '') {
+				} elseif((string)trim((string)$frm['hs']) === '') {
 					$message = 'Invalid Token Hash: Empty';
-				} elseif((int)strlen((string)$frm['hs']) != 128) {
+				} elseif((int)strlen((string)$frm['hs']) !== 128) {
 					$message = 'Invalid Token Hash: Length';
-				} elseif(((string)$frm['st'] != '0') AND ((string)$frm['st'] != '1')) {
+				} elseif(((string)$frm['st'] !== '0') AND ((string)$frm['st'] !== '1')) {
 					$message = 'Invalid Token Status: must be 0 or 1';
 				} //end if else
 				//--
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -367,16 +369,16 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				} //end if
 				//--
 				$text_status = 'DEACTIVATED';
-				if((int)$frm['st'] == 1) {
+				if((int)$frm['st'] === 1) {
 					$text_status = 'ACTIVATED';
 				} //end if
 				//--
-				if(((int)$wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Token has been '.$text_status.' for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>]. UUID:&nbsp;'.Smart::escape_html((string)$frm['hs']);
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to Change a Token Status to '.$text_status.' for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>].'.' UUID:&nbsp;'.Smart::escape_html((string)$frm['hs']).' / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
@@ -384,7 +386,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$redirect = '';
 				//--
 				$timeout = 3500;
-				if((string)$status == 'OK') {
+				if((string)$status === 'OK') {
 					$timeout = 1000;
 				} //end if
 				$jsevcode = 'setTimeout(() => { self.location = self.location; }, '.(int)$timeout.');';
@@ -416,7 +418,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$title = 'Auth.Admins Accounts - Manage Account Tokens';
 				//--
 				$id = $this->RequestVarGet('id', '', 'string');
-				if((string)trim((string)$id) == '') {
+				if((string)trim((string)$id) === '') {
 					//--
 					$this->PageViewSetVars([
 						'title' => $title,
@@ -426,7 +428,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					//--
 				} //end if
 				//--
-				$have_access = (bool) ((string)$id == (string)SmartAuth::get_auth_id());
+				$have_access = (bool) ((string)$id === (string)SmartAuth::get_auth_id());
 				$theData = [];
 				$maxTokens = 0;
 				//--
@@ -509,7 +511,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$title = 'Auth.Admins Accounts - Change Account Password';
 				//--
 				$id = $this->RequestVarGet('id', '', 'string');
-				if((string)trim((string)$id) == '') {
+				if((string)trim((string)$id) === '') {
 					//--
 					$this->PageViewSetVars([
 						'title' => $title,
@@ -522,7 +524,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') !== true) // not superadmin
 					AND // and
-					((string)$id != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$id !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					//--
 					$this->PageViewSetVars([
@@ -582,10 +584,10 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') !== true) // not superadmin
 					AND // and
-					((string)$frm['id'] != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$frm['id'] !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					$message = 'You are not authorized to use this area !';
-				} elseif((string)trim((string)$frm['id']) == '') {
+				} elseif((string)trim((string)$frm['id']) === '') {
 					$message = 'INVALID ID (empty)';
 				} elseif(SmartAuth::validate_auth_password((string)$frm['pass'], (bool)((defined('APP_AUTH_ADMIN_COMPLEX_PASSWORDS') && (APP_AUTH_ADMIN_COMPLEX_PASSWORDS === true)) ? true : false)) !== true) { // {{{SYNC-AUTH-VALIDATE-PASSWORD}}}
 					$message = 'Invalid Password: Too short or too long or does not match the minimal complexity level ...';
@@ -596,7 +598,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -611,24 +613,24 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$model = null; // close connection
 				} //end if
 				//--
-				if(((int)$wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] password updated !';
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to update password for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
 				//--
-				if((string)$status == 'OK') {
+				if((string)$status === 'OK') {
 					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal'; // redirect URL (just on success)
 				} else {
 					$redirect = '';
 				} //end if else
 				//--
 				$jsevcode = '';
-				if((string)$frm['id'] == (string)SmartAuth::get_auth_id()) { // if change password for current account must handle different
+				if((string)$frm['id'] === (string)SmartAuth::get_auth_id()) { // if change password for current account must handle different
 					$redirect = '';
 					$jsevcode = 'setTimeout(() => { smartJ$Browser.RefreshParent(); smartJ$Browser.CloseDelayedModalPopUp(); }, 3750);';
 				} //end if
@@ -657,7 +659,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$title = 'Auth.Admins Accounts - Enable 2FA for Account';
 				//--
 				$id = $this->RequestVarGet('id', '', 'string');
-				if((string)trim((string)$id) == '') {
+				if((string)trim((string)$id) === '') {
 					//--
 					$this->PageViewSetVars([
 						'title' => $title,
@@ -670,7 +672,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') !== true) // not superadmin
 					AND // and
-					((string)$id != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$id !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					//--
 					$this->PageViewSetVars([
@@ -701,7 +703,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					]);
 					return;
 				} //end if
-				if((string)($select_user['fa2'] ?? null) != '') {
+				if((string)($select_user['fa2'] ?? null) !== '') {
 					$this->PageViewSetVars([
 						'title' => $title,
 						'main' => SmartComponents::operation_error('The Selected Account Selected already have Enabled 2FA ...')
@@ -743,23 +745,23 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') !== true) // not superadmin
 					AND // and
-					((string)$frm['id'] != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$frm['id'] !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					$message = 'You are not authorized to use this area !';
-				} elseif((string)trim((string)$frm['id']) == '') {
+				} elseif((string)trim((string)$frm['id']) === '') {
 					$message = 'INVALID ID (empty)';
-				} elseif((int)strlen((string)$frm['key']) != 52) {
+				} elseif((int)strlen((string)$frm['key']) !== 52) {
 					$message = 'EMPTY or INVALID 2FA KEY';
 				} elseif(((int)strlen((string)$frm['pin']) < 4) || ((int)strlen((string)$frm['pin']) > 16) || (!preg_match((string)\SmartModExtLib\AuthAdmins\Auth2FTotp::REGEX_VALID_TOTP_CODE, (string)$frm['pin']))) {
 					$message = 'EMPTY or INVALID 2FA PIN'; // {{{SYNC-TOTP-PIN-LENGTH-CHECK}}}
-				} elseif(SmartHashCrypto::checksum((string)$frm['key'], (string)$frm['id']) != (string)$frm['chk']) {
+				} elseif((string)SmartHashCrypto::checksum((string)$frm['key'], (string)$frm['id']) !== (string)$frm['chk']) {
 					$message = 'INVALID 2FA KEY (checksum)';
 				} //end if else
 				//--
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -775,31 +777,31 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$model = null; // close connection
 				} //end if
 				//--
-				if(((int)$wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] 2FA Enabled !';
-				} elseif((int)$wr == -21) { // {{{SYNC-ENABLE-2FA-INVALID-CODE-ERR}}}
+				} elseif((int)$wr === -21) { // {{{SYNC-ENABLE-2FA-INVALID-CODE-ERR}}}
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to enable 2FA for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] / The 2FA Pin Code is Invalid';
 					} //end if
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to enable 2FA for Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
 				//--
-				if((string)$status == 'OK') {
+				if((string)$status === 'OK') {
 					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal'; // redirect URL (just on success)
 				} else {
 					$redirect = '';
 				} //end if else
 				//--
 				$jsevcode = '';
-				if((string)$frm['id'] == (string)SmartAuth::get_auth_id()) { // if 2FA enabled for current account must handle different, but just if OK
+				if((string)$frm['id'] === (string)SmartAuth::get_auth_id()) { // if 2FA enabled for current account must handle different, but just if OK
 					$redirect = '';
-					if((string)$status == 'OK') {
+					if((string)$status === 'OK') {
 						$jsevcode = 'setTimeout(() => { smartJ$Browser.RefreshParent(); smartJ$Browser.CloseDelayedModalPopUp(); }, 3750);';
 					} //end if
 				} //end if
@@ -832,7 +834,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') !== true) // not superadmin
 					AND // and
-					((string)$id != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$id !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) { // PRIVILEGES
 					$message = 'You are not authorized to use this area !';
 				} //end if
@@ -840,7 +842,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -854,17 +856,17 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$model = null; // close connection
 				} //end if
 				//--
-				if(((int)$wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Account: [<b>'.Smart::escape_html((string)$id).'</b>] 2FA Disabled !';
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to disable 2FA for Account: [<b>'.Smart::escape_html((string)$id).'</b>] / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
 				//--
-				if((string)$status == 'OK') {
+				if((string)$status === 'OK') {
 					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal'; // redirect URL (just on success)
 				} else {
 					$redirect = '';
@@ -897,7 +899,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				//--
 				$viewonly = $this->RequestVarGet('viewonly', '', 'string');
 				$id = $this->RequestVarGet('id', '', 'string');
-				if((string)trim((string)$id) == '') {
+				if((string)trim((string)$id) === '') {
 					//--
 					$this->PageViewSetVars([
 						'title' => $title,
@@ -910,7 +912,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') !== true) // not superadmin
 					AND // and
-					((string)$id != (string)SmartAuth::get_auth_id()) // not the current logged in user
+					((string)$id !== (string)SmartAuth::get_auth_id()) // not the current logged in user
 				) {
 					//--
 					$this->PageViewSetVars([
@@ -951,15 +953,15 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 				//	(SmartAuth::test_login_privilege('super-admin') === true) // hide for superadmin ; now it can disable 2FA to reset it
 				//	OR
-					((string)($select_user['id'] ?? null) == (string)SmartAuth::get_auth_id())
+					((string)($select_user['id'] ?? null) === (string)SmartAuth::get_auth_id())
 				) { // do not try to decrypt priv keys of another user (except superadmin) because are supposed to only be decrypted by the user itself only
 					//--
 					$user_lkeys = (int) strlen(((string)($select_user['keys'] ?? null)));
-					if((string)($select_user['id'] ?? null) == (string)SmartAuth::get_auth_id()) {
+					if((string)($select_user['id'] ?? null) === (string)SmartAuth::get_auth_id()) {
 						$user_pkeys = (string) $model->decryptSecretKey((string)($select_user['keys'] ?? null)); // {{{SYNC-ADM-AUTH-KEYS}}}
 					} //end if
 					if(SmartEnvironment::is2FAEnabled() === true) {
-						if((string)($select_user['fa2'] ?? null) != '') {
+						if((string)($select_user['fa2'] ?? null) !== '') {
 							$user_2fakey = (string) $model->decrypt2FAKey((string)($select_user['fa2'] ?? null), (string)($select_user['id'] ?? null)); // {{{SYNC-ADM-AUTH-2FA-MANAGEMENT}}}
 							$user_2faurl = (string) $model->get2FAUrl((string)$user_2fakey, (string)($select_user['id'] ?? null));
 							$user_2faqrcode = (string) $model->get2FASvgBarCode((string)$user_2fakey, (string)($select_user['id'] ?? null));
@@ -975,7 +977,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') === true)
 					OR
-					((string)($select_user['id'] ?? null) == (string)SmartAuth::get_auth_id())
+					((string)($select_user['id'] ?? null) === (string)SmartAuth::get_auth_id())
 				) { // do not try to decrypt priv keys of another user (except superadmin) because are supposed to only be decrypted by the user itself only
 					//--
 					if(SmartEnvironment::isATKEnabled() === true) {
@@ -997,7 +999,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 						'list',
 						(array) SmartAuth::safe_arr_privileges_or_restrictions((string)($select_user['priv'] ?? null)) // array with all values
 					);;
-				} elseif((string)($select_user['id'] ?? null) == (string)SmartAuth::get_auth_id()) {
+				} elseif((string)($select_user['id'] ?? null) === (string)SmartAuth::get_auth_id()) {
 					$form_edit_priv = '<b>[Your own privileges can not be changed]</b><br>'.\SmartModExtLib\AuthAdmins\SmartAdmViewHtmlHelpers::html_select_list_multi(
 						'priv-list', // html element ID
 						(string) ($select_user['priv'] ?? null), // list of selected values
@@ -1019,7 +1021,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					);
 				} //end if else
 				//--
-				if((string)$viewonly == 'yes') {
+				if((string)$viewonly === 'yes') {
 					$form_edit_priv = (string) \SmartModExtLib\AuthAdmins\SmartAdmViewHtmlHelpers::html_select_list_multi(
 						'priv-list', // html element ID
 						(string) ($select_user['priv'] ?? null), // list of selected values
@@ -1042,7 +1044,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					'main' => (string) SmartMarkersTemplating::render_file_template(
 						(string) $this->ControllerGetParam('module-view-path').'acc-form-view-edit.mtpl.htm',
 						[
-							'VIEW-ONLY' 		=> (string) (((string)$viewonly == 'yes') ? 'yes' : 'no'),
+							'VIEW-ONLY' 		=> (string) (((string)$viewonly === 'yes') ? 'yes' : 'no'),
 							'ACTIONS-URL' 		=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=',
 							'CRR-ID' 			=> (string) SmartAuth::get_auth_id(),
 							'ID' 				=> (string) ($select_user['id'] ?? null),
@@ -1050,8 +1052,8 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 							'FIRST-NAME' 		=> (string) ($select_user['name_f'] ?? null),
 							'LAST-NAME' 		=> (string) ($select_user['name_l'] ?? null),
 							'IS-SUPER-ADM' 		=> (string) ((SmartAuth::test_login_privilege('super-admin') === true) ? 'yes' : 'no'),
-							'SELF-FA2' 			=> (string) (((string)($select_user['id'] ?? null) == (string)SmartAuth::get_auth_id() || (SmartAuth::test_login_privilege('super-admin') === true)) ? 'yes' : 'no'),
-							'SELF-KEYS' 		=> (string) (((string)($select_user['id'] ?? null) == (string)SmartAuth::get_auth_id()) ? 'yes' : 'no'),
+							'SELF-FA2' 			=> (string) (((string)($select_user['id'] ?? null) === (string)SmartAuth::get_auth_id() || (SmartAuth::test_login_privilege('super-admin') === true)) ? 'yes' : 'no'),
+							'SELF-KEYS' 		=> (string) (((string)($select_user['id'] ?? null) === (string)SmartAuth::get_auth_id()) ? 'yes' : 'no'),
 							'LEN-KEYS' 			=> (int)    $user_lkeys,
 							'KEYS' 				=> (string) $user_pkeys, // {{{SYNC-ADM-AUTH-KEYS}}}
 							'MAX-TOKENS' 		=> (int)    $user_max_tokens,
@@ -1093,24 +1095,24 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				if(
 					(SmartAuth::test_login_privilege('super-admin') === true) // is superadmin
 					OR
-					((string)$frm['id'] == (string)SmartAuth::get_auth_id()) // or is the same logged in user
+					((string)$frm['id'] === (string)SmartAuth::get_auth_id()) // or is the same logged in user
 				) { // PRIVILEGES
 					//--
-					if((string)$frm['id'] == '') {
+					if((string)$frm['id'] === '') {
 						$message = 'INVALID ID (empty)';
 					} elseif(((int)SmartUnicode::str_len((string)$frm['name_f']) < 1) OR ((int)SmartUnicode::str_len((string)$frm['name_f']) > 64)) {
 						$message = 'Invalid First Name Length: must be between 1 and 64 characters';
 					} elseif(((int)SmartUnicode::str_len((string)$frm['name_l']) < 1) OR ((int)SmartUnicode::str_len((string)$frm['name_l']) > 64)) {
 						$message = 'Invalid Last Name Length: must be between 1 and 64 characters';
-					} elseif((string)$frm['email'] != '') {
+					} elseif((string)$frm['email'] !== '') {
 						if(((int)strlen((string)$frm['email']) < 7) OR ((int)strlen((string)$frm['email']) > 72)) { // {{{SYNC-SMART-EMAIL-LENGTH}}}
 							$message = 'Invalid Email Length: must be between 7 and 72 characters';
 						} elseif(!preg_match((string)SmartValidator::regex_stringvalidation_expression('email'), (string)$frm['email'])) {
 							$message = 'Invalid Email Format: must use the standard format a-b.c_d@dom.ext';
 						} //end if else
-					} elseif(((string)$frm['keys'] != '') AND ((int)strlen((string)$frm['keys']) < 64)) { // 64 B = 512 b
+					} elseif(((string)$frm['keys'] !== '') AND ((int)strlen((string)$frm['keys']) < 64)) { // 64 B = 512 b
 						$message = 'Invalid Key: min size is 64 Bytes';
-					} elseif(((string)$frm['keys'] != '') AND ((int)strlen((string)$frm['keys']) > 512)) { // 512 B = 4096 b
+					} elseif(((string)$frm['keys'] !== '') AND ((int)strlen((string)$frm['keys']) > 512)) { // 512 B = 4096 b
 						$message = 'Invalid Key: max size is 512 Bytes';
 					} //end if else
 					//--
@@ -1123,7 +1125,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -1145,17 +1147,17 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$model = null; // close connection
 				} //end if
 				//--
-				if(($wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] updated !';
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to update Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
 				//--
-				if($status == 'OK') {
+				if((string)$status === 'OK') {
 					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal'; // redirect URL (just on success)
 				} else {
 					$redirect = '';
@@ -1209,7 +1211,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 								//--
 								$message = 'This is a Restricted or Default account and cannot be modified';
 								//--
-							} elseif((string)$id == (string)SmartAuth::get_auth_id()) {
+							} elseif((string)$id === (string)SmartAuth::get_auth_id()) {
 								//--
 								$message = 'Current account cannot be modified';
 								//--
@@ -1217,7 +1219,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 								//--
 								$wr = (int) $model->updateStatus(
 									(string) $id,
-									(int)    ((((string)strtolower((string)$value) == 'true') || ((string)$value == '1')) ? 1 : 0)
+									(int)    ((((string)strtolower((string)$value) === 'true') || ((string)$value === '1')) ? 1 : 0)
 								);
 								//--
 								if((int)$wr === 1) {
@@ -1260,7 +1262,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$title = 'Auth.Admins Accounts Management - Remove Account';
 				//--
 				$id = $this->RequestVarGet('id', '', 'string');
-				if((string)trim((string)$id) == '') {
+				if((string)trim((string)$id) === '') {
 					//--
 					$this->PageViewSetVars([
 						'title' => $title,
@@ -1327,16 +1329,16 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					(SmartAuth::test_login_privilege('super-admin') !== true) // not superadmin
 				) { // PRIVILEGES
 					$message = 'You are not authorized to use this area !';
-				} elseif((string)trim((string)$frm['id']) == '') {
+				} elseif((string)trim((string)$frm['id']) === '') {
 					$message = 'INVALID ID (empty)';
-				} elseif((string)$frm['id'] == (string)SmartAuth::get_auth_id()) {
+				} elseif((string)$frm['id'] === (string)SmartAuth::get_auth_id()) {
 					$message = 'You can not delete your own account !';
 				} //end if else
 				//--
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -1357,24 +1359,24 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$model = null; // close connection
 				} //end if
 				//--
-				if(((int)$wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] DELETED !';
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to DELETE Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
 				//--
-				if((string)$status == 'OK') {
+				if((string)$status === 'OK') {
 					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal'; // redirect URL (just on success)
 				} else {
 					$redirect = '';
 				} //end if else
 				//--
 				$jsevcode = '';
-				if((string)$frm['id'] == (string)SmartAuth::get_auth_id()) { // if change password for current account must handle different
+				if((string)$frm['id'] === (string)SmartAuth::get_auth_id()) { // if change password for current account must handle different
 					$redirect = '';
 					$jsevcode = 'setTimeout(() => { smartJ$Browser.RefreshParent(); smartJ$Browser.CloseDelayedModalPopUp(); }, 3750);';
 				} //end if
@@ -1449,7 +1451,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$message = 'Invalid First Name Length: must be between 1 and 64 characters';
 				} elseif(((int)SmartUnicode::str_len((string)$frm['name_l']) < 1) OR ((int)SmartUnicode::str_len((string)$frm['name_l']) > 64)) {
 					$message = 'Invalid Last Name Length: must be between 1 and 64 characters';
-				} elseif((string)$frm['email'] != '') {
+				} elseif((string)$frm['email'] !== '') {
 					if(((int)strlen((string)$frm['email']) < 7) OR ((int)strlen((string)$frm['email']) > 72)) { // {{{SYNC-SMART-EMAIL-LENGTH}}}
 						$message = 'Invalid Email Length: must be between 7 and 72 characters';
 					} elseif(!preg_match((string)SmartValidator::regex_stringvalidation_expression('email'), (string)$frm['email'])) {
@@ -1460,7 +1462,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 				$wr = 0;
 				$status = 'INVALID';
 				//--
-				if((string)$message == '') {
+				if((string)$message === '') {
 					$model = null;
 					try {
 						$model = new SmartModelAuthAdmins(); // open connection
@@ -1479,17 +1481,17 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					);
 					$model = null; // close connection
 				} //end if
-				if(($wr == 1) AND ((string)$message == '')) {
+				if(((int)$wr === 1) AND ((string)$message === '')) {
 					$status = 'OK';
 					$message = 'Account [<b>'.Smart::escape_html((string)$frm['id']).'</b>] was created !';
 				} else {
 					$status = 'ERROR';
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$message = 'Failed to add new Account: [<b>'.Smart::escape_html((string)$frm['id']).'</b>] / Error: '.Smart::escape_html((string)$wr);
 					} //end if
 				} //end if else
 				//--
-				if($status == 'OK') {
+				if((string)$status === 'OK') {
 					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal'; // redirect URL (just on success)
 				} else {
 					$redirect = '';

@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -37,7 +39,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @internal
  *
  * @depends 	classes: SmartUnicode, Smart, SmartHashCrypto, SmartCipherCrypto, SmartAuth
- * @version 	v.20260907
+ * @version 	v.20261203
  * @package 	Plugins:Mailer
  *
  */
@@ -58,27 +60,27 @@ final class SmartMailerNotes {
 	//==================================================================
 	public static function decrypt_apple_notes_as_eml_message(?string $y_eml) : string {
 		//--
-		if((string)trim((string)$y_eml) == '') {
+		if((string)trim((string)$y_eml) === '') {
 			return '';
 		} //end if
 		//--
 		$auth_id = (string) SmartAuth::get_auth_id();
 		$auth_privkeys = (string) SmartAuth::get_user_seckey();
 		//--
-		if((string)trim((string)$auth_id) == '') {
+		if((string)trim((string)$auth_id) === '') {
 			return '[ERROR #1]: WARNING: Cannot Decrypt: Auth UserName is Empty';
 		} //end if
 		//--
-		if((string)trim((string)$auth_privkeys) == '') {
+		if((string)trim((string)$auth_privkeys) === '') {
 			return '[ERROR #2]: Cannot Decrypt: Auth SecurityKey is Empty';
 		} //end if
 		//--
-		if((string)trim((string)$y_eml) == '') {
+		if((string)trim((string)$y_eml) === '') {
 			return '[ERROR #3]: Mime Message: Note is Empty';
 		} //end if
 		//--
 		$y_eml = (string) Smart::b64_dec((string)$y_eml);
-		if((string)trim((string)$y_eml) == '') {
+		if((string)trim((string)$y_eml) === '') {
 			return '[ERROR #4]: Mime Message: Note is Empty after Base64 Decode';
 		} //end if
 		//--
@@ -88,7 +90,7 @@ final class SmartMailerNotes {
 			(bool)   true // fallback to BF dec, ... support backward compatible enc data
 		);
 		//--
-		if((string)$y_eml == '') { // do not trim here !
+		if((string)$y_eml === '') { // do not trim here !
 			return '[ERROR #5]: Mime Message: Note is Empty after Decrypt';
 		} //end if
 		if(strpos((string)$y_eml, (string)self::encrypted_eml_message_as_apple_notes_signature()."\r\n") !== 0) {
@@ -107,7 +109,7 @@ final class SmartMailerNotes {
 		$auth_id = (string) SmartAuth::get_auth_id();
 		$auth_privkeys = (string) SmartAuth::get_user_seckey();
 		//--
-		if(((string)trim((string)$auth_id) == '') OR ((string)trim((string)$auth_privkeys) == '')) {
+		if(((string)trim((string)$auth_id) === '') OR ((string)trim((string)$auth_privkeys) === '')) {
 			Smart::log_warning(__METHOD__.' # ERROR: Failed to Encrypt Note # Auth UserName or Auth SecurityKey is Empty');
 			return '';
 		} //end if
@@ -177,7 +179,7 @@ final class SmartMailerNotes {
 		$arr_obj_tags = (array) $htmlparser->get_tags('object');
 		$have_apple_notes_obj_cid = false;
 		for($i=0; $i<Smart::array_size($arr_obj_tags); $i++) {
-			if((string)trim((string)strtolower((string)($arr_obj_tags[$i]['type'] ?? null))) == 'application/x-apple-msg-attachment') {
+			if((string)strtolower((string)trim((string)($arr_obj_tags[$i]['type'] ?? null))) === 'application/x-apple-msg-attachment') {
 				if(stripos((string)trim((string)($arr_obj_tags[$i]['data'] ?? null)), 'cid:') === 0) {
 					$have_apple_notes_obj_cid = true;
 					break;
@@ -222,11 +224,11 @@ final class SmartMailerNotes {
 		$y_auth_id = (string) trim((string)$y_auth_id);
 		$y_auth_privkeys = (string) trim((string)$y_auth_privkeys);
 		//--
-		if((string)$y_auth_id == '') {
+		if((string)$y_auth_id === '') {
 			Smart::raise_error('ERROR: MAIL Notes // BfKey :: UserName is Empty');
 			return '';
 		} //end if
-		if((string)$y_auth_privkeys == '') {
+		if((string)$y_auth_privkeys === '') {
 			Smart::raise_error('ERROR: MAIL Notes // BfKey :: Privacy Key is Empty');
 			return '';
 		} //end if

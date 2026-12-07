@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START [OK: NAMESPACE]
@@ -25,7 +27,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 
 	// ->
-	// v.20260128
+	// v.20261127
 
 	private $db;
 	private $dbFile;
@@ -48,7 +50,7 @@ abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 		$this->dbDate = (string) \date('Y-m-d');
 		//--
 		$areaPfx = \Smart::safe_username((string)(\SmartEnvironment::isAdminArea() === true) ? ((\SmartEnvironment::isTaskArea() === true) ? 'tsk' : 'adm') : 'idx');
-		if((string)\trim((string)$areaPfx) == '') {
+		if((string)\trim((string)$areaPfx) === '') {
 			throw new \Exception('AUTH-LOG DB SQLITE: Invalid Area Prefix `'.$areaPfx.'`');
 			return;
 		} //end if
@@ -220,7 +222,7 @@ abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 			]
 		);
 		//--
-		return (bool) (($wr[1] == 1) ? true : false);
+		return (bool) (((int)$wr[1] === 1) ? true : false);
 		//--
 	} //END FUNCTION
 
@@ -283,7 +285,7 @@ abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 			'insert'
 		));
 		//--
-		return (bool) (($wr[1] == 1) ? true : false);
+		return (bool) (((int)$wr[1] === 1) ? true : false);
 		//--
 	} //END FUNCTION
 
@@ -294,7 +296,7 @@ abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 			return 'Invalid AUTH DB Connection !';
 		} //end if
 		//--
-		if($this->db->check_if_table_exists('authlog') != 1) { // create auth DB if not exists
+		if((int)$this->db->check_if_table_exists('authlog') !== 1) { // create auth DB if not exists
 			//--
 			$this->db->write_data('BEGIN');
 			$this->db->write_data((string)$this->dbDefaultSchema());
@@ -302,7 +304,7 @@ abstract class SqAuthLog extends \SmartModDataModel\AuthAdmins\AbstractAuthLog {
 			//--
 		} //end if
 		//--
-		if($this->db->check_if_table_exists('authfail') != 1) {
+		if((int)$this->db->check_if_table_exists('authfail') !== 1) {
 			$this->db->write_data('BEGIN');
 			$this->db->create_table( // {{{SYNC-TABLE-AUTH_TEMPLATE}}}
 				'authfail',

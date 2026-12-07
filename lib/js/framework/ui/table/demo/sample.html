@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<!-- r.20261207 -->
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Table Demo</title>
+<style>* { font-family: 'IBM Plex Sans',arial,sans-serif; }</style>
+
+<link rel="stylesheet" href="../../../../../css/toolkit/ux-toolkit.css" type="text/css">
+<link rel="stylesheet" href="../../../../../css/toolkit/ux-toolkit-responsive.css" type="text/css">
+
+<script src="../../../src/core_utils.js"></script>
+<script src="../../../src/math_utils.js"></script>
+<script src="../../../src/date_utils.js"></script>
+<script src="../../../src/crypt_utils.js"></script>
+<!--
+<script src="../../../../jquery/jquery.js"></script>
+-->
+<script src="../../../src/dom_utils.js"></script>
+
+<link rel="stylesheet" href="../table.css" type="text/css">
+<script src="../spreadsheet-utils.js"></script>
+<script src="../table.js"></script>
+
+<style>
+div.floating-div {
+	padding: 25px;
+	padding-top: 0;
+	margin: 25px;
+	border: 1px dashed #EDEDED;
+	float: left;
+}
+</style>
+</head>
+<body>
+<script>
+const showEmptyNav = false;
+const currentPage = 2;
+const rowPerPage = 20;
+</script>
+<!-- paginated table -->
+<div class="floating-div">
+<h1>Table Pagination</h1>
+<table id="sample-tbl" class="ux-table-alt ux-table-striped" style="width:300px; display:none;">
+	<thead class="ux-center">
+		<tr>
+			<th>Id</th>
+			<th>Name</th>
+		</tr>
+	</thead>
+	<tbody>
+		<tr>
+			<td style="text-align:right;">1.</td>
+			<td style="text-align:left;">Row 01</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">2.</td>
+			<td style="text-align:left;">Row 02</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">3.</td>
+			<td style="text-align:left;">Row 03</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">4.</td>
+			<td style="text-align:left;">Row 04</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">5.</td>
+			<td style="text-align:left;">Row 05</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">6.</td>
+			<td style="text-align:left;">Row 06</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">7.</td>
+			<td style="text-align:left;">Row 07</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">8.</td>
+			<td style="text-align:left;">Row 08</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">9.</td>
+			<td style="text-align:left;">Row 09</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">10.</td>
+			<td style="text-align:left;">Row 10</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">11.</td>
+			<td style="text-align:left;">Row 11</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">12.</td>
+			<td style="text-align:left;">Row 12</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">13.</td>
+			<td style="text-align:left;">Row 13</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">14.</td>
+			<td style="text-align:left;">Row 14</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">15.</td>
+			<td style="text-align:left;">Row 15</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">16.</td>
+			<td style="text-align:left;">Row 16</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">17.</td>
+			<td style="text-align:left;">Row 17</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">18.</td>
+			<td style="text-align:left;">Row 18</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">19.</td>
+			<td style="text-align:left;">Row 19</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">20.</td>
+			<td style="text-align:left;">Row 20</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">21.</td>
+			<td style="text-align:left;">Row 21</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">22.</td>
+			<td style="text-align:left;">Row 22</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">23.</td>
+			<td style="text-align:left;">Row 23</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">24.</td>
+			<td style="text-align:left;">Row 24</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">25.</td>
+			<td style="text-align:left;">Row 25</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">26.</td>
+			<td style="text-align:left;">Row 26</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">27.</td>
+			<td style="text-align:left;">Row 27</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">28.</td>
+			<td style="text-align:left;">Row 28</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">29.</td>
+			<td style="text-align:left;">Row 29</td>
+		</tr>
+		<tr>
+			<td style="text-align:right;">30.</td>
+			<td style="text-align:left;">Row 30</td>
+		</tr>
+	</tbody>
+</table>
+<script>
+smartJ$UiTable.paginateTable('sample-tbl', {
+	currentPage: currentPage,
+	rowPerPage: rowPerPage,
+	jumpPage: 'input', // 'input'
+	showEmptyNav: showEmptyNav,
+});
+</script>
+</div>
+<!-- data table -->
+<div class="floating-div">
+<h1>Data Table</h1>
+<style>
+div#data-tbl a,
+div#data-tbl td a {
+	color: #444444;
+}
+div#data-tbl th a {
+	color: #FFFFFF;
+}
+div#data-tbl th.column-1 {
+	text-align: center;
+}
+div#data-tbl th.column-2 {
+	text-align: center;
+}
+div#data-tbl td.column-1 {
+	text-align: right;
+}
+div#data-tbl td.column-1::after {
+	content: '.';
+}
+div#data-tbl td.column-2 {
+	text-align: left;
+}
+</style>
+<div id="data-tbl"></div>
+<script>
+const colDefs = [
+	{
+		id: 'id',
+		name: 'Id',
+		cssClasses: 'column-1',
+		cssStyles: 'width:64px;',
+		render: null,
+	},
+	{
+		id: 'name',
+		name: '<a href="#col-name">The&nbsp;Name</a>',
+		thHtml: true,
+		cssClasses: 'column-2',
+		cssStyles: '',
+		render: (cell, row) => {
+			return '<a href="link-to#' + smartJ$Utils.escape_html(row['id']) + '" title="' + smartJ$Utils.escape_html(row['name']) + '">' + smartJ$Utils.escape_html(cell) + '</a>';
+		},
+	},
+];
+const data = [];
+for(let i=0; i<30; i++) {
+	data.push({
+		id: String(i + 1),
+		name: 'Row ' + String(i + 1),
+	});
+}
+smartJ$UiTable.dataTable('data-tbl', {
+	data: data,
+	colDefs: colDefs,
+	cssClasses: 'ux-table-alt ux-table-striped',
+	cssStyles: 'width:300px;',
+	currentPage: currentPage,
+	rowPerPage: rowPerPage,
+	jumpPage: 'select', // 'select'
+	showEmptyNav: showEmptyNav,
+});
+</script>
+</div>
+<!-- data table -->
+<div class="floating-div">
+<h1>Spreadsheet Table</h1>
+<div id="data-tbl2"></div>
+<script>
+const col2Defs = [
+	{
+		id: 'id',
+		name: 'Id',
+		cssStyles: 'width:64px;',
+	},
+	{
+		id: 'val',
+		name: 'Value',
+		cssStyles: 'width:64px;',
+	},
+	{
+		id: 'name',
+		name: 'Name',
+		cssStyles: '',
+	},
+];
+const data2 = [];
+for(let i=0; i<30; i++) {
+	let theName = 'Cell ' + String(i + 1);
+	if(i === 0) {
+		theName = '= (1 + 1) * 2 / 4';
+	} else if(i === 22) {
+		theName = '=SUM(B1:B10) * 2';
+	} else if(i === 24) {
+		theName = '= (C29 * 0 + 1) / 3';
+	} else if(i === 26) {
+		theName = '=COUNT(C1:C30)';
+	} else if(i === 28) {
+		theName = '=A28+A29+A30+C23';
+	} else if(i === 29) {
+		theName = '=AVERAGE(A1:A30)';
+	} //end if
+	/*
+	data2.push({
+		id: String(i + 1),
+		val: String(i * 2),
+		name: theName,
+	});
+	*/
+	data2.push([
+		String(i + 1),
+		String(i * 2),
+		theName,
+	]);
+}
+smartJ$UiTable.dataTable('data-tbl2', {
+	data: data2,
+	colDefs: col2Defs,
+	cssStyles: 'width:250px;',
+	currentPage: currentPage,
+	rowPerPage: rowPerPage,
+	jumpPage: 'input', // 'select'
+	showEmptyNav: showEmptyNav,
+	spreadSheet: true,
+	spreadFormula: true,
+	spreadFormulaNumDecimals: 2,
+	spreadEditable: true,
+	spreadAllowMultiSelect: true,
+//	spreadAllowDragSelect: true,
+});
+</script>
+</div>
+</body>
+</html>

@@ -1,7 +1,6 @@
 [@@@SUB-TEMPLATE:!modules/mod-auth-users/views/partials/styles.mtpl.inc.htm!@@@]
 [@@@SUB-TEMPLATE:!modules/mod-auth-users/views/partials/styles-account.mtpl.inc.htm!@@@]
-<link rel="stylesheet" type="text/css" href="lib/js/jquery/pin-login/jquery.pinlogin.css" media="all">
-<script src="lib/js/jquery/pin-login/jquery.pinlogin.js"></script>
+<script src="lib/js/framework/ui/pinentry/pinentry.js"></script>
 <script>
 const handleFormAcc2FA = () => {
 	smartJ$Browser.ConfirmDialog(
@@ -48,15 +47,15 @@ const handleFormAcc2FA = () => {
 	</form>
 </td></tr></table></div></center>
 <script>
-(() => {
-	jQuery('#fa2-test-input').pinlogin({
-		autofocus: false,
-		hideinput: true,
-		delay: 75,
+smartJ$Dom.$(document).ready(() => {
+	const $ = smartJ$Dom.$;
+	smartJ$UiPinEntry.bindToDomElement('fa2-test-input', {
 		fields: 8,
+		hideinput: true,
+		delay: 100,
 		complete: (digits) => {
-			jQuery('input#auth-2fa-pin').val(String(digits || ''));
+			$('input#auth-2fa-pin').val(String(digits || ''));
 		},
 	});
-})();
+});
 </script>

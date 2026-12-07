@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -51,7 +53,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, PHP SQLite3 Extension, SmartSQliteDb
- * @version 	v.20260728
+ * @version 	v.20261203
  * @package 	Application:Plugins:PersistentCache:SQlite
  *
  */
@@ -337,14 +339,14 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 			Smart::log_warning(__METHOD__.' # Invalid Realm: '.$y_realm);
 			return false;
 		} //end if
-		if((string)$y_key != '*') {
+		if((string)$y_key !== '*') {
 			if(!self::validateKey((string)$y_key)) {
 				Smart::log_warning(__METHOD__.' # Invalid Key: '.$y_key);
 				return false;
 			} //end if
 		} //end if
 		//--
-		if((string)$y_key == '*') { // delete all keys in this realm
+		if((string)$y_key === '*') { // delete all keys in this realm
 			//--
 			return (bool) \SmartFileSysUtils::deleteFileOrDir( // recursive delete all p-cache folder
 				(string) self::getSafeStorageNameDir((string)$y_realm),
@@ -382,7 +384,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		//--
 		// This will spread the realms in 000..FFF sub-folders ~ 4096 sub-folders
 		//-- {{{SYNC-PREFIXES-FOR-FS-CACHE}}}
-		if(((string)trim((string)$y_realm) == '') OR (!self::validateRealm((string)$y_realm))) {
+		if(((string)trim((string)$y_realm) === '') OR (!self::validateRealm((string)$y_realm))) {
 			$y_realm = 'default';
 		} //end if
 		//--
@@ -399,11 +401,11 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		//--
 		// This function will spread the cache files in a range of 0-0-0 z-z-z as of ~ 50000 (+50000 lock files) files for each realm but divided in 37 sub-dirs (very reasonable ; ex, for 10 million keys in a realm will store no more than 200 keys in a db file)
 		//--
-		if(((string)$y_key == '') OR ((string)$y_key == '*')) {
+		if(((string)$y_key === '') OR ((string)$y_key === '*')) {
 			return 'sqlite-pcache-error.err'; // this must not have the .sqlite extension to force driver raise error
 		} //end if
 		//-- {{{SYNC-PREFIXES-FOR-FS-CACHE}}}
-		if(((string)trim((string)$y_realm) == '') OR (!self::validateRealm((string)$y_realm))) {
+		if(((string)trim((string)$y_realm) === '') OR (!self::validateRealm((string)$y_realm))) {
 			$y_realm = 'default';
 		} //end if
 		$cachePathPrefix = (string) self::cachePathPrefix(3, $y_realm, $y_key); // this is already safe path
@@ -418,7 +420,7 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 
 	private static function initCacheManager(?string $y_realm, ?string $y_key) : ?SmartSQliteDb {
 		//--
-		if((string)DIRECTORY_SEPARATOR == '\\') { // on Windows this is currently unsupported and will not work because clearData() and unset() with wildcard are failing to delete sqlite files due possible bug on SQLite+Windows
+		if((string)DIRECTORY_SEPARATOR === '\\') { // on Windows this is currently unsupported and will not work because clearData() and unset() with wildcard are failing to delete sqlite files due possible bug on SQLite+Windows
 			Smart::log_warning(__METHOD__.' # This class is currently unsupported on Windows like OSes ...');
 			return null;
 		} //end if
@@ -463,14 +465,14 @@ class SmartSQlitePersistentCache extends SmartAbstractPersistentCache {
 		} //end if
 		//--
 		if($is_init !== true) { // avoid run on init, mostly the locking issues comes from here
-			if(Smart::random_number(0, 500) == 50) { // 1% chance to cleanup, but 5x numbers ... sqlite is not too efficient as pcache, avoid locks
+			if((int)Smart::random_number(0, 500) === 50) { // 1% chance to cleanup, but 5x numbers ... sqlite is not too efficient as pcache, avoid locks
 				$obj->write_data(
 					'DELETE FROM `smart_framework_pcache` WHERE ((`expire` > 0) AND (`expire_at` >= 0) AND (`expire_at` < ?))',
 					[
 						(int) time()
 					]
 				);
-				if(Smart::random_number(0, 100) == 51) { // run vacuum just in 1% (with higher numbers) of 1% of cases, aka 0.1% ... the cost is significant !
+				if((int)Smart::random_number(0, 100) === 51) { // run vacuum just in 1% (with higher numbers) of 1% of cases, aka 0.1% ... the cost is significant !
 					$obj->write_data('VACUUM');
 				} //end if
 			} //end if

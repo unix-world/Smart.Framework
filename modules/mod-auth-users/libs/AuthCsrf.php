@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -27,7 +29,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -48,7 +50,7 @@ final class AuthCsrf {
 	public static function csrfPrivateKeyEncrypt(string $privKey) : string {
 		//--
 		$privKey = (string) \trim((string)$privKey);
-		if((string)$privKey == '') {
+		if((string)$privKey === '') {
 			return '';
 		} //end if
 		//--
@@ -60,7 +62,7 @@ final class AuthCsrf {
 	public static function csrfPrivateKeyDecrypt(string $encPrivKey) : string {
 		//--
 		$encPrivKey = (string) \trim((string)$encPrivKey);
-		if((string)$encPrivKey == '') {
+		if((string)$encPrivKey === '') {
 			return '';
 		} //end if
 		//--
@@ -88,9 +90,9 @@ final class AuthCsrf {
 		$out = false;
 		//--
 		if(
-			((string)$pubKey != '')
+			((string)$pubKey !== '')
 			AND
-			((string)$privKey != '')
+			((string)$privKey !== '')
 		) {
 			$out = (bool) \SmartCsrf::verifyKeys(
 				(string) $pubKey,

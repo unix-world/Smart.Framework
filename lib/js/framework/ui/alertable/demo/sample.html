@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<!-- r.20261207 -->
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Alertable Demo</title>
+<style>* { font-family: 'IBM Plex Sans',arial,sans-serif; }</style>
+
+<script src="../../../src/core_utils.js"></script>
+<!--
+<script src="../../../../jquery/jquery.js"></script>
+-->
+<script src="../../../src/dom_utils.js"></script>
+
+<link rel="stylesheet" href="../alertable.css" type="text/css">
+<script src="../alertable.js"></script>
+</head>
+<body>
+<h1>Alertable Demo: Alert-Dialog and Confirm-Dialog</h1>
+<br>
+<button onClick="smartJ$UiAlertable.alert('<b>Message goes here ...</b><br>(html code)', function(){ alert('Alert Dialog closed ...'); }, 'Title (html code)');">Open Alertable Alert-Dialog</button>
+<br>
+<br>
+<button onClick="smartJ$UiAlertable.confirm('<b>Message / Question goes here ...</b><br>(html code)', function(){ alert('Confirm Dialog closed ...'); }, 'Title (html code)');">Open Alertable Confirm-Dialog</button>
+</body>
+</html>

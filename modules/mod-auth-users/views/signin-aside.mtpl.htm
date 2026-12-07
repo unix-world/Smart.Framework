@@ -1,5 +1,5 @@
 [%%%IF:IS-AUTHENTICATED:==1;%%%]
-<br>
+[@@@SUB-TEMPLATE:!modules/mod-auth-users/views/partials/account-aside-top-spacing.mtpl.inc.htm!@@@]
 [@@@SUB-TEMPLATE:!modules/mod-auth-users/views/partials/account-aside.mtpl.inc.htm!@@@]
 [@@@SUB-TEMPLATE:!modules/mod-auth-users/views/partials/account-redirect-by-js.mtpl.inc.htm!@@@]
 [%%%ELSE:IS-AUTHENTICATED%%%]
@@ -8,7 +8,7 @@
 	<center>
 	<div class="ux-grid-row">
 		<div class="ux-grid-col s12" style="color:#ED2559;">
-			<i class="sfi sfi-lg sfi-circle-right"></i> &nbsp; <h6 style="display:inline;">Captcha is required for Sign-In using email/password.</h6>
+			<i class="sfi sfi-lg sfi-circle-right"></i> &nbsp; <h6 style="display:inline;">[###TXT-CAPTCHA-HINT|html###]</h6>
 		</div>
 		<div class="ux-grid-col s12">
 			<div style="display:inline-block;">[###CAPTCHA-HTML###]</div>

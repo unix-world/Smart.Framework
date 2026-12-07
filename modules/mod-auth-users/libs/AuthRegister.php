@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -91,7 +93,7 @@ final class AuthRegister {
 			'token' => '',
 		];
 		//--
-		if((!\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) == '')) {
+		if((!\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) === '')) {
 			\Smart::log_warning(__METHOD__.' # SMART_FRAMEWORK_SECURITY_KEY is not defined or empty !');
 			$token['err'] = 100;
 			return (array) $token;
@@ -99,7 +101,7 @@ final class AuthRegister {
 		//--
 		$email = (string) \trim((string)$email);
 		if( // {{{SYNC-AUTH-USERS-EMAIL-AS-USERNAME-SAFE-VALIDATION}}}
-			((string)$email == '')
+			((string)$email === '')
 			OR
 			((int)\strlen((string)$email) < 5)
 			OR
@@ -113,7 +115,7 @@ final class AuthRegister {
 			return (array) $token;
 		} //end if
 		//--
-		if((string)\trim((string)$pass) == '') {
+		if((string)\trim((string)$pass) === '') {
 			$token['err'] = 102;
 			return (array) $token;
 		} //end if
@@ -163,20 +165,20 @@ final class AuthRegister {
 		];
 		//--
 		$data = (string) \trim((string)\Smart::json_encode((array)$data, false, true, false, 1));
-		if((string)$data == '') {
+		if((string)$data === '') {
 			\Smart::log_warning(__METHOD__.' # JSON Encoding Failed');
 			$token['err'] = 120;
 			return (array) $token;
 		} //end if
 		//--
 		$data = (string) \trim((string)\SmartCipherCrypto::t3f_encrypt((string)$data, 'AuthUsers:Register:'."\r".\SMART_FRAMEWORK_SECURITY_KEY)); // {{{SYNC-USER-AUTH-REGISTER-CRYPTO-KEY}}}
-		if((string)$data == '') {
+		if((string)$data === '') {
 			\Smart::log_warning(__METHOD__.' # Encryption Failed');
 			$token['err'] = 121;
 			return (array) $token;
 		} //end if
 		$data = (string) \trim((string)\substr((string)$data, (int)\strlen((string)\SmartCipherCrypto::SIGNATURE_3FISH_1K_V1_DEFAULT)));
-		if((string)$data == '') {
+		if((string)$data === '') {
 			\Smart::log_warning(__METHOD__.' # Encryption Prefix Remove Failed');
 			$token['err'] = 122;
 			return (array) $token;
@@ -199,7 +201,7 @@ final class AuthRegister {
 			'token' => [],
 		];
 		//--
-		if((!\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) == '')) {
+		if((!\defined('\\SMART_FRAMEWORK_SECURITY_KEY')) OR ((string)\trim((string)\SMART_FRAMEWORK_SECURITY_KEY) === '')) {
 			\Smart::log_warning(__METHOD__.' # SMART_FRAMEWORK_SECURITY_KEY is not defined or empty !');
 			$token['err'] = 100;
 			return (array) $token;
@@ -207,26 +209,26 @@ final class AuthRegister {
 		//--
 		if($hash !== null) {
 			$hash = (string) \trim((string)$hash);
-			if((string)$hash == '') {
+			if((string)$hash === '') {
 				$token['err'] = 101;
 				return (array) $token;
 			} //end if
 		} //end if
 		//--
 		$data = (string) \trim((string)$data);
-		if((string)$data == '') {
+		if((string)$data === '') {
 			$token['err'] = 102;
 			return (array) $token;
 		} //end if
 		//--
 		$data = (string) \trim((string)\SmartCipherCrypto::t3f_decrypt((string)\SmartCipherCrypto::SIGNATURE_3FISH_1K_V1_DEFAULT.$data, 'AuthUsers:Register:'."\r".SMART_FRAMEWORK_SECURITY_KEY));
-		if((string)$data == '') {
+		if((string)$data === '') {
 			$token['err'] = 103;
 			return (array) $token;
 		} //end if
 		//--
 		$data = \Smart::json_decode((string)$data, true, 1);
-		if((int)\Smart::array_size($data) != 5) { // {{{SYNC-AUTH-USERS-REGISTER-DATA}}}
+		if((int)\Smart::array_size($data) !== 5) { // {{{SYNC-AUTH-USERS-REGISTER-DATA}}}
 			$token['err'] = 104;
 			return (array) $token;
 		} //end if
@@ -241,20 +243,20 @@ final class AuthRegister {
 				return (array) $token;
 			} //end if
 			$data[(string)$keys[$i]] = (string) \trim((string)$data[(string)$keys[$i]]);
-			if((string)$data[(string)$keys[$i]] == '') {
+			if((string)$data[(string)$keys[$i]] === '') {
 				$token['err'] = 107;
 				return (array) $token;
 			} //end if
 		} //end for
 		//--
-		if((string)\SmartHashCrypto::checksum((string)$data['d']."\f".$data['e']."\v".$data['p'], (string)$data['t']) != (string)$data['h']) {
+		if((string)\SmartHashCrypto::checksum((string)$data['d']."\f".$data['e']."\v".$data['p'], (string)$data['t']) !== (string)$data['h']) {
 			$token['err'] = 110;
 			return (array) $token;
 		} //end if
 		//--
 		$email = (string) \trim((string)$data['e']);
 		if( // {{{SYNC-AUTH-USERS-EMAIL-AS-USERNAME-SAFE-VALIDATION}}}
-			((string)$email == '')
+			((string)$email === '')
 			OR
 			((int)\strlen((string)$email) < 5)
 			OR
@@ -269,7 +271,7 @@ final class AuthRegister {
 		} //end if
 		//--
 		if(
-			((int)\strlen((string)$data['p']) != (int)\SmartAuth::PASSWORD_BHASH_LENGTH) // {{{SYNC-PASS-HASH-AUTH-LEN}}}
+			((int)\strlen((string)$data['p']) !== (int)\SmartAuth::PASSWORD_BHASH_LENGTH) // {{{SYNC-PASS-HASH-AUTH-LEN}}}
 			OR
 			(\SmartAuth::password_hash_validate_format((string)$data['p']) !== true) // {{{SYNC-PASS-HASH-AUTH-FORMAT}}}
 		) {
@@ -286,7 +288,7 @@ final class AuthRegister {
 		$data['@swt'] = (array) $swt_validate;
 		$swt_validate = null;
 		//--
-		if((string)$data['@swt']['user-name'] != (string)self::SWT_REG_ID) {
+		if((string)$data['@swt']['user-name'] !== (string)self::SWT_REG_ID) {
 			$token['err'] = 121;
 			return (array) $token;
 		} //end if
@@ -300,7 +302,7 @@ final class AuthRegister {
 		} //end if
 		//--
 		if($hash !== null) {
-			if((string)$data['@swt']['pass-hash'] != (string)\SmartHashCrypto::password((string)$hash, (string)self::SWT_REG_ID)) {
+			if((string)$data['@swt']['pass-hash'] !== (string)\SmartHashCrypto::password((string)$hash, (string)self::SWT_REG_ID)) {
 				$token['err'] = 178; // {{{SYNC-ACTIVATION-CODE-HASH-CHECK-CODE}}}
 				return (array) $token;
 			} //end if

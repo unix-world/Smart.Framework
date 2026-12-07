@@ -1,4 +1,4 @@
-<!-- View: form-record v.20260817 -->
+<!-- View: form-record v.20261022 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
 label {
@@ -23,15 +23,16 @@ div.form-step2 {
 	display: none;
 }
 </style>
+<script src="modules/mod-oauth2/views/js/form-record.js"></script>
 [%%%IF:LANG:!=en;%%%]
 <!-- translation `[###LANG|html###]` --><script src="modules/mod-oauth2/views/js/form-record-locale-[###LANG|url|html###].js"></script>
 [%%%ELSE:LANG%%%]
 <!-- default translation `[###LANG|html###]` -->
 [%%%/IF:LANG%%%]
-<script src="modules/mod-oauth2/views/js/form-record.js"></script>
-<!-- js v.20260817 -->
+<!-- js v.20261022 -->
 <script>
-jQuery(() => {
+smartJ$Dom.$(document).ready(() => {
+	const $ = smartJ$Dom.$;
 	oauth2FormHandler.initForm(
 		[###REGEX-VALID-ID###]g,
 		'[###TPL-AUTH-URL-PARAMS|js###]',
@@ -49,12 +50,12 @@ jQuery(() => {
 		$('div.form-step1').each((index, element) => {
 			$(element).find('input[type=text],textarea').prop('readonly', true);
 		});
-		jQuery('div.form-step1').hide();
-		jQuery('div.form-step1#oauth2-area-scope').show();
+		$('div.form-step1').hide();
 		if(templateScope == '') {
-			jQuery('div.form-step1#oauth2-area-scope').find('input[type=text]').prop('readonly', false);
+			$('div.form-step1#oauth2-area-scope').show();
+			$('div.form-step1#oauth2-area-scope').find('input[type="text"]').prop('readonly', false);
 		} //end if
-		jQuery('div#template-title').empty().html('<h5>' + smartJ$Utils.nl2br(smartJ$Utils.escape_html(templateDesc)) + '</h5>' + ((templateLogo != '') ? '<img height="256" title="[###FORM-URL-REDIR|js|html###]" src="' + smartJ$Utils.escape_html(templateLogo) + '">' : ''));
+		$('div#template-title').empty().html('<h5>' + smartJ$Utils.nl2br(smartJ$Utils.escape_html(templateDesc)) + '</h5>' + ((templateLogo != '') ? '<img height="256" title="[###FORM-URL-REDIR|js|html###]" src="' + smartJ$Utils.escape_html(templateLogo) + '">' : ''));
 	}
 });
 </script>
@@ -71,7 +72,7 @@ const btnCustomHandlerCancel = () => {
 <div id="form-container"><center>
 <form id="oauth2_form" name="oauth2_form" class="ux-form ux-form-aligned" onSubmit="return false;">
 	<input type="hidden" name="template" value="[###FORM-TEMPLATE|html###]">
-	<legend><h1>[%%%IF:IS-EDIT-FORM:==yes;%%%][###FORM-TTL-REINIT|html###][%%%ELSE:IS-EDIT-FORM%%%][###FORM-TTL-NEW|html###][%%%/IF:IS-EDIT-FORM%%%]</h1></legend>
+	<legend><h2>[%%%IF:IS-EDIT-FORM:==yes;%%%][###FORM-TTL-REINIT|html###][%%%ELSE:IS-EDIT-FORM%%%][###FORM-TTL-NEW|html###][%%%/IF:IS-EDIT-FORM%%%]</h2></legend>
 	<div id="template-title"></div>
 	<div class="ux-control-group form-step1" id="oauth2-area-id" title="[###TXT-VALID-REGEX|html###]: `[###REGEX-VALID-ID|nobackslash|html###]`">
 		<label>[###LABEL-ID|html###]</label>
@@ -113,7 +114,7 @@ const btnCustomHandlerCancel = () => {
 	<!-- # -->
 	<legend>&nbsp;</legend>
 	<div class="ux-controls">
-		<button type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-LBL-CANCEL|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
+		<button type="button" class="ux-button ux-button-alt" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-LBL-CANCEL|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
 		<button type="button" class="ux-button ux-button-primary" style="margin-right:10px; margin-bottom:5px;" onClick="oauth2FormHandler.btnHandlerSubmit();" id="btn-submit-btn"> <span id="btn-submit-label"></span> &nbsp; <i class="sfi sfi-checkmark"></i></button>
 	</div>
 </form>

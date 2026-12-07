@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 //# Depends on:
 //	* SmartUtils
 //	* SmartFrameworkSecurity
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @ignore
  *
- * @version 	v.20260709
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -52,14 +54,14 @@ final class AuthNameSpaces {
 				$available_areas = (array) \Smart::get_from_config('app-auth.adm-namespaces', 'array');
 			} //end if else
 			//--
-			if((\Smart::array_size($available_areas) > 0) AND (\Smart::array_type_test($available_areas) == 2)) {
+			if(((int)\Smart::array_size($available_areas) > 0) AND ((int)\Smart::array_type_test($available_areas) === 2)) {
 				//--
 				foreach((array)$available_areas as $key => $val) {
 					$key = (string) \trim((string)$key);
-					if((string)$key != '') {
+					if((string)$key !== '') {
 						if(\Smart::is_nscalar($val)) {
 							$val = (string) \trim((string)$val);
-							if((string)$val != '') {
+							if((string)$val !== '') {
 								$areas[(string)$key] = (string) $val;
 							} //end if
 						} //end if

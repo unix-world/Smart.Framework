@@ -1,5 +1,6 @@
 <script>
 const formSend = (id) => {
+	const $ = smartJ$Dom.$;
 	id = smartJ$Utils.stringPureVal(id, true);
 	if(id == '') {
 		console.warn('Form ID is Empty');
@@ -7,7 +8,7 @@ const formSend = (id) => {
 	}
 	let fxByAjax = null;
 	if(id === 'password') {
-		fxByAjax = () => { jQuery('form#frm-' + id).trigger('reset'); };
+		fxByAjax = () => { $('form#frm-' + id).trigger('reset'); };
 	}
 	smartJ$Browser.SubmitFormByAjax('frm-' + id, '?page=auth-users.settings-api.json', 'yes', fxByAjax);
 };
@@ -19,18 +20,20 @@ const fa2Disable = () => {
 	smartJ$Browser.ConfirmDialog('<h5>[###TXT-2FA-DISABLE-NOTICE|html|js###]</h5><br><h6>[###TXT-2FA-DISABLE-HINT|html|js###]</h6>', evcode, '[###TXT-2FA-TTL-DISABLE|js###]', null, null, 'alertable', false);
 };
 const accountMultiSessionsHandle = (mode) => {
+	const $ = smartJ$Dom.$;
 	const id = 'msesshandle';
 	if(mode !== 2) {
 		mode = 1;
 	}
-	jQuery('input#msess-mode').val(mode);
+	$('input#msess-mode').val(mode);
 	formSend(id);
 };
 const accountDisable = () => {
+	const $ = smartJ$Dom.$;
 	const id = 'disableaccnt';
 	const evcode = () => {
-		const uid = smartJ$Utils.stringPureVal(jQuery('input#accnt-deactivate-uid').val(), true);
-		jQuery('input#uid-disableaccnt').val(uid);
+		const uid = smartJ$Utils.stringPureVal($('input#accnt-deactivate-uid').val(), true);
+		$('input#uid-disableaccnt').val(uid);
 		formSend(id);
 	};
 	smartJ$Browser.ConfirmDialog('<h5>[###TXT-ACC-DEACTIVATE-NOTE|html|js###]</h5><br><h6>[###TXT-ACC-DEACTIVATE-CHECK|html|js###]</h6><input id="accnt-deactivate-uid" type="text" maxlength="28" value="" autocomplete="off" class="ux-field" style="width:100%;">', evcode, '[###TXT-BTN-ACC-DEACTIVATE|js###]', null, null, 'alertable', false);
@@ -42,22 +45,24 @@ const tokenGenerateHandle = () => {
 	};
 	const haveToken = [###DAT-SSEKEY-LEN|int|bool###];
 	if(haveToken) {
-		smartJ$Browser.ConfirmDialog('<h5>[###TXT-BTN-SSEKEY|html|js###] ?</h5>', evcode, '[###TXT-CONFIRM-ACTION|js###]', null, 150, 'alertable', false);
+		smartJ$Browser.ConfirmDialog('<h5>[###TXT-BTN-SSEKEY|html|js###] ?</h5>', evcode, '[###TXT-CONFIRM-ACTION|js###]', null, 175, 'alertable', false);
 	} else {
 		evcode();
 	}
 };
 const selectCountry = (id) => {
-	$cflag = jQuery('span#country-flag');
+	const $ = smartJ$Dom.$;
+	$cflag = $('span#country-flag');
 	$cflag.empty().html('');
 	id = smartJ$Utils.stringPureVal(id, true);
 	if((id != '') && (id.length == 2)) {
-		$cflag.empty().html('<img height="32" src="[###FLAGS-DIR-COUNTRIES|html###]' + smartJ$Utils.escape_html(id.toLowerCase()) + '.svg">');
+		$cflag.empty().html('<img height="28" src="[###FLAGS-DIR-COUNTRIES|html###]' + smartJ$Utils.escape_html(id.toLowerCase()) + '.svg">');
 	}
 };
 </script>
 <script>
-jQuery(() => {
+smartJ$Dom.$(document).ready(() => {
+	const $ = smartJ$Dom.$;
 	let hashFragment = '[###REDIR-TAB|trim|js###]';
 	if(hashFragment == '') {
 		hashFragment = smartJ$Utils.stringPureVal(window.location.hash.substring(1), true).toLowerCase();
@@ -68,11 +73,11 @@ jQuery(() => {
 		case 'password':
 		case 'security':
 		case 'certs':
-			setTimeout(() => { jQuery('#tab-' + hashFragment).prop('checked', true); }, 25);
+			setTimeout(() => { $('#tab-' + hashFragment).prop('checked', true); }, 25);
 			break;
 	}
-	setTimeout(() => { jQuery('select#country-list').trigger('change'); }, 100);
-	setTimeout(() => { jQuery('#ux-tabs-container').show(); }, 200);
+	setTimeout(() => { $('select#country-list').trigger('change'); }, 100);
+	setTimeout(() => { $('#ux-tabs-container').show(); }, 200);
 });
 </script>
 <style>
@@ -97,6 +102,7 @@ span#country-flag img {
 	margin-top: -5px !important;
 }
 </style>
+<br>
 <div id="settings-container">
 	<div class="ux-grid-row">
 		<div class="ux-grid-col s12">

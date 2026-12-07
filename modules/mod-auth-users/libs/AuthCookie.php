@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -29,7 +31,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * @access 		private
  * @internal
  *
- * @version 	v.20260128
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */
@@ -55,7 +57,7 @@ final class AuthCookie {
 	public static function setJwtCookie(string $token) : bool {
 		//--
 		$token = (string) \trim((string)$token);
-		if((string)$token == '') {
+		if((string)$token === '') {
 			return false;
 		} //end if
 		//-- http only cookie, expires session, for safety, when browser is closed

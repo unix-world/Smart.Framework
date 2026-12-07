@@ -1,7 +1,6 @@
-<!-- v.20260128 -->
+<!-- v.20261018 -->
 [@@@SUB-TEMPLATE:acc-styles-form.mtpl.inc.htm@@@]
-<link rel="stylesheet" type="text/css" href="lib/js/jquery/pin-login/jquery.pinlogin.css" media="all">
-<script src="lib/js/jquery/pin-login/jquery.pinlogin.js"></script>
+<script src="lib/js/framework/ui/pinentry/pinentry.js"></script>
 <script>
 const handleFormAcc2FA = () => {
 	const accId = '[###ID|js###]';
@@ -55,13 +54,12 @@ const handleFormAcc2FA = () => {
 </td></tr></table></div></center>
 <script>
 (() => {
-	jQuery('#fa2-test-input').pinlogin({
-		autofocus: false,
-		hideinput: true,
-		delay: 75,
+	smartJ$UiPinEntry.bindToDomElement('fa2-test-input', {
 		fields: 8,
+		hideinput: true,
+		delay: 100,
 		complete: (digits) => {
-			jQuery('input#auth-2fa-pin').val(String(digits || ''));
+			smartJ$Dom.$('input#auth-2fa-pin').val(String(digits || ''));
 		},
 	});
 })();

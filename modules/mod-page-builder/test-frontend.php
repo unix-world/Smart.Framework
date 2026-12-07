@@ -29,7 +29,7 @@ if(!SmartAppInfo::TestIfModuleExists('mod-page-builder')) {
  */
 final class SmartAppIndexController extends \SmartModExtLib\PageBuilder\AbstractFrontendController {
 
-	// r.20260128
+	// r.20261110
 
 	public function Run() {
 
@@ -92,7 +92,7 @@ final class SmartAppIndexController extends \SmartModExtLib\PageBuilder\Abstract
 		$this->PageViewResetRawHeaders();
 		$this->PageViewSetCfg('rawpage', true);
 		$this->PageViewSetVars([
-			'main' => '<h1>PageBuilder / Test Frontend (Cached='.\Smart::escape_html($this->PageCacheisActive()).')</h1>'.'<pre>'.\Smart::escape_html(print_r($cfgs,1)).\Smart::escape_html(print_r($hdrs,1)).\Smart::escape_html(print_r($arr,1)).'</pre>'
+			'main' => '<h1>PageBuilder / Test Frontend (Cached='.Smart::escape_html($this->PageCacheisActive()).')</h1>'.'<pre>'.Smart::escape_html(print_r($cfgs,1)).Smart::escape_html(print_r($hdrs,1)).Smart::escape_html(print_r($arr,1)).'</pre>'
 		]);
 		unset($cfgs);
 		unset($hdrs);

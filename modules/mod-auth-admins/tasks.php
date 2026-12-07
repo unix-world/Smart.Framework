@@ -11,6 +11,8 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'TASK'); // TASK
 define('SMART_APP_MODULE_AUTH', true);
 define('SMART_APP_MODULE_REALM_AUTH', 'SMART-ADMINS-AREA'); // if set will check the login realm
@@ -23,7 +25,7 @@ define('SMART_APP_MODULE_REALM_AUTH', 'SMART-ADMINS-AREA'); // if set will check
  */
 final class SmartAppTaskController extends SmartAbstractAppController {
 
-	// v.20260128
+	// v.20261127
 
 
 	public function Run() {

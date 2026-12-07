@@ -16,6 +16,8 @@ div.area-aside {
 <script>
 const radarChart = () => {
 	//--
+	const $ = smartJ$Dom.$;
+	//--
 	const chartTitle = 'Security Hint: Online Account Security Key Factors';
 	const radarChartData = {
 		labels: [ 'Two Factor Authentication (2FA)', 'HTTPS / TLS Encryption', 'Password Hashing Algorithm', 'Password Complexity', 'Password Recovery Mode', 'Secure Cookies', 'Captcha Protection' ],
@@ -33,9 +35,9 @@ const radarChart = () => {
 		]
 	};
 	//--
-	const $title = jQuery('#chart-title');
-	const $canvas = jQuery('canvas#canvas-radar')[0].getContext('2d');
-	jQuery('canvas#canvas-radar').css('opacity', 1);
+	const $title = $('#chart-title');
+	const $canvas = $('canvas#canvas-radar').get(0).getContext('2d');
+	$('canvas#canvas-radar').css({'opacity': 1});
 	//--
 	$title.text(chartTitle);
 	new Chart($canvas).Radar(radarChartData, {
@@ -50,6 +52,8 @@ const radarChart = () => {
 
 const polarChart = () => {
 	//--
+	const $ = smartJ$Dom.$;
+	//--
 	const chartTitle = 'Security Hint: Crypto Ciphers Post-Quantum Resistance Score';
 	//--
 	const datasets = [
@@ -61,13 +65,13 @@ const polarChart = () => {
 		},
 		{
 			label:     'Ed448',
-			value:     7.8,
+			value:     4.7,
 			color:     'rgba(22, 22, 22, 0.3)',
 			highlight: 'rgba(22, 22, 22, 0.4)',
 		},
 		{
 			label:     'Ed25519',
-			value:     5.6,
+			value:     3.3,
 			color:     'rgba(151, 187, 205,0.3)',
 			highlight: 'rgba(151, 187, 205,0.4)',
 		},
@@ -85,27 +89,27 @@ const polarChart = () => {
 		},
 		{
 			label:     'AES 256-bit',
-			value:     4.5,
+			value:     5.75,
 			color:     'rgba(224, 224, 224, 0.5)',
 			highlight: 'rgba(224, 224, 224, 0.6)',
 		},
 		{
 			label:     'TwoFish 256-bit',
-			value:     5.1,
+			value:     7.82,
 			color:     'rgba(136, 119, 119, 0.8)',
 			highlight: 'rgba(136, 119, 119, 1.0)',
 		},
 		{
 			label:     'BlowFish 448-bit',
-			value:     3.7,
+			value:     6.85,
 			color:     'rgba(255, 118, 0, 0.3)',
 			highlight: 'rgba(255, 118, 0, 0.4)',
 		},
 	];
 	//--
-	const $title = jQuery('#chart-title');
-	const $canvas = jQuery('canvas#canvas-radar')[0].getContext('2d');
-	jQuery('canvas#canvas-radar').css('opacity', 0.8);
+	const $title = $('#chart-title');
+	const $canvas = $('canvas#canvas-radar').get(0).getContext('2d');
+	$('canvas#canvas-radar').css({'opacity': 0.8});
 	//--
 	$title.text(chartTitle);
 	const gfx = new Chart($canvas).PolarArea(datasets, {
@@ -119,7 +123,7 @@ const polarChart = () => {
 		legendTemplate : '<% for(let i=0; i<segments.length; i++){%><div style="display:inline; margin-right:20px; font-size:0.75rem; color:#5D85C5;"><span style="padding:2px; background-color:<%=smartJ$Utils.escape_html(segments[i].fillColor)%>;">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;<%if(segments[i].label){%><%=smartJ$Utils.escape_html(segments[i].label)%><%}%></div><%}%>',
 	});
 	//--
-	document.getElementById('legend-area').innerHTML = gfx.generateLegend();
+	$('#legend-area').empty().html(String(gfx.generateLegend()));
 	//--
 };
 
@@ -127,8 +131,10 @@ const chartsPrettyFormatSeconds = (seconds, rounded=false) => {
 	return smartJ$Date.prettySecondsHFmt(seconds, !!rounded, ' ', 'seconds', 'minutes', 'hours', 'days', 'years');
 };
 
-const areaChart = () => {
-	//-- https://www.euronews.com/next/2024/05/11/how-long-does-it-take-a-hacker-to-crack-a-password-in-2024
+const areaChart = () => { //www.euronews.com/next/2024/05/11/how-long-does-it-take-a-hacker-to-crack-a-password-in-2024
+	//--
+	const $ = smartJ$Dom.$;
+	//--
 	const chartTitle = 'Security Hint: Password Length and Complexity vs. Time to Brute Force';
 	const lineChartData = {
 		labels : [ 'Numbers Only', 'Lowercase Letters', 'Upper and Lowercase Letters', 'Numbers, Upper and Lowercase Letters', 'Numbers, Upper and Lowercase Letters, Symbols' ],
@@ -156,9 +162,9 @@ const areaChart = () => {
 		]
 	};
 	//--
-	const $title = jQuery('#chart-title');
-	const $canvas = jQuery('canvas#canvas-radar')[0].getContext('2d');
-	jQuery('canvas#canvas-radar').css('opacity', 1);
+	const $title = $('#chart-title');
+	const $canvas = $('canvas#canvas-radar').get(0).getContext('2d');
+	$('canvas#canvas-radar').css({'opacity': 1});
 	//--
 	$title.text(chartTitle);
 	const gfx = new Chart($canvas).Line(lineChartData, {
@@ -176,17 +182,23 @@ const areaChart = () => {
 		legendTemplate : '<% for(let i=0; i<datasets.length; i++){%><div style="display:inline; margin-right:20px; font-size:0.75rem; color:#5D85C5;"><span style="padding:2px; background-color:<%=smartJ$Utils.escape_html(datasets[i].strokeColor)%>;">&nbsp;&nbsp;&nbsp;&nbsp;</span>&nbsp;&nbsp;<%if(datasets[i].label){%><%=smartJ$Utils.escape_html(datasets[i].label)%><%}%></div><%}%>',
 	});
 	//--
-	document.getElementById('legend-area').innerHTML = gfx.generateLegend();
+	$('#legend-area').empty().html(String(gfx.generateLegend()));
 	//--
 };
 </script>
 <script>
-const randNum = smartJ$Utils.randNum(0,30);
-if(randNum < 10) {
-	radarChart();
-} else if(randNum < 20) {
-	polarChart();
-} else {
-	areaChart();
-}
+(() => {
+	try {
+		const randNum = smartJ$Utils.randNum(0,30);
+		if(randNum < 10) {
+			radarChart();
+		} else if(randNum < 20) {
+			polarChart();
+		} else {
+			areaChart();
+		}
+	} catch(err) {
+		console.error('Chart Failed:', err);
+	}
+})();
 </script>

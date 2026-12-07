@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<!-- v.20261207 -->
+<html>
+<head>
+<meta charset="UTF-8">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<title>Launchpad Demo</title>
+<style>* { font-family: 'IBM Plex Sans',arial,sans-serif; }</style>
+
+<script src="../../../../../../lib/js/framework/src/core_utils.js"></script>
+<script src="../../../../../../lib/js/framework/src/dom_utils.js"></script>
+
+<link rel="stylesheet" href="../launchpad.css">
+<script src="../launchpad.js"></script>
+
+</head>
+<body>
+<div style="position: fixed; top: 10px; left: 10px; z-index: 2147472218"><!-- should be over the overlay for tests -->
+<button type="button" onclick="smartJ$UiAppsLaunchPad.toggle();">Test Toggle</button>
+<button type="button" onclick="smartJ$UiAppsLaunchPad.show();">Test Show</button>
+<button type="button" onclick="smartJ$UiAppsLaunchPad.hide();">Test Hide</button>
+</div>
+<script>
+smartJ$Dom.$(document).ready(() => {
+	const imgPath = '../../../../../../modules/mod-auth-users/views/img/';
+	smartJ$UiAppsLaunchPad.setApps([
+		{
+			group: 'Popular',
+			apps: [
+				{
+					icon: imgPath + 'icon-oo-writer.svg',
+					link: '#writer',
+					label: 'Writer',
+				},
+				{
+					icon: imgPath + 'icon-oo-calc.svg',
+					link: '#calc',
+					label: 'Calc',
+				},
+				{
+					icon: imgPath + 'icon-oo-impress.svg',
+					link: '#impress',
+					label: 'Impress',
+				},
+			]
+		},
+		{
+			group: 'Apps',
+			apps: [
+				{
+					icon: imgPath + 'icon-oo-draw.svg',
+					link: '#draw',
+					label: 'Draw',
+				},
+				{
+					icon: imgPath + 'icon-oo-db.svg',
+					link: '#database',
+					label: 'DataBase',
+				},
+			]
+		},
+		{
+			icon: imgPath + 'icon-oo-profiles.svg',
+			link: '#contacts',
+			label: 'Contacts',
+		},
+		{
+			icon: imgPath + 'icon-oo-keys.svg',
+			link: '#keychain',
+			label: 'KeyChain',
+		},
+	], { title: 'My Apps' });
+});
+</script>
+</body>
+</html>

@@ -1,7 +1,7 @@
-<!-- View: form-templates v.20260814 -->
+<!-- View: form-templates v.20261122 -->
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
-input[type=radio] {
+input[type="radio"].oauth2-radio-btn {
 	transform: scale(1.5);
 	margin-right: 20px;
 }
@@ -21,28 +21,51 @@ const btnCustomHandlerCancel = () => {
 	}
 };
 </script>
-<form method="post" action="[###ACTIONS-URL|html###]new-form">
+<form id="oauth2-templates-form" method="post" action="[###ACTIONS-URL|html###]new-form" autocomplete="off">
 <center>
-<table style="max-width:720px;">
-	<tr><td colspan="3" style="text-align:center;"><h1>[###TXT-TITLE|html###]</h1></td></tr>
-	<tr><td colspan="3" style="text-align:center;">[###TXT-HINT|html###]</td></tr>
-	<tr><td colspan="3" style="text-align:center;">&nbsp;</td></tr>
-[%%%LOOP:ARR-TEMPLATES%%%]
+<table style="max-width:780px;">
+	<tr><td style="text-align:center;"><h2>[###TXT-TITLE|html###]</h2></td></tr>
+	<tr><td style="text-align:center;"><h6>[###TXT-HINT|html###]</h6></td></tr>
+	<tr><td style="text-align:center;">&nbsp;</td></tr>
 	<tr>
-		<td><input type="radio" name="template" value="[###ARR-TEMPLATES.ID|html###]" id="[###ARR-TEMPLATES.ID|html###]"></td>
-		<td><h6>[###ARR-TEMPLATES.ID|html###]</h6></td>
-		<td>[###ARR-TEMPLATES.DESCRIPTION|html###]</td>
-		<td><img width="32" height="32" src="[%%%IF:ARR-TEMPLATES.LOGO:!=;%%%][###ARR-TEMPLATES.LOGO|html###][%%%ELSE:ARR-TEMPLATES.LOGO%%%]modules/mod-oauth2/views/img/logo-oauth.svg[%%%/IF:ARR-TEMPLATES.LOGO%%%]"></td>
-	</tr>
+		<td>
+		<center>
+		<table class="ux-table ux-table-horizontal ux-table-hover">
+[%%%IF:ARR-TEMPLATES:@>0;%%%]
+[%%%LOOP:ARR-TEMPLATES%%%]
+			<tr>
+				<td><input id="oauth2-radio-btn-[###ARR-TEMPLATES.-_INDEX_-|htmid###]" class="oauth2-radio-btn" type="radio" name="template" value="[###ARR-TEMPLATES.ID|html###]" id="[###ARR-TEMPLATES.ID|html###]"></td>
+				<td><h6>[###ARR-TEMPLATES.ID|html###]</h6></td>
+				<td>[###ARR-TEMPLATES.DESCRIPTION|html###]</td>
+				<td><img width="32" height="32" src="[%%%IF:ARR-TEMPLATES.LOGO:!=;%%%][###ARR-TEMPLATES.LOGO|html###][%%%ELSE:ARR-TEMPLATES.LOGO%%%]modules/mod-oauth2/views/img/logo-oauth.svg[%%%/IF:ARR-TEMPLATES.LOGO%%%]"></td>
+			</tr>
 [%%%/LOOP:ARR-TEMPLATES%%%]
-	<tr><td colspan="3" style="text-align:center;">&nbsp;</td></tr>
-	<tr><td colspan="3" style="text-align:center;">
-				<button type="button" class="ux-button ux-button-special" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-LBL-CANCEL|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
+[%%%ELSE:ARR-TEMPLATES%%%]
+			<tr>
+				<td><h6>[###TXT-NO-TPLS|html###]</h6></td>
+			</tr>
+[%%%/IF:ARR-TEMPLATES%%%]
+		</table>
+		</center>
+		</td>
+	</tr>
+	<tr><td style="text-align:center;">&nbsp;</td></tr>
+	<tr><td style="text-align:center;">
+		<button type="button" class="ux-button ux-button-alt" style="margin-right:10px; margin-bottom:5px;" onClick="btnCustomHandlerCancel();"> [###BTN-LBL-CANCEL|html###] &nbsp; <i class="sfi sfi-spinner11"></i></button>
 		<button type="submit" class="ux-button ux-button-details">[###BTN-LBL-NEXT|html###] &nbsp; <i class="sfi sfi-checkmark"></i></button>
 	</td></tr>
 </table>
 </center>
-<form>
+</form>
+<script>
+smartJ$Dom.$(document).ready(() => {
+	const $ = smartJ$Dom.$;
+	const $radios = $('form#oauth2-templates-form').find('input[type="radio"].oauth2-radio-btn');
+	if($radios.length === 1) { // select 1st *only* if there is a single option, otherwise let user to decide which selects, don't suggest any !
+		$('form#oauth2-templates-form').find('input[type="radio"].oauth2-radio-btn#oauth2-radio-btn-1').prop('checked', true); // only select 1st
+	} //end if
+});
+</script>
 <br>
 <br>
 <!-- View: #end -->

@@ -1,0 +1,151 @@
+
+/*
+// Apps LaunchPad
+// (c) 2025-present unix-world.org
+// License: BSD
+// v.20261207
+*/
+
+div#launchpad-overlay {
+	display: none;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	position: fixed !important;
+	background-color: rgba(28, 28, 28, 0.78) !important;
+	backdrop-filter: blur(2px) !important;
+}
+
+div#launchpad-canvas {
+	display: none;
+	top: 0;
+	left: 0;
+	width: 1px;
+	height: 1px;
+	position: fixed !important;
+	text-align: center !important;
+	overflow-y: auto !important;
+}
+
+div#launchpad-canvas div.launchpad-app-container {
+	display: inline-block !important;
+	max-width: 200px !important;
+	width: auto;
+	height: 150px !important;
+	margin: 30px !important;
+	text-align: center !important;
+}
+div#launchpad-canvas div.launchpad-app-container.small {
+	max-width: 160px !important;
+	width: auto;
+	height: 105px !important;
+	margin: 25px !important;
+}
+div#launchpad-canvas div.launchpad-app-container.xsmall {
+	max-width: 120px !important;
+	width: auto;
+	height: 75px !important;
+	margin: 20px !important;
+}
+
+div#launchpad-canvas div.launchpad-app-container a {
+	text-decoration: none !important;
+	border-bottom: 0 !important;
+}
+
+div#launchpad-canvas div.launchpad-app-group-header {
+	text-align: center !important;
+}
+
+div#launchpad-canvas div.launchpad-app-group-body {
+	text-align: center !important;
+}
+
+div#launchpad-canvas .launchpad-title {
+	font-size: 2rem !important;
+	font-weight: normal !important;
+	display: inline-block !important;
+	min-width: 360px !important;
+	max-width: 780px !important;
+	width: 50vw;
+	overflow: hidden !important;
+	padding: 4px !important;
+	margin: 0 !important;
+	color: #FFFFFF !important;
+	background: #282828 !important;
+	border-radius: 11px !important;
+
+}
+
+div#launchpad-canvas .launchpad-title i.sfi {
+	color: #FFCC00 !important;
+	cursor: pointer !important;
+}
+
+div#launchpad-canvas .launchpad-app-group-header {
+	font-size: 1.125rem !important;
+	font-weight: bold !important;
+	margin-top: 5px !important;
+	margin-bottom: -15px !important;
+	margin-left: auto !important;
+	margin-right: auto !important;
+	color: #F0F0F0 !important;
+}
+div#launchpad-canvas .launchpad-app-group-header.small {
+	font-size: 1rem !important;
+}
+div#launchpad-canvas .launchpad-app-group-header.xsmall {
+	font-size: 0.875rem !important;
+}
+
+div#launchpad-canvas .launchpad-app-label {
+	font-size: 1rem !important;
+	font-weight: normal !important;
+	display: inline-block !important;
+	margin-left: auto !important;
+	margin-right: auto !important;
+	padding-left: 10px;
+	padding-right: 10px;
+	height: 24px !important;
+	overflow: hidden !important;
+	text-align: center !important;
+	background: #282828;
+	border-radius: 7px !important;
+	color: #FFFFFF !important;
+}
+div#launchpad-canvas .launchpad-app-label.small {
+	font-size: 0.875rem !important;
+	padding-left: 5px;
+	padding-right: 5px;
+	height: 20px !important;
+	border-radius: 3px !important;
+}
+div#launchpad-canvas .launchpad-app-label.xsmall {
+	font-size: 0.75rem !important;
+	padding-left: 0;
+	padding-right: 0;
+	height: 16px !important;
+	border-radius: 1px !important;
+}
+
+div#launchpad-canvas .launchpad-app-icon {
+	width: 128px !important;
+	height: 128px !important;
+	overflow: hidden !important;
+	margin-left: auto !important;
+	margin-right: auto !important;
+	margin-bottom: 5px !important;
+	margin-top: 0 !important;
+	text-align: center !important;
+}
+div#launchpad-canvas .launchpad-app-icon.small {
+	width: 96px !important;
+	height: 96px !important;
+}
+div#launchpad-canvas .launchpad-app-icon.xsmall {
+	width: 64px !important;
+	height: 64px !important;
+}
+
+/* END */

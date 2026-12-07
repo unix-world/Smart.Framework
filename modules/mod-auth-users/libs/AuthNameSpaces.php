@@ -14,6 +14,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 //=====================================================================================
 //===================================================================================== CLASS START
@@ -22,14 +24,14 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 
 /**
  * Class: \SmartModExtLib\AuthUsers\AuthNameSpaces
- * Auth Users JWT
+ * Auth NameSpaces
  *
  * @depends 	\SmartModExtLib\AuthUsers\Utils
  *
  * @access 		private
  * @internal
  *
- * @version 	v.20260709
+ * @version 	v.20261128
  * @package 	modules:AuthUsers
  *
  */

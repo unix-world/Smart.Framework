@@ -18,11 +18,21 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
  *
  */
 function custom_http_message_401_unauthorized($y_message, $y_html_message='') {
-	//-- 20260128
+	//-- 20260929
 	// {{{SYNC-AUTH-USERS-LOGIN-REDIRECT}}}
 	//--
+	$lext = (string) SmartUtils::getCurrentPageExtension('page');
+	if((string)$lext == 'json') {
+		$arr = [
+			'status' 		=> 'ERROR',
+			'title' 		=> 'Authorization Required',
+			'message' 		=> 'HTTP 401 Unauthorized',
+		];
+		return (string) Smart::json_encode((array)$arr);
+	} //end if
+	//--
 	$realRedirectUrl = '';
-	if(\SmartAuth::is_cluster_master_auth() === true) {
+	if(SmartAuth::is_cluster_master_auth() === true) {
 		$realRedirectUrl = (string) SmartUtils::get_server_current_url();
 	} else {
 		$realRedirectUrl = (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAuthClusterUrlPrefixMaster();
@@ -34,36 +44,40 @@ function custom_http_message_401_unauthorized($y_message, $y_html_message='') {
 	//--
 	if(defined('SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS') AND (SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS === true)) {
 		//--
-		$urlQuery = (string) SmartUtils::get_server_current_queryurl(true);
-		if((string)$urlQuery != '') {
-			$arrUrlQuery = (array) Smart::url_parse_query((string)$urlQuery);
-			if((string)strtolower((string)trim((string)($arrUrlQuery['page'] ?? null))) == (string)\SmartModExtLib\AuthUsers\Utils::AUTH_USERS_PAGE_SIGNIN) {
-				unset($arrUrlQuery['page']);
-			} //end if
-			$arrSafeUrlQuery = [];
-			foreach($arrUrlQuery as $key => $val) {
-				if((string)trim((string)$val) != '') {
-					$arrSafeUrlQuery[(string)$key] = (string) $val;
+		if(SmartUtils::is_ajax_request() !== true) {
+			//--
+			$urlQuery = (string) SmartUtils::get_server_current_queryurl(true);
+			if((string)$urlQuery != '') {
+				$arrUrlQuery = (array) Smart::url_parse_query((string)$urlQuery);
+				if((string)strtolower((string)trim((string)($arrUrlQuery['page'] ?? null))) == (string)\SmartModExtLib\AuthUsers\Utils::AUTH_USERS_PAGE_SIGNIN) {
+					unset($arrUrlQuery['page']);
 				} //end if
-			} //end if
-			$arrUrlQuery = null;
-			$urlQuery = '';
-			if((int)Smart::array_size($arrSafeUrlQuery) > 0) {
-				$urlQuery = (string) trim((string)Smart::url_build_query((array)$arrSafeUrlQuery, false));
-				if((string)$urlQuery != '') {
-					$urlQuery = '?'.$urlQuery;
+				$arrSafeUrlQuery = [];
+				foreach($arrUrlQuery as $key => $val) {
+					if((string)trim((string)$val) != '') {
+						$arrSafeUrlQuery[(string)$key] = (string) $val;
+					} //end if
 				} //end if
-			} //end if
-			if(((string)trim((string)$urlQuery) != '') AND ((int)strlen((string)$urlQuery) <= 255)) { // this may be set to a cookie, disallow too long cookies as this encrypted doubles the size
-				$urlQuery = (string) SmartUtils::url_obfs_encrypt((string)$urlQuery); // to decrypt use: SmartUtils::url_obfs_decrypt($urlQuery)
-			} else {
+				$arrUrlQuery = null;
 				$urlQuery = '';
-			} //end if else
-		} //end if
-		//--
-		$redirect = (string) $realSignInUrl;
-		if((string)trim((string)$urlQuery) != '') {
-			$redirect .= '&redir='.Smart::escape_url((string)$urlQuery);
+				if((int)Smart::array_size($arrSafeUrlQuery) > 0) {
+					$urlQuery = (string) trim((string)Smart::url_build_query((array)$arrSafeUrlQuery, false));
+					if((string)$urlQuery != '') {
+						$urlQuery = '?'.$urlQuery;
+					} //end if
+				} //end if
+				if(((string)trim((string)$urlQuery) != '') AND ((int)strlen((string)$urlQuery) <= 255)) { // this may be set to a cookie, disallow too long cookies as this encrypted doubles the size
+					$urlQuery = (string) SmartUtils::url_obfs_encrypt((string)$urlQuery); // to decrypt use: SmartUtils::url_obfs_decrypt($urlQuery)
+				} else {
+					$urlQuery = '';
+				} //end if else
+			} //end if
+			//--
+			$redirect = (string) $realSignInUrl;
+			if((string)trim((string)$urlQuery) != '') {
+				$redirect .= '&redir='.Smart::escape_url((string)$urlQuery);
+			} //end if
+			//--
 		} //end if
 		//--
 	} //end if

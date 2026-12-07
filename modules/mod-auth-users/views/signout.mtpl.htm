@@ -41,15 +41,16 @@ div#loader-btn-area {
 </center></div>
 <script>
 const signOutRedirect = () => {
+	const $ = smartJ$Dom.$;
 	const isError = [###IS-ERROR|bool###];
 	const signOutMessage = '[###TXT-SIGNOUT|js###]';
 	const redirectUrl = '[###URL-REDIR|js###]';
-	const $loader = jQuery('div#loader-text-area');
+	const $loader = $('div#loader-text-area');
 	$loader.empty().text(signOutMessage);
 	if(!!isError) {
 		$loader.addClass('signout-error');
-		jQuery('div#loader-btn-area').show();
-		jQuery('img#loader-img').attr('src', 'lib/framework/img/sign-crit-warn.svg');
+		$('div#loader-btn-area').show();
+		$('img#loader-img').attr('src', 'lib/framework/img/sign-crit-warn.svg');
 	} else {
 		setTimeout(() => { self.location = redirectUrl; }, 1500);
 	}

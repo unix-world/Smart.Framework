@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //============================================================
@@ -41,7 +43,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	classes: Smart
- * @version 	v.20260203
+ * @version 	v.20261130
  * @package 	Plugins:Barcodes
  */
 final class SmartQR2DBarcode {
@@ -62,7 +64,7 @@ final class SmartQR2DBarcode {
 	];
 
 
-	public function __construct($mode='') {
+	public function __construct(?string $mode='') {
 		//--
 		switch((string)strtoupper((string)trim((string)$mode))) {
 			case 'L':
@@ -89,7 +91,7 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	public function renderAsSVG($code, $options=[]) {
+	public function renderAsSVG(?string $code, ?array $options=[]) : string {
 		//--
 		$the_options = (array) $this->options;
 		//--
@@ -109,19 +111,16 @@ final class SmartQR2DBarcode {
 	//===== PRIVATES
 
 
-	private function render_as_svg($symbology, $data, $options) {
+	private function render_as_svg(string $symbology, string $data, array $options) : string {
 		//--
-		if(!is_array($options)) {
-			$options = [];
-		} //end if
 		$options['md'] = 1; // this is mandatory for QRCode with SVG
 		//--
-		list($code, $widths, $width, $height, $x, $y, $w, $h) = (array) $this->encode_and_calculate_size($symbology, $data, $options);
+		list($code, $widths, $width, $height, $x, $y, $w, $h) = (array) $this->encode_and_calculate_size((string)$symbology, (string)$data, (array)$options);
 		//--
 		$svg = '';
 	//	$svg .= '<'.'?xml version="1.0"?'.'>';
 		$svg .= '<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="'.(int)$width.'" height="'.(int)$height.'" viewBox="0 0 '.(int)$width.' '.(int)$height.'">'."\n";
-	//	$svg .= "\t".'<desc>'.\Smart::escape_xml($data).'</desc>'."\n"; // skip description, this is used also for captcha
+	//	$svg .= "\t".'<desc>'.Smart::escape_xml($data).'</desc>'."\n"; // skip description, this is used also for captcha
 		$svg .= "\t".'<g>'."\n";
 		$bgcolor = (string) (isset($options['bc']) ? $options['bc'] : '#FFFFFF');
 		if($bgcolor) {
@@ -141,9 +140,9 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function encode_and_calculate_size($symbology, $data, $options) {
+	private function encode_and_calculate_size(string $symbology, string $data, array $options) : array {
 		//--
-		$code = (array) $this->dispatch_encode($symbology, $data, $options);
+		$code = (array) $this->dispatch_encode((string)$symbology, (string)$data, (array)$options);
 		//--
 		$widths = [
 			(isset($options['wq']) ? (int)$options['wq'] : 1),
@@ -159,11 +158,11 @@ final class SmartQR2DBarcode {
 		];
 		//--
 		$size 		= $this->dispatch_calculate_size($code, $widths, $options);
-		$dscale 	= ($code && isset($code['g']) && $code['g'] == 'm') ? 4 : 1;
+		$dscale 	= ($code && isset($code['g']) && ((string)$code['g'] === 'm')) ? 4 : 1;
 		$scale 		= (isset($options['sf']) ? (float)$options['sf'] : $dscale);
 		$scalex 	= (isset($options['sx']) ? (float)$options['sx'] : $scale);
 		$scaley 	= (isset($options['sy']) ? (float)$options['sy'] : $scale);
-		$dpadding 	= ($code && isset($code['g']) && $code['g'] == 'm') ? 0 : 10;
+		$dpadding 	= ($code && isset($code['g']) && ((string)$code['g'] === 'm')) ? 0 : 10;
 		$padding 	= (isset($options['p']) ? (int)$options['p'] : $dpadding);
 		$vert 		= (isset($options['pv']) ? (int)$options['pv'] : $padding);
 		$horiz 		= (isset($options['ph']) ? (int)$options['ph'] : $padding);
@@ -178,10 +177,10 @@ final class SmartQR2DBarcode {
 		$swidth 	= $iwidth - $left - $right;
 		$sheight 	= $iheight - $top - $bottom;
 		//--
-		return array(
+		return [
 			$code, $widths, $iwidth, $iheight,
 			$left, $top, $swidth, $sheight
-		);
+		];
 		//--
 	} //END FUNCTION
 
@@ -189,45 +188,45 @@ final class SmartQR2DBarcode {
 	//=== DISPATCH
 
 
-	private function dispatch_encode($symbology, $data, $options) {
+	private function dispatch_encode(string $symbology, string $data, array $options) {
 		//--
 		switch((string)strtoupper((string)$symbology)) {
 			case 'QRH':
-				return (array) $this->qr_encode($data, 3);
+				return (array) $this->qr_encode((string)$data, 3);
 				break;
 			case 'QRQ':
-				return (array) $this->qr_encode($data, 2);
+				return (array) $this->qr_encode((string)$data, 2);
 				break;
 			case 'QRM':
-				return (array) $this->qr_encode($data, 1);
+				return (array) $this->qr_encode((string)$data, 1);
 				break;
 			case 'QRL':
-				return (array) $this->qr_encode($data, 0);
+				return (array) $this->qr_encode((string)$data, 0);
 				break;
 			case 'QR':
 			default:
 				// fallback to default
 		} //end switch
 		//--
-		return (array) $this->qr_encode($data, 0);
+		return (array) $this->qr_encode((string)$data, 0);
 		//--
 	} //END FUNCTION
 
 
-	private function dispatch_calculate_size($code, $widths, $options) {
+	private function dispatch_calculate_size(array $code, array $widths, array $options) : array {
 		//--
-		if($code && isset($code['g']) && $code['g'] && ((string)$code['g'] == 'm')) {
+		if($code && isset($code['g']) && $code['g'] && ((string)$code['g'] === 'm')) {
 			return (array) $this->matrix_calculate_size($code, $widths);
 		} //end if
 		//--
-		return array(0, 0);
+		return [ 0, 0 ];
 		//--
 	} //END FUNCTION
 
 
-	private function dispatch_render_svg($code, $x, $y, $w, $h, $colors, $widths, $options) {
+	private function dispatch_render_svg(array $code, int $x, int $y, int $w, int $h, array $colors, array $widths, array $options) : string {
 		//--
-		if($code && isset($code['g']) && $code['g'] && ((string)$code['g'] == 'm')) {
+		if($code && isset($code['g']) && $code['g'] && ((string)$code['g'] === 'm')) {
 			return (string) $this->matrix_render_svg($code, $x, $y, $w, $h, $colors, $widths, $options);
 		} //end if
 		//--
@@ -239,17 +238,17 @@ final class SmartQR2DBarcode {
 	//=== MATRIX BARCODE RENDERER
 
 
-	private function matrix_calculate_size($code, $widths) {
+	private function matrix_calculate_size(array $code, array $widths) : array {
 		//--
 		$width  = (int) ($code['q'][3] * $widths[0] + $code['s'][0] * $widths[1] + $code['q'][1] * $widths[0]);
 		$height = (int) ($code['q'][0] * $widths[0] + $code['s'][1] * $widths[1] + $code['q'][2] * $widths[0]);
 		//--
-		return array($width, $height);
+		return [ $width, $height ];
 		//--
 	} //END FUNCTION
 
 
-	private function matrix_render_svg($code, $x, $y, $w, $h, $colors, $widths, $options) {
+	private function matrix_render_svg(array $code, int $x, int $y, int $w, int $h, array $colors, array $widths, array $options) : string {
 		//--
 		$shape   = (isset($options['ms']) ? (string)strtolower((string)$options['ms']) : '');
 		$density = (isset($options['md']) ? (float)$options['md'] : 1);
@@ -259,10 +258,10 @@ final class SmartQR2DBarcode {
 		$height = (int) $arr[1];
 		$arr = null;
 		if($width && $height) {
-			$scale = min($w / $width, $h / $height);
-			if($scale > 1) {
-				$scale = (int) Smart::floor_number($scale);
-			} elseif($scale < 1) {
+			$scale = (float) min($w / $width, $h / $height);
+			if((float)$scale > 1) {
+				$scale = (int) Smart::floor_number((float)$scale);
+			} elseif((float)$scale < 1) {
 				$scale = 1;
 			} //end if
 			$x = (int) Smart::floor_number($x + ($w - $width * $scale) / 2);
@@ -299,7 +298,7 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function matrix_dot_svg($x, $y, $w, $h, $mc, $ms, $md) {
+	private function matrix_dot_svg(int $x, int $y, int $w, int $h, string $mc, string $ms, float $md) : string {
 		//--
 		switch((string)$ms) {
 			case 'x':
@@ -357,7 +356,7 @@ final class SmartQR2DBarcode {
 	//=== QR ENCODER
 
 
-	private function qr_encode($data, $ecl) {
+	private function qr_encode(string $data, int $ecl) : array {
 		//--
 		list($mode, $vers, $ec, $data) = (array) $this->qr_encode_data($data, $ecl);
 		$data = $this->qr_encode_ec($data, $ec, $vers);
@@ -365,17 +364,17 @@ final class SmartQR2DBarcode {
 		list($mask, $mtx) = $this->qr_apply_best_mask($mtx, $size);
 		$mtx = $this->qr_finalize_matrix($mtx, $size, $ecl, $mask, $vers);
 		//--
-		return array(
+		return [
 			'g' => 'm',
-			'q' => array(4, 4, 4, 4),
-			's' => array($size, $size),
+			'q' => [ 4, 4, 4, 4 ],
+			's' => [ $size, $size ],
 			'b' => $mtx
-		);
+		];
 		//--
 	} //END FUNCTION
 
 
-	private function qr_encode_data($data, $ecl) {
+	private function qr_encode_data(string $data, int $ecl) : array {
 		//--
 		$mode = 2; // support only binary
 		//--
@@ -384,7 +383,7 @@ final class SmartQR2DBarcode {
 		$ec_params = self::QR_EC_PARAMS[($version - 1) * 4 + $ecl];
 		//-- Don't cut off mid-character if exceeding capacity
 		$max_chars = self::QR_CAPACITY[$version - 1][$ecl][$mode];
-		if($mode == 3) {
+		if((int)$mode === 3) {
 			$max_chars <<= 1;
 		} //end if
 		$data = (string) substr($data, 0, $max_chars);
@@ -396,7 +395,7 @@ final class SmartQR2DBarcode {
 			case 3: // kanji
 			case 2: // binary
 			default:
-				$code = (array) $this->qr_encode_binary($data, $version_group);
+				$code = (array) $this->qr_encode_binary((string)$data, (int)$version_group);
 				break;
 		} //end switch
 		for($i = 0; $i < 4; $i++) {
@@ -424,12 +423,12 @@ final class SmartQR2DBarcode {
 			$data[] = $a ? 236 : 17;
 		} //end for
 		//--
-		return array($mode, $version, $ec_params, $data);
+		return [ $mode, $version, $ec_params, $data ];
 		//--
 	} //END FUNCTION
 
 
-	private function qr_detect_version($data, $mode, $ecl) {
+	private function qr_detect_version(string $data, int $mode, int $ecl) : int {
 		//--
 		$length = (int) strlen((string)$data);
 		//--
@@ -444,9 +443,9 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function qr_encode_binary($data, $version_group) {
+	private function qr_encode_binary(string $data, int $version_group) : array {
 		//--
-		$code = array(0, 1, 0, 0);
+		$code = [ 0, 1, 0, 0 ];
 		$length = (int) strlen((string)$data);
 		//--
 		switch($version_group) {
@@ -488,9 +487,9 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function qr_encode_ec($data, $ec_params, $version) {
+	private function qr_encode_ec(array $data, array $ec_params, int $version) : array {
 		//--
-		$blocks = $this->qr_ec_split($data, $ec_params);
+		$blocks = $this->qr_ec_split((array)$data, (array)$ec_params);
 		$ec_blocks = [];
 		//--
 		for($i = 0, $n = count($blocks); $i < $n; $i++) {
@@ -531,7 +530,7 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function qr_ec_split($data, $ec_params) {
+	private function qr_ec_split(array $data, array $ec_params) : array {
 		//--
 		$blocks = [];
 		$offset = 0;
@@ -551,7 +550,7 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function qr_ec_divide($data, $ec_params) {
+	private function qr_ec_divide(array $data, array $ec_params) : array {
 		//--
 		$num_data = (int) count($data);
 		$num_error = $ec_params[1];
@@ -575,7 +574,7 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function qr_ec_interleave($blocks) {
+	private function qr_ec_interleave(array $blocks) : array {
 		//--
 		$data = [];
 		$num_blocks = (int) count($blocks);
@@ -598,7 +597,7 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function qr_create_matrix($version, $data) {
+	private function qr_create_matrix(int $version, array $data) : array {
 		//--
 		$size = $version * 4 + 17;
 		$matrix = [];
@@ -612,9 +611,9 @@ final class SmartQR2DBarcode {
 		//-- Finder patterns
 		for($i = 0; $i < 8; $i++) {
 			for($j = 0; $j < 8; $j++) {
-				$m = (($i == 7 || $j == 7) ? 2 :
-					(($i == 0 || $j == 0 || $i == 6 || $j == 6) ? 3 :
-					(($i == 1 || $j == 1 || $i == 5 || $j == 5) ? 2 : 3)));
+				$m = (((int)$i === 7 || (int)$j === 7) ? 2 :
+					(((int)$i === 0 || (int)$j === 0 || (int)$i === 6 || (int)$j === 6) ? 3 :
+					(((int)$i === 1 || (int)$j === 1 || (int)$i === 5 || (int)$j === 5) ? 2 : 3)));
 				$matrix[$i][$j] = $m;
 				$matrix[$size - $i - 1][$j] = $m;
 				$matrix[$i][$size - $j - 1] = $m;
@@ -679,18 +678,18 @@ final class SmartQR2DBarcode {
 				$dir = -$dir;
 				$row += $dir;
 				$col -= 2;
-				if($col == 6) {
+				if((int)$col === 6) {
 					$col--;
 				} //end if
 			} //end if
 		} //end while
 		//--
-		return array($size, $matrix);
+		return [ $size, $matrix ];
 		//--
 	} //END FUNCTION
 
 
-	private function qr_apply_best_mask($matrix, $size) {
+	private function qr_apply_best_mask(array $matrix, int $size) : array {
 		//--
 		$best_mask = 0;
 		$best_matrix = $this->qr_apply_mask($matrix, $size, $best_mask);
@@ -706,12 +705,12 @@ final class SmartQR2DBarcode {
 			} //end if
 		} //end for
 		//--
-		return array($best_mask, $best_matrix);
+		return [ $best_mask, $best_matrix ];
 		//--
 	} //END FUNCTION
 
 
-	private function qr_apply_mask($matrix, $size, $mask) {
+	private function qr_apply_mask(array $matrix, int $size, int $mask) : array {
 		//--
 		for($i = 0; $i < $size; $i++) {
 			for($j = 0; $j < $size; $j++) {
@@ -728,37 +727,37 @@ final class SmartQR2DBarcode {
 	} //END FUNCTION
 
 
-	private function qr_mask($mask, $r, $c) {
+	private function qr_mask(int $mask, int $r, int $c) : bool {
 		//--
 		switch($mask) {
-			case 0: return !( ($r + $c) % 2 );
-			case 1: return !( ($r     ) % 2 );
-			case 2: return !( (     $c) % 3 );
-			case 3: return !( ($r + $c) % 3 );
-			case 4: return !( (Smart::floor_number(($r) / 2) + Smart::floor_number(($c) / 3)) % 2 );
-			case 5: return !( ((($r * $c) % 2) + (($r * $c) % 3))     );
-			case 6: return !( ((($r * $c) % 2) + (($r * $c) % 3)) % 2 );
-			case 7: return !( ((($r + $c) % 2) + (($r * $c) % 3)) % 2 );
+			case 0: return ! ( ($r + $c) % 2 );
+			case 1: return ! ( ($r     ) % 2 );
+			case 2: return ! ( (     $c) % 3 );
+			case 3: return ! ( ($r + $c) % 3 );
+			case 4: return ! ( (Smart::floor_number(($r) / 2) + Smart::floor_number(($c) / 3)) % 2 );
+			case 5: return ! ( ((($r * $c) % 2) + (($r * $c) % 3))     );
+			case 6: return ! ( ((($r * $c) % 2) + (($r * $c) % 3)) % 2 );
+			case 7: return ! ( ((($r + $c) % 2) + (($r * $c) % 3)) % 2 );
 		} //end switch
 		//--
-		return null;
+		return false;
 		//--
 	} //END FUNCTION
 
 
-	private function qr_penalty(&$matrix, $size) {
+	private function qr_penalty(array &$matrix, int $size) : int {
 		//--
-		$score  = $this->qr_penalty_1($matrix, $size);
-		$score += $this->qr_penalty_2($matrix, $size);
-		$score += $this->qr_penalty_3($matrix, $size);
-		$score += $this->qr_penalty_4($matrix, $size);
+		$score  = (int) $this->qr_penalty_1($matrix, $size);
+		$score += (int) $this->qr_penalty_2($matrix, $size);
+		$score += (int) $this->qr_penalty_3($matrix, $size);
+		$score += (int) $this->qr_penalty_4($matrix, $size);
 		//--
-		return $score;
+		return (int) $score;
 		//--
 	} //END FUNCTION
 
 
-	private function qr_penalty_1(&$matrix, $size) {
+	private function qr_penalty_1(array &$matrix, int $size) : int {
 		//--
 		$score = 0;
 		for($i = 0; $i < $size; $i++) {
@@ -767,16 +766,16 @@ final class SmartQR2DBarcode {
 			$colvalue = 0;
 			$colcount = 0;
 			for($j = 0; $j < $size; $j++) {
-				$rv = ($matrix[$i][$j] == 5 || $matrix[$i][$j] == 3) ? 1 : 0;
-				$cv = ($matrix[$j][$i] == 5 || $matrix[$j][$i] == 3) ? 1 : 0;
-				if($rv == $rowvalue) {
+				$rv = (int) (((int)$matrix[$i][$j] === 5 || (int)$matrix[$i][$j] === 3) ? 1 : 0);
+				$cv = (int) (((int)$matrix[$j][$i] === 5 || (int)$matrix[$j][$i] === 3) ? 1 : 0);
+				if((int)$rv === (int)$rowvalue) {
 					$rowcount++;
 				} else {
 					if ($rowcount >= 5) $score += $rowcount - 2;
 					$rowvalue = $rv;
 					$rowcount = 1;
 				} //end if else
-				if($cv == $colvalue) {
+				if((int)$cv === (int)$colvalue) {
 					$colcount++;
 				} else {
 					if($colcount >= 5) {
@@ -794,37 +793,37 @@ final class SmartQR2DBarcode {
 			} //end if
 		} //end for
 		//--
-		return $score;
+		return (int) $score;
 		//--
 	} //END FUNCTION
 
 
-	private function qr_penalty_2(&$matrix, $size) {
+	private function qr_penalty_2(array &$matrix, int $size) : int {
 		//--
 		$score = 0;
 		//--
 		for($i = 1; $i < $size; $i++) {
 			for($j = 1; $j < $size; $j++) {
-				$v1 = $matrix[$i - 1][$j - 1];
-				$v2 = $matrix[$i - 1][$j    ];
-				$v3 = $matrix[$i    ][$j - 1];
-				$v4 = $matrix[$i    ][$j    ];
-				$v1 = ($v1 == 5 || $v1 == 3) ? 1 : 0;
-				$v2 = ($v2 == 5 || $v2 == 3) ? 1 : 0;
-				$v3 = ($v3 == 5 || $v3 == 3) ? 1 : 0;
-				$v4 = ($v4 == 5 || $v4 == 3) ? 1 : 0;
-				if($v1 == $v2 && $v2 == $v3 && $v3 == $v4) {
+				$v1 = (int) $matrix[$i - 1][$j - 1];
+				$v2 = (int) $matrix[$i - 1][$j    ];
+				$v3 = (int) $matrix[$i    ][$j - 1];
+				$v4 = (int) $matrix[$i    ][$j    ];
+				$v1 = ((int)$v1 === 5 || (int)$v1 === 3) ? 1 : 0;
+				$v2 = ((int)$v2 === 5 || (int)$v2 === 3) ? 1 : 0;
+				$v3 = ((int)$v3 === 5 || (int)$v3 === 3) ? 1 : 0;
+				$v4 = ((int)$v4 === 5 || (int)$v4 === 3) ? 1 : 0;
+				if((int)$v1 === (int)$v2 && (int)$v2 === (int)$v3 && (int)$v3 === (int)$v4) {
 					$score += 3;
 				} //end if
 			} //end for
 		} //end for
 		//--
-		return $score;
+		return (int) $score;
 		//--
 	} //END FUNCTION
 
 
-	private function qr_penalty_3(&$matrix, $size) {
+	private function qr_penalty_3(array &$matrix, int $size) : int {
 		//--
 		$score = 0;
 		//--
@@ -832,49 +831,57 @@ final class SmartQR2DBarcode {
 			$rowvalue = 0;
 			$colvalue = 0;
 			for($j = 0; $j < 11; $j++) {
-				$rv = ($matrix[$i][$j] == 5 || $matrix[$i][$j] == 3) ? 1 : 0;
-				$cv = ($matrix[$j][$i] == 5 || $matrix[$j][$i] == 3) ? 1 : 0;
-				$rowvalue = (($rowvalue << 1) & 0x7FF) | $rv;
-				$colvalue = (($colvalue << 1) & 0x7FF) | $cv;
+				$rv = (int) (((int)$matrix[$i][$j] === 5 || (int)$matrix[$i][$j] === 3) ? 1 : 0);
+				$cv = (int) (((int)$matrix[$j][$i] === 5 || (int)$matrix[$j][$i] === 3) ? 1 : 0);
+				$rowvalue = (int) ((($rowvalue << 1) & 0x7FF) | $rv);
+				$colvalue = (int) ((($colvalue << 1) & 0x7FF) | $cv);
 			} //end for
-			if($rowvalue == 0x5D0 || $rowvalue == 0x5D) { $score += 40; }
-			if($colvalue == 0x5D0 || $colvalue == 0x5D) { $score += 40; }
+			if((int)$rowvalue === 0x5D0 || (int)$rowvalue === 0x5D) {
+				$score += 40;
+			} //end if
+			if((int)$colvalue === 0x5D0 || (int)$colvalue === 0x5D) {
+				$score += 40;
+			} //end if
 			for($j = 11; $j < $size; $j++) {
-				$rv = ($matrix[$i][$j] == 5 || $matrix[$i][$j] == 3) ? 1 : 0;
-				$cv = ($matrix[$j][$i] == 5 || $matrix[$j][$i] == 3) ? 1 : 0;
-				$rowvalue = (($rowvalue << 1) & 0x7FF) | $rv;
-				$colvalue = (($colvalue << 1) & 0x7FF) | $cv;
-				if($rowvalue == 0x5D0 || $rowvalue == 0x5D) { $score += 40; }
-				if($colvalue == 0x5D0 || $colvalue == 0x5D) { $score += 40; }
+				$rv = (int) (((int)$matrix[$i][$j] === 5 || (int)$matrix[$i][$j] === 3) ? 1 : 0);
+				$cv = (int) (((int)$matrix[$j][$i] === 5 || (int)$matrix[$j][$i] === 3) ? 1 : 0);
+				$rowvalue = (int) ((($rowvalue << 1) & 0x7FF) | $rv);
+				$colvalue = (int) ((($colvalue << 1) & 0x7FF) | $cv);
+				if((int)$rowvalue === 0x5D0 || (int)$rowvalue === 0x5D) {
+					$score += 40;
+				} //end if
+				if((int)$colvalue === 0x5D0 || (int)$colvalue === 0x5D) {
+					$score += 40;
+				} //end if
 			} //end for
 		} //end for
 		//--
-		return $score;
+		return (int) $score;
 		//--
 	} //END FUNCTION
 
 
-	private function qr_penalty_4(&$matrix, $size) {
+	private function qr_penalty_4(array &$matrix, int $size) : int {
 		//--
 		$dark = 0;
 		for($i = 0; $i < $size; $i++) {
 			for($j = 0; $j < $size; $j++) {
-				if($matrix[$i][$j] == 5 || $matrix[$i][$j] == 3) {
+				if((int)$matrix[$i][$j] === 5 || (int)$matrix[$i][$j] === 3) {
 					$dark++;
 				} //end if
 			} //end for
 		} //end for
 		$dark *= 20;
 		$dark /= $size * $size;
-		$a = abs(Smart::floor_number($dark) - 10);
-		$b = abs(Smart::ceil_number($dark) - 10);
+		$a = (int) abs((int)Smart::floor_number($dark) - 10);
+		$b = (int) abs((int)Smart::ceil_number($dark) - 10);
 		//--
-		return min($a, $b) * 10;
+		return (int) ((int)min((int)$a, (int)$b) * 10);
 		//--
 	} //END FUNCTION
 
 
-	private function qr_finalize_matrix($matrix, $size, $ecl, $mask, $version) {
+	private function qr_finalize_matrix(array $matrix, int $size, int $ecl, int $mask, int $version) : array {
 		//-- Format Info
 		$format = self::QR_FORMAT_INFO[$ecl * 8 + $mask];
 		//--

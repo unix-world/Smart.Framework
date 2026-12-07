@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -67,7 +69,7 @@ if(!function_exists('session_start')) {
  * @usage  		dynamic object: (new Class())->method() - This class provides only DYNAMIC methods
  *
  * @depends 	extensions: PHP Session Module ; classes: Smart, SmartUtils
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	Application:Plugins:Session
  *
  */
@@ -75,7 +77,7 @@ final class SmartSession {
 
 	// ::
 
-	private static $started = false; 	// semaphore that session start was initiated to avoid re-run of start() ; on start() the session can start (active) or not ; if successful started (active) will set the $active != 0
+	private static $started = false; 	// semaphore that session start was initiated to avoid re-run of start() ; on start() the session can start (active) or not ; if successful started (active) will set the $active !== 0
 	private static $active = 0; 		// 0 if inactive or time() if session successful started and active
 
 
@@ -117,7 +119,7 @@ final class SmartSession {
 			return (array) $_SESSION; // array, all the session variables at once
 		} //end if
 		//--
-		if((string)trim((string)$yvariable) == '') {
+		if((string)trim((string)$yvariable) === '') {
 			return null; // variable must be explicit null or a non-empty string
 		} elseif(array_key_exists((string)$yvariable, $_SESSION)) {
 			return $_SESSION[(string)$yvariable]; // mixed
@@ -140,7 +142,7 @@ final class SmartSession {
 	 */
 	public static function set(string $yvariable, $yvalue) : bool {
 		//--
-		if((string)$yvariable == '') {
+		if((string)$yvariable === '') {
 			return false;
 		} //end if
 		//--
@@ -206,9 +208,9 @@ final class SmartSession {
 		//--
 		$browser_os_ip_identification = (array) SmartUtils::get_os_browser_ip(); // get browser and os identification
 		//--
-		if((string)$browser_os_ip_identification['bw'] == '@s#') { // class 'rb' is handled below
+		if((string)$browser_os_ip_identification['bw'] === '@s#') { // class 'rb' is handled below
 			return; // this must be before identify bot ; in this case start no session for the self browser (session is blocked before a request to finalize thus it cannot be used !!!)
-		} elseif((string)$browser_os_ip_identification['bc'] == 'rb') { // CAN USE here the 'rb' class instead of 'bot' as the self-robot is in the same class but handled above ...
+		} elseif((string)$browser_os_ip_identification['bc'] === 'rb') { // CAN USE here the 'rb' class instead of 'bot' as the self-robot is in the same class but handled above ...
 			if(!defined('SMART_FRAMEWORK_SESSION_ROBOTS') OR (SMART_FRAMEWORK_SESSION_ROBOTS !== true)) { // to enable session for robots define the SMART_FRAMEWORK_SESSION_ROBOTS constant and set to TRUE
 				return; // in this case start no session for robots (as they do not need normally to share info between many visits and can generate a lot of traffic)
 			} //end if
@@ -216,7 +218,7 @@ final class SmartSession {
 		//--
 		//=====
 		//-- no log as the cookies can be dissalowed by the browser
-		if(!defined('SMART_APP_VISITOR_COOKIE') OR ((string)trim((string)SMART_APP_VISITOR_COOKIE) == '')) { // {{{SYNC-SMART-UNIQUE-VAL-COOKIE}}}
+		if(!defined('SMART_APP_VISITOR_COOKIE') OR ((string)trim((string)SMART_APP_VISITOR_COOKIE) === '')) { // {{{SYNC-SMART-UNIQUE-VAL-COOKIE}}}
 			return; // session need cookies
 		} //end if
 		//--
@@ -294,7 +296,7 @@ final class SmartSession {
 		$the_sess_id = (string) Smart::base_from_hex_convert((string)SmartHashCrypto::sh3a512($the_sess_hash_pub_key.'^'.$the_sess_client_uuid.'&'.$the_sess_hash_priv_key), 62); // session ID combines the secret client key based on it's IP / Browser and the Client Entropy Cookie ; 64..86 characters long
 		//--
 		$sf_sess_area = (string) Smart::safe_filename((string)SMART_FRAMEWORK_SESSION_PREFIX);
-		if(((string)$sf_sess_area == '') OR (!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$sf_sess_area))) {
+		if(((string)$sf_sess_area === '') OR (!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$sf_sess_area))) {
 			Smart::raise_error(
 				'SESSION // FATAL ERROR: Invalid/Empty Session Area: '.$sf_sess_area
 			);
@@ -303,17 +305,17 @@ final class SmartSession {
 		} //end if
 		$sf_sess_dpfx = (string) substr((string)$the_sess_hash_pub_key, 0, 1).'-'.substr((string)$the_sess_hash_priv_key, 0, 1); // this come from hexa so 3 chars are 16x16x16=4096 dirs
 		//--
-		if((string)$browser_os_ip_identification['bw'] == '@s#') { // class 'rb' is handled below
+		if((string)$browser_os_ip_identification['bw'] === '@s#') { // class 'rb' is handled below
 			$sf_sess_ns = '@sr-'.$sf_sess_dpfx;
-		} elseif((string)$browser_os_ip_identification['bc'] == 'rb') { // CAN USE here the 'rb' class instead of 'bot' as the self-robot is in the same class but handled above ...
+		} elseif((string)$browser_os_ip_identification['bc'] === 'rb') { // CAN USE here the 'rb' class instead of 'bot' as the self-robot is in the same class but handled above ...
 			$sf_sess_ns = 'r0-'.$sf_sess_dpfx; // we just need a short prefix for robots (on disk is costly for GC to keep separate folders, but of course, not so safe)
-		} elseif((string)$browser_os_ip_identification['bw'] == (string)SmartUtils::GENERIC_VALUE_OS_BROWSER_IP) {
+		} elseif((string)$browser_os_ip_identification['bw'] === (string)SmartUtils::GENERIC_VALUE_OS_BROWSER_IP) {
 			$sf_sess_ns = 'c-'.'_x_'.'-'.$sf_sess_dpfx; // unidentified browser
 		} else {
 			$sf_sess_ns = 'c-'.substr((string)$browser_os_ip_identification['bw'],0,3).'-'.$sf_sess_dpfx; // we just need a short prefix for clients (on disk is costly for GC to keep separate folders, but of course, not so safe)
 		} //end if else
 		$sf_sess_ns = (string) Smart::safe_filename($sf_sess_ns);
-		if(((string)$sf_sess_ns == '') OR (!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$sf_sess_ns))) {
+		if(((string)$sf_sess_ns === '') OR (!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$sf_sess_ns))) {
 			Smart::raise_error(
 				'SESSION // FATAL ERROR: Invalid/Empty Session NameSpace: '.$sf_sess_ns
 			);
@@ -328,7 +330,7 @@ final class SmartSession {
 		SmartFileSysUtils::raiseErrorIfUnsafePath((string)$sf_sess_dir);
 		if((string)$detected_session_mode === 'user') {
 			if(class_exists('SmartCustomSession', false)) { // explicit autoload is false
-				if((string)get_parent_class('SmartCustomSession') == 'SmartAbstractCustomSession') {
+				if((string)get_parent_class('SmartCustomSession') === 'SmartAbstractCustomSession') {
 					$sf_sess_mode = 'user-custom';
 					$sf_sess_dir = 'tmp/sessions/'.$sf_sess_area.'/'; // here the NS is saved in DB so we do not need to complicate paths
 				} else {
@@ -369,18 +371,18 @@ final class SmartSession {
 			'path' 		=> (string) '/'
 		]; // by default set it without specific domain (will using current IP or subdomain)
 		$cookie_domain = '';
-		if(defined('SMART_FRAMEWORK_SESSION_DOMAIN') AND ((string)SMART_FRAMEWORK_SESSION_DOMAIN != '')) {
-			if((string)SMART_FRAMEWORK_SESSION_DOMAIN == '*') {
+		if(defined('SMART_FRAMEWORK_SESSION_DOMAIN') AND ((string)SMART_FRAMEWORK_SESSION_DOMAIN !== '')) {
+			if((string)SMART_FRAMEWORK_SESSION_DOMAIN === '*') {
 				$cookie_domain = (string) SmartUtils::get_server_current_basedomain_name();
 			} else {
 				$cookie_domain = (string) SMART_FRAMEWORK_SESSION_DOMAIN;
 			} //end if
 		} // end if
-		if((string)$cookie_domain != '') {
+		if((string)$cookie_domain !== '') {
 			$options['domain'] = (string) $cookie_domain; // set cookie using domain (if running on IP will be set on current IP)
 		} //end if
 		$cookie_samesite = (string) SmartUtils::cookie_default_samesite_policy();
-		if((string)$cookie_samesite != '') {
+		if((string)$cookie_samesite !== '') {
 			$options['samesite'] = (string) $cookie_samesite; // use the same site policy if valid
 		} //end if
 		// do not set httponly = TRUE as the ajax (javascript) must send the cookies and if TRUE this cookie will not be accessible by javascript !
@@ -411,12 +413,12 @@ final class SmartSession {
 		//--
 		if(
 			((int)Smart::array_size($_SESSION) <= 0)   OR
-			(!isset($_SESSION['session_ID']))     OR ((int)strlen($_SESSION['session_ID']) < 64)                             OR
-			(!isset($_SESSION['visitor_UUID']))   OR ((string)$_SESSION['visitor_UUID'] != (string)SMART_APP_VISITOR_COOKIE) OR
-			(!isset($_SESSION['uniqbrowser_ID'])) OR ((string)$_SESSION['uniqbrowser_ID'] != (string)$the_sess_client_uuid)  OR
-			(!isset($_SESSION['session_AREA']))   OR ((string)$_SESSION['session_AREA'] != (string)$sf_sess_area)            OR
-			(!isset($_SESSION['session_NS']))     OR ((string)$_SESSION['session_NS'] != (string)$sf_sess_ns)                OR
-			(!isset($_SESSION['website_ID']))     OR ((string)$_SESSION['website_ID'] != (string)SMART_SOFTWARE_NAMESPACE)   OR
+			(!isset($_SESSION['session_ID']))     OR ((int)strlen($_SESSION['session_ID']) < 64)                              OR
+			(!isset($_SESSION['visitor_UUID']))   OR ((string)$_SESSION['visitor_UUID'] !== (string)SMART_APP_VISITOR_COOKIE) OR
+			(!isset($_SESSION['uniqbrowser_ID'])) OR ((string)$_SESSION['uniqbrowser_ID'] !== (string)$the_sess_client_uuid)  OR
+			(!isset($_SESSION['session_AREA']))   OR ((string)$_SESSION['session_AREA'] !== (string)$sf_sess_area)            OR
+			(!isset($_SESSION['session_NS']))     OR ((string)$_SESSION['session_NS'] !== (string)$sf_sess_ns)                OR
+			(!isset($_SESSION['website_ID']))     OR ((string)$_SESSION['website_ID'] !== (string)SMART_SOFTWARE_NAMESPACE)   OR
 			((int)((int)(isset($_SESSION['visit_UPDATE']) ? $_SESSION['visit_UPDATE'] : 0) + (int)$sess_max_expire) < (int)$time_now)
 		) {
 			//--
@@ -426,23 +428,23 @@ final class SmartSession {
 					Smart::log_warning('Session Reset: Session ID must be at least 64 characters ...');
 				} //end if
 				//--
-				if((!isset($_SESSION['visitor_UUID'])) OR ((string)$_SESSION['visitor_UUID'] != (string)SMART_APP_VISITOR_COOKIE)) {
+				if((!isset($_SESSION['visitor_UUID'])) OR ((string)$_SESSION['visitor_UUID'] !== (string)SMART_APP_VISITOR_COOKIE)) {
 					Smart::log_warning('Session Reset: Unique Visitor UUID does not match ...');
 				} //end if
 				//--
-				if((!isset($_SESSION['uniqbrowser_ID'])) OR  ((string)$_SESSION['uniqbrowser_ID'] != (string)$the_sess_client_uuid)) {
+				if((!isset($_SESSION['uniqbrowser_ID'])) OR  ((string)$_SESSION['uniqbrowser_ID'] !== (string)$the_sess_client_uuid)) {
 					Smart::log_warning('Session Reset: Unique Browser ID does not match ...');
 				} //end if
 				//--
-				if((!isset($_SESSION['session_AREA'])) OR ((string)$_SESSION['session_AREA'] != (string)$sf_sess_area)) {
+				if((!isset($_SESSION['session_AREA'])) OR ((string)$_SESSION['session_AREA'] !== (string)$sf_sess_area)) {
 					Smart::log_warning('Session Reset: Session Area does not match ...');
 				} //end if
 				//--
-				if((!isset($_SESSION['session_NS'])) OR ((string)$_SESSION['session_NS'] != (string)$sf_sess_ns)) {
+				if((!isset($_SESSION['session_NS'])) OR ((string)$_SESSION['session_NS'] !== (string)$sf_sess_ns)) {
 					Smart::log_warning('Session Reset: Session NameSpace does not match ...');
 				} //end if
 				//--
-				if((!isset($_SESSION['website_ID'])) OR ((string)$_SESSION['website_ID'] != (string)SMART_SOFTWARE_NAMESPACE)) {
+				if((!isset($_SESSION['website_ID'])) OR ((string)$_SESSION['website_ID'] !== (string)SMART_SOFTWARE_NAMESPACE)) {
 					Smart::log_warning('Session Reset: Session Website ID does not match ...');
 				} //end if
 				//--
@@ -514,7 +516,7 @@ final class SmartSession {
  * Abstract Class Smart Custom Session
  * This is the abstract for extending the class SmartCustomSession
  *
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	development:Application
  */
 abstract class SmartAbstractCustomSession

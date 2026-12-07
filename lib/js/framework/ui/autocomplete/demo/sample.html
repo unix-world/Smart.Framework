@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<!-- r.20261207 -->
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Autocomplete Demo</title>
+<link rel="icon" href="data:,">
+
+<script src="../../../src/core_utils.js"></script>
+<!--
+<script src="../../../../jquery/jquery.js"></script>
+-->
+<script src="../../../src/dom_utils.js"></script>
+
+<link rel="stylesheet" href="../autocomplete.css" type="text/css">
+<script src="../autocomplete.js"></script>
+<style>
+* {
+	font-family: 'IBM Plex Sans', arial, sans-serif;
+	font-smooth: always;
+}
+</style>
+</head>
+<body>
+<center>
+	<h1>Autocomplete demo</h1>
+	<div>
+		<input id="myAutoComplete1" data-acomplete-field="src1" type="text" placeholder="Type a text for autocomplete" style="width:350px;">
+		<script>
+			smartJ$UiAComplete.bindToInput('single', 'myAutoComplete1', 'This is a single "autocomplete" field', 'sample-answer.json', true, 475, 0, (id, value, label, data) => { smartJ$Dom.$('#show-selection').text('SINGLE' + '\n' + 'Selected Value is: ' + value + '\n' + 'Selected ID is: ' + id + '\n' + 'Selected Label is: ' + label + '\n' + 'Selected Data is: ' + data); });
+		</script>
+	</div>
+	<br>
+	<div>
+		<input id="myAutoComplete2" type="text" placeholder="Type a text for autocomplete" style="width:350px;">
+		<script>
+			smartJ$UiAComplete.bindToInput('multilist', 'myAutoComplete2', 'This is a multi "autocomplete" field', 'sample-answer.json?src=', false, 475, 0,  'smartJ$Dom.$(\'#show-selection\').text(\'MULTI\' + \'\\n\' + \'Selected Value is: \' + value + \'\\n\' + \'Selected ID is: \' + id + \'\\n\' + \' ... and the rest of parameters exactly as SINGLE ...\');');
+		</script>
+	</div>
+	<br>
+	<br>
+	<h2>Selected Data</h2>
+	<pre id="show-selection" style="width:750px; background:#ECECEC; padding:10px; text-align:left;"></pre>
+</center>
+</body>
+</html>

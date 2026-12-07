@@ -52,7 +52,7 @@ if(!function_exists('gmp_export')) { // most recent GMP method in PHP used by Sm
  *
  * @depends 	PHP GMP extension, classes: Smart, SmartHashCrypto
  *
- * @version 	v.20260824
+ * @version 	v.20261203
  * @package 	Application
  *
  */
@@ -144,7 +144,7 @@ final class SmartCsrf {
 		} //end if
 		//--
 		$pubKey = (string) trim((string)$pubKey);
-		if((string)$pubKey == '') {
+		if((string)$pubKey === '') {
 			return false;
 		} //end if
 		if((int)strlen((string)$pubKey) > 255) { // {{{SYNC-CSRF-PUBKEY-MAX-LEN}}}
@@ -152,14 +152,14 @@ final class SmartCsrf {
 		} //end if
 		//--
 		$privKey = (string) trim((string)$privKey);
-		if((string)$privKey == '') {
+		if((string)$privKey === '') {
 			return false;
 		} //end if
 		if((int)strlen((string)$privKey) > 1024) { // {{{SYNC-CSRF-PRIVKEY-MAX-LEN}}}
 			return false;
 		} //end if
 		//--
-		if((string)trim((string)$secret) == '') { // do not trim secret, use trim only on compare
+		if((string)trim((string)$secret) === '') { // do not trim secret, use trim only on compare
 			return false;
 		} //end if
 		if((int)strlen((string)$secret) > 4096) { // {{{SYNC-CSRF-SECRET-MAX-LEN}}}

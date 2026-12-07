@@ -11,13 +11,15 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX'); // INDEX
 define('SMART_APP_MODULE_AUTH', true);
 
 
 final class SmartAppIndexController extends SmartAbstractAppController {
 
-	// r.20260629
+	// r.20261128
 
 	// it runs just on auth master server
 	// this is the auth users public authorize (api) used for: signin, register, recovery
@@ -111,7 +113,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 			$title    = (string) $this->translator->text('api-session-expired');
 			$message  = (string) $this->translator->text('api-session-error-persist');
 			//--
-			if((string)\SmartModExtLib\AuthUsers\Utils::setCsrfCookie() != '') {
+			if((string)\SmartModExtLib\AuthUsers\Utils::setCsrfCookie() !== '') {
 				$message = (string) $this->translator->text('api-session-new');
 			} //end if
 			//--
@@ -128,32 +130,32 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$message = '';
 					//--
 					$theUserID = (string) SmartAuth::get_auth_id();
-					if((string)$message == '') {
-						if((string)trim((string)$theUserID) == '') {
+					if((string)$message === '') {
+						if((string)trim((string)$theUserID) === '') {
 							$message = (string) $this->translator->text('api-sett-empty-id');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(\SmartModExtLib\AuthUsers\Utils::isSecurityKeyAvailable() !== true) {
 							$message = (string) $this->translator->text('api-sett-ssekey-na');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = -100;
 						//--
 						$securityKey = (string) \trim((string)\SmartModExtLib\AuthUsers\Utils::generateSecurityKey((string)$theUserID));
 						//--
-						if((string)$securityKey != '') {
+						if((string)$securityKey !== '') {
 							$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::updateAccountSecurityKey(
 								(string) $theUserID,
 								(string) $securityKey
 							);
 						} //end if
 						//--
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -161,7 +163,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -176,35 +178,35 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$message = '';
 					//--
 					$theUserID = (string) SmartAuth::get_auth_id();
-					if((string)$message == '') {
-						if((string)trim((string)$theUserID) == '') {
+					if((string)$message === '') {
+						if((string)trim((string)$theUserID) === '') {
 							$message = (string) $this->translator->text('api-sett-empty-id');
 						} //end if
 					} //end if
 					//--
 					$theFullName  = (string) trim((string)SmartAuth::get_user_fullname());
-					if((string)$message == '') {
-						if((string)$theFullName == '') {
+					if((string)$message === '') {
+						if((string)$theFullName === '') {
 							$message = (string) $this->translator->text('api-sett-empty-name');
 						} //end if
 					} //end if
 					//--
 					$theEmailAddress = (string) SmartAuth::get_user_email();
-					if((string)$message == '') {
-						if((string)$theEmailAddress == '') {
+					if((string)$message === '') {
+						if((string)$theEmailAddress === '') {
 							$message = (string) $this->translator->text('api-sett-empty-email');
 						} elseif(\SmartAuth::validate_auth_ext_username((string)$theEmailAddress) !== true) {
 							$message = (string) $this->translator->text('api-sett-invalid-email');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						if(\SmartModExtLib\AuthUsers\Utils::isSignKeysAvailable() !== true) {
 							$message = (string) $this->translator->text('api-sett-certs-na');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = -100;
 						//--
@@ -222,7 +224,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							);
 						} //end if
 						//--
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -230,7 +232,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -253,25 +255,25 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					// TODO: validate data
 					//--
 					$message = '';
-					if((string)trim((string)$frm['name']) == '') {
+					if((string)trim((string)$frm['name']) === '') {
 						$message = (string) $this->translator->text('api-sett-empty-name');
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$validateData = (string) \SmartModExtLib\AuthUsers\AuthUserAccount::validateData((array)$frx);
-						if((string)$validateData != '') {
+						if((string)$validateData !== '') {
 							$message = (string) $this->translator->text('api-sett-invalid-data').': `'.$this->translator->text('sett-data-'.$validateData).'`';
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::updateAccountContactInfo(
 							(string) SmartAuth::get_auth_id(),
 							(string) $frm['name'],
 							(array)  $frx
 						);
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -279,7 +281,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -298,9 +300,9 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$frm['algo'] 	= (int)    intval((string)trim((string)($frm['algo'] ?? null)));
 					//--
 					$message = '';
-					if((string)trim((string)$frm['pass']) == '') {
+					if((string)trim((string)$frm['pass']) === '') {
 						$message = (string) $this->translator->text('api-auth-pass-empty');
-					} else if((string)trim((string)$frm['rpass']) == '') {
+					} else if((string)trim((string)$frm['rpass']) === '') {
 						$message = (string) $this->translator->text('api-auth-repass-empty');
 					} else if((string)$frm['pass'] !== (string)$frm['rpass']) {
 						$message = (string) $this->translator->text('api-auth-repass-invalid');
@@ -310,14 +312,14 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						$message = (string) $this->translator->text('api-sett-invalid-pass-algo');
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::updateAccountPassword(
 							(string) SmartAuth::get_auth_id(),
 							(string) $frm['pass'],
 							(int)    $frm['algo']
 						);
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -325,7 +327,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -345,12 +347,12 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					//--
 					$message = '';
 					if((int)Smart::array_size($frm['allowfed']) > 0) {
-						if((int)Smart::array_type_test($frm['allowfed']) != 1) { // non-associative
+						if((int)Smart::array_type_test($frm['allowfed']) !== 1) { // non-associative
 							$message = (string) $this->translator->text('api-sett-invalid-sso-list');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$allowfed = [];
 						//--
@@ -363,9 +365,9 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							$allowfed = [];
 							if((int)Smart::array_size($safeAllowfed) > 0) {
 								for($i=0; $i<count($safeAllowfed); $i++) {
-									if((string)($safeAllowfed[$i]['state'] ?? null) == 'active') {
+									if((string)($safeAllowfed[$i]['state'] ?? null) === 'active') {
 										$safeAllowfed[$i]['id'] = (string) trim((string)($safeAllowfed[$i]['id'] ?? null));
-										if((string)$safeAllowfed[$i]['id'] != '') {
+										if((string)$safeAllowfed[$i]['id'] !== '') {
 											$allowfed[] = (string) '<'.$safeAllowfed[$i]['id'].'>';
 										} //end if
 									} //end if
@@ -380,7 +382,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 							(string) SmartAuth::get_auth_id(),
 							(string) $allowfed
 						);
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -388,7 +390,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -407,30 +409,30 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$frm['pin'] 	= (string) trim((string)($frm['pin'] ?? null));
 					//--
 					$message = '';
-					if((int)strlen((string)$frm['key']) != 52) {
+					if((int)strlen((string)$frm['key']) !== 52) {
 						$message = (string) $this->translator->text('api-sett-2fa-empty-key');
 					} elseif(\SmartModExtLib\AuthUsers\Utils::validateAuth2FACodeFormat((string)$frm['pin']) !== true) { // 2FA code have an invalid format
 						$message = (string) $this->translator->text('api-sett-2fa-empty-pin'); // {{{SYNC-TOTP-PIN-LENGTH-CHECK}}}
-					} elseif(SmartHashCrypto::checksum((string)$frm['key'], (string)SmartAuth::get_auth_username()) != (string)$frm['chk']) {
+					} elseif((string)SmartHashCrypto::checksum((string)$frm['key'], (string)SmartAuth::get_auth_username()) !== (string)$frm['chk']) {
 						$message = (string) $this->translator->text('api-sett-2fa-invalid-key');
 					} elseif(\SmartModExtLib\AuthUsers\Utils::verify2FACode((string)SmartAuth::get_auth_id(), (string)$frm['pin'], (string)$frm['key'], false) !== true) { // ok ; not encrypted
 						$message = (string) $this->translator->text('api-sett-2fa-invalid-pin');
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						$frm['key'] = (string) trim((string)\SmartModExtLib\AuthUsers\Utils::encrypt2FASecret((string)SmartAuth::get_auth_id(), (string)$frm['pin'], (string)$frm['key'])); // ok
-						if((string)$frm['key'] == '') {
+						if((string)$frm['key'] === '') {
 							$message = (string) $this->translator->text('api-sett-2fa-encrypt-failed');
 						} //end if
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::updateAccount2FASecret(
 							(string) SmartAuth::get_auth_id(),
 							(string) $frm['key']
 						);
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -438,7 +440,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -452,13 +454,13 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					//--
 					$message = '';
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::updateAccount2FASecret(
 							(string) SmartAuth::get_auth_id(),
 							(string) ''
 						);
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -466,7 +468,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -487,13 +489,13 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						$message = (string) $this->translator->text('api-sett-msess-invalid');
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::handleAccountMultiSessions(
 							(string) SmartAuth::get_auth_id(),
 							(int)    $frm['mode']
 						);
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -501,7 +503,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');
@@ -518,20 +520,20 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 					$frm['uid'] 	= (string) trim((string)($frm['uid'] ?? null));
 					//--
 					$message = '';
-					if((string)trim((string)$frm['uid']) == '') {
+					if((string)trim((string)$frm['uid']) === '') {
 						$message = (string) $this->translator->text('api-sett-acc-disable-uid-empty');
-					} else if((int)strlen((string)$frm['uid']) != 21) {
+					} else if((int)strlen((string)$frm['uid']) !== 21) {
 						$message = (string) $this->translator->text('api-sett-acc-disable-uid-invalid');
-					} else if((string)$frm['uid'] != (string)SmartAuth::get_auth_id()) {
+					} else if((string)$frm['uid'] !== (string)SmartAuth::get_auth_id()) {
 						$message = (string) $this->translator->text('api-sett-acc-disable-uid-wrong');
 					} //end if else
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$result = (int) \SmartModDataModel\AuthUsers\AuthUsersFrontend::deactivateAccount(
 							(string) SmartAuth::get_auth_id()
 						);
-						if((int)$result != 1) {
+						if((int)$result !== 1) {
 							$message = (string) $this->translator->text('api-sett-op-failed').' ('.(int)$result.')';
 						} elseif(\SmartModExtLib\AuthUsers\AuthClusterUser::refreshAccountWorkspace((string)SmartAuth::get_auth_id()) !== true) { // {{{SYNC-UPDATE-AUTH-USER-SETTINGS-CLUSTER}}}
 							$message = (string) $this->translator->text('api-sett-op-failed').' [C]';
@@ -539,7 +541,7 @@ final class SmartAppIndexController extends SmartAbstractAppController {
 						//--
 					} //end if
 					//--
-					if((string)$message == '') {
+					if((string)$message === '') {
 						//--
 						$status = 'OK';
 						$title = (string) $this->translator->text('api-sett-op-success');

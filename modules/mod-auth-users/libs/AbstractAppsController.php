@@ -12,10 +12,12 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 
 abstract class AbstractAppsController extends \SmartModExtLib\AuthUsers\AbstractAccountController {
 
-	// r.20260716
+	// r.20261128
 
 	// this controller can operate ONLY on current user's workspace (server)
 
@@ -24,6 +26,7 @@ abstract class AbstractAppsController extends \SmartModExtLib\AuthUsers\Abstract
 
 	protected string $logo = ''; // optional
 
+	protected bool   $stylesDark = true;
 	protected ?array $semaphores = null;
 	protected string $templatePath = 'modules/mod-auth-users/templates/'; 	// this must be hardcoded because this class can be extended in other modules
 	protected string $templateFile = 'template-apps.htm'; 					// this must be hardcoded because this class can be extended in other modules
@@ -45,13 +48,18 @@ abstract class AbstractAppsController extends \SmartModExtLib\AuthUsers\Abstract
 
 	final protected function preRun() : bool {
 		//--
+		if(\SmartAuth::is_authenticated() !== true) {
+			$this->PageViewSetErrorStatus(403, 'Authentication is Required');
+			return false;
+		} //end if
+		//--
 		if(\SmartAuth::is_cluster_current_workspace() !== true) {
 			$this->PageViewSetErrorStatus(502, 'This App is unavailable outside of your User Account Clustered WorkSpace');
 			return false;
 		} //end if
 		//--
 		$title = (string) \trim((string)$this->setAppTitle());
-		if((string)$title == '') {
+		if((string)$title === '') {
 			$title = (string) $this->translator->text('apps-n-dashboard');
 		} //end if
 		//--
@@ -91,6 +99,8 @@ abstract class AbstractAppsController extends \SmartModExtLib\AuthUsers\Abstract
 					'MY-APPS' 					=> (string) $this->translator->text('my-apps'),
 					'CLICK-EXPAND-ON-OFF' 		=> (string) $this->translator->text('click-expand'),
 					//--
+					'APPS-N-DASHBOARD-HINT' 	=> (string) $this->translator->text('apps-and-dashboard-hint'),
+					'APPS-SIZE' 				=> (string) \SmartModExtLib\AuthUsers\Apps::getAppSize(),
 					'APPS-JSON' 				=> (string) \Smart::json_encode((array)\SmartModExtLib\AuthUsers\Apps::getApps()),
 					//--
 				]

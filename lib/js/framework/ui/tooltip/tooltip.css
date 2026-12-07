@@ -1,0 +1,70 @@
+
+/*
+// UI Tooltip-Bubble (SmartLightUI)
+// (c) 2015-present unix-world.org
+// License: BSD
+// v.20261207
+*/
+
+.tooltip-bubble {
+	--b: 45px; /* triangle base */
+	--h: 15px; /* triangle height */
+	--p: 50%; /* triangle position (0%:top 100%:bottom) */
+	--r: 1.2rem; /* the radius */
+	--d: 0.8125rem; /* padding */
+	--c: #ED2559; /* background color */
+	--e: #FFFFFF; /* color */
+}
+.tooltip-bubble {
+	font-size: 1rem !important;
+	text-align: center !important;
+	width: 280px !important;
+	min-height: 32px !important;
+	opacity: 0.87 !important;
+	position: fixed !important;
+	align-items: center !important;
+	justify-content: center !important;
+	display: flex;
+}
+
+/* HTML: <div class="tooltip-bubble tooltip-bubble-top">This is a Top Tooltip Bubble with a solid coloration and with border radius</div> */
+.tooltip-bubble-top {
+	color: var(--e);
+	background: var(--c);
+	padding: var(--d);
+	border-radius: var(--r) var(--r) min(var(--r),100% - var(--p) - var(--b)/2) min(var(--r),var(--p) - var(--b)/2)/var(--r);
+	clip-path: polygon(0 100%,0 0,100% 0,100% 100%, min(100%,var(--p) + var(--b)/2) 100%, var(--p) calc(100% + var(--h)), max(0%  ,var(--p) - var(--b)/2) 100%);
+	border-image: conic-gradient(var(--c) 0 0) fill 0 / var(--r) calc(100% - var(--p) - var(--b)/2) 0 calc(var(--p) - var(--b)/2) / 0 0 var(--h) 0;
+}
+
+/* HTML: <div class="tooltip-bubble tooltip-bubble-left">This is a Left Tooltip Bubble with a solid coloration and with border radius</div> */
+.tooltip-bubble-left {
+	color: var(--e);
+	background: var(--c);
+	padding: var(--d);
+	border-radius: var(--r)/var(--r) min(var(--r),var(--p) - var(--b)/2) min(var(--r),100% - var(--p) - var(--b)/2) var(--r);
+	clip-path: polygon(100% 100%,0 100%,0 0,100% 0, 100% max(0%  ,var(--p) - var(--b)/2), calc(100% + var(--h)) var(--p), 100% min(100%,var(--p) + var(--b)/2));
+	border-image: conic-gradient(var(--c) 0 0) fill 0 / calc(var(--p) - var(--b)/2) 0 calc(100% - var(--p) - var(--b)/2) var(--r) / 0 var(--h) 0 0;
+}
+
+/* HTML: <div class="tooltip-bubble tooltip-bubble-right">This is a Right Tooltip Bubble with a solid coloration and with border radius</div> */
+.tooltip-bubble-right {
+	color: var(--e) !important;
+	background: var(--c) !important;
+	padding: var(--d) !important;
+	border-radius: var(--r)/min(var(--r),var(--p) - var(--b)/2) var(--r) var(--r) min(var(--r),100% - var(--p) - var(--b)/2) !important;
+	clip-path: polygon(0 100%,100% 100%,100% 0,0 0, 0 max(0%  ,var(--p) - var(--b)/2), calc(-1*var(--h)) var(--p), 0 min(100%,var(--p) + var(--b)/2)) !important;
+	border-image: conic-gradient(var(--c) 0 0) fill 0 / calc(var(--p) - var(--b)/2) var(--r) calc(100% - var(--p) - var(--b)/2) 0 / 0 0 0 var(--h) !important;
+}
+
+/* HTML: <div class="tooltip-bubble tooltip-bubble-bottom">This is a Bottom Tooltip Bubble with a solid coloration and with border radius</div> */
+.tooltip-bubble-bottom {
+	color: var(--e);
+	background: var(--c);
+	padding: var(--d);
+	border-radius: min(var(--r),var(--p) - var(--b)/2) min(var(--r),100% - var(--p) - var(--b)/2) var(--r) var(--r)/var(--r);
+	clip-path: polygon(0 0,0 100%,100% 100%,100% 0, min(100%,var(--p) + var(--b)/2) 0, var(--p) calc(-1*var(--h)), max(0%  ,var(--p) - var(--b)/2) 0);
+	border-image: conic-gradient(var(--c) 0 0) fill 0 / 0 calc(100% - var(--p) - var(--b)/2) var(--r) calc(var(--p) - var(--b)/2) / var(--h) 0 0 0;
+}
+
+/* END */

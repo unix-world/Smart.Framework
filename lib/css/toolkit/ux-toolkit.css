@@ -2,7 +2,7 @@
 
 /*
 License: BSD
-	extended by unixman, (stable.20260806), (c) 2015-present unix-world.org
+	extended by unixman, (stable.20261207), (c) 2015-present unix-world.org
 	based on Pure.css v.1.0 :: https://github.com/pure-css/pure # (c) 2013 Yahoo! Inc.
 	based on w3.css :: https://www.w3schools.com/w3css/4/w3.css # (c) 2021 w3schools.com
 */
@@ -23,6 +23,18 @@ License: BSD
 	content: "";
 	display: table;
 	clear: both;
+}
+
+/* Flip Horizontal / Vertical */
+
+.ux-flip-h {
+	transform: scaleX(-1);
+	filter: FlipH;
+}
+
+.ux-flip-v {
+	transform: scaleY(-1);
+	filter: FlipV;
 }
 
 /* Align Elements */
@@ -79,8 +91,6 @@ License: BSD
 	margin-right: 0px;
 	margin-left: 0px;
 	box-sizing: border-box !important;
-	-moz-box-sizing: border-box !important;
-	-webkit-box-sizing: border-box !important;
 }
 
 .ux-grid-row::before, .ux-grid-row::after {
@@ -97,8 +107,6 @@ License: BSD
 	padding-right: 15px;
 	padding-left: 15px;
 	box-sizing: border-box !important;
-	-moz-box-sizing: border-box !important;
-	-webkit-box-sizing: border-box !important;
 }
 
 .ux-grid-col.nofloat {
@@ -340,6 +348,168 @@ a.ux-link:hover {
 	text-decoration-thickness: 1px !important;
 	text-decoration-skip-ink: auto !important;
 }
+a.ux-link.dark, a.ux-link.dark:link, a.ux-link.dark:visited {
+	color: #3BAEF5 !important;
+	text-decoration: underline #777777 !important;
+	text-decoration-color: #777777 !important;
+}
+a.ux-link.dark:hover {
+	color: #3BAEF5 !important;
+	text-decoration: underline #2A9DF4 !important;
+	text-decoration-color: #2A9DF4 !important;
+}
+
+/*** DropDown (by Unixman) ***/
+
+.ux-dropdown {
+	cursor: pointer;
+	display: inline-block; /* do not mark as important as it can't hide using jquery hide() */
+	margin-bottom: 5px;
+	margin-right: 5px;
+	position: relative;
+}
+
+.ux-dropdown .ux-droparea {
+	font-weight: bold;
+}
+
+.ux-dropdown .ux-dropbutton::before,
+.ux-dropdown .ux-droparea::before {
+	content: '▾\00a0\00a0';
+	right: 0px;
+	top: 0px;
+	width: 1.5rem;
+	height: 50%;
+	font-size: 1rem !important;
+}
+
+.ux-dropdown .ux-dropbutton {
+	display: inline-block; /* do not mark as important as it can't hide using jquery hide() */
+	padding: 7px 15px 7px 15px !important;
+	line-height: normal !important;
+	white-space: nowrap !important;
+	vertical-align: middle !important;
+	text-align: center !important;
+	font-family: inherit !important;
+	font-size: 0.9375rem !important; /* 15px */
+	font-weight: bold;
+	text-decoration: none !important;
+	border-radius: 3px !important;
+	border: 1px solid #4C5361 !important;
+	background-color: #3B4250 !important;
+	color: #FFFFFF !important;
+	cursor: pointer !important;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	margin-bottom: 5px;
+	margin-right: 5px;
+	box-sizing: border-box !important;
+	appearance: none !important;
+	user-select: none !important;
+}
+
+.ux-dropdown.light .ux-dropbutton {
+	border: 1px solid #EFEFEF !important;
+	background-color: #FAFAFA !important;
+	color: #555555 !important;
+}
+
+.ux-dropdown ul {
+	z-index: 5555;
+	position: absolute;
+	left: 0;
+	display: none;
+	opacity: 0;
+	background: #FFFFFF;
+	margin: 0;
+	padding: 5px 10px 10px 5px;
+	min-width: 1px;
+	max-width: 1px;
+	height: 1px;
+	transform: translateY(-25px);
+}
+.ux-dropdown.right ul {
+	left: auto !important;
+	right: 0 !important;
+}
+.ux-dropdown:not(.interractive):hover ul,
+.ux-dropdown.interractive ul.interractive { /* the .interractive class is intended to use with javascript onclick over the button, should add/remove class .interractive on ul element */
+	display: block;
+	margin-top: -4px;
+	opacity: 1;
+	border: 1px solid #DDE1E9;
+	cursor: default;
+	width: 180px;
+	max-width: 360px !important;
+	height: auto;
+	border-radius: 3px;
+	transform: translateY(0);
+}
+.ux-dropdown.xl:hover ul,
+.ux-dropdown.xl.interractive ul.interractive {
+	min-width: 180px !important;
+	width: 280px;
+	max-width: 360px !important;
+}
+.ux-dropdown.xxl:hover ul {
+	min-width: 320px !important;
+	width: 420px;
+	max-width: 500px !important;
+}
+.ux-dropdown.x2x:hover ul {
+	min-width: 460px !important;
+	width: 560px;
+	max-width: 640px !important;
+}
+.ux-dropdown.x3x:hover ul {
+	min-width: 600px !important;
+	width: 700px;
+	max-width: 780px !important;
+}
+.ux-dropdown.x4x:hover ul {
+	min-width: 740px !important;
+	width: 840px;
+	max-width: 920px !important;
+}
+.ux-dropdown.x5x:hover ul {
+	min-width: 880px !important;
+	width: 980px;
+	max-width: 1060px !important;
+}
+.ux-dropdown.dark ul {
+	background: #3B4250;
+}
+.ux-dropdown.dark:hover ul,
+.ux-dropdown.dark.interractive ul.interractive {
+	border: 1px solid #4C5361;
+}
+
+.ux-dropdown ul li {
+	display: block;
+	float: none;
+	width: 100%;
+	text-align: left;
+	margin: 0;
+	padding: 8px 0 0 16px;
+	line-height: 1.5;
+	font-weight: bold;
+	color: #555666 !important;
+}
+.ux-dropdown.dark ul li {
+	color: #FFFFFF !important;
+}
+.ux-dropdown ul li a:not(.ux-button) {
+	font-weight: bold;
+	color: #E4862A !important;
+	padding: 0 10px;
+	line-height: 1.5;
+	text-decoration: none !important;
+	border-bottom: 0px !important;
+}
+.ux-dropdown ul li a:not(.ux-button):hover {
+	text-decoration: underline !important;
+	border-bottom: 0px !important;
+}
 
 /*** Buttons :: modified ***/
 
@@ -369,12 +539,8 @@ a.ux-link:hover {
 	border-radius: 3px !important;
 	text-overflow: ellipsis;
 	box-sizing: border-box !important;
-	-moz-box-sizing: border-box !important;
-	-webkit-box-sizing: border-box !important;
 	user-select: none !important;
 	appearance: none !important;
-	-moz-appearance: none !important;
-	-webkit-appearance: none !important;
 }
 .ux-button:hover {
 	border: 1px solid #D7D7D7 !important;
@@ -401,9 +567,12 @@ a.ux-link:hover {
 	cursor: default !important;
 }
 
+.ux-dropbutton,
 .ux-button-primary,
 .ux-button-secondary,
 .ux-button-info,
+.ux-button-xtra,
+.ux-button-magic,
 .ux-button-regular,
 .ux-button-highlight,
 .ux-button-special,
@@ -419,88 +588,130 @@ a.ux-link:hover {
 	color: #555555 !important;
 }
 
+.ux-dropbutton.ux-dropbutton-primary,
 .ux-button-primary {
 	border: 1px solid #2256B1 !important;
 	background-color: #3367C2 !important;
 	color: #FFFFFF !important;
 }
+.ux-dropbutton.ux-dropbutton-primary:hover,
 .ux-button-primary:hover {
 	border: 1px solid #1145A0 !important;
 	background-color: #2256B1 !important;
 	color: #FFFFFF !important;
 }
 
+.ux-dropbutton.ux-dropbutton-secondary,
 .ux-button-secondary {
 	border: 1px solid #667788 !important;
 	background-color: #778899 !important;
 	color: #FFFFFF !important;
 }
+.ux-dropbutton.ux-dropbutton-secondary:hover,
 .ux-button-secondary:hover {
 	border: 1px solid #556677 !important;
 	background-color: #667788 !important;
 	color: #FFFFFF !important;
 }
 
+.ux-dropbutton.ux-dropbutton-info,
 .ux-button-info {
-	border: 1px solid #2A9DF4 !important;
-	background-color: #3BAEF5 !important;
-	color: #FFFFFF !important;
-}
-.ux-button-info:hover {
 	border: 1px solid #198CE3 !important;
 	background-color: #2A9DF4 !important;
 	color: #FFFFFF !important;
 }
+.ux-dropbutton.ux-dropbutton-info:hover,
+.ux-button-info:hover {
+	border: 1px solid #2A9DF4 !important;
+	background-color: #3BAEF5 !important;
+	color: #FFFFFF !important;
+}
 
+.ux-dropbutton.ux-dropbutton-xtra,
+.ux-button-xtra {
+	border: 1px solid #C0183D !important;
+	background-color: #C2203F !important;
+	color: #FFFFFF !important;
+}
+.ux-dropbutton.ux-dropbutton-xtra:hover,
+.ux-button-xtra:hover {
+	border: 1px solid #B0072C !important;
+	background-color: #B1102E !important;
+	color: #FFFFFF !important;
+}
+
+.ux-dropbutton.ux-dropbutton-magic,
+.ux-button-magic {
+	border: 1px solid #92427D !important;
+	background-color: #893E75 !important;
+	color: #FFFFFF !important;
+}
+.ux-dropbutton.ux-dropbutton-magic:hover,
+.ux-button-magic:hover {
+	border: 1px solid #81316C !important;
+	background-color: #782D64 !important;
+	color: #FFFFFF !important;
+}
+
+.ux-dropbutton.ux-dropbutton-regular,
 .ux-button-regular {
 	border: 1px solid #608200 !important;
 	background-color: #719300 !important;
 	color: #FFFFFF !important;
 }
+.ux-dropbutton.ux-dropbutton-regular:hover,
 .ux-button-regular:hover {
 	border: 1px solid #507100 !important;
 	background-color: #608200 !important;
 	color: #FFFFFF !important;
 }
 
+.ux-dropbutton.ux-dropbutton-highlight,
 .ux-button-highlight {
 	border: 1px solid #EE8800 !important;
 	background-color: #FF9900 !important;
 	color: #FFFFFF !important;
 }
+.ux-dropbutton.ux-dropbutton-highlight:hover,
 .ux-button-highlight:hover {
 	border: 1px solid #DB860E !important;
 	background-color: #EE8800 !important;
 	color: #FFFFFF !important;
 }
 
+.ux-dropbutton.ux-dropbutton-special,
 .ux-button-special {
 	border: 1px solid #E32E2E !important;
 	background-color: #F43F3F !important;
 	color: #FFFFFF !important;
 }
+.ux-dropbutton.ux-dropbutton-special:hover,
 .ux-button-special:hover {
 	border: 1px solid #D21D1D !important;
 	background-color: #E32E2E !important;
 	color: #FFFFFF !important;
 }
 
+.ux-dropbutton.ux-dropbutton-details,
 .ux-button-details {
 	border: 1px solid #4D5774 !important;
 	background-color: #5E6885 !important;
 	color: #FFFFFF !important;
 }
+.ux-dropbutton.ux-dropbutton-details:hover,
 .ux-button-details:hover {
 	border: 1px solid #3C4663 !important;
 	background-color: #4D5774 !important;
 	color: #FFFFFF !important;
 }
 
+.ux-dropbutton.ux-dropbutton-dark,
 .ux-button-dark {
 	border: 1px solid #444444 !important;
 	background-color: #555555 !important;
 	color: #FEFEFE !important;
 }
+.ux-dropbutton.ux-dropbutton-dark:hover,
 .ux-button-dark:hover {
 	border: 1px solid #333333 !important;
 	background-color: #444444 !important;
@@ -595,87 +806,167 @@ a.ux-link:hover {
 
 /*** Tables ***/
 
-.ux-table {
+.ux-table,
+.ux-table-alt {
 	/* Remove spacing between table cells (from Normalize.css) */
 	border-collapse: collapse;
 	border-spacing: 0;
 	empty-cells: show;
 	border: 1px solid #ECECEC;
 }
+.ux-table.dark,
+.ux-table-alt.dark {
+	border: 1px solid #555555;
+}
 
-.ux-table caption {
-	color: #000;
+.ux-table caption,
+.ux-table-alt caption {
+	color: #222222;
 	font-size: 0.85rem;
 	line-height: 1;
 	padding: 1rem 0;
 	text-align: center;
 }
+.ux-table.dark caption,
+.ux-table-alt.dark caption {
+	color: #FFFFFF;
+}
 
+.ux-table th,
 .ux-table td,
-.ux-table th {
-	border-left: 1px solid #ECECEC;/*  inner column border */
-	border-width: 0 0 0 1px;
+.ux-table-alt th,
+.ux-table-alt td {
 	font-size: inherit;
 	margin: 0;
 	overflow: visible; /*to make ths where the title is really long work*/
 	padding: 0.5rem 1rem; /* cell padding */
 }
 
-/* Consider removing this next declaration block, as it causes problems when
-there's a rowspan on the first cell. Case added to the tests. issue#432 */
-.ux-table td:first-child,
-.ux-table th:first-child {
-	border-left-width: 0;
+.ux-table th {
+	border: 1px solid #777888;/*  inner column border */
+}
+.ux-table-alt th {
+	border: 1px solid #ED2558;/*  inner column border */
+}
+.ux-table.dark th {
+	border: 1px solid #555666;/*  inner column border */
+}
+.ux-table-alt.dark th {
+	border: 1px solid #DC1447;/*  inner column border */
 }
 
-.ux-table thead {
-	background: #EEEEEE;
-	color: #000;
+.ux-table td,
+.ux-table-alt td {
+	border-width: 0 0 0 1px;
+	border-left: 1px solid #ECECEC;/*  inner column border */
+}
+.ux-table.dark td,
+.ux-table-alt.dark td {
+	border-left: 1px solid #555555;/*  inner column border */
+}
+
+.ux-table thead,
+.ux-table-alt thead {
 	text-align: left;
 	vertical-align: bottom;
 }
+.ux-table thead {
+	background: #777888;
+	color: #FFFFFF;
+}
+.ux-table-alt thead {
+	background: #ED2558;
+	color: #FFFFFF;
+}
+.ux-table.dark thead {
+	background: #555666;
+	color: #FFFFFF;
+}
+.ux-table-alt.dark thead {
+	background: #DC1447;
+	color: #FFFFFF;
+}
 
 /*
-striping:
+stripped (manual selector):
 	even - #FFFFFF (white)
 	odd  - #F2F2F2 (light gray)
 */
-.ux-table td {
+.ux-table td,
+.ux-table-alt td {
 	background: transparent;
 }
 
-.ux-table .ux-tr-even {
+.ux-table .ux-tr-odd,
+.ux-table-alt .ux-tr-odd {
 	background: #FFFFFF;
 }
-.ux-table .ux-tr-even:hover {
-	background: #FFFFDD;
-}
-.ux-table .ux-tr-odd {
+.ux-table .ux-tr-even,
+.ux-table-alt .ux-tr-even {
 	background: #F2F2F2;
 }
-.ux-table .ux-tr-odd:hover {
-	background: #FFFFDD;
+.ux-table .ux-tr-odd:hover,
+.ux-table .ux-tr-even:hover,
+.ux-table-alt .ux-tr-odd:hover,
+.ux-table-alt .ux-tr-even:hover {
+	background: #DEDEDE;
 }
 
-/* nth-child selector for modern browsers */
-.ux-table-striped tbody tr:nth-child(2n) {
+.ux-table.dark .ux-tr-odd,
+.ux-table-alt.dark .ux-tr-odd {
+	background: #383838;
+}
+.ux-table.dark .ux-tr-even,
+.ux-table-alt.dark .ux-tr-even {
+	background: #484848;
+}
+.ux-table.dark .ux-tr-odd:hover,
+.ux-table.dark .ux-tr-even:hover,
+.ux-table-alt.dark .ux-tr-odd:hover,
+.ux-table-alt.dark .ux-tr-even:hover {
+	background: #444555;
+}
+
+/* stripped, using nth-child selector (auto selector) */
+.ux-table-striped tbody tr:nth-child(2n-1) { /* odd */
 	background: #FFFFFF;
 }
-.ux-table-striped tbody tr:nth-child(2n-1) {
+.ux-table-striped tbody tr:nth-child(2n) { /* even */
 	background: #F2F2F2;
 }
 .ux-table-striped tbody tr:hover {
-	background: #FFFFDD;
+	background: #DEDEDE;
+}
+
+.ux-table-striped.dark tbody tr:nth-child(2n-1) { /* odd */
+	background: #383838;
+}
+.ux-table-striped.dark tbody tr:nth-child(2n) { /* even */
+	background: #484848;
+}
+.ux-table-striped.dark tbody tr:hover {
+	background: #444555;
+}
+
+/* hover */
+
+.ux-table-hover tbody tr:hover {
+	background: #DEDEDE;
+}
+.ux-table-hover.dark tbody tr:hover {
+	background: #444555;
 }
 
 /* BORDERED TABLES */
 .ux-table-bordered td {
 	border-bottom: 1px solid #ECECEC;
 }
+.ux-table-bordered.dark td {
+	border-bottom: 1px solid #555555;
+}
 .ux-table-bordered tbody > tr:last-child > td {
 	border-bottom-width: 0;
 }
-
 
 /* HORIZONTAL BORDERED TABLES */
 
@@ -684,8 +975,22 @@ striping:
 	border-width: 0 0 1px 0;
 	border-bottom: 1px solid #ECECEC;
 }
+.ux-table-horizontal.dark td,
+.ux-table-horizontal.dark th {
+	border-bottom: 1px solid #555555;
+}
 .ux-table-horizontal tbody > tr:last-child > td {
 	border-bottom-width: 0;
+}
+
+.ux-table-noborder th,
+.ux-table-noborder td {
+	border: 0 !important;
+}
+
+.ux-table-default th,
+.ux-table-default td {
+	border-bottom-width: 0 !important;
 }
 
 /* FLUID TABLE BY DIVS (by Unixman) */
@@ -762,7 +1067,7 @@ input[type=date].ux-date-field {
 	height: 29px !important;
 }
 input[type=text].ux-date-field.ux-date-field-xs,
-input[type=text].ux-date-field.ux-date-field-xs {
+input[type=date].ux-date-field.ux-date-field-xs {
 	font-size: 0.875rem !important;
 	width: 125px !important;
 	height: 25.5px !important;
@@ -802,10 +1107,16 @@ input[type=text].ux-date-field.ux-date-field-xs {
 	border-radius: 3px;
 	vertical-align: middle;
 	box-sizing: border-box;
-	-moz-box-sizing: border-box;
-	-webkit-box-sizing: border-box;
 }
 
+.ux-field-xs {
+	font-size: 0.875rem !important;
+}
+.ux-field-xlm {
+	font-size: 1.0625rem !important;
+	margin-bottom: 5px;
+	margin-right: 5px;
+}
 .ux-field-xl {
 	font-size: 1.25rem !important;
 	margin-bottom: 10px;
@@ -830,8 +1141,6 @@ since IE8 won't execute CSS that contains a CSS3 selector.
 	box-shadow: inset 0 1px 3px #ddd;
 	border-radius: 3px;
 	box-sizing: border-box;
-	-moz-box-sizing: border-box;
-	-webkit-box-sizing: border-box;
 }
 
 /* Chrome (as of v.32/34 on OS X) needs additional room for color to display. */
@@ -1155,20 +1464,29 @@ since IE8 won't execute CSS that contains a CSS3 selector.
 
 .ux-card {
 	box-sizing: border-box !important;
-	-moz-box-sizing: border-box !important;
-	-webkit-box-sizing: border-box !important;
 	position: relative;
 	display: inline-flex;
 	flex-direction: column;
 	min-width: 100px;
 	word-wrap: break-word;
-	background-clip: border-box;
-	background-color: #FFFFFF;
 	border: 1px solid #EDEDED;
 	border-radius: 4px;
+	background-clip: border-box;
+	background-color: #FFFFFF;
+	color: #444444;
 	margin: 0;
 	margin-right: 2%;
 	margin-bottom: 25px;
+	text-align: left;
+	overflow: auto;
+}
+.ux-card.no-margins {
+	margin: 0 !important;
+}
+.ux-card.dark {
+	border: 1px solid #555555;
+	background-color: #383838;
+	color: #F8F8F8;
 }
 
 .ux-card.c1 {
@@ -1176,6 +1494,13 @@ since IE8 won't execute CSS that contains a CSS3 selector.
 }
 .ux-card.c2 {
 	width: calc(64% + 2px);
+}
+
+.ux-card.c1x {
+	width: 640px;
+}
+.ux-card.c2x {
+	width: 780px;
 }
 
 .ux-card > hr {
@@ -1187,6 +1512,18 @@ since IE8 won't execute CSS that contains a CSS3 selector.
 	flex: 1 1 auto;
 	min-height: 1px;
 	padding: 1.25rem;
+}
+.ux-card-body .ux-card-button-left {
+	float: left !important;
+	margin: 0 !important;
+	margin-right: 20px !important;
+	margin-bottom: 20px !important;
+}
+.ux-card-body .ux-card-button-right {
+	float: right !important;
+	margin: 0 !important;
+	margin-left: 20px !important;
+	margin-bottom: 20px !important;
 }
 
 .ux-card-title {
@@ -1632,123 +1969,13 @@ ul.ux-breadcrumb-dark {
 }
 ul.ux-breadcrumb-dark li,
 ul.ux-breadcrumb-dark li+li::before {
-	color: #778888 !important;
+	color: #BCBCBC !important;
 }
 ul.ux-breadcrumb-dark li a {
 	color: #F8F8F8 !important;
 }
 ul.ux-breadcrumb-dark li a:hover {
 	color: #EFEFEF !important;
-}
-
-/*** DropDown (by Unixman) ***/
-
-div.ux-dropdown {
-	cursor: pointer;
-	display: inline-block; /* do not mark as important as it can't hide using jquery hide() */
-	margin-bottom: 5px;
-	margin-right: 5px;
-}
-
-div.ux-dropdown span.ux-droparea {
-	font-weight: bold;
-}
-
-div.ux-dropdown span.ux-dropbutton::before,
-div.ux-dropdown span.ux-droparea::before {
-	content: '▾ ';
-	right: 0px;
-	top: 0px;
-	width: 1.5rem;
-	height: 50%;
-	font-size: 1rem !important;
-}
-
-div.ux-dropdown span.ux-dropbutton {
-	display: inline-block; /* do not mark as important as it can't hide using jquery hide() */
-	padding: 7px 15px 7px 15px !important;
-	line-height: normal !important;
-	white-space: nowrap !important;
-	vertical-align: middle !important;
-	text-align: center !important;
-	font-family: inherit !important;
-	font-size: 1rem !important;
-	font-weight: bold !important;
-	text-decoration: none !important;
-	border-radius: 3px !important;
-	border: 1px solid #4C5361 !important;
-	background-color: #3B4250 !important;
-	color: #FFFFFF !important;
-	cursor: pointer !important;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	margin-bottom: 0px;
-	margin-right: 0px;
-	box-sizing: border-box !important;
-	-moz-box-sizing: border-box !important;
-	-webkit-box-sizing: border-box !important;
-	appearance: none !important;
-	-moz-appearance: none !important;
-	-webkit-appearance: none !important;
-	user-select: none !important;
-}
-
-div.ux-dropdown.light span.ux-dropbutton {
-	border: 1px solid #EFEFEF !important;
-	background-color: #FAFAFA !important;
-	color: #555555 !important;
-}
-
-div.ux-dropdown ul {
-	z-index: 5555;
-	visibility: hidden;
-	opacity: 0;
-	background: #FFFFFF;
-	margin: 0;
-	padding: 5px 10px 10px 5px;
-	display: block;
-	position: absolute;
-	min-width: 1px;
-	max-width: 1px;
-	height: 1px;
-	transform: translateY(-25px);
-}
-
-div.ux-dropdown:hover ul {
-	visibility: visible;
-	opacity: 1;
-	border: 1px solid #DDE1E9;
-	cursor: default;
-	min-width: 125px;
-	max-width: 300px;
-	height: auto;
-	border-radius: 1px;
-	transform: translateY(0);
-}
-
-div.ux-dropdown ul li {
-	display: block;
-	float: none;
-	width: 100%;
-	text-align: left;
-	margin: 0;
-	padding: 8px 0 0 16px;
-	line-height: 1.5;
-	color: #8B939C;
-	font-weight: bold;
-}
-
-div.ux-dropdown ul li a:not(.ux-button) {
-	font-weight: bold;
-	color: #E4862A;
-	padding: 0 10px;
-	line-height: 1.5;
-	text-decoration: none !important;
-	border-bottom: 0px !important;
-}
-div.ux-dropdown ul li a:not(.ux-button):hover {
-	text-decoration: underline !important;
-	border-bottom: 0px !important;
 }
 
 /*** Responsive NavBar Menu (by Unixman) ***/
@@ -1903,11 +2130,6 @@ nav.ux-navbar.navbar-dark a:hover {
 	border-style: none;
 }
 .ux-menubar-button {
-	-webkit-touch-callout: none;
-	-webkit-user-select: none;
-	-khtml-user-select: none;
-	-moz-user-select: none;
-	-ms-user-select: none;
 	user-select: none;
 }
 .ux-menubar-button:disabled {
@@ -2022,6 +2244,16 @@ nav.ux-navbar.navbar-dark a:hover {
 	width: 100%;
 }
 
+.ux-menubar-color-uxm,
+.ux-menubar-color-uxm * {
+	color: #FFFFFF !important;
+	background: #777888 !important;
+}
+.ux-menubar-color-uxmdark,
+.ux-menubar-color-uxmdark * {
+	color: #FFFFFF !important;
+	background: #444555 !important;
+}
 .ux-menubar-color-navyblue,
 .ux-menubar-color-navyblue * {
 	color: #FFFFFF !important;
@@ -2127,10 +2359,15 @@ nav.ux-navbar.navbar-dark a:hover {
 	color: #FFFFFF !important;
 	background: #666699 !important;
 }
+.ux-menubar-color-dark,
+.ux-menubar-color-dark * {
+	color: #FFFFFF !important;
+	background: #444444 !important;
+}
 .ux-menubar-color-black,
 .ux-menubar-color-black * {
 	color: #FFFFFF !important;
-	background: #444444 !important;
+	background: #333333 !important;
 }
 .ux-menubar-color-white,
 .ux-menubar-color-white * {
@@ -2144,8 +2381,6 @@ nav.ux-navbar.navbar-dark a:hover {
 
 .ux-menu {
 	box-sizing: border-box;
-	-moz-box-sizing: border-box !important;
-	-webkit-box-sizing: border-box !important;
 }
 
 .ux-menu-fixed {
@@ -2578,6 +2813,22 @@ nav.ux-navbar.navbar-dark a:hover {
 	border-radius: 2px;
 }
 
+.ux-section.uxm {
+	color: #777888 !important;
+	border: 1px solid #777888 !important;
+}
+.ux-subsection.uxm {
+	background: #777888 !important;
+}
+
+.ux-section.uxmdark {
+	color: #444555 !important;
+	border: 1px solid #444555 !important;
+}
+.ux-subsection.uxmdark {
+	background: #444555 !important;
+}
+
 .ux-section.dark {
 	color: #3B4250 !important;
 	border: 1px solid #3B4250 !important;
@@ -2647,42 +2898,52 @@ nav.ux-navbar.navbar-dark a:hover {
 	counter-reset: flag;
 }
 
-.ux-stepsbar a {
+.ux-stepsbar span {
+	cursor: default;
+}
+
+.ux-stepsbar a,
+.ux-stepsbar span {
 	text-decoration: none;
 	outline: none;
 	display: block;
 	float: left;
 	font-size: 0.9rem;
 	line-height: 2.3rem !important;
-	color: #FFFFFF !important;
+	color: #FFFFFF;
 	/*need more margin on the left of links to accomodate the numbers*/
 	padding: 0 10px 0 60px;
-	background: #666666;
+	background: #484848;
 	position: relative;
 }
 /* since the first link does not have a triangle before it we can reduce the left padding to make it look consistent with other links */
-.ux-stepsbar a:first-child {
+.ux-stepsbar a:first-child,
+.ux-stepsbar span:first-child {
 	padding-left: 46px;
 	border-radius: 5px 0 0 5px; /*to match with the parent's radius*/
 }
-.ux-stepsbar a:first-child::before {
+.ux-stepsbar a:first-child::before,
+.ux-stepsbar span:first-child::before {
 	left: 14px;
 }
-.ux-stepsbar a:last-child {
+.ux-stepsbar a:last-child,
+.ux-stepsbar span:last-child {
 	border-radius: 0 5px 5px 0; /*this was to prevent glitches on hover*/
 	padding-right: 20px;
 }
 
 /* hover/active styles */
-.ux-stepsbar a.active, .ux-stepsbar a:hover{
-	background: #444444;
+.ux-stepsbar a.active, .ux-stepsbar a.active::after,
+.ux-stepsbar span.active, .ux-stepsbar span.active::after {
+	background: #777777;
 }
-.ux-stepsbar a.active::after, .ux-stepsbar a:hover::after {
-	background: #444444;
+.ux-stepsbar a:hover, .ux-stepsbar a:hover::after {
+	background: #888888;
 }
 
 /* adding the arrows for the steps bar using rotated pseudo elements */
-.ux-stepsbar a::after {
+.ux-stepsbar a::after,
+.ux-stepsbar span::after {
 	content: '';
 	position: absolute;
 	top: 0;
@@ -2697,7 +2958,7 @@ nav.ux-navbar.navbar-dark a:hover {
 	/*we need to prevent the arrows from getting buried under the next link*/
 	z-index: 1;
 	/*background same as links but the gradient will be rotated to compensate with the transform applied*/
-	background: #666666;
+	background: #484848;
 	/*stylish arrow design using box shadow*/
 	box-shadow:
 		2px -2px 0 2px rgba(0, 0, 0, 0.4),
@@ -2706,11 +2967,13 @@ nav.ux-navbar.navbar-dark a:hover {
 	border-radius: 0 5px 0 50px;
 }
 /* dont need an arrow after the last link */
-.ux-stepsbar a:last-child::after {
+.ux-stepsbar a:last-child::after,
+.ux-stepsbar span:last-child::after {
 	content: none;
 }
 /* will use the ::before element to show numbers */
-.ux-stepsbar a::before {
+.ux-stepsbar a::before,
+.ux-stepsbar span::before {
 	text-align: center;
 	content: counter(flag);
 	counter-increment: flag;
@@ -2723,25 +2986,32 @@ nav.ux-navbar.navbar-dark a:hover {
 	position: absolute;
 	top: 0;
 	left: 30px;
-	background: #444444;
+	background: #555555;
+	box-shadow: 0 0 0 1px #777777;
 	font-weight: bold;
 }
 
-.ux-stepsbar-light a {
-	color: #333333 !important;
-}
-.ux-stepsbar-light a, .ux-stepsbar-light a::after {
+.ux-stepsbar-light a,
+.ux-stepsbar-light span {
+	color: #333333;
 	background: #FFFFFF;
-	color: #000000;
-	transition: all 0.5s;
 }
-.ux-stepsbar-light a::before {
+.ux-stepsbar-light a::after,
+.ux-stepsbar-light span::after {
+	color: #111111;
 	background: #FFFFFF;
-	box-shadow: 0 0 0 1px #CCCCCC;
 }
-.ux-stepsbar-light a:hover, .ux-stepsbar-light a.active,
-.ux-stepsbar-light a:hover::after, .ux-stepsbar-light a.active::after{
-	background: #DDDDDD;
+.ux-stepsbar-light a::before,
+.ux-stepsbar-light span::before {
+	background: #FFFFFF;
+	box-shadow: 0 0 0 1px #DDDDDD;
+}
+.ux-stepsbar-light a.active, .ux-stepsbar-light a.active::after,
+.ux-stepsbar-light span.active, .ux-stepsbar-light span.active::after {
+	background: #DEDEDE;
+}
+.ux-stepsbar-light a:hover, .ux-stepsbar-light a:hover::after {
+	background: #EDEDED;
 }
 
 /***** END *****/

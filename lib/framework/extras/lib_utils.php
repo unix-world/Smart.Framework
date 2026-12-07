@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -30,7 +32,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
  * @depends 	classes: Smart, SmartUnicode, SmartValidator, SmartHashCrypto, SmartAuth, SmartFileSysUtils, SmartFrameworkSecurity, SmartValidator, SmartParser, SmartFrameworkRegistry ; optional constants: SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE, SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME, SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN, SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE, SMART_FRAMEWORK_SRVPROXY_ENABLED, SMART_FRAMEWORK_SRVPROXY_CLIENT_IP, SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_PROTO, SMART_FRAMEWORK_SRVPROXY_SERVER_IP, SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN, SMART_FRAMEWORK_SRVPROXY_SERVER_PORT, SMART_FRAMEWORK_IDENT_ROBOTS, SMART_APP_VISITOR_COOKIE
- * @version 	v.20260228
+ * @version 	v.20261203
  * @package 	Application:Utils
  *
  */
@@ -79,7 +81,7 @@ final class SmartUtils {
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
 	public static function get_app_release_hash() : string {
 		//--
-		if((string)self::$AppReleaseHash == '') {
+		if((string)self::$AppReleaseHash === '') {
 			$hash = (string) SmartHashCrypto::crc32b((string)(defined('SMART_FRAMEWORK_RELEASE_TAGVERSION') ? SMART_FRAMEWORK_RELEASE_TAGVERSION : '').(string)(defined('SMART_FRAMEWORK_RELEASE_VERSION') ? SMART_FRAMEWORK_RELEASE_VERSION : '').(string)(defined('SMART_APP_MODULES_RELEASE') ? SMART_APP_MODULES_RELEASE : ''), true); // get as b36
 			self::$AppReleaseHash = (string) strtolower((string)$hash);
 		} //end if
@@ -106,7 +108,7 @@ final class SmartUtils {
 		//--
 		$sizeMax = 3072; // default, optimal, wide supported ; {{{SYNC-MAX-BROWSER-COOKIE-SIZE-OPTIMAL}}} ; max cookie size is 4096 but includding the name, time, domain, path and the rest ...
 		if(defined('SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE')) {
-			if(is_int(SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE0)) {
+			if(is_int(SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE)) {
 				if(
 					((int)SMART_FRAMEWORK_MAX_BROWSER_COOKIE_SIZE >= 512)
 					AND
@@ -130,7 +132,7 @@ final class SmartUtils {
 		$expire = 0;
 		if(defined('SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME')) {
 			$expire = (int) SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME;
-			if($expire <= 0) {
+			if((int)$expire <= 0) {
 				$expire = 0;
 			} //end if
 		} //end if
@@ -146,8 +148,8 @@ final class SmartUtils {
 	public static function cookie_default_domain() : string {
 		//--
 		$cookie_domain = '';
-		if((defined('SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN')) AND ((string)SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN != '')) {
-			if((string)SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN == '*') {
+		if((defined('SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN')) AND ((string)SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN !== '')) {
+			if((string)SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN === '*') {
 				$cookie_domain = (string) self::get_server_current_basedomain_name();
 			} else {
 				$cookie_domain = (string) SMART_FRAMEWORK_COOKIES_DEFAULT_DOMAIN;
@@ -165,7 +167,7 @@ final class SmartUtils {
 	public static function cookie_default_samesite_policy() : string {
 		//--
 		$cookie_samesite_policy = '';
-		if((defined('SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE')) AND ((string)SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE != '')) {
+		if((defined('SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE')) AND ((string)SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE !== '')) {
 			$cookie_samesite_policy = (string) ucfirst((string)strtolower((string)trim((string)SMART_FRAMEWORK_COOKIES_DEFAULT_SAMESITE)));
 		} //end if
 		//--
@@ -214,7 +216,7 @@ final class SmartUtils {
 		} //end if
 		//--
 		$cookie_name = (string) trim((string)$cookie_name);
-		if(((string)$cookie_name == '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$cookie_name))) { // {{{SYNC-REQVARS-VALIDATION}}}
+		if(((string)$cookie_name === '') OR (!SmartFrameworkSecurity::ValidateUrlVariableName((string)$cookie_name))) { // {{{SYNC-REQVARS-VALIDATION}}}
 			return false;
 		} //end if
 		//--
@@ -227,25 +229,25 @@ final class SmartUtils {
 		} else { // expire by session
 			$expire_seconds = 0; // explicit set to zero
 		} //end if
-		if((string)$cookie_data == '') {
+		if((string)$cookie_data === '') {
 			$cookie_data = null;
 			$expire_seconds = -1; // explicit set to -1 to unset an empty cookie
 		} //end if
 		//--
-		if((string)$cookie_domain == '@') { // if empty or non @ leave as it is
+		if((string)$cookie_domain === '@') { // if empty or non @ leave as it is
 			$cookie_domain = (string) self::cookie_default_domain();
 		} //end if
 		//--
 		$cookie_samesite = (string) trim((string)$cookie_samesite);
-		if((string)$cookie_samesite == '@') {
+		if((string)$cookie_samesite === '@') {
 			$cookie_samesite = (string) self::cookie_default_samesite_policy();
 		} //end if
-		if((string)$cookie_samesite != '') {
+		if((string)$cookie_samesite !== '') {
 			$cookie_samesite = (string) ucfirst((string)strtolower((string)$cookie_samesite));
 		} //end if
 		switch((string)$cookie_samesite) {
 			case 'None':
-				if((string)self::get_server_current_protocol() == 'https://') { // fix: try to not set COOKIE SECURE except if over HTTPS ; some new browsers, ex: Chromium will not accept None policy cookies over plain HTTP but only over HTTPS ; but if on HTTP and not HTTPS with Chromium a None policy cookie is useless even with COOKIE SECURE set ON if already on HTTP plain ...
+				if((string)self::get_server_current_protocol() === 'https://') { // fix: try to not set COOKIE SECURE except if over HTTPS ; some new browsers, ex: Chromium will not accept None policy cookies over plain HTTP but only over HTTPS ; but if on HTTP and not HTTPS with Chromium a None policy cookie is useless even with COOKIE SECURE set ON if already on HTTP plain ...
 					$cookie_secure = true; // {{{SYNC-COOKIE-POLICY-NONE}}} ; new browsers (ex: Chromium) require this if SameSite cookie policy is set explicit to None ; but anyway, if not already on a secure protocol try to not set this, will still work in Firefox
 				} //end if
 				break;
@@ -262,10 +264,10 @@ final class SmartUtils {
 			'path' 		=> (string) $cookie_path
 		]; // by default set it without specific domain (will using current IP or subdomain)
 		//--
-		if((string)$cookie_domain != '') {
+		if((string)$cookie_domain !== '') {
 			$options['domain'] = (string) $cookie_domain; // set cookie using domain (if running on IP will be set on current IP)
 		} //end if
-		if((string)$cookie_samesite != '') {
+		if((string)$cookie_samesite !== '') {
 			$options['samesite'] = (string) $cookie_samesite; // use the same site policy if valid
 		} //end if
 		if($cookie_secure === true) {
@@ -297,7 +299,7 @@ final class SmartUtils {
 	// obfuscate an URL parameter using b64s encode
 	public static function url_obfs_encode(?string $y_val) : string {
 		//--
-		if((string)$y_val == '') {
+		if((string)$y_val === '') {
 			return '';
 		} //end if
 		//--
@@ -311,7 +313,7 @@ final class SmartUtils {
 	// de-obfuscate an URL parameter using b64s strict decode + safe filter
 	public static function url_obfs_decode(?string $y_enc_val) : string {
 		//--
-		if((string)$y_enc_val == '') {
+		if((string)$y_enc_val === '') {
 			return '';
 		} //end if
 		//--
@@ -325,7 +327,7 @@ final class SmartUtils {
 	// encrypt an URL parameter using 2F and app private key
 	public static function url_obfs_encrypt(?string $y_val) : string {
 		//--
-		if((string)$y_val == '') {
+		if((string)$y_val === '') {
 			return '';
 		} //end if
 		//--
@@ -344,7 +346,7 @@ final class SmartUtils {
 	// decrypt an URL parameter using 2F and app private key
 	public static function url_obfs_decrypt(?string $y_enc_val) : string {
 		//--
-		if((string)$y_enc_val == '') {
+		if((string)$y_enc_val === '') {
 			return '';
 		} //end if
 		//--
@@ -477,11 +479,10 @@ final class SmartUtils {
 	//================================================================
 	public static function pretty_print_bytes(int $y_bytes, int $y_decimals=1, ?string $y_separator=' ', int $y_base=1000) : string {
 		//--
-		$y_decimals = (int) $y_decimals;
-		if($y_decimals < 0) {
+		if((int)$y_decimals < 0) {
 			$y_decimals = 0;
 		} //end if
-		if($y_decimals > 4) {
+		if((int)$y_decimals > 4) {
 			$y_decimals = 4;
 		} //end if
 		//--
@@ -491,30 +492,26 @@ final class SmartUtils {
 			$y_base = (int) 1000;
 		} //end if else
 		//--
-		if(!is_int($y_bytes)) {
-			return (string) $y_bytes;
-		} //end if
-		//--
-		if($y_bytes < $y_base) {
+		if((int)$y_bytes < (int)$y_base) {
 			return (string) Smart::format_number_int($y_bytes).$y_separator.'bytes';
 		} //end if
 		//--
-		$y_bytes = $y_bytes / $y_base;
-		if($y_bytes < $y_base) {
+		$y_bytes = (float) ((float)$y_bytes / (float)$y_base);
+		if((float)$y_bytes < (float)$y_base) {
 			return (string) Smart::format_number_dec($y_bytes, $y_decimals, '.', '').$y_separator.'KB';
 		} //end if
 		//--
-		$y_bytes = $y_bytes / $y_base;
-		if($y_bytes < $y_base) {
+		$y_bytes = (float) ((float)$y_bytes / (float)$y_base);
+		if((float)$y_bytes < (float)$y_base) {
 			return (string) Smart::format_number_dec($y_bytes, $y_decimals, '.', '').$y_separator.'MB';
 		} //end if
 		//--
-		$y_bytes = $y_bytes / $y_base;
-		if($y_bytes < $y_base) {
+		$y_bytes = (float) ((float)$y_bytes / (float)$y_base);
+		if((float)$y_bytes < (float)$y_base) {
 			return (string) Smart::format_number_dec($y_bytes, $y_decimals, '.', '').$y_separator.'GB';
 		} //end if
 		//--
-		$y_bytes = $y_bytes / $y_base;
+		$y_bytes = (float) ((float)$y_bytes / (float)$y_base);
 		//--
 		return (string) Smart::format_number_dec($y_bytes, $y_decimals, '.', '').$y_separator.'TB';
 		//--
@@ -597,7 +594,7 @@ final class SmartUtils {
 			//--
 			while($conv[$i]['number'] > 0) {
 				//--
-				if((string)strtoupper((string)$roman[$sidx]) == (string)$conv[$i]['letter']) {
+				if((string)strtoupper((string)$roman[$sidx]) === (string)$conv[$i]['letter']) {
 					if($state > $conv[$i]['number']) {
 						$arabic -= $conv[$i]['number'];
 					} else {
@@ -633,7 +630,7 @@ final class SmartUtils {
 		$ytxt = (string) self::cleanup_extra_spaces_from_text((string)$ytxt);
 		//--
 		$ytxt = (string) trim((string)$ytxt);
-		if((string)$ytxt == '') {
+		if((string)$ytxt === '') {
 			return '';
 		} //end if
 		//--
@@ -655,7 +652,7 @@ final class SmartUtils {
 	public static function extract_description(?string $ytxt, ?int $y_limit=155, bool $clear_numbers=false) : string {
 		//--
 		$ytxt = (string) trim((string)$ytxt);
-		if((string)$ytxt == '') {
+		if((string)$ytxt === '') {
 			return '';
 		} //end if
 		//--
@@ -691,7 +688,7 @@ final class SmartUtils {
 	public static function extract_keywords(?string $ytxt, ?int $y_count=97, bool $clear_numbers=true) : string {
 		//--
 		$ytxt = (string) trim((string)$ytxt);
-		if((string)$ytxt == '') {
+		if((string)$ytxt === '') {
 			return '';
 		} //end if
 		//--
@@ -724,7 +721,7 @@ final class SmartUtils {
 			//--
 			$tmp_word = (string) trim((string)$tmp_word);
 			//--
-			if((string)$tmp_word != '') {
+			if((string)$tmp_word !== '') {
 				if(!array_key_exists((string)$tmp_word, $kw)) {
 					$kw[(string)$tmp_word] = 0;
 				} //end if
@@ -776,13 +773,13 @@ final class SmartUtils {
 
 	//================================================================
 	public static function conform_serialized_js_object_form(?string $jsonStr, string $dataKey) : array {
-		//-- r.20241226.2358
-		// normalize serialized form data from jQuery.serializeArray(), created by smartJ$Browser.SerializeFormAsObject()
+		//-- r.20241226.2358 # rev.20261124
+		// normalize serialized form data from jQuery.serializeArray(), created by smartJ$Dom.serializeFormAsArrObj()
 		//--
-		$regexValidKey = '/[a-zA-Z0-9\-]{1,64}/';
+		$regexValidKey = '/^[a-zA-Z0-9\-]{1,64}$/';
 		//--
 		$jsonStr = (string) trim((string)$jsonStr);
-		if((string)$jsonStr == '') {
+		if((string)$jsonStr === '') {
 			return [];
 		} //end if
 		if((int)strlen((string)$jsonStr) > 65535) {
@@ -796,29 +793,29 @@ final class SmartUtils {
 		if((int)Smart::array_size($json) > 16384) {
 			return [];
 		} //end if
-		if((int)Smart::array_type_test($json) != 2) { // expects associative array (key/val)
+		if((int)Smart::array_type_test($json) !== 2) { // expects associative array (key/val)
 			return [];
 		} //end if
 		//--
 		$dataKey = (string) trim((string)$dataKey);
-		if((string)$dataKey == '') {
+		if((string)$dataKey === '') {
 			return [];
 		} //end if
-		if(((string)$dataKey == '') || (!preg_match((string)$regexValidKey, (string)$dataKey))) {
+		if(((string)$dataKey === '') || (!preg_match((string)$regexValidKey, (string)$dataKey))) {
 			return [];
 		} //end if
 		//--
 		$arr = [];
 		foreach($json as $key => $val) {
 			//--
-			if(((string)$key == '') || (!preg_match((string)$regexValidKey, (string)$key))) {
+			if(((string)$key === '') || (!preg_match((string)$regexValidKey, (string)$key))) {
 				return [];
 			} //end if
 			//--
 			if(!is_array($val)) {
 				return [];
 			} //end if
-			if((int)Smart::array_type_test($val) != 2) { // expects associative array (key/val)
+			if((int)Smart::array_type_test($val) !== 2) { // expects associative array (key/val)
 				return [];
 			} //end if
 			//--
@@ -860,7 +857,7 @@ final class SmartUtils {
 			if((int)Smart::array_size(($val[(string)$dataKey] ?? null)) <= 0) {
 				return [];
 			} //end if
-			if((int)Smart::array_size(($val[(string)$dataKey] ?? null)) != (int)$keys) {
+			if((int)Smart::array_size(($val[(string)$dataKey] ?? null)) !== (int)$keys) {
 				return [];
 			} //end if
 			//--
@@ -869,13 +866,13 @@ final class SmartUtils {
 			$items = [];
 			foreach($val[(string)$dataKey] as $kk => $vv) {
 				if(is_array($vv)) {
-					if((int)Smart::array_type_test($vv) == 2) { // associative array
+					if((int)Smart::array_type_test($vv) === 2) { // associative array
 						if((int)Smart::array_size($vv) > 512) {
 							return [];
 						} //end if
 						$data[(string)$kk] = (array) $vv;
 						$lData += count((array)$vv);
-					} else if((int)Smart::array_type_test($vv) == 1) { // non-associative array (list)
+					} else if((int)Smart::array_type_test($vv) === 1) { // non-associative array (list)
 						$items[(string)$kk] = (array) $vv;
 					} //end if else
 				} else if(Smart::is_nscalar($vv)) { // scalar (string)
@@ -898,7 +895,7 @@ final class SmartUtils {
 			if((int)Smart::array_size($items) > 0) {
 				//--
 				$total = (int) ((int)Smart::array_size($data) + (int)Smart::array_size($items));
-				if((int)$total != (int)$keys) {
+				if((int)$total !== (int)$keys) {
 					return [];
 				} //end if
 				$diff = (int) ((int)$size - (int)$lData);
@@ -916,14 +913,14 @@ final class SmartUtils {
 					if(!is_array($iv)) {
 						return [];
 					} //end if
-					if((int)Smart::array_type_test($iv) != 1) { // expects non-associative array (list)
+					if((int)Smart::array_type_test($iv) !== 1) { // expects non-associative array (list)
 						return [];
 					} //end if
-					if((int)Smart::array_size($iv) != (int)$delta) {
+					if((int)Smart::array_size($iv) !== (int)$delta) {
 						return [];
 					} //end if
 					$ik = (string) trim((string)$ik);
-					if((string)$ik == '') {
+					if((string)$ik === '') {
 						return [];
 					} //end if
 					$ikeys[] = (string) $ik;
@@ -948,6 +945,15 @@ final class SmartUtils {
 		//print_r($arr); print_r($json); die();
 		//--
 		return (array) $arr;
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	public static function client_ident_hashCrc64() : string { // this creates a CRC64 hash based on client safe signature that will be used as prefix to ensure other client can't use the same cookie that in combination with the auth cookie to allow login forgery
+		//-- sync with golang ; {{{SYNC-CLIENT-IDENT-HASH-CRC64E}}}
+		return (string) SmartHashCrypto::crc64e((string)gmdate('Y-m-d')."\v".self::get_visitor_signature(), true); // max 13 chars ; will use the: YYYY-MM-DD and the clientIP + uaSignature
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1008,9 +1014,16 @@ final class SmartUtils {
 
 
 	//================================================================
-	public static function get_visitor_signature() : string {
+	public static function get_visitor_signature() : string { // sync with golang ; {{{SYNC-CLIENT-VISITOR-SIGNATURE}}}
 		//--
-		return (string) 'Visitor // '.trim((string)self::get_ip_client()).' :: '.trim((string)self::get_visitor_useragent()); // fix: do not use self::get_ip_proxyclient() here ... if using DNS load balancing + multiple load balancers with multiple backends switching the load balancer (aka reverse proxy) when browsing and changing between web pages will change this signature which will change the client_ident_private_key() and then may lead to user session expired ...
+		$ip = (string) trim((string)self::get_ip_client());
+		//--
+		$cliType = 'Client';
+		if((string)$ip === (string)self::FAKE_IP_CLIENT) {
+			$cliType = 'Fake-Client';
+		} //end if
+		//--
+		return (string) $cliType.' // '.$ip.' | '.trim((string)self::get_visitor_useragent()); // fix: do not use self::get_ip_proxyclient() here ... if using DNS load balancing + multiple load balancers with multiple backends switching the load balancer (aka reverse proxy) when browsing and changing between web pages will change this signature which will change the client_ident_private_key() and then may lead to user session expired ...
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1022,7 +1035,7 @@ final class SmartUtils {
 	public static function get_visitor_tracking_uid() : string {
 		//--
 		$uuid = '#';
-		if(defined('SMART_APP_VISITOR_COOKIE') AND ((string)trim((string)SMART_APP_VISITOR_COOKIE) != '')) { // {{{SYNC-SMART-UNIQUE-VAL-COOKIE}}}
+		if(defined('SMART_APP_VISITOR_COOKIE') AND ((string)trim((string)SMART_APP_VISITOR_COOKIE) !== '')) { // {{{SYNC-SMART-UNIQUE-VAL-COOKIE}}}
 			$uuid = (string) SMART_APP_VISITOR_COOKIE;
 		} //end if
 		//--
@@ -1055,7 +1068,7 @@ final class SmartUtils {
 	// if lowercase requested with is xmlhttprequest returns TRUE
 	public static function is_ajax_request() : bool {
 		//--
-		return (bool) ((string)strtolower((string)self::get_server_current_request_with()) == 'xmlhttprequest');
+		return (bool) ((string)strtolower((string)self::get_server_current_request_with()) === 'xmlhttprequest');
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1065,9 +1078,9 @@ final class SmartUtils {
 	// ex: GET / POST / HEAD ... ; must not return an empty value ; if not detected, fallback to default GET
 	public static function get_server_current_request_method() : string {
 		//--
-		$method = (string) SmartFrameworkRegistry::getServerVar('REQUEST_METHOD');
+		$method = (string) trim((string)SmartFrameworkRegistry::getServerVar('REQUEST_METHOD'));
 		//--
-		if((string)$method == '') {
+		if((string)$method === '') {
 			$method = 'GET';
 		} //end if
 		//--
@@ -1096,10 +1109,10 @@ final class SmartUtils {
 			//--
 			if(defined('SMART_FRAMEWORK_SRVPROXY_SERVER_PROTO')) {
 				$hkey = (string) strtoupper((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_PROTO));
-				if((string)$hkey != '') {
-					if((string)strtolower((string)$hkey) == 'http') { // explicit set to HTTP
+				if((string)$hkey !== '') {
+					if((string)strtolower((string)$hkey) === 'http') { // explicit set to HTTP
 						$current_protocol = 'http://';
-					} elseif((string)strtolower((string)$hkey) == 'https') { // explicit set to HTTPS
+					} elseif((string)strtolower((string)$hkey) === 'https') { // explicit set to HTTPS
 						$current_protocol = 'https://';
 					} elseif(preg_match('/^[_A-Z]+$/', (string)$hkey)) { // must to be a valid header key from the allowed list
 						$allowed_list = (array) self::VALID_HEADERS_SERVER_PROTO;
@@ -1116,7 +1129,7 @@ final class SmartUtils {
 								if(in_array((string)$skey, (array)array_keys((array)$allowed_list[(string)$hkey]))) {
 									if(isset($allowed_list[(string)$hkey][(string)$skey])) {
 										$sval = (string) $allowed_list[(string)$hkey][(string)$skey];
-										if((string)$sval != '') {
+										if((string)$sval !== '') {
 											if(in_array((string)$sval, [ 'http', 'https' ])) {
 												$current_protocol = (string) $sval.'://';
 											} else {
@@ -1154,15 +1167,15 @@ final class SmartUtils {
 			//--
 		} //end if
 		//--
-		if((string)$current_protocol == '') { // if not get custom above, detect
-			if((string)strtolower((string)SmartFrameworkRegistry::getServerVar('HTTPS')) == 'on') {
+		if((string)$current_protocol === '') { // if not get custom above, detect
+			if((string)strtolower((string)SmartFrameworkRegistry::getServerVar('HTTPS')) === 'on') {
 				$current_protocol = 'https://';
 			} else {
 				$current_protocol = 'http://';
 			} //end if else
 		} //end if
 		//--
-		if((string)$current_protocol == '') {
+		if((string)$current_protocol === '') {
 			$current_protocol = 'http://'; // fallback to default
 			Smart::log_warning(__METHOD__.' # ERR: Failed to determine the server current protocol: `http://` or `https://` ...');
 		} //end if
@@ -1194,7 +1207,7 @@ final class SmartUtils {
 			//--
 			if(defined('SMART_FRAMEWORK_SRVPROXY_SERVER_PORT')) {
 				$hkey = (string) strtoupper((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_PORT));
-				if((string)$hkey != '') {
+				if((string)$hkey !== '') {
 					if((preg_match('/^[0-9]+$/', (string)$hkey)) AND (((int)$hkey >= 1) AND ((int)$hkey <= 65535))) { // explicit set to a valid TCP port
 						$current_port = (int) $hkey;
 					} elseif(preg_match('/^[_A-Z]+$/', (string)$hkey)) { // must to be a valid header key from the allowed list
@@ -1231,7 +1244,7 @@ final class SmartUtils {
 			//--
 		} //end if
 		//--
-		if((string)$current_port == '') { // if not get custom above, detect
+		if((string)$current_port === '') { // if not get custom above, detect
 			$port = null;
 			if(SmartFrameworkRegistry::issetServerVar('SERVER_PORT')) {
 				$port = (string) (int)  SmartFrameworkRegistry::getServerVar('SERVER_PORT');
@@ -1241,7 +1254,7 @@ final class SmartUtils {
 			} //end if
 		} //end if
 		//--
-		if((string)$current_port == '') {
+		if((string)$current_port === '') {
 			$current_port = '80'; // fallback to default
 			Smart::log_warning(__METHOD__.' # ERR: Failed to determine the server current port: ex: `80` or `443` ...');
 		} //end if
@@ -1267,33 +1280,33 @@ final class SmartUtils {
 		$ip = '';
 		//--
 		if(defined('SMART_FRAMEWORK_SRVPROXY_ENABLED') AND (SMART_FRAMEWORK_SRVPROXY_ENABLED === true)) { // if behind a proxy the ip can be other
-			if(defined('SMART_FRAMEWORK_SRVPROXY_SERVER_IP') AND ((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP) != '')) {
+			if(defined('SMART_FRAMEWORK_SRVPROXY_SERVER_IP') AND ((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP) !== '')) {
 				if(preg_match('/^[_A-Z]+$/', (string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP) AND in_array((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP, (array)self::VALID_HEADERS_SERVER_IP)) {
 					$ip = (string)  SmartFrameworkRegistry::getServerVar((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP));
-				} elseif((string)trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP))) != '') {
+				} elseif((string)trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP))) !== '') {
 					$ip = (string)  SmartFrameworkRegistry::getServerVar((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP));
-				} elseif((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP != '') {
+				} elseif((string)SMART_FRAMEWORK_SRVPROXY_SERVER_IP !== '') {
 					Smart::log_warning(__METHOD__.' # ERR: Invalid definition or value for SMART_FRAMEWORK_SRVPROXY_SERVER_IP: `'.SMART_FRAMEWORK_SRVPROXY_SERVER_IP.'`');
 				} //end if
 			} //end if
 		} //end if
 		//--
-		if((string)$ip == '') {
-			if((string)SmartFrameworkRegistry::getServerVar('SERVER_ADDR') != '') {
+		if((string)$ip === '') {
+			if((string)SmartFrameworkRegistry::getServerVar('SERVER_ADDR') !== '') {
 				$ip = (string) SmartFrameworkRegistry::getServerVar('SERVER_ADDR');
-			} elseif((string)SmartFrameworkRegistry::getServerVar('REMOTE_HOST') != '') { // this is a fix for caddy/frankenphp: does not provide SERVER_ADDR but REMOTE_HOST
+			} elseif((string)SmartFrameworkRegistry::getServerVar('REMOTE_HOST') !== '') { // this is a fix for caddy/frankenphp: does not provide SERVER_ADDR but REMOTE_HOST
 				$ip = (string) trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SmartFrameworkRegistry::getServerVar('REMOTE_HOST'))));
 			} else { // this is a fix for the PHP built-in web server which does not provide the SERVER_ADDR but only the SERVER_NAME ; if the SERVER_NAME is an IP address use that, otherwise cannot detect it !
 				$ip = (string) trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SmartFrameworkRegistry::getServerVar('SERVER_NAME'))));
 			} //end if
-			if((string)$ip == '') {
+			if((string)$ip === '') {
 				$ip = (string) self::FAKE_IP_SERVER; // return a fake IP, that does not exists {{{SYNC-SRV-DETECTION-FAKE-IP}}}
 				Smart::log_warning(__METHOD__.' # ERR: Failed to get current server IP address. Fallback to: `'.$ip.'`');
 			} //end if
 		} //end if
 		//--
 		$ip = (string) Smart::ip_addr_compress((string)$ip); // {{{SYNC-SMART-SERVER-DOMAIN-IPV6-SHORT-COMPRESS}}}
-		if((string)$ip == '') {
+		if((string)$ip === '') {
 			Smart::raise_error(__METHOD__.' # IP compression Failed');
 			return '';
 		} //end if
@@ -1320,25 +1333,25 @@ final class SmartUtils {
 		$dm = '';
 		//--
 		if(defined('SMART_FRAMEWORK_SRVPROXY_ENABLED') AND (SMART_FRAMEWORK_SRVPROXY_ENABLED === true)) { // if behind a proxy the domain can be other
-			if(defined('SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN') AND ((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN) != '')) {
+			if(defined('SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN') AND ((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN) !== '')) {
 				if(preg_match('/^[_A-Z]+$/', (string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN) AND in_array((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN, (array)self::VALID_HEADERS_SERVER_DOMAIN)) {
 					$dm = (string)  SmartFrameworkRegistry::getServerVar((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN));
 				} elseif(preg_match('/^[a-z0-9\-\.]+$/', (string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN)) {
 					$dm = (string)  SmartFrameworkRegistry::getServerVar((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN));
-				} elseif((string)trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN))) != '') { // domain can be also an IP
+				} elseif((string)trim((string)SmartValidator::validate_filter_ip_address((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN))) !== '') { // domain can be also an IP
 					$dm = (string)  SmartFrameworkRegistry::getServerVar((string)trim((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN));
-				} elseif((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN != '') {
+				} elseif((string)SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN !== '') {
 					Smart::log_warning(__METHOD__.' # ERR: Invalid definition or value for SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN: `'.SMART_FRAMEWORK_SRVPROXY_SERVER_DOMAIN.'`');
 				} //end if
 			} //end if
 		} //end if
 		//--
-		if((string)$dm == '') {
-			if((string)SmartFrameworkRegistry::getServerVar('SERVER_NAME') != '') {
+		if((string)trim((string)$dm) === '') {
+			if((string)SmartFrameworkRegistry::getServerVar('SERVER_NAME') !== '') {
 				$dm = (string) SmartFrameworkRegistry::getServerVar('SERVER_NAME');
 			} else {
 				$dm = (string) self::get_server_current_ip(); // fallback to IP
-				if((string)trim((string)$dm) == '') { // if still empty, log
+				if((string)trim((string)$dm) === '') { // if still empty, log
 					$dm = (string) self::FAKE_IP_SERVER; // return a fake IP, as a domain name, that does not exists {{{SYNC-SRV-DETECTION-FAKE-IP}}}
 					Smart::log_warning(__METHOD__.' # ERR: Failed to get current server Domain Name. Fallback to: `'.$dm.'`');
 				} //end if
@@ -1348,7 +1361,7 @@ final class SmartUtils {
 		if(strpos((string)$dm, ':') !== false) { // {{{SYNC-SMART-SERVER-DOMAIN-IPV6-BRACKETS}}} ; {{{SYNC-SMART-SERVER-DOMAIN-IPV6-SHORT-COMPRESS}}}
 			//-- IPv6 addresses contain colons, they cannot be directly used in URLs because the colons would conflict with both the protocol declaration (http:// or https://) and port numbers
 			$dm = (string) Smart::ip_addr_compress((string)$dm); // {{{SYNC-SMART-SERVER-DOMAIN-IPV6-SHORT-COMPRESS}}}
-			if((string)$dm == '') {
+			if((string)trim((string)$dm) === '') {
 				Smart::raise_error(__METHOD__.' # IP compression Failed');
 				return '';
 			} //end if
@@ -1380,7 +1393,7 @@ final class SmartUtils {
 		if(strpos((string)$xout, ':') !== false) { // {{{SYNC-SMART-SERVER-DOMAIN-IPV6-BRACKETS}}} {{{SYNC-SMART-SERVER-DOMAIN-IPV6-SHORT-COMPRESS}}}
 			//-- IPv6 addresses contain colons, they cannot be directly used in URLs because the colons would conflict with both the protocol declaration (http:// or https://) and port numbers
 			$xout = (string) Smart::ip_addr_compress((string)$xout); // {{{SYNC-SMART-SERVER-DOMAIN-IPV6-SHORT-COMPRESS}}}
-			if((string)$xout == '') {
+			if((string)$xout === '') {
 				Smart::raise_error(__METHOD__.' # IP compression Failed');
 				return '';
 			} //end if
@@ -1408,10 +1421,10 @@ final class SmartUtils {
 		$sdom = '';
 		//--
 		$the_dom_crr = (string) self::get_server_current_domain_name();
-		if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$the_dom_crr)) == '') { // if not IP address
+		if((string)trim((string)SmartValidator::validate_filter_ip_address((string)$the_dom_crr)) === '') { // if not IP address
 			//--
 			$the_dom_base = (string) self::get_server_current_basedomain_name();
-			if((strpos((string)$the_dom_base, '.') !== false) AND ((string)$the_dom_base != (string)$the_dom_crr)) { // for sub-domain the base domain must contain a dot
+			if((strpos((string)$the_dom_base, '.') !== false) AND ((string)$the_dom_base !== (string)$the_dom_crr)) { // for sub-domain the base domain must contain a dot
 				$sdom = (string) trim((string)substr((string)$the_dom_crr, 0, (int)((int)strlen((string)$the_dom_crr) - (int)strlen((string)$the_dom_base) - 1)));
 			} //end if
 			//--
@@ -1466,24 +1479,31 @@ final class SmartUtils {
 
 
 	//================================================================
-	// Ex: script.php ; can return empty on failure
-	public static function get_server_current_script() : string {
+	// Ex: index.php | admin.php | task.php ; if skipIndex is TRUE instead of index.php will return ''
+	public static function get_server_current_script(bool $skipIndex=false) : string {
 		//--
 		if(array_key_exists((string)__FUNCTION__, self::$cache)) {
 			return (string) self::$cache[(string)__FUNCTION__];
 		} //end if
 		//--
 		$current_script = '';
-		if((string)self::get_server_current_full_script() != '') {
+		if((string)self::get_server_current_full_script() !== '') {
 			$current_script = (string) basename((string)self::get_server_current_full_script());
 		} //end if
-		if((string)$current_script == '') {
+		if((string)$current_script === '') {
 			Smart::log_warning(__METHOD__.' # Cannot Determine Current Server Script'); // do not return here, must be cached
 		} //end if
 		//--
 		self::$cache[(string)__FUNCTION__] = (string) $current_script;
 		//--
-		return (string) self::$cache[(string)__FUNCTION__];
+		$theScript = (string) self::$cache[(string)__FUNCTION__];
+		if($skipIndex === true) {
+			if((string)$theScript === 'index.php') {
+				$theScript = '';
+			} //end if
+		} //end if
+		//--
+		return (string) $theScript;
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -1493,13 +1513,13 @@ final class SmartUtils {
 	// Ex: ?param1=one&param2=two ; if empty can return just ? or empty string if 2nd param is set to true
 	public static function get_server_current_queryurl(bool $use_blank_if_empty=false) : string {
 		//--
-		$url_query = (string) SmartFrameworkRegistry::getServerVar('QUERY_STRING'); // will get without the prefix '?' as: page=one&subpage=two
+		$url_query = (string) trim((string)SmartFrameworkRegistry::getServerVar('QUERY_STRING')); // will get without the prefix '?' as: page=one&subpage=two
 		//--
-		if((string)$url_query == '') {
+		if((string)$url_query === '') {
 			if($use_blank_if_empty !== true) {
 				$url_query = '?'; // at least '?' is expected even if the url query is empty
 			} //end if
-		} elseif((string)substr((string)$url_query, 0, 1) != '?') { // add '?' prefix if missing, this is required for building url with suffixes, all current url builders rely on assuming there will be a '?' as prefix
+		} elseif((string)substr((string)$url_query, 0, 1) !== '?') { // add '?' prefix if missing, this is required for building url with suffixes, all current url builders rely on assuming there will be a '?' as prefix
 			$url_query = '?'.$url_query;
 		} //end if else
 		//--
@@ -1519,19 +1539,19 @@ final class SmartUtils {
 		//--
 		$current_path = '/'; // this is default
 		//--
-		if((string)self::get_server_current_full_script() != '') {
+		if((string)self::get_server_current_full_script() !== '') {
 			$current_path = (string) Smart::dir_name(self::get_server_current_full_script()); // may return '' or .
-			if(((string)$current_path == '') OR ((string)$current_path == '.') OR ((string)$current_path == '//')) {
+			if(((string)$current_path === '') OR ((string)$current_path === '.') OR ((string)$current_path === '//')) {
 				$current_path = '/';
 			} //end if
-			if((string)substr((string)$current_path, 0, 1) != '/') {
+			if((string)substr((string)$current_path, 0, 1) !== '/') {
 				$current_path = '/'.$current_path;
 			} //end if
-			if((string)substr((string)$current_path, -1, 1) != '/') {
+			if((string)substr((string)$current_path, -1, 1) !== '/') {
 				$current_path .= '/';
 			} //end if
 		} //end if
-		if((string)$current_path == '') {
+		if((string)$current_path === '') {
 			Smart::log_warning(__METHOD__.' # Cannot Determine Current Server URL / Path'); // do not return here, must be cached
 		} //end if
 		//--
@@ -1558,7 +1578,7 @@ final class SmartUtils {
 		} //end if
 		//--
 		$current_port = (string) self::get_server_current_port(); // this shoud not return an empty value, but just in case
-		if((string)$current_port == '') {
+		if((string)$current_port === '') {
 			Smart::log_warning(__METHOD__.' # Cannot Determine Current Server URL / Port');
 			$current_port = '80'; // fallback on default
 		} //end if
@@ -1568,20 +1588,20 @@ final class SmartUtils {
 		if($get_basedomain === true) {
 			$current_domain = (string) self::get_server_current_basedomain_name();
 		} //end if
-		if((string)$current_domain == '') {
+		if((string)$current_domain === '') {
 			Smart::log_warning(__METHOD__.' # Cannot Determine Current Server URL / Domain');
 			$current_domain = (string) self::FAKE_IP_SERVER; // use a fake IP, that does not exists {{{SYNC-SRV-DETECTION-FAKE-IP}}}
 		} //end if
 		//--
 		$current_prefix = 'http://';
-		if((string)$current_port == '80') {
+		if((string)$current_port === '80') {
 			if($skip_port_if_default === true) {
 				$used_port = ''; // avoid specify port if default, 80 on http://
 			} //end if
 		} //end if
-		if((string)self::get_server_current_protocol() == 'https://') {
+		if((string)self::get_server_current_protocol() === 'https://') {
 			$current_prefix = 'https://';
-			if((string)$current_port == '443') {
+			if((string)$current_port === '443') {
 				if($skip_port_if_default === true) {
 					$used_port = ''; // avoid specify port if default, 443 on https://
 				} //end if
@@ -1631,7 +1651,7 @@ final class SmartUtils {
 		} //end if
 		$out = (string) self::$cache[(string)__FUNCTION__];
 		//--
-		if((string)$out == '') {
+		if((string)$out === '') {
 			//-- Notice: if Apache Tokens OS may be hidden ... so this is only an approximate guess of the server OS, not accurate !
 			$the_lower_os = (string) strtolower((string)SmartFrameworkRegistry::getServerVar('SERVER_SOFTWARE'));
 			//--
@@ -1729,7 +1749,7 @@ final class SmartUtils {
 	public static function is_ip_client_trusted() : bool {
 		//--
 		$ip = (string) self::get_ip_client(); // this will check the validity of SMART_FRAMEWORK_SRVPROXY_UNTRUSTED_CLIENT_IP !
-		if((string)trim((string)$ip) == '') {
+		if((string)trim((string)$ip) === '') {
 			return false;
 		} //end if
 		//--
@@ -1781,7 +1801,7 @@ final class SmartUtils {
 			//--
 			$hkey = (string) strtoupper((string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP));
 			//--
-			if((string)$hkey == '') {
+			if((string)$hkey === '') {
 				$err = true;
 			} elseif(!preg_match('/^[_A-Z]+$/', (string)$hkey)) {
 				$err = true;
@@ -1794,7 +1814,7 @@ final class SmartUtils {
 						$err = true;
 					} //end if
 				} else { // default
-					if((string)$hkey != 'REMOTE_ADDR') { // if not custom detection, the REMOTE_ADDR should be used
+					if((string)$hkey !== 'REMOTE_ADDR') { // if not custom detection, the REMOTE_ADDR should be used
 						$err = true;
 					} //end if
 				} //end if else
@@ -1814,7 +1834,7 @@ final class SmartUtils {
 			//--
 			$hval = (string) SmartFrameworkRegistry::getServerVar((string)$hkey);
 			//--
-			if((string)$hkey == 'REMOTE_ADDR') {
+			if((string)$hkey === 'REMOTE_ADDR') {
 				$ip = (string) self::_head_value_get_first_val((string)$hval); // when using this one, normally there is just one address ; but if there are many, trust the 1st one being the client's IP
 			} else {
 				$ip = (string) self::_head_value_get_last_val((string)$hval); // can be one or multiple IP addresses ; since this is mostly a custom header which can be faked, trust the last one as it should be the one added by the proxy by example (a proxy will rewrite or append it's address to this field ...)
@@ -1824,14 +1844,14 @@ final class SmartUtils {
 			//--
 		} //end if
 		//--
-		if((string)$ip == '') { // fallback on a fake IP, log warning, mark as untrusted
+		if((string)$ip === '') { // fallback on a fake IP, log warning, mark as untrusted
 			//--
 			$hkey = 'REMOTE_ADDR';
 			$hval = (string) SmartFrameworkRegistry::getServerVar((string)$hkey);
 			$ip = (string) self::_head_value_get_first_val((string)$hval); // when using this one, normally there is just one address ; but if there are many, trust the 1st one being the client's IP
 			$ip = (string) trim((string)SmartValidator::validate_filter_ip_address((string)$ip));
 			//--
-			if((string)$ip == '') { // fallback
+			if((string)$ip === '') { // fallback
 				$hkey = 'FAKE_ADDR';
 				$ip = (string) self::FAKE_IP_CLIENT; // fake IP, could not detect a real one
 			} //end if else
@@ -1844,7 +1864,7 @@ final class SmartUtils {
 		} //end if
 		//--
 		$ip = (string) Smart::ip_addr_compress((string)$ip); // {{{SYNC-SMART-SERVER-DOMAIN-IPV6-SHORT-COMPRESS}}}
-		if((string)$ip == '') {
+		if((string)$ip === '') {
 			Smart::raise_error(__METHOD__.' # IP compression Failed');
 			return '';
 		} //end if
@@ -1907,7 +1927,7 @@ final class SmartUtils {
 			$use_remote_addr = false;
 			if(in_array('REMOTE_ADDR', (array)$tmp_arr_hdrs)) {
 				if($custom === true) {
-					if((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP != 'REMOTE_ADDR') {
+					if((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP !== 'REMOTE_ADDR') {
 						$use_remote_addr = true;
 					} //end if
 				} else { // this should be just warning
@@ -1918,7 +1938,7 @@ final class SmartUtils {
 			for($i=0; $i<Smart::array_size($tmp_arr_hdrs); $i++) {
 				$tmp_arr_hdrs[$i] = (string) strtoupper((string)$tmp_arr_hdrs[$i]);
 				if(preg_match('/^[_A-Z]+$/', (string)$tmp_arr_hdrs[$i])) {
-					if((string)$tmp_arr_hdrs[$i] != 'REMOTE_ADDR') { // except REMOTE_ADDR, which is usable by conditions will be added at the end any other valid headers can be in both places: SMART_FRAMEWORK_SRVPROXY_CLIENT_IP and SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP as they can contain more than one IP, separed by comma and get ip client from SMART_FRAMEWORK_SRVPROXY_CLIENT_IP will use the first in this list and the get proxy ip from SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP will use the last ; ex: 127.0.0.1, 127.0.1.1, ...
+					if((string)$tmp_arr_hdrs[$i] !== 'REMOTE_ADDR') { // except REMOTE_ADDR, which is usable by conditions will be added at the end any other valid headers can be in both places: SMART_FRAMEWORK_SRVPROXY_CLIENT_IP and SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP as they can contain more than one IP, separed by comma and get ip client from SMART_FRAMEWORK_SRVPROXY_CLIENT_IP will use the first in this list and the get proxy ip from SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP will use the last ; ex: 127.0.0.1, 127.0.1.1, ...
 						if(in_array((string)$tmp_arr_hdrs[$i], (array)$arr_valid_hdrs)) {
 							$arr_hdrs[] = (string) $tmp_arr_hdrs[$i];
 						} //end if
@@ -1943,7 +1963,7 @@ final class SmartUtils {
 		$chkey = '';
 		if($custom === true) {
 			$chkey = (string) strtoupper((string)trim((string)SMART_FRAMEWORK_SRVPROXY_CLIENT_IP));
-			if(((string)trim((string)$chkey) == '') OR (!in_array((string)$chkey, (array)self::VALID_HEADERS_CLIENT_OR_PROXY_IP))) {
+			if(((string)trim((string)$chkey) === '') OR (!in_array((string)$chkey, (array)self::VALID_HEADERS_CLIENT_OR_PROXY_IP))) {
 				Smart::log_warning(__METHOD__.' # SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP definition must be validated against SMART_FRAMEWORK_SRVPROXY_CLIENT_IP which contains an invalid value');
 				return ''; // proxy can be empty if not proper detected
 			} //end if
@@ -1955,19 +1975,19 @@ final class SmartUtils {
 		//--
 		for($i=0; $i<Smart::array_size($arr_hdrs); $i++) {
 			$hkey = (string) strtoupper((string)trim((string)$arr_hdrs[$i]));
-			if((string)$hkey != '') {
-				if((string)$chkey != '') {
-					if((string)$hkey == (string)$chkey) {
+			if((string)$hkey !== '') {
+				if((string)$chkey !== '') {
+					if((string)$hkey === (string)$chkey) {
 						Smart::log_warning(__METHOD__.' # SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP definition cannot contain the same key as defined in SMART_FRAMEWORK_SRVPROXY_CLIENT_IP', 'Failed to register Current Client Proxy IP Address');
 						return ''; // proxy can be empty if not proper detected
 					} //end if
 				} //end if
 				$hval = (string) SmartFrameworkRegistry::getServerVar((string)$hkey);
-				if((string)$hval != '') {
-					if((string)SmartFrameworkSecurity::FilterUnsafeString((string)$hval) != '') {
+				if((string)$hval !== '') {
+					if((string)SmartFrameworkSecurity::FilterUnsafeString((string)$hval) !== '') {
 						$proxy = (string) self::_head_value_get_last_val((string)$hval); // since this is mostly from a custom header which can be faked, trust the last one as it should be the one added by the proxy by example (a proxy will rewrite or append it's address to this field ...)
 						$proxy = (string) trim((string)SmartValidator::validate_filter_ip_address((string)$proxy));
-						if((string)$proxy != '') {
+						if((string)$proxy !== '') {
 							break;
 						} //end if
 					} //end if
@@ -1977,9 +1997,9 @@ final class SmartUtils {
 			$hval = ''; // must reset each cycle, except break
 		} //end for
 		//--
-		if((string)$proxy != '') { // this may be empty, compress and check below just if not empty
+		if((string)$proxy !== '') { // this may be empty, compress and check below just if not empty
 			$proxy = (string) Smart::ip_addr_compress((string)$proxy); // {{{SYNC-SMART-SERVER-DOMAIN-IPV6-SHORT-COMPRESS}}}
-			if((string)$proxy == '') {
+			if((string)$proxy === '') {
 				Smart::raise_error(__METHOD__.' # IP compression Failed');
 				return '';
 			} //end if
@@ -2107,8 +2127,8 @@ final class SmartUtils {
 				$wp_mb = 'yes';
 			} //end if
 			//-- later fix
-			if((string)$wp_browser == 'sfr') {
-				if(((string)$wp_os != 'mac') AND ((string)$wp_os != 'ios')) { // safari can run just on Mac and iOS ; Webkit fakes also the signature as Safari
+			if((string)$wp_browser === 'sfr') {
+				if(((string)$wp_os !== 'mac') AND ((string)$wp_os !== 'ios')) { // safari can run just on Mac and iOS ; Webkit fakes also the signature as Safari
 					$wp_browser = 'wkt'; // webkit
 					$wp_class = 'xy'; // various class
 				} //end if
@@ -2132,7 +2152,7 @@ final class SmartUtils {
 			//	} //end if
 			} //end if else
 			//-- this is just for self-robot which name is always unique and impossible to guess ; this must override the rest of detections just in the case that someone adds it to the ident robots in init ...
-			if((string)trim((string)$the_lower_signature) == (string)strtolower((string)self::get_selfrobot_useragent_name())) {
+			if((string)trim((string)$the_lower_signature) === (string)strtolower((string)self::get_selfrobot_useragent_name())) {
 				$wp_browser = '@s#'; // self-robot
 				$wp_class = 'rb'; // bot class
 			} //end if
@@ -2155,11 +2175,47 @@ final class SmartUtils {
 			//--
 		} //end if
 		//--
-		if((string)$y_mode != '') {
+		if((string)$y_mode !== '') {
 			return (string) $arr[(string)$y_mode];
 		} else {
 			return (array) $arr;
 		} //end if else
+		//--
+	} //END FUNCTION
+	//================================================================
+
+
+	//================================================================
+	public static function getCurrentPageExtension(?string $pageVar) : string {
+		//--
+		$pageVar = (string) trim((string)$pageVar);
+		//--
+		$lext = '';
+		//-- detect page extension
+		$uri = (string) self::get_server_current_request_uri();
+		$uri = (string) ltrim((string)$uri, '/');
+		$uri = (array)  explode('?', (string)$uri);
+		$uri = (string) trim((string)($uri[0] ?? null));
+		//--
+		if(((string)$uri !== '') AND ((string)substr((string)$uri, -1, 1) !== '/')) {
+			$ext = (string) SmartFileSysUtils::extractPathFileExtension((string)$uri);
+			$lext = (string) trim((string)$ext);
+		} elseif((string)$pageVar !== '') {
+			$ext = (string) trim((string)SmartFrameworkRegistry::getRequestVar((string)$pageVar, '', 'string'));
+			if(strpos((string)$ext, '.') !== false) { // if at least module.controller
+				$ext = (array) explode('.', (string)$ext, 5);
+				if((int)Smart::array_size($ext) === 3) { // module.controller.ext
+					$ext = (string) (isset($ext[2]) ? $ext[2] : '');
+				} elseif((int)Smart::array_size($ext) === 4) { // module.controller.seo.ext
+					$ext = (string) (isset($ext[3]) ? $ext[3] : '');
+				} else {
+					$ext = ''; // n/a
+				} //end if else
+				$lext = (string) trim((string)$ext);
+			} //end if
+		} //end if else
+		//--
+		return (string) strtolower((string)$lext);
 		//--
 	} //END FUNCTION
 	//================================================================
@@ -2207,7 +2263,7 @@ final class SmartUtils {
 		//--
 
 		//-- checks
-		if((string)trim((string)$cmd) == '') {
+		if((string)trim((string)$cmd) === '') {
 			Smart::log_warning(__METHOD__.' # The CMD Path is empty');
 			$outarr['exitcode'] = -800;
 			return (array) $outarr;
@@ -2223,7 +2279,7 @@ final class SmartUtils {
 			$outarr['exitcode'] = -798;
 			return (array) $outarr;
 		} //end if
-		if((string)$cwd != '') {
+		if((string)$cwd !== '') {
 			if(!SmartFileSysUtils::checkIfSafePath((string)$cwd)) {
 				Smart::log_warning(__METHOD__.' # The CWD Path is not safe: `'.$cwd.'`');
 				$outarr['exitcode'] = -797;
@@ -2233,7 +2289,7 @@ final class SmartUtils {
 		//--
 
 		//-- exec
-		if((string)$cwd != '') {
+		if((string)$cwd !== '') {
 			if(!SmartFileSysUtils::pathExists((string)$cwd)) {
 				SmartFileSysUtils::createDir((string)$cwd);
 			} //end if
@@ -2313,7 +2369,7 @@ final class SmartUtils {
 		//--
 		$str = (string) trim((string)$str);
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--
@@ -2346,7 +2402,7 @@ final class SmartUtils {
 		//--
 		$str = (string) trim((string)$str);
 		//--
-		if((string)$str == '') {
+		if((string)$str === '') {
 			return '';
 		} //end if
 		//--

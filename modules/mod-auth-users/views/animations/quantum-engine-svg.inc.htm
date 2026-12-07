@@ -1,0 +1,608 @@
+<div id="quantum-animation"><!-- r.20261022.2358 # (c) 2026 unix-world.org - all rights reserved -->
+	<style>
+		div#quantum-container {
+		/*	background: radial-gradient(circle at 50% 50%, #0a0d1a 0%, #03060f 70%, #010206 100%); */
+			width: 128px;
+			height: 128px;
+			display: flex;
+			justify-content: center;
+			align-items: center;
+			position: relative;
+		}
+		svg#quantum-svg {
+			width: 100%;
+			height: 100%;
+			display: block;
+			transform-origin: center center;
+		}
+	</style>
+	<div id="quantum-container">
+		<svg id="quantum-svg" viewBox="0 0 1920 1080">
+			<defs>
+				<!-- Gradients -->
+				<radialGradient id="space-glow" cx="50%" cy="50%" r="50%">
+					<stop offset="0%" stop-color="#00ffff" stop-opacity="0.18"/>
+					<stop offset="35%" stop-color="#8b00ff" stop-opacity="0.10"/>
+					<stop offset="70%" stop-color="#008080" stop-opacity="0.04"/>
+					<stop offset="100%" stop-color="#000000" stop-opacity="0"/>
+				</radialGradient>
+
+				<radialGradient id="core-glow" cx="50%" cy="50%" r="50%">
+					<stop offset="0%" stop-color="#ffffff" stop-opacity="0.95"/>
+					<stop offset="25%" stop-color="#00ffff" stop-opacity="0.75"/>
+					<stop offset="60%" stop-color="#8b00ff" stop-opacity="0.4"/>
+					<stop offset="100%" stop-color="#8b00ff" stop-opacity="0"/>
+				</radialGradient>
+
+				<radialGradient id="node-cyan" cx="35%" cy="35%" r="65%">
+					<stop offset="0%" stop-color="#ffffff"/>
+					<stop offset="30%" stop-color="#00ffff"/>
+					<stop offset="75%" stop-color="#0088aa"/>
+					<stop offset="100%" stop-color="#003344"/>
+				</radialGradient>
+
+				<radialGradient id="node-violet" cx="35%" cy="35%" r="65%">
+					<stop offset="0%" stop-color="#ffffff"/>
+					<stop offset="30%" stop-color="#d066ff"/>
+					<stop offset="75%" stop-color="#8b00ff"/>
+					<stop offset="100%" stop-color="#3d007a"/>
+				</radialGradient>
+
+				<radialGradient id="node-teal" cx="35%" cy="35%" r="65%">
+					<stop offset="0%" stop-color="#e0ffff"/>
+					<stop offset="30%" stop-color="#00f5d4"/>
+					<stop offset="75%" stop-color="#009688"/>
+					<stop offset="100%" stop-color="#004d40"/>
+				</radialGradient>
+
+				<radialGradient id="electron-glow" cx="50%" cy="50%" r="50%">
+					<stop offset="0%" stop-color="#ffffff" stop-opacity="1"/>
+					<stop offset="30%" stop-color="#e0ffff" stop-opacity="0.9"/>
+					<stop offset="60%" stop-color="#00ffff" stop-opacity="0.5"/>
+					<stop offset="100%" stop-color="#00ffff" stop-opacity="0"/>
+				</radialGradient>
+
+				<!-- Linear Orbit Gradients -->
+				<linearGradient id="orbit-grad-0" x1="0%" y1="0%" x2="100%" y2="100%">
+					<stop offset="0%" stop-color="#00ffff" stop-opacity="0.85"/>
+					<stop offset="45%" stop-color="#8b00ff" stop-opacity="0.3"/>
+					<stop offset="75%" stop-color="#00f5d4" stop-opacity="0.75"/>
+					<stop offset="100%" stop-color="#ffffff" stop-opacity="0.9"/>
+				</linearGradient>
+
+				<linearGradient id="orbit-grad-1" x1="100%" y1="0%" x2="0%" y2="100%">
+					<stop offset="0%" stop-color="#d066ff" stop-opacity="0.85"/>
+					<stop offset="40%" stop-color="#00ffff" stop-opacity="0.35"/>
+					<stop offset="75%" stop-color="#8b00ff" stop-opacity="0.8"/>
+					<stop offset="100%" stop-color="#00f5d4" stop-opacity="0.6"/>
+				</linearGradient>
+
+				<linearGradient id="orbit-grad-2" x1="0%" y1="100%" x2="100%" y2="0%">
+					<stop offset="0%" stop-color="#00f5d4" stop-opacity="0.8"/>
+					<stop offset="50%" stop-color="#8b00ff" stop-opacity="0.25"/>
+					<stop offset="85%" stop-color="#00ffff" stop-opacity="0.85"/>
+					<stop offset="100%" stop-color="#ffffff" stop-opacity="0.8"/>
+				</linearGradient>
+
+				<linearGradient id="orbit-grad-3" x1="50%" y1="0%" x2="50%" y2="100%">
+					<stop offset="0%" stop-color="#00ffff" stop-opacity="0.75"/>
+					<stop offset="40%" stop-color="#d066ff" stop-opacity="0.4"/>
+					<stop offset="80%" stop-color="#00f5d4" stop-opacity="0.8"/>
+					<stop offset="100%" stop-color="#8b00ff" stop-opacity="0.85"/>
+				</linearGradient>
+
+				<!-- Filters -->
+				<filter id="soft-glow" x="-50%" y="-50%" width="200%" height="200%">
+					<feGaussianBlur stdDeviation="6" result="blur1"/>
+					<feGaussianBlur stdDeviation="15" result="blur2"/>
+					<feMerge>
+						<feMergeNode in="blur2"/>
+						<feMergeNode in="blur1"/>
+						<feMergeNode in="SourceGraphic"/>
+					</feMerge>
+				</filter>
+
+				<filter id="high-glow" x="-100%" y="-100%" width="300%" height="300%">
+					<feGaussianBlur stdDeviation="4" result="b1"/>
+					<feGaussianBlur stdDeviation="12" result="b2"/>
+					<feGaussianBlur stdDeviation="28" result="b3"/>
+					<feMerge>
+						<feMergeNode in="b3"/>
+						<feMergeNode in="b2"/>
+						<feMergeNode in="b1"/>
+						<feMergeNode in="SourceGraphic"/>
+					</feMerge>
+				</filter>
+
+				<filter id="core-blur" x="-50%" y="-50%" width="200%" height="200%">
+					<feGaussianBlur stdDeviation="22" result="blur"/>
+				</filter>
+			</defs>
+
+			<!-- Background Ambient Aura -->
+			<rect width="1920" height="1080" fill="url(#space-glow)" pointer-events="none"/>
+
+			<!-- Quantum Geometric Coordinate Grid -->
+			<g id="quantum-grid" opacity="0.35">
+				<circle cx="960" cy="540" r="480" fill="none" stroke="#00ffff" stroke-width="0.8" stroke-dasharray="3 12" opacity="0.25"/>
+				<circle cx="960" cy="540" r="360" fill="none" stroke="#8b00ff" stroke-width="0.8" stroke-dasharray="4 8" opacity="0.3"/>
+				<circle cx="960" cy="540" r="220" fill="none" stroke="#00f5d4" stroke-width="0.6" stroke-dasharray="2 10" opacity="0.35"/>
+				<circle cx="960" cy="540" r="120" fill="none" stroke="#ffffff" stroke-width="0.5" stroke-dasharray="1 6" opacity="0.4"/>
+				<!-- Radial Crosshairs -->
+				<line x1="420" y1="540" x2="1500" y2="540" stroke="#00ffff" stroke-width="0.6" stroke-dasharray="4 14" opacity="0.2"/>
+				<line x1="960" y1="120" x2="960" y2="960" stroke="#8b00ff" stroke-width="0.6" stroke-dasharray="4 14" opacity="0.2"/>
+			</g>
+
+			<!-- Probability Wave Rings -->
+			<g id="probability-ripples"></g>
+
+			<!-- 3D Orbitals Back Path Layer -->
+			<g id="orbitals-back"></g>
+
+			<!-- Quantum Probability Cloud / Halo Behind Nucleus -->
+			<circle id="core-aura" cx="960" cy="540" r="140" fill="url(#core-glow)" filter="url(#core-blur)" opacity="0.75"/>
+
+			<!-- Center Nucleus Clustered Subatomic Nodes -->
+			<g id="nucleus-group"></g>
+
+			<!-- 3D Orbitals Front Path Layer -->
+			<g id="orbitals-front"></g>
+
+			<!-- Quantum Wave Packets & Electron Trails -->
+			<g id="electron-trails"></g>
+
+			<!-- Electrons Layer -->
+			<g id="electrons-group"></g>
+
+			<!-- Quantum Energy Sparks / Field Micro-particles -->
+			<g id="micro-particles"></g>
+		</svg>
+	</div>
+	<script>
+		(() => {
+			// @start ; uxm externals: quantumEngineUxmFn / quantumEngineUxmTtl
+
+			// Core constants & orbital configurations
+			const CENTER = {
+				x: 960,
+				y: 540,
+			};
+
+			const DURATION = 5000; // 5-second seamless infinite loop
+
+			// 4 Orbital 3D parameters: major radius a, minor radius b, Euler angles (x, y, z)
+			const ORBITS_CONFIG = [
+				{ a: 520, b: 180, rotX: 68, rotY: 18,  rotZ: -28, grad: 'url(#orbit-grad-0)', speedMult: 1.0, phase: 0.0 },
+				{ a: 540, b: 195, rotX: 64, rotY: -24, rotZ: 38,  grad: 'url(#orbit-grad-1)', speedMult: 1.0, phase: 0.28 },
+				{ a: 500, b: 175, rotX: 72, rotY: 26,  rotZ: 96,  grad: 'url(#orbit-grad-2)', speedMult: 1.0, phase: 0.54 },
+				{ a: 530, b: 190, rotX: 62, rotY: -32, rotZ: -82, grad: 'url(#orbit-grad-3)', speedMult: 1.0, phase: 0.78 }
+			];
+
+			// Nucleus subatomic nodes (14 quantum nodes)
+			const NUCLEUS_NODES = [
+				{ x: -16, y: -12, z: 18,  r: 12.5, grad: 'url(#node-cyan)',   freq: 1.0, phase: 0.1 },
+				{ x: 18,  y: 10,  z: 14,  r: 13.0, grad: 'url(#node-violet)', freq: 1.1, phase: 0.8 },
+				{ x: -10, y: 20,  z: -8,  r: 11.5, grad: 'url(#node-teal)',   freq: 0.9, phase: 1.5 },
+				{ x: 14,  y: -18, z: -12, r: 12.0, grad: 'url(#node-cyan)',   freq: 1.2, phase: 2.3 },
+				{ x: 0,   y: 0,   z: 22,  r: 14.0, grad: 'url(#node-violet)', freq: 0.8, phase: 3.1 },
+				{ x: -24, y: 4,   z: -2,  r: 11.0, grad: 'url(#node-teal)',   freq: 1.3, phase: 4.0 },
+				{ x: 22,  y: -6,  z: 6,   r: 11.5, grad: 'url(#node-cyan)',   freq: 1.0, phase: 4.7 },
+				{ x: 6,   y: 22,  z: 10,  r: 10.5, grad: 'url(#node-violet)', freq: 1.1, phase: 5.4 },
+				{ x: -6,  y: -22, z: 4,   r: 11.0, grad: 'url(#node-teal)',   freq: 0.9, phase: 0.6 },
+				{ x: -18, y: -16, z: -16, r: 10.0, grad: 'url(#node-cyan)',   freq: 1.2, phase: 1.9 },
+				{ x: 16,  y: 18,  z: -18, r: 10.5, grad: 'url(#node-violet)', freq: 1.0, phase: 2.8 },
+				{ x: 0,   y: -10, z: -20, r: 12.0, grad: 'url(#node-teal)',   freq: 1.1, phase: 3.7 },
+				{ x: -12, y: 14,  z: 16,  r: 11.0, grad: 'url(#node-cyan)',   freq: 0.9, phase: 4.9 },
+				{ x: 12,  y: -12, z: 12,  r: 13.0, grad: 'url(#node-violet)', freq: 1.0, phase: 5.8 }
+			];
+
+			// Math 3D Rotation helper
+			const DEG2RAD = Math.PI / 180;
+
+			const project3D = (x, y, z, rotXDeg, rotYDeg, rotZDeg) => {
+				const radX = rotXDeg * DEG2RAD;
+				const radY = rotYDeg * DEG2RAD;
+				const radZ = rotZDeg * DEG2RAD;
+
+				// Rotate X
+				let y1 = y * Math.cos(radX) - z * Math.sin(radX);
+				let z1 = y * Math.sin(radX) + z * Math.cos(radX);
+				let x1 = x;
+
+				// Rotate Y
+				let x2 = x1 * Math.cos(radY) + z1 * Math.sin(radY);
+				let z2 = -x1 * Math.sin(radY) + z1 * Math.cos(radY);
+				let y2 = y1;
+
+				// Rotate Z
+				let x3 = x2 * Math.cos(radZ) - y2 * Math.sin(radZ);
+				let y3 = x2 * Math.sin(radZ) + y2 * Math.cos(radZ);
+				let z3 = z2;
+
+				return { x: x3, y: y3, z: z3 };
+			};
+
+			// Non-linear quantum orbital mapping: electrons accelerate closer to the periapsis / nucleus
+			const getQuantumAngle = (linearT) => {
+				// Subtle non-linear harmonic velocity variation
+				const t = (linearT % 1 + 1) % 1;
+				const angle = t * Math.PI * 2;
+				// Harmonic speed modulation (wave-particle packet dynamic)
+				const modulated = angle + 0.32 * Math.sin(angle * 2) - 0.12 * Math.cos(angle);
+				return modulated;
+			};
+
+			const getOrbitPoint = (orbit, angle) => {
+				const rawX = orbit.a * Math.cos(angle);
+				const rawY = orbit.b * Math.sin(angle);
+				const rawZ = 0;
+				const p = project3D(rawX, rawY, rawZ, orbit.rotX, orbit.rotY, orbit.rotZ);
+				return {
+					x: CENTER.x + p.x,
+					y: CENTER.y + p.y,
+					z: p.z
+				};
+			};
+
+			// SVG Elements references
+			const svg = document.getElementById('quantum-svg');
+			const ripplesGroup = document.getElementById('probability-ripples');
+			const orbitalsBackGroup = document.getElementById('orbitals-back');
+			const orbitalsFrontGroup = document.getElementById('orbitals-front');
+			const nucleusGroup = document.getElementById('nucleus-group');
+			const coreAura = document.getElementById('core-aura');
+			const electronTrailsGroup = document.getElementById('electron-trails');
+			const electronsGroup = document.getElementById('electrons-group');
+			const microParticlesGroup = document.getElementById('micro-particles');
+
+			// Initialize Probability Ripples (4 expanding harmonic rings)
+			const RIPPLE_COUNT = 4;
+			const rippleElements = [];
+			for(let i = 0; i < RIPPLE_COUNT; i++) {
+				const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+				ring.setAttribute('cx', CENTER.x);
+				ring.setAttribute('cy', CENTER.y);
+				ring.setAttribute('fill', 'none');
+				ring.setAttribute('stroke', i % 2 === 0 ? '#00ffff' : '#8b00ff');
+				ring.setAttribute('stroke-width', '1.5');
+				ring.setAttribute('filter', 'url(#soft-glow)');
+				ripplesGroup.appendChild(ring);
+				rippleElements.push(ring);
+			}
+
+			// Pre-calculate and construct 3D orbital path segments (Back/Front depth sorted)
+			const orbitPathElements = [];
+			const SAMPLES = 128;
+
+			ORBITS_CONFIG.forEach((orbit, index) => {
+				// Collect points around ellipse
+				const points = [];
+				for(let i = 0; i <= SAMPLES; i++) {
+					const theta = (i / SAMPLES) * Math.PI * 2;
+					points.push(getOrbitPoint(orbit, theta));
+				}
+
+				// Split into back (z < 0) and front (z >= 0) subpaths for true 3D occlusion
+				const buildSVGPathData = (ptList) => {
+					return ptList.reduce((acc, pt, i) => `${acc} ${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(2)} ${pt.y.toFixed(2)}`, '');
+				};
+
+				// Full path string for main orbital track
+				const fullD = buildSVGPathData(points);
+
+				// Orbital line (Main Glowing Strand)
+				const mainPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+				mainPath.setAttribute('d', fullD);
+				mainPath.setAttribute('fill', 'none');
+				mainPath.setAttribute('stroke', orbit.grad);
+				mainPath.setAttribute('stroke-width', '2.2');
+				mainPath.setAttribute('opacity', '0.78');
+				mainPath.setAttribute('filter', 'url(#soft-glow)');
+				orbitalsFrontGroup.appendChild(mainPath);
+
+				// Outer delicate wave strand (slightly broader, lower opacity)
+				const wavePath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+				wavePath.setAttribute('d', fullD);
+				wavePath.setAttribute('fill', 'none');
+				wavePath.setAttribute('stroke', index % 2 === 0 ? '#00ffff' : '#d066ff');
+				wavePath.setAttribute('stroke-width', '0.7');
+				wavePath.setAttribute('stroke-dasharray', '8 16');
+				wavePath.setAttribute('opacity', '0.45');
+				orbitalsFrontGroup.appendChild(wavePath);
+
+				orbitPathElements.push({ orbit, mainPath, wavePath });
+			});
+
+			// Initialize Nucleus DOM nodes
+			const nodeElements = NUCLEUS_NODES.map((node) => {
+				const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+				circle.setAttribute('r', node.r);
+				circle.setAttribute('fill', node.grad);
+				circle.setAttribute('filter', 'url(#soft-glow)');
+				nucleusGroup.appendChild(circle);
+
+				// Subatomic micro core highlight
+				const innerHighlight = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+				innerHighlight.setAttribute('r', Math.max(2, node.r * 0.35));
+				innerHighlight.setAttribute('fill', '#ffffff');
+				innerHighlight.setAttribute('opacity', '0.9');
+				nucleusGroup.appendChild(innerHighlight);
+
+				return { node, circle, innerHighlight };
+			});
+
+			// Initialize Electrons and Quantum Wave Trails
+			const TRAIL_SEGMENTS = 14;
+			const electronEntities = ORBITS_CONFIG.map((orbit, orbitIdx) => {
+				// Trail segments
+				const trailCircles = [];
+				for(let s = 0; s < TRAIL_SEGMENTS; s++) {
+					const tc = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+					tc.setAttribute('fill', orbitIdx % 2 === 0 ? '#00ffff' : '#d066ff');
+					tc.setAttribute('filter', 'url(#soft-glow)');
+					electronTrailsGroup.appendChild(tc);
+					trailCircles.push(tc);
+				}
+
+				// Electron Wave Packet Halo
+				const waveHalo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+				waveHalo.setAttribute('r', '18');
+				waveHalo.setAttribute('fill', 'url(#electron-glow)');
+				waveHalo.setAttribute('opacity', '0.75');
+				electronsGroup.appendChild(waveHalo);
+
+				// Core Electron Particle
+				const core = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+				core.setAttribute('r', '5.5');
+				core.setAttribute('fill', '#ffffff');
+				core.setAttribute('filter', 'url(#high-glow)');
+				electronsGroup.appendChild(core);
+
+				// Wave interference ripple attached to electron
+				const packetRing = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+				packetRing.setAttribute('fill', 'none');
+				packetRing.setAttribute('stroke', '#ffffff');
+				packetRing.setAttribute('stroke-width', '1');
+				packetRing.setAttribute('opacity', '0.6');
+				electronsGroup.appendChild(packetRing);
+
+				return {
+					orbit,
+					orbitIdx,
+					trailCircles,
+					waveHalo,
+					core,
+					packetRing
+				};
+			});
+
+			// Ambient Quantum Field Micro-particles (24 floating particles)
+			const FIELD_PARTICLE_COUNT = 28;
+			const fieldParticles = [];
+			for(let i = 0; i < FIELD_PARTICLE_COUNT; i++) {
+				const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+				const r = 1.0 + Math.random() * 2.2;
+				dot.setAttribute('r', r);
+				dot.setAttribute('fill', i % 3 === 0 ? '#00ffff' : (i % 3 === 1 ? '#8b00ff' : '#00f5d4'));
+				dot.setAttribute('opacity', (0.2 + Math.random() * 0.6).toString());
+				microParticlesGroup.appendChild(dot);
+
+				fieldParticles.push({
+					el: dot,
+					baseRadius: 160 + Math.random() * 460,
+					angle: Math.random() * Math.PI * 2,
+				//	speed: (Math.random() * 0.6 + 0.4) * (Math.random() > 0.5 ? 1 : -1),
+					speed: 0.1, // uxm
+					vertAmp: 30 + Math.random() * 80,
+					phase: Math.random() * Math.PI * 2
+				});
+			}
+
+			// Animation State Management
+			let isPlaying = true;
+			let startTime = null;
+			let pausedTime = 0;
+			let animationFrameId = null;
+
+			const animationFrameRequest = () => {
+				 setTimeout(() => {
+					animationFrameId = requestAnimationFrame(renderFrame);
+				}, 32); // uxm: 1000 ms / 16 fps =~ 16 ; lower this at half, targets ~ 30fps so use 16 * 2 = 32
+			};
+
+			const renderFrame = (timestamp) => {
+				if(!startTime) {
+					startTime = timestamp;
+				}
+				const elapsed = timestamp - startTime;
+				const loopProgress = (elapsed % DURATION) / DURATION; // Normalized 0..1
+				const loopAngle = loopProgress * Math.PI * 2;
+
+				// 1. Quantum Probability Ripples (Breathing & expanding outwards)
+				rippleElements.forEach((ring, idx) => {
+					const offset = idx / RIPPLE_COUNT;
+					const p = (loopProgress + offset) % 1;
+					const currentRadius = 35 + p * 190;
+					const currentOpacity = Math.sin(p * Math.PI) * (1 - p * 0.4) * 0.65;
+					ring.setAttribute('r', currentRadius.toFixed(2));
+					ring.setAttribute('opacity', currentOpacity.toFixed(3));
+					ring.setAttribute('stroke-width', (2.2 * (1 - p * 0.6)).toFixed(2));
+				});
+
+				// 2. Nucleus Breathing & Harmonic Rotation
+				const nucleusBreathingScale = 1 + 0.09 * Math.sin(loopAngle * 2);
+				const coreAuraOpacity = 0.6 + 0.25 * Math.sin(loopAngle * 2);
+				coreAura.setAttribute('opacity', coreAuraOpacity.toFixed(3));
+				coreAura.setAttribute('r', (130 + 20 * Math.sin(loopAngle * 2)).toFixed(1));
+
+				// Slowly precessing rotation for 3D nucleus
+				const nucleusRotY = loopProgress * 360;
+				const nucleusRotX = Math.sin(loopAngle) * 18;
+
+				nodeElements.forEach(({ node, circle, innerHighlight }) => {
+					// Node individual micro harmonic pulse
+					const nodePulse = 1 + 0.12 * Math.sin(loopAngle * node.freq + node.phase);
+					const scaledX = node.x * nucleusBreathingScale;
+					const scaledY = node.y * nucleusBreathingScale;
+					const scaledZ = node.z * nucleusBreathingScale;
+
+					// Project 3D rotated node
+					const p3d = project3D(scaledX, scaledY, scaledZ, nucleusRotX, nucleusRotY, 0);
+					const screenX = CENTER.x + p3d.x;
+					const screenY = CENTER.y + p3d.y;
+
+					// Depth scaling & shading (z-buffer perspective)
+					const depthFactor = (p3d.z + 40) / 80; // 0..1
+					const finalRadius = Math.max(3, node.r * nodePulse * (0.8 + depthFactor * 0.4));
+					const finalOpacity = 0.5 + depthFactor * 0.5;
+
+					circle.setAttribute('cx', screenX.toFixed(2));
+					circle.setAttribute('cy', screenY.toFixed(2));
+					circle.setAttribute('r', finalRadius.toFixed(2));
+					circle.setAttribute('opacity', finalOpacity.toFixed(3));
+
+					// Inner reflection point
+					innerHighlight.setAttribute('cx', (screenX - finalRadius * 0.3).toFixed(2));
+					innerHighlight.setAttribute('cy', (screenY - finalRadius * 0.3).toFixed(2));
+					innerHighlight.setAttribute('r', (finalRadius * 0.32).toFixed(2));
+					innerHighlight.setAttribute('opacity', (finalOpacity * 0.95).toFixed(3));
+				});
+
+				// 3. Orbital Path subtle wave dash precession
+				orbitPathElements.forEach(({ wavePath, orbit }, idx) => {
+					const dashOffset = (loopProgress * 240 * (idx % 2 === 0 ? 1 : -1)).toFixed(2);
+					wavePath.setAttribute('stroke-dashoffset', dashOffset);
+				});
+
+				// 4. Electrons & Quantum Probability Trails Motion
+				electronEntities.forEach((entity) => {
+					const { orbit, trailCircles, waveHalo, core, packetRing, orbitIdx } = entity;
+					const currentLinearT = loopProgress * orbit.speedMult + orbit.phase;
+					const currentAngle = getQuantumAngle(currentLinearT);
+					const pos = getOrbitPoint(orbit, currentAngle);
+
+					// Position main electron
+					const depthScale = (pos.z + 240) / 480; // normalized depth
+					const coreR = 4.5 + depthScale * 3.0;
+					const haloR = 14.0 + depthScale * 10.0;
+					const electronOpacity = 0.6 + depthScale * 0.4;
+
+					core.setAttribute('cx', pos.x.toFixed(2));
+					core.setAttribute('cy', pos.y.toFixed(2));
+					core.setAttribute('r', coreR.toFixed(2));
+					core.setAttribute('opacity', electronOpacity.toFixed(3));
+
+					waveHalo.setAttribute('cx', pos.x.toFixed(2));
+					waveHalo.setAttribute('cy', pos.y.toFixed(2));
+					waveHalo.setAttribute('r', haloR.toFixed(2));
+					waveHalo.setAttribute('opacity', (electronOpacity * 0.85).toFixed(3));
+
+					// Quantum packet wave ripple
+					const wavePulse = (elapsed % 1200) / 1200;
+					const packetR = haloR + wavePulse * 22;
+					const packetOp = (1 - wavePulse) * 0.7;
+					packetRing.setAttribute('cx', pos.x.toFixed(2));
+					packetRing.setAttribute('cy', pos.y.toFixed(2));
+					packetRing.setAttribute('r', packetR.toFixed(2));
+					packetRing.setAttribute('opacity', packetOp.toFixed(3));
+
+					// Draw trailing quantum wave packets (history points)
+					for(let s = 0; s < TRAIL_SEGMENTS; s++) {
+						const trailOffset = (s + 1) * 0.008; // historical delay
+						const trailAngle = getQuantumAngle(currentLinearT - trailOffset);
+						const tPos = getOrbitPoint(orbit, trailAngle);
+						const decay = (TRAIL_SEGMENTS - s) / TRAIL_SEGMENTS;
+						const trR = (coreR * 0.8) * decay;
+						const trOp = decay * decay * 0.65;
+
+						const tCircle = trailCircles[s];
+						tCircle.setAttribute('cx', tPos.x.toFixed(2));
+						tCircle.setAttribute('cy', tPos.y.toFixed(2));
+						tCircle.setAttribute('r', Math.max(0.5, trR).toFixed(2));
+						tCircle.setAttribute('opacity', trOp.toFixed(3));
+					}
+				});
+
+				// 5. Quantum Field Micro-particles (Subtle orbital dust)
+				fieldParticles.forEach((fp) => {
+					const curAng = fp.angle + loopProgress * Math.PI * 2 * fp.speed;
+					const curR = fp.baseRadius + Math.sin(loopAngle + fp.phase) * 20;
+					const px = CENTER.x + curR * Math.cos(curAng);
+					const py = CENTER.y + curR * 0.45 * Math.sin(curAng) + Math.sin(loopAngle * 2 + fp.phase) * fp.vertAmp;
+					const op = 0.2 + 0.5 * Math.abs(Math.sin(curAng + fp.phase));
+
+					fp.el.setAttribute('cx', px.toFixed(2));
+					fp.el.setAttribute('cy', py.toFixed(2));
+					fp.el.setAttribute('opacity', op.toFixed(3));
+				});
+
+				if(isPlaying) {
+					animationFrameRequest();
+				}
+			};
+
+			// Lifecycle and Interface Contract Controls
+			window.startAnimation = () => {
+				if(!isPlaying) {
+					isPlaying = true;
+					startTime = performance.now() - pausedTime;
+					animationFrameRequest();
+				}
+			};
+
+			window.stopAnimation = () => {
+				if(isPlaying) {
+					isPlaying = false;
+					if(animationFrameId) {
+						cancelAnimationFrame(animationFrameId);
+						animationFrameId = null;
+					}
+					if(startTime) {
+						pausedTime = performance.now() - startTime;
+					}
+				}
+			};
+
+			window.resetAnimation = () => {
+				const wasPlaying = isPlaying;
+				if(animationFrameId) {
+					cancelAnimationFrame(animationFrameId);
+					animationFrameId = null;
+				}
+				startTime = null;
+				pausedTime = 0;
+				if(wasPlaying) {
+					isPlaying = true;
+					animationFrameRequest();
+				} else {
+					renderFrame(performance.now());
+				}
+			};
+
+		//	const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+			const prefersReduced = false; // uxm
+			if(prefersReduced.matches) { // Render static centered snapshot
+				renderFrame(0);
+				isPlaying = false;
+			} else { // Auto start
+				animationFrameRequest();
+				if(typeof(quantumEngineUxmFn) === 'function') {
+					setTimeout(() => {
+						try {
+							const ttl = quantumEngineUxmFn();
+							if((typeof(ttl) === 'string') && (ttl !== '')) {
+								const elem = document.getElementById('quantum-container');
+								elem.title = String(((typeof(quantumEngineUxmTtl) === 'string') && (quantumEngineUxmTtl !== '')) ? quantumEngineUxmTtl + ':\n' : '') + String(ttl || '');
+							}
+						} catch(err) {
+							console.error('quantumEngineUxmFn Failed:', err);
+						}
+					}, 256); // ensure render at least 4..8 frames, depending if 60fps or 30fps
+				}
+			}
+
+			// #end
+		})();
+	</script>
+	<!-- #end -->
+</div>

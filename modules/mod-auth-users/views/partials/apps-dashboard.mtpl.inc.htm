@@ -1,6 +1,22 @@
 <!-- apps dashboard -->
-<div style="text-align:center; opacity:0.4;">
-	<h6>[###APPS-N-DASHBOARD-HINT|html###]&nbsp;&nbsp;<i class="sfi sfi-apps"></i></h6>
+<div style="text-align:center;">
+	<h6><span style="opacity:0.4;">[###APPS-N-DASHBOARD-HINT|html###]</span> <span id="launchpad-apps-hint" style="color: #FFCC00 !important;" title="[###MY-APPS|html###]">&nbsp;[###MY-APPS|html###]&nbsp;<i class="sfi sfi-apps"></i></span></h6>
 	<br><br>
 	<img style="height:70vh;" src="modules/mod-auth-users/views/img/app-nographyet.svg">
 </div>
+<script>
+smartJ$Dom.$(document).ready(() => {
+	const $ = smartJ$Dom.$;
+	if(smartJ$UiAppsLaunchPad.isRunning()) {
+		$('span#launchpad-apps-hint').css({ 'cursor':'pointer !important' }).on('click', () => {
+			smartJ$UiAppsLaunchPad.toggle();
+			return false;
+		});
+		setTimeout(() => {
+			if(!smartJ$UiAppsLaunchPad.haveInterractions()) {
+				smartJ$UiAppsLaunchPad.show(false);
+			}
+		}, 350);
+	}
+});
+</script>

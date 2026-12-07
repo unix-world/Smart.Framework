@@ -5,3 +5,197 @@
 </nav>
 [@@@SUB-TEMPLATE:!modules/mod-auth-users/views/partials/signed-aside.mtpl.inc.htm!@@@]
 [@@@SUB-TEMPLATE:!modules/mod-auth-users/views/partials/account-aside.mtpl.inc.htm!@@@]
+<!-- Calendar -->
+<link href="lib/js/framework/ui/calendar/calendar.css" rel="stylesheet">
+<script src="lib/js/framework/ui/calendar/calendar.js"></script>
+[%%%IF:LANG:!=en;%%%]
+<script src="lib/js/framework/ui/calendar/calendar-locale-[###LANG|url|html###].js"></script>
+[%%%ELSE:LANG%%%]
+<!-- Calendar Locale: `[###LANG|html###]` -->
+[%%%/IF:LANG%%%]
+<!-- # -->
+<script src="modules/mod-auth-users/views/js/security-check.js"></script>
+<script>
+const userAccountLoaderImg = 'lib/framework/img/loading-spin.svg';
+</script>
+<script>
+const displayAccountSecurityCheck = () => {
+	let bwTrustScore = null; // init
+	if((typeof(browserSecurityTrust$core) !== 'undefined') && (typeof(browserSecurityTrust$core.runAllChecks) === 'function')) {
+		try {
+			bwTrustScore = browserSecurityTrust$core.runAllChecks();
+			bwTrustScore = smartJ$Utils.format_number_int(bwTrustScore); // ensure integer ; can be positive or negative !
+		} catch(err){
+			bwTrustScore = null; // reset back to null
+			console.warn('displayAccountSecurityCheck', 'Failed:', err);
+		}
+	}
+	const $accInfo = $('div#account-info');
+	const accSecurityVFY = '[###TXT-SECURIT-VFY|js###]';
+	const accSecurityOK  = '[###TXT-SECURIT-OK|js###]';
+	const accSecurityKO  = '[###TXT-SECURIT-KO|js###]';
+	let infoText = accSecurityVFY;
+	let cssClass = 'operation_important';
+	if(bwTrustScore !== null) { // only if non-null
+		if(bwTrustScore >= 8) {
+			infoText = accSecurityOK;
+			cssClass = 'operation_result';
+		} else {
+			infoText = accSecurityKO;
+			cssClass = 'operation_warn';
+		}
+	}
+	const ttl = 'Browser Security Analysis Confidence Score: ' + String(bwTrustScore) + ' of 10';
+	$accInfo.empty().attr('class', cssClass).attr('title', String(ttl)).html(smartJ$Utils.escape_html(infoText));
+	return String(ttl);
+};
+</script>
+<script>
+const quantumEngineUxmTtl = 'Quantum AI Engine';
+const quantumEngineUxmFn = displayAccountSecurityCheck; // exec. by quantum ai engine
+</script>
+<script>
+smartJ$Dom.$(document).ready(() => {
+
+	const $ = smartJ$Dom.$;
+
+	const elemID = 'account-stats';
+	const $elem = $('div#' + elemID);
+
+	const theTimeout = 250;
+
+	setTimeout(() => {
+		const $img = $elem.find('img#logo-account');
+		$img.attr('src', '').attr('style', '');
+		setTimeout(() => {
+			$img.attr('src', userAccountLoaderImg);
+		}, theTimeout);
+	}, theTimeout + 500);
+
+	if($elem.length > 0) {
+
+		setTimeout(() => {
+
+			const table = document.createElement('table');
+			table.style.width = '100%';
+			const tBody = document.createElement('tbody');
+			const tr = document.createElement('tr');
+			tr.style.verticalAlign = 'middle';
+
+			const tdCalendar = document.createElement('td');
+			const divCalendar = document.createElement('div');
+			divCalendar.id = 'the-calendar';
+			divCalendar.className = 'events-calendar-area dark';
+			tdCalendar.appendChild(divCalendar);
+			tdCalendar.style.minWidth = '400px';
+			tdCalendar.style.textAlign = 'left';
+
+			const tdBwInfo = document.createElement('td');
+			tdBwInfo.style.textAlign = 'right';
+			tdBwInfo.style.paddingLeft = '10px';
+			tdBwInfo.style.paddingRight = '50px';
+
+			const divBwInfo = document.createElement('div');
+			divBwInfo.style.width = '132px';
+			divBwInfo.style.display = 'inline-block';
+			divBwInfo.style.textAlign = 'center';
+
+			const img = document.createElement('img');
+			img.src = '[###BW-IMG|js###]';
+			img.title = '[###BW-DESC|js###]';
+			img.width = 128;
+			img.style.cursor = 'help';
+			img.style.opacity = 0.28;
+
+			const divImg = document.createElement('div');
+			divImg.appendChild(img);
+			divBwInfo.appendChild(divImg);
+			const br = document.createElement('br');
+			divBwInfo.appendChild(br);
+
+			const ipAddr = document.createTextNode('IP: [###IP-ADDR|js###]');
+			const divIpAddr = document.createElement('div');
+			divIpAddr.style.opacity = 0.4;
+			divIpAddr.appendChild(ipAddr);
+			divBwInfo.appendChild(divIpAddr);
+
+			const pxAddr = document.createTextNode('Proxy: [###IP-PROXY|js###]');
+			const divPxAddr = document.createElement('div');
+			divPxAddr.appendChild(pxAddr);
+			divPxAddr.style.opacity = 0.2;
+			divBwInfo.appendChild(divPxAddr);
+
+			const divQuantumPlaceholder = document.createElement('div');
+			divQuantumPlaceholder.id = 'quantum-placeholder';
+			divQuantumPlaceholder.title = String(quantumEngineUxmTtl);
+			divQuantumPlaceholder.style.width = '132px';
+			divQuantumPlaceholder.style.height = '132px';
+			divQuantumPlaceholder.style.border = '1px solid #555555';
+			divQuantumPlaceholder.style.borderRadius = '64px';
+			divQuantumPlaceholder.style.cursor = 'progress';
+			divQuantumPlaceholder.style.opacity = 0.87;
+			divQuantumPlaceholder.style.filter = 'grayscale(1)';
+			divBwInfo.appendChild(br);
+			divBwInfo.appendChild(divQuantumPlaceholder);
+
+			tdBwInfo.appendChild(divBwInfo);
+
+			tr.appendChild(tdCalendar);
+			tr.appendChild(tdBwInfo);
+			tBody.appendChild(tr);
+			table.appendChild(tBody);
+
+			$elem.empty().html($(table));
+
+			const dateToday = new Date();
+			const currentYear = dateToday.getFullYear();
+
+			const selectedDays = {};
+		//	selectedDays[String(smartJ$Date.getIsoDate(dateToday))] = ''; // today
+
+			const eventsDays = {};
+		//	eventsDays[String(smartJ$Date.getIsoDate(dateToday))] = ''; // today
+
+			try {
+				smartJ$UiCalendar.bindToDomElement('the-calendar', {
+					year: currentYear,
+					month: 0, // use current month
+					sizeLarge: false,
+					selectedDays: JSON.stringify(selectedDays),
+					eventsDays: JSON.stringify(eventsDays),
+				});
+			} catch(err) {
+				console.error('Calendar render failed:', err);
+			}
+
+			setTimeout(() => {
+				const ajxOpts = {
+					url: '[###MODULE-VIEW-PATH|js###]animations/quantum-engine-svg.inc.htm',
+					type: 'GET',
+					dataType: 'text',
+					credentials: false,
+					crossDomain: true,
+					cache: true,
+				};
+				const ajax = smartJ$Dom.fAjax(ajxOpts);
+				const ajaxError = (reqObj, textStatus, errMessage) => {
+					const httpStatus = 'HTTP Status: ' + String(reqObj.statusMessage);
+					const msgError   = String(errMessage);
+					console.warn('Failed to get Quantum SVG', httpStatus, msgError);
+				};
+				ajax.dispatch((htm) => {
+					$('div#quantum-placeholder').empty().html(htm);
+				}, ajaxError); // esQuery
+			}, 480);
+
+		}, theTimeout + 1250);
+
+	} else {
+
+		console.log('DIV element is missing, failed to render the Calendar:', elemID);
+
+	}
+
+});
+</script>
+<!-- # -->

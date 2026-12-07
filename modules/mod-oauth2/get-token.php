@@ -16,16 +16,16 @@ define('SMART_APP_MODULE_AREA', 'SHARED'); // SHARED
 define('SMART_APP_MODULE_AUTH', true);
 
 
-final class SmartAppIndexController extends AbstractController {}
+final class SmartAppIndexController extends abstractController {}
 
-final class SmartAppTaskController  extends AbstractController {}
+final class SmartAppAdminController extends abstractController {}
 
-final class SmartAppAdminController extends AbstractController {}
+final class SmartAppTaskController  extends abstractController {}
 
 
-abstract class AbstractController extends SmartAbstractAppController {
+abstract class abstractController extends SmartAbstractAppController {
 
-	// v.20260814
+	// v.20261114
 
 	public function Initialize() {
 		//--

@@ -1,5 +1,5 @@
 
-# Smart.Framework.Modules: DB-Admin r.20260128 #
+# Smart.Framework.Modules: DB-Admin r.20261110 #
 
 // r.8.7 / smart.framework.v.8.7
 

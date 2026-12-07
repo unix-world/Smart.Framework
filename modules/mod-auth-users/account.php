@@ -11,18 +11,26 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 define('SMART_APP_MODULE_AREA', 'INDEX');
 define('SMART_APP_MODULE_AUTH', true);
 
 
 final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAccountController {
 
-	// r.20260128
+	// r.20261128
 
 	// SMART_FRAMEWORK_ENABLE_MOD_AUTH_USERS 	is verified by Initialize() in AbstractAccountController
 	// Custom request URI Restriction 			is verified by Initialize() in AbstractAccountController
 
 	public function Run() {
+
+		//--
+		$bw = (array) SmartUtils::get_os_browser_ip();
+		//--
+		$arr_img_bw = (array) SmartComponents::get_imgdesc_by_bw_id((string)$bw['bw']);
+		//--
 
 		//--
 		$title = (string) $this->translator->text('welcome');
@@ -32,6 +40,10 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAc
 			'main' 		=> (string) SmartMarkersTemplating::render_file_template(
 				(string) $this->ControllerGetParam('module-view-path').'account.mtpl.htm',
 				[
+					//--
+					'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+					//--
+					'LANG' 						=> (string) $this->ControllerGetParam('lang'),
 					//--
 					'URL-PREFIX-MASTER' 		=> (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAuthClusterUrlPrefixMaster(),
 					'URL-PREFIX-LOCAL' 			=> (string) \SmartModExtLib\AuthUsers\AuthClusterUser::getAuthClusterUrlPrefixLocal(),
@@ -43,12 +55,17 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAc
 					'TXT-BTN-SETTINGS' 			=> (string) $this->translator->text('btn-account-settings'),
 					'CURRENT-ACTION' 			=> (string) $this->ControllerGetParam('action'),
 					'TXT-APPS' 					=> (string) $this->translator->text('apps-and-dashboard'),
+					'APPS-N-DASHBOARD-HINT' 	=> (string) $this->translator->text('apps-and-dashboard-hint'),
 					//--
 				]
 			),
 			'aside' => (string) SmartMarkersTemplating::render_file_template(
 				(string) $this->ControllerGetParam('module-view-path').'account-aside.mtpl.htm',
 				[
+					//--
+					'MODULE-VIEW-PATH' 			=> (string) $this->ControllerGetParam('module-view-path'),
+					//--
+					'LANG' 						=> (string) $this->ControllerGetParam('lang'),
 					//--
 					'TXT-NAV-ACCOUNT' 			=> (string) $this->translator->text('nav-account'),
 					'AUTH-USERNAME' 			=> (string) SmartAuth::get_auth_username(),
@@ -57,6 +74,15 @@ final class SmartAppIndexController extends \SmartModExtLib\AuthUsers\AbstractAc
 					'TXT-USER-ID' 				=> (string) $this->translator->text('id-user'),
 					'CLUSTER-ID' 				=> (string) SmartAuth::get_auth_cluster_id(),
 					'TXT-CLUSTER-ID' 			=> (string) $this->translator->text('id-cluster'),
+					//--
+					'TXT-SECURIT-VFY' 			=> (string) $this->translator->text('account-security-info-vfy'),
+					'TXT-SECURIT-OK' 			=> (string) $this->translator->text('account-security-info-ok'),
+					'TXT-SECURIT-KO' 			=> (string) $this->translator->text('account-security-info-ko'),
+					//--
+					'IP-ADDR' 					=> (string) $bw['ip'],
+					'IP-PROXY' 					=> (string) ($bw['px'] ?: 'N/A'),
+					'BW-IMG' 					=> (string) $arr_img_bw['img'],
+					'BW-DESC' 					=> (string) $arr_img_bw['desc'],
 					//--
 				]
 			),

@@ -1,0 +1,224 @@
+
+/*
+UI Table (SmartLightUI)
+(c) 2015-present unix-world.org
+License: BSD
+v.20261207
+*/
+
+table.data-table-spreadsheet {
+	border-collapse: collapse;
+	border-spacing: 0;
+	empty-cells: show;
+	border: 1px solid #EDEDED;
+}
+
+table.data-table-spreadsheet th {
+	box-sizing: border-box !important;
+	font-size: 1rem !important;
+	font-weight: bold !important;
+	font-style: normal !important;
+	border: 1px solid #EDEDED44 !important; /* hex color with alpha channel */
+	cursor: crosshair !important;
+	padding: 2px !important;
+	height: 1.5rem !important;
+	text-align: center !important;
+	background: #444555 !important;
+	background-color: #444555 !important;
+	color: #FFFFFF !important;
+}
+table.data-table-spreadsheet th.vertical-numbering {
+	font-size: 0.9375rem !important;
+	text-align: right !important;
+	background: #F8F8F8 !important;
+	color: #555555 !important;
+	border: 1px solid #EDEDED !important;
+}
+table.data-table-spreadsheet th div.spreadsheet-resizable {
+	overflow: hidden;
+	resize: horizontal;
+	width: 100%;
+	min-width: 40px;
+	max-width: 480px;
+	height: 100%;
+}
+
+table.data-table-spreadsheet td {
+	box-sizing: border-box !important;
+	font-size: 1rem !important;
+	font-weight: normal !important;
+	font-style: normal !important;
+	border: 1px solid #EDEDED !important;
+	background: #FFFFFF !important;
+	color: #444444 !important;
+	cursor: cell !important;
+	padding: 0 !important;
+	padding-top: 2px !important;
+	height: 1.5rem !important;
+	position: relative !important;
+}
+
+table.data-table-spreadsheet td div {
+	overflow: hidden;
+	box-sizing: border-box !important;
+	font-size: 0.875rem !important;
+	font-weight: normal !important;
+	font-style: normal !important;
+	width: 100%;
+	height: 100%;
+	border: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	padding-left: 2px !important;
+	padding-right: 2px !important;
+	background: inherit !important;
+	background-color: inherit !important;
+	color: inherit !important;
+}
+
+table.data-table-spreadsheet td input[type="text"] {
+	cursor: text !important;
+	outline: none !important;
+	box-sizing: border-box !important;
+	font-size: 0.875rem !important;
+	font-weight: normal !important;
+	font-style: normal !important;
+	width: 100%;
+	height: 100%;
+	border: none !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	padding-left: 2px !important;
+	padding-right: 2px !important;
+	background: inherit !important;
+	background-color: inherit !important;
+	color: inherit !important;
+}
+table.data-table-spreadsheet td input[type="text"]:read-only {
+	cursor: crosshair !important;
+}
+table.data-table-spreadsheet td div.input-numeric,
+table.data-table-spreadsheet td input[type="text"].input-numeric {
+	text-align: right !important;
+}
+table.data-table-spreadsheet td.cell-formula {
+	background: #FAFAFA !important;
+}
+table.data-table-spreadsheet td.cell-formula::after {
+	cursor: context-menu !important;
+	content: "\2027" !important;
+	width: 2px;
+	height: 2px;
+	font-weight: bold !important;
+	color: #ED2558 !important;
+	position: absolute !important;
+	top: 2px !important;
+	right: 6px !important;
+	font-size: 2rem !important;
+}
+table.data-table-spreadsheet td.cell-selected {
+	background: #FFFFDF !important;
+}
+table.data-table-spreadsheet td.cell-dragging {
+	opacity: 0.78 !important;
+	cursor: crosshair !important;
+}
+table.data-table-spreadsheet td.cell-dragging input[type="text"] {
+	cursor: cell !important;
+}
+
+/* ---- */
+
+.table-pagination-area {
+	font-size: 1rem !important;
+	width: 180px;
+	margin-top: 10px;
+	display: flex;
+	align-items: center;
+}
+
+.table-pagination-container {
+	font-size: 1rem !important;
+}
+
+.table-pagination-prev-btn,
+.table-pagination-next-btn {
+	background: #FFFFFF;
+	color: #444444;
+	text-decoration: none;
+	height: 24px;
+	display: flex;
+	align-items: center;
+	padding: 6px 10px;
+	margin: 0;
+	margin-right: 5px;
+	cursor: pointer;
+	user-select: none;
+	border: 1px solid #EFEFEF;
+	border-radius: 2px;
+}
+.table-pagination-prev-btn::before,
+.table-pagination-next-btn::after {
+	font-size: 2rem !important;
+	font-weight: bold !important;
+	color: #778888;
+	white-space: pre;
+	position: relative;
+	top: -3px;
+	left: 0;
+}
+.table-pagination-next-btn::after {
+	content: '›';
+}
+.table-pagination-prev-btn::before {
+	content: '‹';
+}
+
+.table-pagination-prev-btn:hover,
+.table-pagination-next-btn:hover {
+	background-color: #EFEFEF;
+}
+
+.table-pagination-prev-btn[disabled],
+.table-pagination-next-btn[disabled] {
+	opacity: 0.75 !important;
+	cursor: not-allowed !important;
+}
+
+.table-pagination-jump-container {
+	display: flex;
+	align-items: center;
+	height: 100%;
+	padding-left: 10px;
+	margin-left: auto;
+}
+
+.table-pagination-jump-input {
+	font-size: 0.8125rem !important;
+	text-align: right !important;
+	background: #FFFFFF;
+	color: #555555;
+	width: 30px;
+	height: 100%;
+	margin: 0;
+	padding: 2px 4px;
+	border: 1px solid #EDEDED;
+	border-radius: 2px;
+	outline: none;
+}
+.table-pagination-jump-input:focus {
+	border: 1px solid #778888;
+}
+input[type="text"].table-pagination-jump-input {
+	width: 40px;
+}
+select.table-pagination-jump-input {
+	width: 50px;
+}
+
+.table-pagination-jump-info {
+	font-size: 0.8125rem !important;
+	cursor: help;
+}
+
+/* END */

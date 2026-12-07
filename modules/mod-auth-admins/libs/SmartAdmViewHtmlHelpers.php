@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 // [PHP8]
 
 //=====================================================================================
@@ -24,7 +26,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  *
  * @usage  		static object: Class::method() - This class provides only STATIC methods
  *
- * @version 	v.20260128
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -108,12 +110,12 @@ final class SmartAdmViewHtmlHelpers {
 		$js = '';
 		$css_class = '';
 		//--
-		if(((string)$element_id != '') && (((string)$y_extrastyle == '#JS-UI#') || ((string)$y_extrastyle == '#JS-UI-FILTER#'))) {
+		if(((string)$element_id !== '') && (((string)$y_extrastyle === '#JS-UI#') || ((string)$y_extrastyle === '#JS-UI-FILTER#'))) {
 			//--
 			$tmp_extra_style = (string) $y_extrastyle;
 			$y_extrastyle = ''; // reset
 			//--
-			if((string)$y_mode == 'form') {
+			if((string)$y_mode === 'form') {
 				//--
 				if($the_width <= 0) {
 					$the_width = 150;
@@ -130,7 +132,7 @@ final class SmartAdmViewHtmlHelpers {
 					$the_height = 200; // default
 				} //end if else
 				//--
-				if((string)$tmp_extra_style == '#JS-UI-FILTER#') {
+				if((string)$tmp_extra_style === '#JS-UI-FILTER#') {
 					$have_filter = true;
 					$the_width += 25;
 				} else {
@@ -153,13 +155,13 @@ final class SmartAdmViewHtmlHelpers {
 			//--
 		} else {
 			//--
-			if((string)$y_mode == 'form') {
+			if((string)$y_mode === 'form') {
 				$css_class = 'class="ux-field';
-				if((string)$y_extrastyle != '') {
+				if((string)$y_extrastyle !== '') {
 					$y_extrastyle = (string) \trim((string)$y_extrastyle);
 					if(\stripos($y_extrastyle, 'class:') === 0) {
 						$y_extrastyle = (string) \trim((string)\substr((string)$y_extrastyle, (int)\strlen('class:')));
-						if((string)$y_extrastyle != '') {
+						if((string)$y_extrastyle !== '') {
 							$css_class .= ' '.\Smart::escape_html((string)$y_extrastyle);
 						} //end if
 						$y_extrastyle = '';
@@ -174,7 +176,7 @@ final class SmartAdmViewHtmlHelpers {
 		//--
 		$out = '';
 		//--
-		if((string)$y_mode == 'form') {
+		if((string)$y_mode === 'form') {
 			//--
 			$out .= '<select '.($y_varname ? 'name="'.\Smart::escape_html((string)$y_varname).'" ' : '').($element_id ? 'id="'.$element_id.'" ' : '').'size="1" '.$css_class;
 			//--
@@ -183,7 +185,7 @@ final class SmartAdmViewHtmlHelpers {
 				$style[] = 'width:'.(int)$the_width.'px;';
 			} //end if
 			$y_extrastyle = (string) \trim((string)$y_extrastyle);
-			if((string)$y_extrastyle != '') {
+			if((string)$y_extrastyle !== '') {
 				$style[] = (string) \Smart::escape_html((string)$y_extrastyle);
 			} //end if
 			//--
@@ -191,13 +193,13 @@ final class SmartAdmViewHtmlHelpers {
 				$out .= ' style="'.\implode(' ', $style).'"';
 			} //end if
 			//--
-			if((string)$y_custom_js != '') {
+			if((string)$y_custom_js !== '') {
 				$out .= ' '.$y_custom_js;
 			} //end if
 			//--
 			$out .= '>'."\n";
 			//--
-			if((string)$y_allowblank == 'yes') {
+			if((string)$y_allowblank === 'yes') {
 				$out .= '<option value="">'.($y_blank_name ? \Smart::escape_html((string)$y_blank_name) : '&nbsp;').'</option>'."\n"; // we need a blank value to avoid wrong display of selected value
 			} //end if
 			//--
@@ -210,15 +212,15 @@ final class SmartAdmViewHtmlHelpers {
 			$i_val = $i+1;
 			$i=$i+1;
 			//--
-			if((string)$y_mode == 'form') {
+			if((string)$y_mode === 'form') {
 				//--
 				$tmp_sel = '';
 				//--
-				if((\strlen($y_selected_value) > 0) AND ((string)$y_selected_value == (string)$_yarr_data[$i_key])) {
+				if((\strlen($y_selected_value) > 0) AND ((string)$y_selected_value === (string)$_yarr_data[$i_key])) {
 					$tmp_sel = ' selected'; // single ID
 				} //end if
 				//--
-				if((string)$y_raw == 'yes') {
+				if((string)$y_raw === 'yes') {
 					$tmp_desc_val = (string) $_yarr_data[$i_val];
 				} else {
 					$tmp_desc_val = (string) \SmartMarkersTemplating::prepare_nosyntax_html_template((string)\Smart::escape_html((string)$_yarr_data[$i_val]));
@@ -232,9 +234,9 @@ final class SmartAdmViewHtmlHelpers {
 				//--
 			} else {
 				//--
-				if(((string)$_yarr_data[$i_val] != '') AND ((string)$y_selected_value == (string)$_yarr_data[$i_key])) {
+				if(((string)$_yarr_data[$i_val] !== '') AND ((string)$y_selected_value === (string)$_yarr_data[$i_key])) {
 					//-- single ID
-					if((string)$y_raw == 'yes') {
+					if((string)$y_raw === 'yes') {
 						$out .= (string) $_yarr_data[$i_val]."\n";
 					} else {
 						$out .= (string) \SmartMarkersTemplating::prepare_nosyntax_html_template((string)\Smart::escape_html((string)$_yarr_data[$i_val]))."\n";
@@ -248,7 +250,7 @@ final class SmartAdmViewHtmlHelpers {
 			//--
 		} //end for
 		//--
-		if((string)$y_mode == 'form') {
+		if((string)$y_mode === 'form') {
 			//--
 			$out .= '</select>'."\n";
 			//--
@@ -257,7 +259,7 @@ final class SmartAdmViewHtmlHelpers {
 		} else {
 			//--
 			if($found <= 0) {
-				if($y_allowblank != 'yes') {
+				if((string)$y_allowblank !== 'yes') {
 					$out .= (string) \SmartMarkersTemplating::prepare_nosyntax_html_template((string)\Smart::escape_html((string)$y_selected_value)).'<sup>?</sup>'."\n";
 				} //end if
 			} //end if
@@ -363,14 +365,14 @@ final class SmartAdmViewHtmlHelpers {
 		$js = '';
 		$css_class = '';
 		//--
-		if(((string)$element_id != '') && (((string)$y_extrastyle == '#JS-UI#') || ((string)$y_extrastyle == '#JS-UI-FILTER#'))) {
+		if(((string)$element_id !== '') && (((string)$y_extrastyle === '#JS-UI#') || ((string)$y_extrastyle === '#JS-UI-FILTER#'))) {
 			//--
 			$use_blank_value = 'no';
 			//--
 			$tmp_extra_style = (string) $y_extrastyle;
 			$y_extrastyle = ''; // reset
 			//--
-			if((string)$y_mode == 'form') {
+			if((string)$y_mode === 'form') {
 				//--
 				if($the_width <= 0) {
 					$the_width = 150;
@@ -386,7 +388,7 @@ final class SmartAdmViewHtmlHelpers {
 					$the_height = 90; // default (sync with jQuery Chosen Multi default)
 				} //end if else
 				//--
-				if((string)$tmp_extra_style == '#JS-UI-FILTER#') {
+				if((string)$tmp_extra_style === '#JS-UI-FILTER#') {
 					$have_filter = true;
 					$the_width += 25;
 				} else {
@@ -420,13 +422,13 @@ final class SmartAdmViewHtmlHelpers {
 				$use_blank_value = 'yes';
 			} //end if
 			//--
-			if((string)$y_mode == 'form') {
+			if((string)$y_mode === 'form') {
 				$css_class = 'class="ux-field';
-				if((string)$y_extrastyle != '') {
+				if((string)$y_extrastyle !== '') {
 					$y_extrastyle = (string) \trim((string)$y_extrastyle);
 					if(\stripos($y_extrastyle, 'class:') === 0) {
 						$y_extrastyle = (string) \trim((string)\substr($y_extrastyle, (int)\strlen('class:')));
-						if((string)$y_extrastyle != '') {
+						if((string)$y_extrastyle !== '') {
 							$css_class .= ' '.\Smart::escape_html((string)$y_extrastyle);
 						} //end if
 						$y_extrastyle = '';
@@ -441,9 +443,9 @@ final class SmartAdmViewHtmlHelpers {
 		//--
 		$out = '';
 		//--
-		if((string)$y_mode == 'form') {
+		if((string)$y_mode === 'form') {
 			//--
-			if((string)$y_draw == 'checkboxes') { // checkboxes
+			if((string)$y_draw === 'checkboxes') { // checkboxes
 				//--
 				$out .= '<input type="hidden" name="'.\Smart::escape_html((string)$y_varname).'" value="">'."\n"; // we need a hidden value
 				//--
@@ -456,7 +458,7 @@ final class SmartAdmViewHtmlHelpers {
 					$style[] = 'width:'.(int)$the_width.'px;';
 				} //end if
 				$y_extrastyle = (string) \trim((string)$y_extrastyle);
-				if((string)$y_extrastyle != '') {
+				if((string)$y_extrastyle !== '') {
 					$style[] = (string) \Smart::escape_html((string)$y_extrastyle);
 				} //end if
 				//--
@@ -464,13 +466,13 @@ final class SmartAdmViewHtmlHelpers {
 					$out .= ' style="'.\implode(' ', $style).'"';
 				} //end if
 				//--
-				if((string)$y_custom_js != '') {
+				if((string)$y_custom_js !== '') {
 					$out .= ' '.$y_custom_js;
 				} //end if
 				//--
 				$out .= ' '.$use_multi_list_htm.'>'."\n";
 				//--
-				if((string)$use_blank_value == 'yes') {
+				if((string)$use_blank_value === 'yes') {
 					$out .= '<option value="">&nbsp;</option>'."\n"; // we need a blank value to unselect
 				} //end if
 				//--
@@ -484,9 +486,10 @@ final class SmartAdmViewHtmlHelpers {
 			$i_val = $i+1;
 			$i=$i+1;
 			//--
-			if((string)$y_mode == 'form') {
+			if((string)$y_mode === 'form') {
 				//--
-				$tmp_el_id = 'SmartFrameworkComponents_MultiSelect_ID__'.\sha1((string)$y_varname.$_yarr_data[$i_key]);
+				$tmp_el_data_id = 'SmartFrameworkComponents_MultiSelect_ID__'.\sha1((string)$y_varname);
+				$tmp_el_id = (string) $tmp_el_data_id.'_'.$i;
 				//--
 				$tmp_sel = '';
 				$tmp_checked = '';
@@ -511,15 +514,15 @@ final class SmartAdmViewHtmlHelpers {
 					//--
 				} //end if
 				//--
-				if((string)$y_draw == 'checkboxes') { // checkboxes
+				if((string)$y_draw === 'checkboxes') { // checkboxes
 					//--
-					if((string)$y_sync_values == 'yes') {
-						$tmp_onclick = ' onClick="try { smartJ$Browser.CheckAllCheckBoxes(this.form.name, \''.\Smart::escape_html((string)\Smart::escape_js((string)$tmp_el_id)).'\', this.checked); } catch(err){}"';
+					if((string)$y_sync_values === 'yes') {
+						$tmp_onclick = ' onClick="try { smartJ$Browser.CheckAllCheckBoxes(this.form.name, \''.\Smart::escape_html((string)\Smart::escape_js((string)$tmp_el_data_id)).'\', this.checked); } catch(err){}"';
 					} else {
 						$tmp_onclick = '';
 					} //end if else
 					//--
-					$out .= '<input type="checkbox" name="'.\Smart::escape_html((string)$y_varname).'" id="'.\Smart::escape_html((string)$tmp_el_id).'" value="'.\SmartMarkersTemplating::prepare_nosyntax_html_template(\Smart::escape_html((string)$_yarr_data[$i_key])).'"'.$tmp_checked.$tmp_onclick.'>';
+					$out .= '<input type="checkbox" name="'.\Smart::escape_html((string)$y_varname).'" data-id="'.\Smart::escape_html((string)$tmp_el_data_id).'" id="'.\Smart::escape_html((string)$tmp_el_id).'" value="'.\SmartMarkersTemplating::prepare_nosyntax_html_template(\Smart::escape_html((string)$_yarr_data[$i_key])).'"'.$tmp_checked.$tmp_onclick.'>';
 					$out .= ' &nbsp; '.\SmartMarkersTemplating::prepare_nosyntax_html_template(\Smart::escape_html((string)$_yarr_data[$i_val])).'<br>';
 					//--
 				} else { // list
@@ -556,9 +559,9 @@ final class SmartAdmViewHtmlHelpers {
 			//--
 		} //end for
 		//--
-		if((string)$y_mode == 'form') {
+		if((string)$y_mode === 'form') {
 			//--
-			if((string)$y_draw == 'checkboxes') { // checkboxes
+			if((string)$y_draw === 'checkboxes') { // checkboxes
 				$out .= '<br>'."\n";
 			} else { // list
 				$out .= '</select>'."\n";
@@ -585,7 +588,7 @@ final class SmartAdmViewHtmlHelpers {
 	 * @internal
 	 *
 	 */
-	public static function js_code_uitabs_init($y_id_of_tabs, $y_selected=0, $y_prevent_reload=true) {
+	public static function js_code_uitabs_init($y_id_of_tabs, $y_selected=0, $y_prevent_reload=false) {
 		//--
 		$y_selected = \Smart::format_number_int($y_selected, '+');
 		//--
@@ -693,13 +696,13 @@ final class SmartAdmViewHtmlHelpers {
 	 */
 	public static function html_js_date_field($y_id, $y_var, $yvalue, $y_text_select='', $yjs_mindate='', $yjs_maxdate='', array $y_extra_options=[], $y_js_evcode='') {
 		//-- v.20200605
-		if((string)$yvalue != '') {
+		if((string)$yvalue !== '') {
 			$yvalue = \date('Y-m-d', @\strtotime($yvalue)); // enforce this date format for internals and be sure is valid
 		} //end if
 		//--
 		$y_js_evcode = (string) \trim((string)$y_js_evcode);
 		//--
-		if((int)\Smart::get_from_config('regional.calendar-week-start') == 1) {
+		if((int)\Smart::get_from_config('regional.calendar-week-start') === 1) {
 			$the_first_day = 1; // Calendar Start on Monday
 		} else {
 			$the_first_day = 0; // Calendar Start on Sunday
@@ -709,13 +712,13 @@ final class SmartAdmViewHtmlHelpers {
 			$y_extra_options = array();
 		} //end if
 		//--
-		if((!\array_key_exists('format', $y_extra_options)) OR ((string)$y_extra_options['format'] == '')) {
+		if((!\array_key_exists('format', $y_extra_options)) OR ((string)$y_extra_options['format'] === '')) {
 			$the_altdate_format = (string) \SmartTextTranslations::getDateFormatForJs((string)\Smart::get_from_config('regional.calendar-date-format-client'));
 		} else {
 			$the_altdate_format = (string) \SmartTextTranslations::getDateFormatForJs((string)$y_extra_options['format']);
 		} //end if else
 		//--
-		if((!\array_key_exists('width', $y_extra_options)) OR ((string)$y_extra_options['width'] == '')) {
+		if((!\array_key_exists('width', $y_extra_options)) OR ((string)$y_extra_options['width'] === '')) {
 			$the_option_size = '85';
 		} else {
 			$the_option_size = (string) $y_extra_options['width'];
@@ -729,10 +732,10 @@ final class SmartAdmViewHtmlHelpers {
 			$the_option_size = '';
 		} //end if else
 		//--
-		if((string)$yjs_mindate == '') {
+		if((string)$yjs_mindate === '') {
 			$yjs_mindate = 'null';
 		} //end if
-		if((string)$yjs_maxdate == '') {
+		if((string)$yjs_maxdate === '') {
 			$yjs_maxdate = 'null';
 		} //end if
 		//--
@@ -779,7 +782,7 @@ final class SmartAdmViewHtmlHelpers {
 	 */
 	public static function html_js_time_field($y_id, $y_var, $yvalue, $y_text_select='', $y_h_st='0', $y_h_end='23', $y_i_st='0', $y_i_end='55', $y_i_step='5', $y_rows='2', array $y_extra_options=[], $y_js_evcode='') {
 		//-- v.20200605
-		if((string)$yvalue != '') {
+		if((string)$yvalue !== '') {
 			$yvalue = \date('H:i', @\strtotime(date('Y-m-d').' '.$yvalue)); // enforce this time format for internals and be sure is valid
 		} //end if
 		//--
@@ -795,7 +798,7 @@ final class SmartAdmViewHtmlHelpers {
 		if(!\is_array($y_extra_options)) {
 			$y_extra_options = array();
 		} //end if
-		if((!\array_key_exists('width', $y_extra_options)) OR ((string)$y_extra_options['width'] == '')) {
+		if((!\array_key_exists('width', $y_extra_options)) OR ((string)$y_extra_options['width'] === '')) {
 			$the_option_size = '50';
 		} else {
 			$the_option_size = (string) $y_extra_options['width'];
@@ -886,7 +889,7 @@ final class SmartAdmViewHtmlHelpers {
 	 */
 	public static function html_js_htmlarea($yid, $yvarname, $yvalue='', $ywidth='720px', $yheight='480px', $y_allow_scripts=false, $y_allow_script_src=false, $y_cleaner_deftags='', $y_cleaner_mode='', $y_toolbar_ctrls='') {
 		//--
-		if((string)$y_cleaner_mode != '') {
+		if((string)$y_cleaner_mode !== '') {
 			if((string)$y_cleaner_mode !== 'DISALLOW') {
 				$y_cleaner_mode = 'ALLOW';
 			} //end if

@@ -1,8 +1,10 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [AppCodeUnpack / APP] v.20260807 s.20260807.2358
+// [AppCodeUnpack / APP] v.20261016 s.20261016.2358
 // (c) 2008-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
+
+// [===]+[!==] ready
 
 //----------------------------------------------------- PREVENT EXECUTION BEFORE RUNTIME READY
 if(!defined('APP_CUSTOM_LOG_PATH')) { // for standalone apps this must be defined in the first line of the application
@@ -15,7 +17,7 @@ if(!defined('SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in the f
 	die('Invalid Runtime Status in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
@@ -27,7 +29,7 @@ if((!defined('SMART_STANDALONE_APP')) OR (SMART_STANDALONE_APP !== true)) {
 	die('Invalid Runtime Status (Standalone) in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
-if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR ((string)SMART_FRAMEWORK_RUNTIME_MODE != 'web.task')) {
+if((!defined('SMART_FRAMEWORK_RUNTIME_MODE')) OR ((string)SMART_FRAMEWORK_RUNTIME_MODE !== 'web.task')) {
 	@http_response_code(500);
 	die('Invalid Runtime Status (Mode) in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
@@ -69,7 +71,7 @@ function AppCodeUnpackIncludeUpgradeScript(string $path_to_upgrade_script) : voi
 	//--
 	// ISOLATE THE AFTER DEPLOYMENT UPGRADE SCRIPT
 	//--
-	if(!SmartFileSystem::is_type_file((string)$path_to_upgrade_script)) {
+	if(!SmartFileSysUtils::isFile((string)$path_to_upgrade_script)) {
 		throw new Exception('Upgrade Script not found: '.$path_to_upgrade_script);
 		return;
 	} //end if
@@ -94,9 +96,9 @@ function AppCodeUnpackIncludeUpgradeScript(string $path_to_upgrade_script) : voi
 final class AppCodeUnpack {
 
 	// ::
-	// v.20260807
+	// v.20261016
 
-	private const APPCODEUNPACK_VERSION = 's.20260807.2358';
+	private const APPCODEUNPACK_VERSION = 's.20261016.2358';
 	private const APPCODEUNPACK_SCRIPT = 'appcodeunpack.php';
 	private const APPCODEUNPACK_TITLE = 'AppCodeUnpack';
 
@@ -111,7 +113,7 @@ final class AppCodeUnpack {
 		define('APPCODEUNPACK_DONE', true);
 		//--
 		$initerr = (string) self::initUnpack();
-		if((string)$initerr != '') {
+		if((string)$initerr !== '') {
 			self::raiseXXXError(503, ' # Init Unpack ERR: '.$initerr);
 			die(__METHOD__.' # Init Unpack ERR: '.$initerr);
 			return null;
@@ -125,13 +127,13 @@ final class AppCodeUnpack {
 			return null;
 		} //end if
 		//--
-		if((string)trim((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH) == '') {
+		if((string)trim((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH) === '') {
 			self::raiseXXXError(500, ' # Empty value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
 			die(__METHOD__.' # Empty value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
 			return null;
 		} //end if
-		if((string)DIRECTORY_SEPARATOR != '\\') { // do not test on windows, will fail, path may start with c: which is unsafe ...
-			if(SmartFileSysUtils::checkIfSafePath((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH, false, true) != 1) {
+		if((string)DIRECTORY_SEPARATOR !== '\\') { // do not test on windows, will fail, path may start with c: which is unsafe ...
+			if(SmartFileSysUtils::checkIfSafePath((string)SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH, false, true) !== 1) {
 				self::raiseXXXError(500, ' # Invalid value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
 				die(__METHOD__.' # Invalid value for SMART_FRAMEWORK_ROOT_ABSOLUTE_PATH detected');
 				return null;
@@ -154,13 +156,13 @@ final class AppCodeUnpack {
 				$url_log_display = '#';
 				//--
 				if(
-					((string)trim((string)$appid) == '')
+					((string)trim((string)$appid) === '')
 					OR
 					((int)strlen((string)$appid) < 4)
 					OR // {{{SYNC-APPCODEPACK-ID-SIZE}}}
 					((int)strlen((string)$appid) > 63)
 					OR
-					((string)AppNetUnPackager::unpack_valid_app_id((string)$appid) != '')
+					((string)AppNetUnPackager::unpack_valid_app_id((string)$appid) !== '')
 					OR
 					(strpos((string)APPCODEPACK_DEPLOY_APPLIST, '<'.(string)$appid.'>') === false)
 					OR
@@ -173,7 +175,7 @@ final class AppCodeUnpack {
 					if(
 						SmartFileSysUtils::checkIfSafePath((string)$the_app_log_dir)
 						AND
-						SmartFileSystem::is_type_dir((string)$the_app_log_dir)
+						SmartFileSysUtils::isDir((string)$the_app_log_dir)
 					) {
 						$logs = (array) (new SmartGetFileSystem(true))->get_storage((string)$the_app_log_dir, false, false, '.log');
 						$tmp_logs = (array) $logs['list-files'];
@@ -186,7 +188,7 @@ final class AppCodeUnpack {
 							) {
 								$logs[] = [
 									'id' 	=> (string) $tmp_logs[$i],
-									'size' 	=> (string) SmartUtils::pretty_print_bytes((int)SmartFileSystem::get_file_size((string)$the_app_log_dir.$tmp_logs[$i]), 2)
+									'size' 	=> (string) SmartUtils::pretty_print_bytes((int)SmartFileSysUtils::fileSize((string)$the_app_log_dir.$tmp_logs[$i]), 2)
 								];
 							} //end if
 						} //end for
@@ -220,13 +222,13 @@ final class AppCodeUnpack {
 				$logfile = (string) trim((string)SmartFrameworkRegistry::getRequestVar('log', '', 'string'));
 				//--
 				if(
-					((string)trim((string)$appid) == '')
+					((string)trim((string)$appid) === '')
 					OR
 					((int)strlen((string)$appid) < 4)
 					OR // {{{SYNC-APPCODEPACK-ID-SIZE}}}
 					((int)strlen((string)$appid) > 63)
 					OR
-					((string)AppNetUnPackager::unpack_valid_app_id((string)$appid) != '')
+					((string)AppNetUnPackager::unpack_valid_app_id((string)$appid) !== '')
 					OR
 					(strpos((string)APPCODEPACK_DEPLOY_APPLIST, '<'.(string)$appid.'>') === false)
 					OR
@@ -238,9 +240,9 @@ final class AppCodeUnpack {
 				} //end if
 				//--
 				if(
-					((string)trim((string)$logfile) == '') OR
+					((string)trim((string)$logfile) === '') OR
 					(!SmartFileSysUtils::checkIfSafeFileOrDirName((string)$logfile)) OR
-					((string)substr((string)$logfile, -4, 4) != '.log')
+					((string)substr((string)$logfile, -4, 4) !== '.log')
 				) {
 					self::raiseXXXError(400, ' # Invalid Log File: '.$logfile);
 					die(__METHOD__.' # Invalid Log File: '.$logfile);
@@ -253,19 +255,19 @@ final class AppCodeUnpack {
 				if(
 					SmartFileSysUtils::checkIfSafePath((string)$the_app_log_dir)
 					AND
-					SmartFileSystem::is_type_dir((string)$the_app_log_dir)
+					SmartFileSysUtils::isDir((string)$the_app_log_dir)
 					AND
 					SmartFileSysUtils::checkIfSafePath((string)$the_app_log_file)
 					AND
-					SmartFileSystem::is_type_file((string)$the_app_log_file)
+					SmartFileSysUtils::isFile((string)$the_app_log_file)
 					AND
-					SmartFileSystem::have_access_read((string)$the_app_log_file)
+					SmartFileSysUtils::pathIsReadable((string)$the_app_log_file)
 				) {
 					$log_found = true;
 				} //end if else
 				//--
 				if($log_found === true) {
-					$fsize = (int) SmartFileSystem::get_file_size((string)$the_app_log_file);
+					$fsize = (int) SmartFileSysUtils::fileSize((string)$the_app_log_file);
 					header('Content-Type: text/plain');
 					header('Content-Disposition: inline; filename="'.Smart::safe_filename((string)$logfile).'"');
 					header('Content-Length: '.(int)$fsize);
@@ -288,7 +290,7 @@ final class AppCodeUnpack {
 				//--
 				$status = 'ERROR';
 				$msg = '?';
-				if(Smart::array_size($frm) != 4) {
+				if((int)Smart::array_size($frm) !== 4) {
 					$err = true;
 					$status = 'Invalid Post Data';
 					$msg = 'Data is empty or invalid !';
@@ -310,7 +312,7 @@ final class AppCodeUnpack {
 				} //end if
 				if(!$err) {
 					if(
-						((string)trim((string)$frm['appid']) == '')
+						((string)trim((string)$frm['appid']) === '')
 						OR
 						((int)strlen((string)$frm['appid']) < 4)
 						OR // {{{SYNC-APPCODEPACK-ID-SIZE}}}
@@ -322,7 +324,7 @@ final class AppCodeUnpack {
 					} //end if
 				} //end if
 				if(!$err) {
-					if((string)AppNetUnPackager::unpack_valid_app_id((string)$frm['appid']) != '') {
+					if((string)AppNetUnPackager::unpack_valid_app_id((string)$frm['appid']) !== '') {
 						$err = true;
 						$status = 'AppID must be valid';
 						$msg = 'AppID is not valid';
@@ -353,7 +355,7 @@ final class AppCodeUnpack {
 				$fdata = null;
 				if(!$err) {
 					$fdata = (string) trim((string)Smart::b64_dec((string)$frm['list'], true)); // B64 STRICT
-					if((string)$fdata == '') {
+					if((string)$fdata === '') {
 						$err = true;
 						$status = 'Empty Data';
 						$msg = 'Data is Empty after unpack !';
@@ -361,7 +363,7 @@ final class AppCodeUnpack {
 				} //end if
 				if(!$err) {
 					$fdata = (string) trim((string)SmartCipherCrypto::bf_decrypt((string)$fdata, (string)$frm['uuid']));
-					if((string)$fdata == '') {
+					if((string)$fdata === '') {
 						$err = true;
 						$status = 'Empty Data';
 						$msg = 'Data is Empty after decrypt !';
@@ -369,7 +371,7 @@ final class AppCodeUnpack {
 				} //end if
 				if(!$err) {
 					$fdata = Smart::json_decode((string)$fdata);
-					if((Smart::array_size($fdata) <= 0) OR (Smart::array_type_test($fdata) != 1)) {
+					if(((int)Smart::array_size($fdata) <= 0) OR ((int)Smart::array_type_test($fdata) !== 1)) {
 						$err = true;
 						$status = 'Empty Data';
 						$msg = 'Data is Empty after expand !';
@@ -383,18 +385,18 @@ final class AppCodeUnpack {
 						foreach($fdata as $key => $val) {
 							if(Smart::is_nscalar($val)) {
 								$val = (string) trim((string)$val);
-								if((string)$val != '') {
+								if((string)$val !== '') {
 									if(SmartFileSysUtils::checkIfSafeFileOrDirName((string)$val)) {
 										if(
-											((string)substr((string)$val, -4, 4) == '.log')
+											((string)substr((string)$val, -4, 4) === '.log')
 											AND
 											(strpos((string)$the_app_log_dir, '/tmp/logs/') !== false)
 											AND
 											SmartFileSysUtils::checkIfSafePath((string)$the_app_log_dir.$val)
 											AND
-											SmartFileSystem::is_type_file((string)$the_app_log_dir.$val)
+											SmartFileSysUtils::isFile((string)$the_app_log_dir.$val)
 										) {
-											if(SmartFileSystem::delete((string)$the_app_log_dir.$val)) {
+											if(SmartFileSysUtils::deleteFileOrDir((string)$the_app_log_dir.$val)) {
 												$arr_del_files[] = (string) $the_app_log_dir.$val;
 											} //end if
 										} //end if
@@ -421,12 +423,12 @@ final class AppCodeUnpack {
 				if(
 					SmartFileSysUtils::checkIfSafePath((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)
 					AND
-					SmartFileSystem::is_type_dir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)
+					SmartFileSysUtils::isDir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)
 				) {
 					if(
 						SmartFileSysUtils::checkIfSafePath((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER)
 						AND
-						SmartFileSystem::is_type_dir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER)
+						SmartFileSysUtils::isDir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER)
 					) {
 						$deploys = (array) (new SmartGetFileSystem(true))->get_storage((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER, false);
 						$deploys = (array) $deploys['list-dirs'];
@@ -455,7 +457,7 @@ final class AppCodeUnpack {
 				//--
 				$status = 'ERROR';
 				$msg = '?';
-				if(Smart::array_size($frm) != 3) {
+				if((int)Smart::array_size($frm) !== 3) {
 					$err = true;
 					$status = 'Invalid Post Data';
 					$msg = 'Data is empty or invalid !';
@@ -484,7 +486,7 @@ final class AppCodeUnpack {
 				$fdata = null;
 				if(!$err) {
 					$fdata = (string) trim((string)Smart::b64_dec((string)$frm['list'], true)); // B64 STRICT
-					if((string)$fdata == '') {
+					if((string)$fdata === '') {
 						$err = true;
 						$status = 'Empty Data';
 						$msg = 'Data is Empty after unpack !';
@@ -492,7 +494,7 @@ final class AppCodeUnpack {
 				} //end if
 				if(!$err) {
 					$fdata = (string) trim((string)SmartCipherCrypto::tf_decrypt((string)$fdata, (string)$frm['uuid']));
-					if((string)$fdata == '') {
+					if((string)$fdata === '') {
 						$err = true;
 						$status = 'Empty Data';
 						$msg = 'Data is Empty after decrypt !';
@@ -500,7 +502,7 @@ final class AppCodeUnpack {
 				} //end if
 				if(!$err) {
 					$fdata = Smart::json_decode((string)$fdata);
-					if((Smart::array_size($fdata) <= 0) OR (Smart::array_type_test($fdata) != 1)) {
+					if(((int)Smart::array_size($fdata) <= 0) OR ((int)Smart::array_type_test($fdata) !== 1)) {
 						$err = true;
 						$status = 'Empty Data';
 						$msg = 'Data is Empty after expand !';
@@ -514,33 +516,33 @@ final class AppCodeUnpack {
 						foreach($fdata as $key => $val) {
 							if(Smart::is_nscalar($val)) {
 								$val = (string) trim((string)$val);
-								if((string)$val != '') {
+								if((string)$val !== '') {
 									if(SmartFileSysUtils::checkIfSafeFileOrDirName((string)$val)) {
 										if(
 											SmartFileSysUtils::checkIfSafePath((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)
 											AND
-											SmartFileSystem::is_type_dir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)
+											SmartFileSysUtils::isDir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)
 										) {
 											if(
 												SmartFileSysUtils::checkIfSafePath((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER)
 												AND
-												SmartFileSystem::is_type_dir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER)
+												SmartFileSysUtils::isDir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER)
 											) {
 												if(
 													SmartFileSysUtils::checkIfSafePath((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val)
 													AND
-													SmartFileSystem::is_type_dir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val)
+													SmartFileSysUtils::isDir(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val)
 												) {
-													if(SmartFileSystem::dir_delete((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val)) {
+													if(SmartFileSysUtils::deleteFileOrDir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val)) {
 														$arr_del_dirs[] = (string) AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val;
 													} //end if
 												} //end if
 												if(
 													SmartFileSysUtils::checkIfSafePath((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val.'.log')
 													AND
-													SmartFileSystem::is_type_file(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val.'.log')
+													SmartFileSysUtils::isFile(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val.'.log')
 												) {
-													if(SmartFileSystem::delete((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val.'.log')) {
+													if(SmartFileSysUtils::deleteFileOrDir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val.'.log')) {
 														$arr_del_files[] = (string) AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.AppNetUnPackager::APP_NET_UNPACKAGER_DEPLOYS_FOLDER.$val.'.log';
 													} //end if
 												} //end if
@@ -595,7 +597,7 @@ final class AppCodeUnpack {
 						OR
 						(!Smart::is_nscalar($frm['appid']))
 						OR
-						((string)trim((string)$frm['appid']) == '')
+						((string)trim((string)$frm['appid']) === '')
 						OR
 						((int)strlen((string)$frm['appid']) < 4)
 						OR // {{{SYNC-APPCODEPACK-ID-SIZE}}}
@@ -607,7 +609,7 @@ final class AppCodeUnpack {
 					} //end if
 				} //end if
 				if(!$err) {
-					if((string)AppNetUnPackager::unpack_valid_app_id((string)$frm['appid']) != '') {
+					if((string)AppNetUnPackager::unpack_valid_app_id((string)$frm['appid']) !== '') {
 						$err = true;
 						$status = 'AppID must be valid';
 						$msg = 'AppID is not valid';
@@ -644,13 +646,12 @@ final class AppCodeUnpack {
 				} //end if
 				//--
 				if(!$err) {
-					$tmp_att = (array) SmartFileSystem::get_uploaded_file(
+					$tmp_att = (array) SmartFileSysUtils::getUploadedFile(
 						'znetarch',
-						-1,
 						0,
 						'<z-netarch>'
 					);
-					if(((string)$tmp_att['status'] == 'OK') AND ((string)$tmp_att['msg-code'] == '0')) {
+					if(((string)$tmp_att['status'] === 'OK') AND ((string)$tmp_att['msg-code'] === '0')) {
 						//--
 						$znetarch_att_fsize = (int) $tmp_att['filesize']; // fsize reported from disk, not safe
 						$znetarch_att_fname = (string) trim((string)$tmp_att['filename']);
@@ -663,7 +664,7 @@ final class AppCodeUnpack {
 							AND
 							Smart::is_nscalar($frm['packsh3a512b64'])
 							AND
-							((string)trim((string)$frm['packsh3a512b64']) != '')
+							((string)trim((string)$frm['packsh3a512b64']) !== '')
 							AND
 							((int)strlen((string)$frm['packsh3a512b64']) >= (int)88) // SH3A512 hex/b64
 							AND
@@ -671,7 +672,7 @@ final class AppCodeUnpack {
 							AND
 							Smart::is_nscalar($frm['packsize'])
 							AND
-							((string)trim((string)$frm['packsize']) != '')
+							((string)trim((string)$frm['packsize']) !== '')
 							AND
 							((int)$frm['packsize'] > 0)
 						) {
@@ -679,7 +680,7 @@ final class AppCodeUnpack {
 								$err = true;
 								$status = 'Uploaded Package Safety Checksum does not match !';
 								$msg = 'The uploaded content checksum: '.(string)$znetarch_att_sh2a512b64.' # the safety checksum: '.(string)$frm['packsh3a512b64'];
-							} elseif((int)$frm['packsize'] != (int)$znetarch_att_fcsize) {
+							} elseif((int)$frm['packsize'] !== (int)$znetarch_att_fcsize) {
 								$err = true;
 								$status = 'Uploaded Package Safety Size does not match !';
 								$msg = 'The uploaded content size: '.(int)$znetarch_att_fcsize.' # the safety checksum: '.(int)$frm['packsize'];
@@ -699,15 +700,15 @@ final class AppCodeUnpack {
 						$err = true;
 						$status = 'Empty File Uploaded Content';
 						$msg = 'The uploaded content size is: '.(int)$znetarch_att_fcsize.' bytes';
-					} elseif((string)$znetarch_att_content == '') {
+					} elseif((string)$znetarch_att_content === '') {
 						$err = true;
 						$status = 'Empty File Content Uploaded';
 						$msg = 'The uploaded file content size is: '.(int)strlen((string)$znetarch_att_content).' bytes';
-					} elseif((string)$znetarch_att_fname == '') {
+					} elseif((string)$znetarch_att_fname === '') {
 						$err = true;
 						$status = 'Empty File Name Uploaded';
 						$msg = 'The uploaded file name is empty';
-					} elseif((string)substr((string)$znetarch_att_fname, -10, 10) != '.z-netarch') {
+					} elseif((string)substr((string)$znetarch_att_fname, -10, 10) !== '.z-netarch') {
 						$err = true;
 						$status = 'Invalid File Type Uploaded';
 						$msg = 'The uploaded file type is invalid: '.$znetarch_att_fname;
@@ -718,21 +719,21 @@ final class AppCodeUnpack {
 							$msg = 'A required constant has not been defined: APPCODEPACK_APP_ID';
 						} else {
 							$test_err_appid = (string) AppNetUnPackager::unpack_valid_app_id((string)APPCODEPACK_APP_ID);
-							if((string)$test_err_appid != '') {
+							if((string)$test_err_appid !== '') {
 								$err = true;
 								$status = 'Invalid AppID';
 								$msg = 'APP ID ERROR: '.$test_err_appid.' APPCODEPACK_APP_ID='.APPCODEPACK_APP_ID;
 							} else {
 								$unpack_err = (string) AppNetUnPackager::unpack_netarchive((string)$znetarch_att_content, true); // test only
 								$unpack_err = (string) trim((string)$unpack_err);
-								if((string)$unpack_err != '') {
+								if((string)$unpack_err !== '') {
 									$err = true;
 									$status = 'Unpack Test Archive';
 									$msg = (string) 'Unpack Test Errors: '.$unpack_err;
 								} else {
 									$unpack_err = (string) AppNetUnPackager::unpack_netarchive((string)$znetarch_att_content, false); // extract
 									$unpack_err = (string) trim((string)$unpack_err);
-									if((string)$unpack_err != '') {
+									if((string)$unpack_err !== '') {
 										$err = true;
 										$status = 'Unpack Archive';
 										$msg = (string) 'Unpack Errors: '.$unpack_err;
@@ -741,7 +742,7 @@ final class AppCodeUnpack {
 											(string) Smart::safe_filename((string)APPCODEPACK_APP_ID),
 											(string) AppNetUnPackager::unpack_get_last_log_file()
 										);
-										if((string)$upgrade_err != '') {
+										if((string)$upgrade_err !== '') {
 											$err = true;
 											$status = 'Appcode Upgrade Script';
 											$msg = (string) 'Unpack Completed but the Upgrade Script returned some ERRORS: '.$upgrade_err;
@@ -750,7 +751,7 @@ final class AppCodeUnpack {
 												(string) Smart::safe_filename((string)APPCODEPACK_APP_ID),
 												(string) AppNetUnPackager::unpack_get_last_log_file()
 											);
-											if((string)$release_maintenance_err != '') {
+											if((string)$release_maintenance_err !== '') {
 												$err = true;
 												$status = 'Appcode Release Maintenance';
 												$msg = (string) 'Unpack Completed but FAILED to release the maintenance file. ERRORS: '.$release_maintenance_err;
@@ -773,14 +774,14 @@ final class AppCodeUnpack {
 				$crr_url = (string) SmartUtils::get_server_current_url().SmartUtils::get_server_current_script();
 				//--
 				$msg .= "\n".'FileSize: '.SmartUtils::pretty_print_bytes((int)$znetarch_att_fsize, 2);
-				if(isset($frm['client']) AND ((string)$frm['client'] == 'appcodepack')) {
+				if(isset($frm['client']) AND ((string)$frm['client'] === 'appcodepack')) {
 					$msg .= "\n".'FileSize-Bytes: `'.(int)$znetarch_att_fcsize.'`'; // safe size
 					$msg .= "\n".'FileContent-Checksum: `'.$znetarch_att_sh2a512b64.'`';
 				} //end if
 				$msg .= "\n".'FileName: `'.$znetarch_att_fname.'`';
 				$msg .= "\n".'AppID: `'.$frm['appid'].'`';
 				$msg .= "\n".'AppID-Hash: `'.$frm['appid-hash'].'`';
-				if(isset($frm['client']) AND ((string)$frm['client'] == 'appcodepack')) {
+				if(isset($frm['client']) AND ((string)$frm['client'] === 'appcodepack')) {
 					$msg .= "\n".'Deploy-URL: `'.$crr_url.'`';
 					$msg .= "\n".'Signature: `'.sha1('#'.$frm['appid'].'#'.$frm['appid-hash'].'#'.$znetarch_att_fname.'#'.$crr_url.'#').'`'; // {{{SYNC-APP-DEPLOY-SIGNATURE}}}
 					$msg .= "\n".'Safety-Checks: `'.(($znetarch_att_safecheck === true) ? 'yes' : 'no').'`';
@@ -791,17 +792,17 @@ final class AppCodeUnpack {
 					$a_err = '';
 					//--
 					if(
-						isset($frm['appcodeunpack']['#']) AND Smart::is_nscalar($frm['appcodeunpack']['#']) AND ((string)trim((string)$frm['appcodeunpack']['#']) != '')
+						isset($frm['appcodeunpack']['#']) AND Smart::is_nscalar($frm['appcodeunpack']['#']) AND ((string)trim((string)$frm['appcodeunpack']['#']) !== '')
 						AND
-						isset($frm['appcodeunpack']['=']) AND Smart::is_nscalar($frm['appcodeunpack']['=']) AND ((string)trim((string)$frm['appcodeunpack']['=']) != '')
+						isset($frm['appcodeunpack']['=']) AND Smart::is_nscalar($frm['appcodeunpack']['=']) AND ((string)trim((string)$frm['appcodeunpack']['=']) !== '')
 						AND
-						isset($frm['appcodeunpack']['@']) AND Smart::is_nscalar($frm['appcodeunpack']['@']) AND ((string)trim((string)$frm['appcodeunpack']['@']) != '')
+						isset($frm['appcodeunpack']['@']) AND Smart::is_nscalar($frm['appcodeunpack']['@']) AND ((string)trim((string)$frm['appcodeunpack']['@']) !== '')
 						AND
-						isset($frm['appcodeunpack']['!']) AND Smart::is_nscalar($frm['appcodeunpack']['!']) AND ((string)trim((string)$frm['appcodeunpack']['!']) != '')
+						isset($frm['appcodeunpack']['!']) AND Smart::is_nscalar($frm['appcodeunpack']['!']) AND ((string)trim((string)$frm['appcodeunpack']['!']) !== '')
 					) {
 						$tmp_upd_ctx = (string) SmartHashCrypto::hmac(
 							'sha3-384',
-							(string) APPCODEPACK_DEPLOY_SECRET.'#'.((defined('SMART_FRAMEWORK_SECURITY_KEY') && ((string)SMART_FRAMEWORK_SECURITY_KEY != '')) ? SMART_FRAMEWORK_SECURITY_KEY : Smart::uuid_34()),
+							(string) APPCODEPACK_DEPLOY_SECRET.'#'.((defined('SMART_FRAMEWORK_SECURITY_KEY') && ((string)SMART_FRAMEWORK_SECURITY_KEY !== '')) ? SMART_FRAMEWORK_SECURITY_KEY : Smart::uuid_34()),
 							(string)$frm['appcodeunpack']['#'].chr(0).$frm['appcodeunpack']['@'],
 							true
 						);
@@ -814,15 +815,15 @@ final class AppCodeUnpack {
 							} else {
 								$tmp_upd_ctx = (string) SmartCipherCrypto::tf_decrypt((string)$frm['appcodeunpack']['='], (string)APPCODEPACK_DEPLOY_SECRET);
 								if(
-									((string)trim((string)$tmp_upd_ctx) != '') AND
+									((string)trim((string)$tmp_upd_ctx) !== '') AND
 									((string)$frm['appcodeunpack']['#'] === (string)SmartHashCrypto::sh3a512((string)$tmp_upd_ctx, true))
 								) {
-									SmartFileSystem::write((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php', (string)$tmp_upd_ctx);
-									if((string)SmartFileSystem::read((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php') === (string)$tmp_upd_ctx) {
+									SmartFileSysUtils::writeFile((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php', (string)$tmp_upd_ctx);
+									if((string)SmartFileSysUtils::readFile((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php') === (string)$tmp_upd_ctx) {
 										$tmp_upd_ctx = null;
 										$tmp_upd_ctx = (string) php_strip_whitespace((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php');
-										if((string)$tmp_upd_ctx != '') {
-											if(!SmartFileSystem::rename((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php', 'appcodeunpack.php', true)) {
+										if((string)$tmp_upd_ctx !== '') {
+											if(!SmartFileSysUtils::renameFileOrDir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php', 'appcodeunpack.php', true)) {
 												$a_err = 'AppCodeUnpack Update: Replace Failed !';
 											} //end if
 										} else {
@@ -840,11 +841,11 @@ final class AppCodeUnpack {
 						$tmp_upd_ctx = null;
 					} //end if
 					//--
-					$msg .= "\n".'AppCodeUnpack-Update: `'.(((string)$a_err == '') ? 'OK' : 'ERR: '.$a_err).'`';
+					$msg .= "\n".'AppCodeUnpack-Update: `'.(((string)$a_err === '') ? 'OK' : 'ERR: '.$a_err).'`';
 					//--
 				} //end if
-				if(SmartFileSystem::is_type_file(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php')) {
-					SmartFileSystem::delete((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php'); // just in case
+				if(SmartFileSysUtils::isFile(AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php')) {
+					SmartFileSysUtils::deleteFileOrDir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'appcodeunpack.php'); // just in case
 				} //end if
 				//--
 				$msg .= "\n".'AppCodeUnpack-Version: '.self::APPCODEUNPACK_VERSION;
@@ -903,7 +904,7 @@ final class AppCodeUnpack {
 			Smart::log_warning(__METHOD__.' # headers already sent');
 		} //end if else
 		//--
-		if(defined('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER') AND ((string)SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER != '')) {
+		if(defined('SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER') AND ((string)SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER !== '')) {
 			Smart::raise_error(__METHOD__.' # Standalone Apps do not support enabling SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER ...');
 			die('ERR:'.__METHOD__.': SMART_FRAMEWORK_PERSISTENT_CACHE_HANDLER should be disabled');
 		} //end if
@@ -936,7 +937,7 @@ final class AppCodeUnpack {
 			} //end if
 		} //end if
 		//--
-		if(defined('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS') AND ((string)trim((string)SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS) != '')) {
+		if(defined('SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS') AND ((string)trim((string)SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS) !== '')) {
 			if(strpos((string)SMART_FRAMEWORK_RUNTIME_TASK_ALLOWED_IPS, '<'.SmartUtils::get_ip_client().'>') === false) {
 				self::raiseXXXError(403, 'Allowed IP Address list does not contain this IP ...');
 				die('ERR:'.__METHOD__.':403#InvalidIP');
@@ -956,7 +957,7 @@ final class AppCodeUnpack {
 						(
 							(!Smart::is_nscalar(constant((string)$const)))
 							OR
-							((string)trim((string)constant((string)$const)) == '')
+							((string)trim((string)constant((string)$const)) === '')
 						)
 					)
 				) {
@@ -967,8 +968,8 @@ final class AppCodeUnpack {
 			[
 				'APPCODEUNPACK_HTML_ERRTPL', 'APPCODEUNPACK_HTML_TPL',
 				'APPCODEUNPACK_BASE_STYLES', 'APPCODEUNPACK_TOOLKIT_STYLES', 'APPCODEUNPACK_NOTIFICATION_STYLES', 'APPCODEUNPACK_LOCAL_STYLES',
-				'APPCODEUNPACK_JS_JQUERY', 'APPCODEUNPACK_JS_SMART_UTILS', 'APPCODEUNPACK_JS_SMART_DATE', 'APPCODEUNPACK_JS_SMART_CRYPTO',
-				'APPCODEUNPACK_CSS_GRITTER', 'APPCODEUNPACK_JS_GRITTER', 'APPCODEUNPACK_CSS_ALERTABLE', 'APPCODEUNPACK_JS_ALERTABLE',
+				'APPCODEUNPACK_JS_SMART_UTILS', 'APPCODEUNPACK_JS_SMART_DATE', 'APPCODEUNPACK_JS_SMART_CRYPTO', 'APPCODEUNPACK_JS_SMART_DOM',
+				'APPCODEUNPACK_CSS_NOTIFY', 'APPCODEUNPACK_JS_NOTIFY', 'APPCODEUNPACK_CSS_ALERTABLE', 'APPCODEUNPACK_JS_ALERTABLE',
 				'APPCODEUNPACK_JS_WATCH', 'APPCODEUNPACK_HTML_WATCH',
 				'APPCODEUNPACK_LOGO_SVG', 'APPCODEUNPACK_LOGO_APACHE_SVG', 'APPCODEUNPACK_LOGO_PHP_SVG', 'APPCODEUNPACK_LOGO_NETARCH_SVG',
 				'APPCODEUNPACK_LOGO_SF_SVG', 'APPCODEUNPACK_LOADING_SVG',
@@ -980,7 +981,7 @@ final class AppCodeUnpack {
 			]
 		);
 		//--
-		if(((string)trim((string)APPCODEPACK_DEPLOY_SECRET) == '') OR ((int)strlen((string)trim((string)APPCODEPACK_DEPLOY_SECRET)) < 28) OR ((int)strlen((string)trim((string)APPCODEPACK_DEPLOY_SECRET)) > 98)) { // {{{SYNC-APPCODE-CONDITION-VALIDATE-SECRET}}}
+		if(((string)trim((string)APPCODEPACK_DEPLOY_SECRET) === '') OR ((int)strlen((string)trim((string)APPCODEPACK_DEPLOY_SECRET)) < 28) OR ((int)strlen((string)trim((string)APPCODEPACK_DEPLOY_SECRET)) > 98)) { // {{{SYNC-APPCODE-CONDITION-VALIDATE-SECRET}}}
 			Smart::raise_error(__METHOD__.' # Invalid AppCodeUnpack Deploy Secret ! Must be between 28 and 98 characters ...');
 			die('ERR:'.__METHOD__.': Invalid AppCodeUnpack Deploy Secret');
 		} //end if
@@ -989,19 +990,19 @@ final class AppCodeUnpack {
 			Smart::raise_error(__METHOD__.' # Invalid AppCodeUnpack Dir: `'.AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'`');
 			die('ERR:'.__METHOD__.': Invalid AppCodeUnpack Dir');
 		} //end if
-		if(!SmartFileSystem::is_type_dir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)) {
-			SmartFileSystem::dir_create((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER, true);
+		if(!SmartFileSysUtils::isDir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)) {
+			SmartFileSysUtils::createDir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER);
 		} //end if
-		if(!SmartFileSystem::is_type_dir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)) {
+		if(!SmartFileSysUtils::isDir((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER)) {
 			Smart::raise_error(__METHOD__.' # Failed to create the AppCodeUnpack Dir: `'.AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'`');
 			die('ERR:'.__METHOD__.': Failed to create the AppCodeUnpack Dir');
 		} //end if
 		//--
-		if(SmartFileSystem::write_if_not_exists((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'.htaccess', (string)AppNetUnPackager::APP_NET_UNPACKAGER_HTACCESS_PROTECT, 'yes') != 1) { // write if not exists wit content compare
+		if(SmartFileSysUtils::writeFile((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'.htaccess', (string)AppNetUnPackager::APP_NET_UNPACKAGER_HTACCESS_PROTECT, true) !== true) { // write if not exists wit content compare
 			return 'AppCodeUnpack Base Folder .htaccess failed to be (re)written !';
 		} //end if
-		if(!SmartFileSystem::is_type_file((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'index.html')) {
-			if(SmartFileSystem::write((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'index.html', '') != 1) {
+		if(!SmartFileSysUtils::isFile((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'index.html')) {
+			if(SmartFileSysUtils::writeFile((string)AppNetUnPackager::APP_NET_UNPACKAGER_FOLDER.'index.html', '') !== true) {
 				return 'AppCodeUnpack Base Folder index.html failed to be (re)written !';
 			} //end if
 		} //end if
@@ -1041,15 +1042,15 @@ final class AppCodeUnpack {
 		// {{{SYNC-AUTH-TOKEN-SWT}}}
 		//--
 		if(
-			((string)$logout == '')
+			((string)$logout === '')
 			AND
 			isset($_SERVER['PHP_AUTH_USER'])
 			AND
 			isset($_SERVER['PHP_AUTH_PW'])
 			AND
-			((string)$username != '') AND ((string)$password != '')
+			((string)$username !== '') AND ((string)$password !== '')
 			AND
-			((string)trim((string)$_SERVER['PHP_AUTH_USER']) != '') AND ((string)trim((string)$_SERVER['PHP_AUTH_PW']) != '')
+			((string)trim((string)$_SERVER['PHP_AUTH_USER']) !== '') AND ((string)trim((string)$_SERVER['PHP_AUTH_PW']) !== '')
 			AND
 			((string)$_SERVER['PHP_AUTH_USER'] === (string)$username) AND ((string)$_SERVER['PHP_AUTH_PW'] === (string)$password)
 			AND
@@ -1067,9 +1068,9 @@ final class AppCodeUnpack {
 			$privileges = (array) Smart::list_to_array((string)SmartAuth::DEFAULT_PRIVILEGES); // {{{SYNC-SMART-DEFAULT-PRIVILEGES}}}
 			$sec_key = '';
 			if(defined('APP_AUTH_ADMIN_ENCRYPTED_SECKEY')) {
-				if((string)trim((string)APP_AUTH_ADMIN_ENCRYPTED_SECKEY) != '') {
+				if((string)trim((string)APP_AUTH_ADMIN_ENCRYPTED_SECKEY) !== '') {
 					$sec_key = (string) trim((string)APP_AUTH_ADMIN_ENCRYPTED_SECKEY);
-					if((string)$sec_key != '') {
+					if((string)$sec_key !== '') {
 						$sec_key = (string) SmartAuth::decrypt_sensitive_data((string)$sec_key, (string)$hash_of_pass);
 					} //end if
 				} //end if
@@ -1104,11 +1105,10 @@ final class AppCodeUnpack {
 		} else {
 			//-- log unsuccessful login
 			if(defined('APP_CUSTOM_LOG_PATH')) {
-				if(isset($_SERVER['PHP_AUTH_USER']) AND ((string)$_SERVER['PHP_AUTH_USER'] != '')) {
-					SmartFileSystem::write(
+				if(isset($_SERVER['PHP_AUTH_USER']) AND ((string)$_SERVER['PHP_AUTH_USER'] !== '')) {
+					SmartFileSysUtils::writeAppendToFile(
 					APP_CUSTOM_LOG_PATH.'auth-fail-'.date('Y-m-d@H').'.log',
-						'[FAIL]'."\t".Smart::normalize_spaces((string)\date('Y-m-d H:i:s O'))."\t".Smart::normalize_spaces((string)$_SERVER['PHP_AUTH_USER'])."\t".Smart::normalize_spaces((string)SmartUtils::get_ip_client())."\t".Smart::normalize_spaces((string)SmartUtils::get_visitor_useragent())."\n",
-						'a'
+						'[FAIL]'."\t".Smart::normalize_spaces((string)\date('Y-m-d H:i:s O'))."\t".Smart::normalize_spaces((string)$_SERVER['PHP_AUTH_USER'])."\t".Smart::normalize_spaces((string)SmartUtils::get_ip_client())."\t".Smart::normalize_spaces((string)SmartUtils::get_visitor_useragent())."\n"
 					);
 				} //end if
 			} //end if
@@ -1125,7 +1125,7 @@ final class AppCodeUnpack {
 				'401 Unauthorized',
 				'Authorization Required',
 				'Login Failed. Either you supplied the wrong credentials or your browser doesn\'t understand how to supply the credentials required.',
-				(string) (((string)$logout != '') ? '<script>self.location=\''.Smart::escape_js(self::APPCODEUNPACK_SCRIPT).'\'</script>' : '')
+				(string) (((string)$logout !== '') ? '<script>self.location=\''.Smart::escape_js(self::APPCODEUNPACK_SCRIPT).'\'</script>' : '')
 			));
 			//--
 		} //end if
@@ -1147,7 +1147,7 @@ final class AppCodeUnpack {
 		]);
 		//--
 		if(!headers_sent()) {
-			if((string)trim((string)$out) != '') {
+			if((string)trim((string)$out) !== '') {
 				http_response_code(202); // for JSON output OK this service must answer 202 (not default 200) to differentiate from other used codes (ex: HTML)
 			} else {
 				http_response_code(502); // for JSON output ERR this service must answer 502 to differentiate from other used codes (ex: HTML)
@@ -1261,12 +1261,12 @@ final class AppCodeUnpack {
 				'CSS-BASE-STYLES' 		=> (string) (defined('APPCODEUNPACK_BASE_STYLES') ? APPCODEUNPACK_BASE_STYLES : ''),
 				'CSS-NOTIF-STYLES' 		=> (string) (defined('APPCODEUNPACK_NOTIFICATION_STYLES') ? APPCODEUNPACK_NOTIFICATION_STYLES : ''),
 				'CSS-LOCAL-STYLES' 		=> (string) (defined('APPCODEUNPACK_LOCAL_STYLES') ? APPCODEUNPACK_LOCAL_STYLES : ''),
-				'JS-JQUERY' 			=> (string) (defined('APPCODEUNPACK_JS_JQUERY') ? APPCODEUNPACK_JS_JQUERY : ''),
 				'JS-SMART-UTILS' 		=> (string) (defined('APPCODEUNPACK_JS_SMART_UTILS') ? APPCODEUNPACK_JS_SMART_UTILS : ''),
 				'JS-SMART-DATE' 		=> (string) (defined('APPCODEUNPACK_JS_SMART_DATE') ? APPCODEUNPACK_JS_SMART_DATE : ''),
 				'JS-SMART-CRYPTO' 		=> (string) (defined('APPCODEUNPACK_JS_SMART_CRYPTO') ? APPCODEUNPACK_JS_SMART_CRYPTO : ''),
-				'CSS-GRITTER' 			=> (string) (defined('APPCODEUNPACK_CSS_GRITTER') ? APPCODEUNPACK_CSS_GRITTER : ''),
-				'JS-GRITTER' 			=> (string) (defined('APPCODEUNPACK_JS_GRITTER') ? APPCODEUNPACK_JS_GRITTER : ''),
+				'JS-SMART-DOM' 			=> (string) (defined('APPCODEUNPACK_JS_SMART_DOM') ? APPCODEUNPACK_JS_SMART_DOM : ''),
+				'CSS-NOTIFY' 			=> (string) (defined('APPCODEUNPACK_CSS_NOTIFY') ? APPCODEUNPACK_CSS_NOTIFY : ''),
+				'JS-NOTIFY' 			=> (string) (defined('APPCODEUNPACK_JS_NOTIFY') ? APPCODEUNPACK_JS_NOTIFY : ''),
 				'CSS-ALERTABLE' 		=> (string) (defined('APPCODEUNPACK_CSS_ALERTABLE') ? APPCODEUNPACK_CSS_ALERTABLE : ''),
 				'JS-ALERTABLE' 			=> (string) (defined('APPCODEUNPACK_JS_ALERTABLE') ? APPCODEUNPACK_JS_ALERTABLE : ''),
 				'CSS-APPCODEUNPACK' 	=> (string) (defined('APPCODEUNPACK_CSS_LOCAL_FX') ? APPCODEUNPACK_CSS_LOCAL_FX : ''),
@@ -1292,7 +1292,7 @@ final class AppCodeUnpack {
 		);
 		//--
 		if(!headers_sent()) {
-			if((string)trim((string)$out) != '') {
+			if((string)trim((string)$out) !== '') {
 				http_response_code(203); // for HTML output OK this service must answer 203 (not default 200) to differentiate from other used codes (ex: JSON)
 			} else {
 				http_response_code(504); // for HTML output ERR this service must answer 504 to differentiate from other used codes (ex: JSON)
@@ -1312,7 +1312,7 @@ final class AppCodeUnpack {
 		//--
 		$value = (string) SmartFrameworkSecurity::PrepareSafeHeaderValue((string)$value);
 		//--
-		if((string)$value == '') {
+		if((string)$value === '') {
 			trigger_error(__CLASS__.'::'.__FUNCTION__.'() # '.'Trying to set an empty header (after filtering the value) with original value of: '.$original_value, E_USER_WARNING);
 			return;
 		} //end if
@@ -1341,39 +1341,39 @@ final class AppCodeUnpack {
 		if(!SmartFileSysUtils::checkIfSafePath((string)$the_last_unpack_logfile)) {
 			return 'Invalid Upgrade Log Path: '.$the_last_unpack_logfile;
 		} //end if
-		if(!SmartFileSystem::is_type_file((string)$the_last_unpack_logfile)) {
+		if(!SmartFileSysUtils::isFile((string)$the_last_unpack_logfile)) {
 			return 'The Upgrade Log Path cannot be found: '.$the_last_unpack_logfile;
 		} //end if
 		//--
-		if(SmartFileSystem::is_type_file((string)$path_to_upgrade_script)) {
+		if(SmartFileSysUtils::isFile((string)$path_to_upgrade_script)) {
 			//--
 			$upgr_lint_test = (string) php_strip_whitespace((string)$path_to_upgrade_script);
 			//--
-			if((string)$upgr_lint_test != '') {
+			if((string)$upgr_lint_test !== '') {
 				//--
-				SmartFileSystem::write((string)$the_last_unpack_logfile, "\n\n".'##### UPGRADE: Running '.$path_to_upgrade_script.' ...', 'a'); // apend to log
+				SmartFileSysUtils::writeAppendToFile((string)$the_last_unpack_logfile, "\n\n".'##### UPGRADE: Running '.$path_to_upgrade_script.' ...'); // apend to log
 				//--
 				try {
 					AppCodeUnpackIncludeUpgradeScript((string)$path_to_upgrade_script); // if not OK must THROW ERROR
-					SmartFileSystem::write((string)$the_last_unpack_logfile, "\n\n".'### '.$path_to_upgrade_script.' [OK]', 'a'); // apend to log
 				} catch (Exception $e) {
 					$the_upgr_err = (string) $e->getMessage();
-					SmartFileSystem::write((string)$the_last_unpack_logfile, "\n\n".'### '.$path_to_upgrade_script.' [ERRORS]: '.$the_upgr_err, 'a'); // apend to log
+					SmartFileSysUtils::writeAppendToFile((string)$the_last_unpack_logfile, "\n\n".'### '.$path_to_upgrade_script.' [ERRORS]: '.$the_upgr_err); // apend to log
 					return 'Running the UPGRADE PHP script generated some errors: '.$the_upgr_err;
 				} //end try catch
+				SmartFileSysUtils::writeAppendToFile((string)$the_last_unpack_logfile, "\n\n".'### '.$path_to_upgrade_script.' [OK]'); // apend to log
 				//--
 			} else {
 				//--
-				SmartFileSystem::write((string)$the_last_unpack_logfile, "\n\n".'##### UPGRADE ERROR: Failed to Run '.$path_to_upgrade_script.' (appear to have some errors) ...', 'a'); // apend to log
+				SmartFileSysUtils::writeAppendToFile((string)$the_last_unpack_logfile, "\n\n".'##### UPGRADE ERROR: Failed to Run '.$path_to_upgrade_script.' (appear to have some errors) ...'); // apend to log
 				//--
 			} //end if else
 			//--
-			SmartFileSystem::delete((string)$path_to_upgrade_script);
-			if(SmartFileSystem::path_exists((string)$path_to_upgrade_script)) {
+			SmartFileSysUtils::deleteFileOrDir((string)$path_to_upgrade_script);
+			if(SmartFileSysUtils::pathExists((string)$path_to_upgrade_script)) {
 				return 'The APPCODE UPGRADE PHP script could not be removed ...';
 			} //end if
 			//--
-			SmartFileSystem::write((string)$the_last_unpack_logfile, "\n\n".'##### UPGRADE: Removing the '.$path_to_upgrade_script.' ...', 'a'); // apend to log
+			SmartFileSysUtils::writeAppendToFile((string)$the_last_unpack_logfile, "\n\n".'##### UPGRADE: Removing the '.$path_to_upgrade_script.' ...'); // apend to log
 			//--
 		} //end if
 		//--
@@ -1389,7 +1389,7 @@ final class AppCodeUnpack {
 		if(!defined('APPCODEPACK_APP_ID')) {
 			return 'APPCODEPACK_APP_ID is not defined';
 		} //end if
-		if(((string)trim((string)APPCODEPACK_APP_ID) == '') OR (!SmartFileSysUtils::checkIfSafeFileOrDirName((string)APPCODEPACK_APP_ID))) {
+		if(((string)trim((string)APPCODEPACK_APP_ID) === '') OR (!SmartFileSysUtils::checkIfSafeFileOrDirName((string)APPCODEPACK_APP_ID))) {
 			return 'Invalid AppID Path: '.APPCODEPACK_APP_ID;
 		} //end if
 		//--
@@ -1407,10 +1407,10 @@ final class AppCodeUnpack {
 			return 'Invalid Maintenance 503 File Path: '.$path_to_maintenance_503_file;
 		} //end if
 		//--
-		if(SmartFileSystem::is_type_file((string)$path_to_maintenance_file)) {
+		if(SmartFileSysUtils::isFile((string)$path_to_maintenance_file)) {
 			//--
-			SmartFileSystem::rename((string)$path_to_maintenance_file, (string)$path_to_maintenance_503_file, true);
-			if(SmartFileSystem::is_type_file((string)$path_to_maintenance_file)) {
+			SmartFileSysUtils::renameFileOrDir((string)$path_to_maintenance_file, (string)$path_to_maintenance_503_file, true);
+			if(SmartFileSysUtils::isFile((string)$path_to_maintenance_file)) {
 				return 'Maintenance File could not be renamed to Maintenance 503 File Path: '.$path_to_maintenance_file.' # '.$path_to_maintenance_503_file;
 			} //end if
 			//--
@@ -1419,6 +1419,7 @@ final class AppCodeUnpack {
 		return '';
 		//--
 	} //END FUNCTION
+
 
 
 } //END CLASS

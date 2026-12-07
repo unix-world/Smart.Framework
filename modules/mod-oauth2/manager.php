@@ -16,16 +16,16 @@ define('SMART_APP_MODULE_AREA', 'SHARED'); // INDEX, ADMIN, SHARED
 define('SMART_APP_MODULE_AUTH', true);
 
 
-final class SmartAppIndexController extends AbstractController {}
+final class SmartAppIndexController extends abstractController {}
 
-final class SmartAppTaskController  extends AbstractController {}
+final class SmartAppAdminController extends abstractController {}
 
-final class SmartAppAdminController extends AbstractController {}
+final class SmartAppTaskController  extends abstractController {}
 
 
-abstract class AbstractController extends SmartAbstractAppController {
+abstract class abstractController extends SmartAbstractAppController {
 
-	// v.20260816
+	// v.20261203
 
 	private const OAUTH2_PRIV_KEY_SUFFIX = '|OAuth2Cli*';
 
@@ -84,7 +84,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 		//--
 
 		//--
-		$homeLink = (string) $this->ControllerGetParam('url-script');
+		$homeLink = (string) $this->ControllerGetParam('url-sscript');
 		$arrNameSpaces = [];
 		//--
 		if(SmartEnvironment::isAdminArea() === true) { // allow: adm/tsk ; but this controller does not extends in a task controller
@@ -137,6 +137,24 @@ abstract class AbstractController extends SmartAbstractAppController {
 				//--
 				break;
 
+			case 'view-or-register':
+				//--
+				$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
+				if((string)$id === '') {
+					$this->PageViewSetCfg('error', 'ID is Empty');
+					return 400;
+				} //end if
+				//--
+				$data = (array) \SmartModExtLib\Oauth2\Oauth2Api::getApiData((string)$id);
+				$url = (string) $this->ControllerGetParam('url-sscript').'?page=oauth2.manager&action=new-form';
+				if((int)Smart::array_size($data) > 0) {
+					$url = (string) $this->ControllerGetParam('url-sscript').'?page=oauth2.manager&action=view-data&id='.Smart::escape_url((string)$id);
+				} //end if
+				//--
+				$this->PageViewSetRedirectUrl((string)$url, 302);
+				//--
+				break;
+
 			case 'new-form': // Form for Add new Record (OUTPUTS: HTML)
 				//--
 				$template = (string) trim((string)$this->RequestVarGet('template', '', 'string'));
@@ -159,9 +177,10 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'main' 	=> (string) SmartMarkersTemplating::render_file_template(
 								(string) $this->ControllerGetParam('module-view-path').'form-templates.mtpl.htm',
 								[
-									'ACTIONS-URL' 		=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=',
+									'ACTIONS-URL' 		=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=',
 									'TXT-TITLE' 		=> (string) $this->translator->text('tpl-title'),
 									'TXT-HINT' 			=> (string) $this->translator->text('tpl-hint'),
+									'TXT-NO-TPLS' 		=> (string) $this->translator->text('tpl-none'),
 									'BTN-LBL-NEXT' 		=> (string) $this->translator->text('tpl-button'),
 									'BTN-LBL-CANCEL' 	=> (string) $this->translator->text('btn-cancel'),
 									'FORM-URL-CANCEL' 	=> (string) $url_cancel,
@@ -206,7 +225,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'PATTERN-VALID-ID' 		=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_PATTERN_VALID_ID,
 							'REGEX-VALID-ID' 		=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_REGEX_VALID_ID,
 							'DEFAULT-REDIRECT-URL' 	=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_STANDALONE_REDIRECT_URL, // {{{SYNC-OAUTH2-DEFAULT-REDIRECT-URL}}}
-							'ACTIONS-URL' 			=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=new-add',
+							'ACTIONS-URL' 			=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=new-add',
 							'TPL-AUTH-URL-PARAMS' 	=> (string) SmartMarkersTemplating::escape_template((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_AUTHORIZE_URL_PARAMS),
 							'TPL-AUTH-URL-CHPART' 	=> (string) SmartMarkersTemplating::escape_template((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_AUTHORIZE_URL_CHPART),
 							'IS-EDIT-FORM' 			=> (string) 'no',
@@ -294,7 +313,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 				if(is_array($test)) {
 					$status = 'OK';
 					$message = (string) Smart::escape_html((string)$this->translator->text('api-init-ok'));
-					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal&redir=';
+					$redirect = (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal&redir=';
 					if(isset($data['template_redir']) && !empty($data['template_redir'])) {
 						$redirect .= (string) Smart::escape_url((string)$data['template_redir']);
 					} else {
@@ -363,7 +382,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 				if(is_array($test)) {
 					$status = 'OK';
 					$message = (string) Smart::escape_html((string)$this->translator->text('api-reinit-ok'));
-					$redirect = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal&redir=';
+					$redirect = (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=close-modal&redir=';
 					if(isset($data['template_redir']) && !empty($data['template_redir'])) {
 						$redirect .= (string) Smart::escape_url((string)$data['template_redir']);
 					} else {
@@ -408,7 +427,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 					$template = (string) $id;
 				} //end if
 				//--
-				$url_cancel = (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=view-data&id='.Smart::escape_url((string)($data['id'] ?? null));
+				$url_cancel = (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=view-data&id='.Smart::escape_url((string)($data['id'] ?? null));
 				if((string)$template !== '') {
 					$tmpData = (array) $this->readYamlTemplate((string)$template);
 					if(((int)Smart::array_size($tmpData) <= 0) OR ((string)($tmpData['id'] ?? null) !== (string)$id)) {
@@ -438,7 +457,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'PATTERN-VALID-ID' 		=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_PATTERN_VALID_ID,
 							'REGEX-VALID-ID' 		=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_REGEX_VALID_ID,
 							'DEFAULT-REDIRECT-URL' 	=> (string) \SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_STANDALONE_REDIRECT_URL, // {{{SYNC-OAUTH2-DEFAULT-REDIRECT-URL}}}
-							'ACTIONS-URL' 			=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=reinit-update',
+							'ACTIONS-URL' 			=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=reinit-update',
 							'TPL-AUTH-URL-PARAMS' 	=> (string) SmartMarkersTemplating::escape_template((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_AUTHORIZE_URL_PARAMS),
 							'TPL-AUTH-URL-CHPART' 	=> (string) SmartMarkersTemplating::escape_template((string)\SmartModExtLib\Oauth2\Oauth2Api::OAUTH2_AUTHORIZE_URL_CHPART),
 							'IS-EDIT-FORM' 			=> (string) 'yes',
@@ -510,6 +529,12 @@ abstract class AbstractController extends SmartAbstractAppController {
 					return 400;
 				} //end if
 				//--
+				$possibleTemplate = (array) $this->readYamlTemplate((string)$id);
+				$appLogo = '';
+				if((int)Smart::array_size($possibleTemplate) > 0) {
+					$appLogo = (string) trim((string)($possibleTemplate['logo'] ?? null));
+				} //end if
+				//--
 				$haveRefreshToken = true;
 				if((string)trim((string)$data['refresh_token']) === '') {
 					$haveRefreshToken = false;
@@ -533,6 +558,15 @@ abstract class AbstractController extends SmartAbstractAppController {
 					} //end if
 				} //end if
 				//--
+				$linkManualUpdateAccessToken = '';
+				if(
+					(SmartAuth::test_login_privilege('super-admin') === true)
+					OR // {{{SYNC-ALLOW-MANUAL-UPDATE-TOKEN}}}
+					(SmartAuth::test_login_privilege('oauth2:m-update') === true)
+				) {
+					$linkManualUpdateAccessToken = (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=update-access-token&id='.Smart::escape_url((string)$id);
+				} //end if
+				//--
 				$dataTranslations = [];
 				foreach($data as $key => $val) {
 					$dataTranslations[(string)$key] = (string) $this->translator->text('db-fld-'.$key);
@@ -546,6 +580,11 @@ abstract class AbstractController extends SmartAbstractAppController {
 						[
 							//--
 							'THE-TITLE' 				=> (string) $title,
+							//--
+							'APP-TPL-LOGO' 				=> (string) $appLogo, // only if the app ID have the same name as the template will have a logo
+							//--
+							'LINK-MANUAL-UPDATE' 		=> (string) $linkManualUpdateAccessToken,
+							'TXT-MANUAL-UPDATE' 		=> (string) $this->translator->text('token-update-ttl'),
 							//--
 							'BTN-GO-BACK' 				=> (string) $this->translator->text('btn-go-back'),
 							'BTN-TK-DISPLAY' 			=> (string) $this->translator->text('display-btn-token'),
@@ -583,10 +622,10 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'TXT-NO' 					=> (string) $this->translator->text('no'),
 							//--
 							'DATE-NOW' 					=> (string) date('Y-m-d H:i:s O'),
-							'ACTION-GET-TOKEN' 			=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=get-the-access-token&id='.Smart::escape_url((string)$id),
-							'ACTION-REFRESH-TOKEN' 		=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=refresh-token&id='.Smart::escape_url((string)$id),
-							'ACTION-REINIT-TOKEN' 		=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=reinit-token-form&id='.Smart::escape_url((string)$id),
-							'ACTION-DELETE-TOKEN' 		=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=delete-token&id='.Smart::escape_url((string)$id),
+							'ACTION-GET-TOKEN' 			=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=get-the-access-token&id='.Smart::escape_url((string)$id),
+							'ACTION-REFRESH-TOKEN' 		=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=refresh-token&id='.Smart::escape_url((string)$id),
+							'ACTION-REINIT-TOKEN' 		=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=reinit-token-form&id='.Smart::escape_url((string)$id),
+							'ACTION-DELETE-TOKEN' 		=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=delete-token&id='.Smart::escape_url((string)$id),
 							'HAVE-REFRESH-TOKEN' 		=> (string) (($haveRefreshToken === true) ? 'yes' : 'no'),
 							'IS-EXPIRING' 				=> (string) (($isExpiringToken === true) ? 'yes' : 'no'), // {{{SYNC-TOKEN-NON-EXPIRING-TEST}}}
 							'IS-EXPIRED' 				=> (string) (($isExpired === true) ? 'yes' : 'no'),
@@ -601,9 +640,141 @@ abstract class AbstractController extends SmartAbstractAppController {
 				//--
 				break;
 
-			case 'refresh-token': // Refresh the Token for an API (OUTPUTS: HTML)
+			case 'delete-token': // Delete the Token for an API (OUTPUTS: HTML)
+				//--
+				$this->PageViewSetCfg('rawpage', true);
+				//--
+				$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
+				//--
+				$result = 'FAIL';
+				$message = 'Error, ID is Empty';
+				$img = 'lib/framework/img/sign-error.svg';
+				if((string)$id !== '') {
+					$del = (int) \SmartModExtLib\Oauth2\Oauth2Api::deleteApiAccessToken((string)$id);
+					$result = 'ERROR';
+					$message = 'Failed';
+					$img = 'lib/framework/img/sign-warn.svg';
+					if((int)$del === 1) {
+						$result = 'OK';
+						$message = 'OK';
+						$img = 'lib/framework/img/sign-ok.svg';
+					} //end if else
+				} //end if
+				//--
+				$title = (string) $this->translator->text('api-delete');
+				//--
+				$json = (string) SmartViewHtmlHelpers::js_ajax_replyto_html_form((string)$result, (string)$title, '<img src="'.Smart::escape_html((string)$img).'"><br>'.Smart::escape_html((string)$id.': '.$message));
+				//--
+				$this->PageViewSetVar('main', (string)$json);
+				//--
+				return;
+				//--
+				break;
+
+			case 'refresh-token': // Refresh the Token for an API (OUTPUTS: JSON)
+				//--
+				$this->PageViewSetCfg('rawpage', true);
+				//--
+				$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
+				//--
+				$result = 'FAIL';
+				$message = 'Error, ID is Empty';
+				$img = 'lib/framework/img/sign-error.svg';
+				if((string)$id !== '') {
+					$upd = (array) \SmartModExtLib\Oauth2\Oauth2Api::updateApiAccessToken((string)$id);
+					$result = 'ERROR';
+					$message = 'Failed';
+					$img = 'lib/framework/img/sign-warn.svg';
+					if((int)Smart::array_size($upd) > 0) {
+						$result = 'OK';
+						$message = 'OK';
+						$img = 'lib/framework/img/sign-ok.svg';
+					} //end if else
+				} //end if
+				//--
+				$title = (string) $this->translator->text('api-token-refresh');
+				//--
+				$json = (string) SmartViewHtmlHelpers::js_ajax_replyto_html_form((string)$result, (string)$title, '<img src="'.Smart::escape_html((string)$img).'"><br>'.Smart::escape_html((string)$id.': '.$message));
+				//--
+				$this->PageViewSetVar('main', (string)$json);
+				//--
+				return;
+				//--
+				break;
+
+			case 'update-do-access-token': // (Manually) Updates the Access Token for an API (OUTPUTS: JSON)
+				//--
+				if(
+					(SmartAuth::test_login_privilege('super-admin') !== true)
+					AND // {{{SYNC-ALLOW-MANUAL-UPDATE-TOKEN}}}
+					(SmartAuth::test_login_privilege('oauth2:m-update') !== true)
+				) {
+					$this->PageViewSetCfg('error', 'Access Restricted');
+					return 403;
+				} //end if
+				//--
+				$this->PageViewSetCfg('rawpage', true);
+				//--
+				$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
+				$frm = $this->RequestVarGet('frm', [], 'array');
+				//--
+				$result = 'FAIL';
+				$message = 'Error, Empty or Invalid Data';
+				$img = 'lib/framework/img/sign-error.svg';
+				if((string)$id !== '') {
+					if((int)Smart::array_size($frm) > 0) {
+						$frm['access-token'] = (string) trim((string)($frm['access-token'] ?? null));
+						$frm['access-expires'] = (string) trim((string)($frm['access-expires'] ?? null));
+						if(
+							((string)$frm['access-token'] !== '')
+							AND
+							((int)strlen((string)$frm['access-token']) <= 4096)
+							AND
+							((string)$frm['access-expires'] !== '')
+							AND
+							((int)strtotime((string)$frm['access-expires']) >= (int)time())
+						) {
+							//--
+							$data = (array) \SmartModExtLib\Oauth2\Oauth2Api::getApiData((string)$id);
+							if((int)Smart::array_size($data) > 0) {
+								//--
+								$okUpd = (int) \SmartModExtLib\Oauth2\Oauth2Api::updateManuallyTheApiAccessToken((string)$id, (string)$frm['access-token'], (string)$frm['access-expires']);
+								//--
+								if($okUpd === 1) {
+									$result = 'OK';
+									$message = 'OK';
+									$img = 'lib/framework/img/sign-ok.svg';
+								} else {
+									$message = 'Update Failed: '.(int)$okUpd;
+								} //end if else
+								//--
+							} //end if
+						} //end if
+					} //end if
+				} //end if
+				//--
+				$title = (string) $this->translator->text('token-update-ttl');
+				//--
+				$json = (string) SmartViewHtmlHelpers::js_ajax_replyto_html_form((string)$result, (string)$title, '<img src="'.Smart::escape_html((string)$img).'"><br>'.Smart::escape_html((string)$id.': '.$message));
+				//--
+				$this->PageViewSetVar('main', (string)$json);
+				//--
+				return;
+				//--
+				break;
+
+			case 'update-access-token': // (Manually) Updates the Access Token for an API (OUTPUTS: HTML / Form)
 				//--
 				$this->PageViewSetCfg('template-file', 'template-modal.htm');
+				//--
+				if(
+					(SmartAuth::test_login_privilege('super-admin') !== true)
+					AND // {{{SYNC-ALLOW-MANUAL-UPDATE-TOKEN}}}
+					(SmartAuth::test_login_privilege('oauth2:m-update') !== true)
+				) {
+					$this->PageViewSetCfg('error', 'Access Restricted');
+					return 403;
+				} //end if
 				//--
 				$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
 				if((string)$id === '') {
@@ -611,22 +782,45 @@ abstract class AbstractController extends SmartAbstractAppController {
 					return 400;
 				} //end if
 				//--
-				$upd = (array) \SmartModExtLib\Oauth2\Oauth2Api::updateApiAccessToken((string)$id);
-				if((int)Smart::array_size($upd) > 0) {
-					$result = 'OK';
-					$img = 'lib/framework/img/sign-ok.svg';
-				} else {
-					$result = 'FAILED';
-					$img = 'lib/framework/img/sign-warn.svg';
-				} //end if else
+				$data = (array) \SmartModExtLib\Oauth2\Oauth2Api::getApiData((string)$id);
+				if((int)Smart::array_size($data) <= 0) {
+					$this->PageViewSetCfg('error', 'ID Not Found');
+					return 400;
+				} //end if
 				//--
-				$title = (string) $this->translator->text('api-token-refresh');
+				$possibleTemplate = (array) $this->readYamlTemplate((string)$id);
+				$appLogo = '';
+				if((int)Smart::array_size($possibleTemplate) > 0) {
+					$appLogo = (string) trim((string)($possibleTemplate['logo'] ?? null));
+				} //end if
+				//--
+				$title = (string) $this->translator->text('token-update-ttl');
 				//--
 				$this->PageViewSetVars([
 					'title' => (string) $title,
-					'main' => '<h1 style="color:#666699;!important">'.Smart::escape_html((string)$title).'</h1><h2>'.Smart::escape_html((string)$id).'</h2><div style="font-size:2rem; font-weight:bold;">Status: ['.Smart::escape_html((string)$result).' ]<br><img width="96" height="96" src="'.Smart::escape_html((string)$img).'"></div><div><br><br><img src="lib/framework/img/loading-spin.svg" width="48" height="48"></div>'.
-					'<script>smartJ$Browser.RefreshParent();</script>'.
-					'<script>setTimeout(function(){ self.location=\''.Smart::escape_js((string)$this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=view-data&id='.Smart::escape_url((string)$id)).'\'; }, 3000);</script>'
+					'main' => (string) SmartMarkersTemplating::render_file_template(
+						(string) $this->ControllerGetParam('module-view-path').'update-token.mtpl.htm',
+						[
+							//--
+							'BTN-GO-BACK' 				=> (string) $this->translator->text('btn-go-back'),
+							//--
+							'ID' 						=> (string) $id,
+							'ACTION-UPDATE-TOKEN' 		=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=update-do-access-token',
+							//--
+							'THE-TITLE' 				=> (string) $title,
+							//--
+							'APP-TPL-LOGO' 				=> (string) $appLogo, // only if the app ID have the same name as the template will have a logo
+							//--
+							'DATE-NOW' 					=> (string) date('Y-m-d H:i:s O'),
+							'DATE-NEXT' 				=> (string) date('Y-m-d H:i:s O', strtotime('+1 day')),
+							//--
+							'TXT-ID' 					=> (string) $this->translator->text('db-fld-id'),
+							'TXT-ACCESS-TOKEN' 			=> (string) $this->translator->text('db-fld-access_token'),
+							'TXT-ACCESS-EXP-TOKEN' 		=> (string) $this->translator->text('db-fld-access_expire_time'),
+							'TXT-BTN-UPD' 				=> (string) $this->translator->text('token-update-btn'),
+							//--
+						]
+					)
 				]);
 				//--
 				break;
@@ -707,7 +901,7 @@ abstract class AbstractController extends SmartAbstractAppController {
 						(string) $this->ControllerGetParam('module-view-path').'display-token.mtpl.htm',
 						[
 							//--
-							'URL-BACK' 			=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=view-data&id='.Smart::escape_url((string)$id),
+							'URL-BACK' 			=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=view-data&id='.Smart::escape_url((string)$id),
 							//--
 							'TITLE' 			=> (string) $title,
 							'ID' 				=> (string) $id,
@@ -720,6 +914,8 @@ abstract class AbstractController extends SmartAbstractAppController {
 							'TXT-STATUS' 		=> (string) $this->translator->text('token-status'),
 							'TXT-ID' 			=> (string) $this->translator->text('token-id'),
 							'TXT-TOKEN' 		=> (string) $this->translator->text('token-label'),
+							'TXT-PRIVATE' 		=> (string) $this->translator->text('token-private'),
+							'TXT-RESTRICTED' 	=> (string) $this->translator->text('token-restricted'),
 							'TXT-CLIPBOARD' 	=> (string) $this->translator->text('copy-to-clipboard'),
 							'TXT-CLIPBOARD-OK' 	=> (string) $this->translator->text('copy-to-clipboard-ok'),
 							'TXT-CLIPBOARD-ERR' => (string) $this->translator->text('copy-to-clipboard-err'),
@@ -729,34 +925,6 @@ abstract class AbstractController extends SmartAbstractAppController {
 							//--
 						]
 					)
-				]);
-				//--
-				break;
-
-			case 'delete-token': // Delete the Token for an API (OUTPUTS: HTML)
-				//--
-				$this->PageViewSetCfg('template-file', 'template-modal.htm');
-				//--
-				$id = (string) trim((string)$this->RequestVarGet('id', '', 'string'));
-				if((string)$id === '') {
-					$this->PageViewSetCfg('error', 'ID is Empty');
-					return 400;
-				} //end if
-				//--
-				$del = (int) \SmartModExtLib\Oauth2\Oauth2Api::deleteApiAccessToken((string)$id);
-				if((int)$del === 1) {
-					$result = 'OK';
-				} else {
-					$result = 'FAILED';
-				} //end if else
-				//--
-				$title = (string) $this->translator->text('api-delete');
-				//--
-				$this->PageViewSetVars([
-					'title' => (string) $title,
-					'main' => '<h1 style="color:#FF3300;!important">'.Smart::escape_html((string)$title).'</h1><h2>'.Smart::escape_html((string)$id).'</h2><h3>[ '.Smart::escape_html((string)$result).' ]</h3><br><div><center><img src="lib/framework/img/loading-spin.svg" width="64" height="64"></center></div>'.
-					'<script>smartJ$Browser.RefreshParent();</script>'.
-					'<script>smartJ$Browser.CloseDelayedModalPopUp();</script>'
 				]);
 				//--
 				break;
@@ -855,9 +1023,9 @@ abstract class AbstractController extends SmartAbstractAppController {
 						[
 							//--
 							'RELEASE-HASH' 		=> (string) $this->ControllerGetParam('release-hash'),
-							'CURRENT-SCRIPT' 	=> (string) $this->ControllerGetParam('url-script'),
+							'CURRENT-SCRIPT' 	=> (string) $this->ControllerGetParam('url-sscript'),
 							'HOME-LINK' 		=> (string) $homeLink,
-							'ACTIONS-URL' 		=> (string) $this->ControllerGetParam('url-script').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=',
+							'ACTIONS-URL' 		=> (string) $this->ControllerGetParam('url-sscript').'?page='.Smart::escape_url((string)$this->ControllerGetParam('controller')).'&action=',
 							'AREAS' 			=> (array)  $arrNameSpaces,
 							'CRR-TIME' 			=> (int)    time(),
 							//--

@@ -15,7 +15,7 @@ define('SMART_APP_MODULE_AUTH', true); // requires auth always
 
 /**
  * Admin Area Controller
- * @version 20260128
+ * @version 20261110
  * @ignore
  *
  * @requires define('SMART_FRAMEWORK_DB_ADMIN_ALLOW', true); // set in config-admin.php
@@ -886,7 +886,7 @@ final class SmartAppAdminController extends SmartAbstractAppController {
 					$time = microtime(true);
 					$mongo = \SmartModDataModel\DbAdmin\MongoDbAdmin::getInstance();
 					if(!$mongo) {
-						\Smart::log_warning(__METHOD__.'() MongoDB Instance is not available ...');
+						Smart::log_warning(__METHOD__.'() MongoDB Instance is not available ...');
 						$error[] = 'ERROR: MongoDB Instance is N/A';
 					} //end if
 					try {

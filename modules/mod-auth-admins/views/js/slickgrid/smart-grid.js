@@ -1,20 +1,21 @@
 
-// JS: Smart Grid Object (SlickGrid + NavPager)
+// JS: Smart Grid Object (SlickGrid + NavPager + Session/Local Storage)
 // (c) 2006-present unix-world.org - all rights reserved
-// v.20260902
+// v.20261110
 
-// DEPENDS: jQuery, smartJ$Utils, smartJ$Browser, Growl (jQuery Gritter / jQuery Toastr), jQuery SlickGrid, jQuery SimplePagination
+// DEPENDS: jQuery, smartJ$Utils, smartJ$Dom, smartJ$Browser, Growl (Notify), jQuery SlickGrid, jQuery SimplePagination
 
 //================== [ES6]
 
-if(typeof(SmartGrid) != 'undefined') { // fix for load by ajax tabs
+if(typeof(SmartGrid) !== 'undefined') { // fix for load by ajax tabs
 
 	console.warn('SmartGrid class has been already loaded !');
 
 } else {
 
-const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePrefix, sortColumn, sortDir, sortType, formNameID=null, showLoadNotification=true, notifCssGrowlClass=null, evcode=null) { // OBJECT-CLASS
+const SmartGrid = class{constructor(gridID, infoListID, jsonURL, localStorageSavePrefix, sortColumn, sortDir, sortType, formNameID=null, showLoadNotification=true, notifCssGrowlClass=null, evcode=null, useLocalStorage=false) { // OBJECT-CLASS
 	const _N$ = 'SmartGrid';
+	const VER = '20261110';
 
 	// -> dynamic (new)
 	const _C$ = this; // self referencing
@@ -26,6 +27,7 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	const $ = jQuery; // jQuery referencing
 
 	const _Utils$ = smartJ$Utils;
+	const _Dom$ = smartJ$Dom;
 	const _BwUtils$ = smartJ$Browser;
 
 	const _Grid$ = Slick.Grid;
@@ -35,7 +37,7 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	//gridID 					= 'MyGrid'; 			// the HTML ID of the Grid Element (div)
 	//infoListID 				= 'MyListInfo'; 		// the HTML ID of the InfoList Element
 	//jsonURL 					= 'data/grid/json';		// the URL to Json Data to load into Grid
-	//cookieStorePrefix 		= 'myCookie';			// the Cookie name to be used to save Grid status
+	//localStorageSavePrefix 	= 'myGrid';				// the Local Storage key name to be used to save Grid status
 	//sortColumn 				= 'id'; 				// sorting field;
 	//sortDir 					= 'ASC'; 				// sorting direction: ASC / DESC
 	//sortType 					= ''; 					// sorting type: 'text' / 'numeric' (applies only with clientSort and is not used for Server-Side sort);
@@ -47,27 +49,41 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	//--
 
 	//-- CHECKS
-	if((jsonURL == undefined) || (jsonURL == '')) { // test undefined is also for null
-		throw 'ERR: ' + _N$ + ': Invalid jsonURL !';
-		return;
-	} //end if
-	if((cookieStorePrefix == undefined) || (cookieStorePrefix == '')) { // test undefined is also for null
-		throw 'ERR: ' + _N$ + ': Invalid cookieStorePrefix !';
+	gridID = _Utils$.stringPureVal(gridID, true);
+	if(gridID === '') {
+		throw 'ERR: ' + _N$ + ': Empty param gridID !';
 		return;
 	} //end if
 	//--
-	if(sortColumn == undefined) { // test undefined is also for null
-		throw 'ERR: ' + _N$ + ': Invalid sortColumn !';
+	infoListID = _Utils$.stringPureVal(infoListID, true); // can be empty
+	//--
+	jsonURL = _Utils$.stringPureVal(jsonURL, true);
+	if(jsonURL === '') { // test undefined is also for null
+		throw 'ERR: ' + _N$ + ': Empty param jsonURL !';
 		return;
 	} //end if
-	if(sortDir == undefined) { // test undefined is also for null
-		throw 'ERR: ' + _N$ + ' SmartGrid: Invalid sortDir !';
+	//--
+	localStorageSavePrefix = _Utils$.stringPureVal(localStorageSavePrefix, true);
+	if(localStorageSavePrefix === '') { // test undefined is also for null
+		throw 'ERR: ' + _N$ + ': Empty param localStorageSavePrefix !';
 		return;
 	} //end if
-	if(sortType == undefined) { // test undefined is also for null
-		throw 'ERR: ' + _N$ + ': Invalid sortType !';
+	//--
+	sortColumn = _Utils$.stringPureVal(sortColumn, true); // can be empty
+	sortDir = _Utils$.stringPureVal(sortDir, true); // can be empty
+	sortType = _Utils$.stringPureVal(sortType, true); // can be empty
+	//--
+	formNameID = _Utils$.stringPureVal(formNameID, true); // can be empty
+	//--
+	showLoadNotification = !! showLoadNotification;
+	notifCssGrowlClass = !! notifCssGrowlClass;
+	//--
+	if(evcode && typeof(evcode) !== 'function') {
+		throw 'ERR: ' + _N$ + ': Invalid evcode, if set must be a function !';
 		return;
 	} //end if
+	//--
+	const isSessionStorage = ! useLocalStorage;
 	//--
 
 	//-- PUBLIC PROPS
@@ -81,8 +97,8 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	let itemsPerPage 		= 1;
 	let itemsTotal 			= 0;
 	let crrOffset 			= 0;
-	let cookieURL 			= String(String(cookieStorePrefix) + '_URL');
-	let cookieWidths 		= String(String(cookieStorePrefix) + '_Wdts');
+	let locStorageKeyUrl 	= 'smartGrid-' + localStorageSavePrefix + '-URL';
+	let locStorageKeyWidths = 'smartGrid-' + localStorageSavePrefix + '-Wdts';
 	let crrSavedURL 		= '';
 	let clientSort 			= false;
 	let saved_sortColumn 	= sortColumn;
@@ -90,12 +106,15 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	let saved_sortType 		= sortType;
 	//--
 
+	const amperSand = '&';
+
 	//== METHODS
 
 	//-- reset the Grid
-	const resetGrid = function() {
+	const resetGrid = () => {
 		//--
-		_BwUtils$.setCookie(cookieURL, '&'); // delete cookie is not good enough because requires a page refresh, thus the solution is to change cookie value ...
+		_Dom$.storageUnset(locStorageKeyUrl, isSessionStorage);
+		_Dom$.storageUnset(locStorageKeyWidths, isSessionStorage);
 		//--
 		sortColumn = saved_sortColumn;
 		sortDir = saved_sortDir;
@@ -108,7 +127,7 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	//--
 
 	//-- loads Data into Grid
-	const loadGridData = function(offs=0) {
+	const loadGridData = function(offs=0) { // keep function, not arrow, evcode context may use 'this'
 		//--
 		if(_C$.grid === null) {
 			_p$.error(_N$, 'ERR: Grid was not initialized ... use initGrid(columns, options); first !');
@@ -120,33 +139,40 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 		} //end if
 		//--
 		let fdata = '';
-		if((formNameID != undefined) && (formNameID != '')) {
-			fdata = String($('#' + String(formNameID)).serialize());
+		if(formNameID !== '') {
+			fdata = _Utils$.stringPureVal($('#' + formNameID).serialize(), true);
 		} //end if
 		//--
-		let crrCookieURL = _BwUtils$.getCookie(cookieURL);
+		let crrLsavedURL = _Utils$.stringTrim(_Dom$.storageGet(locStorageKeyUrl, isSessionStorage));
+		if(crrLsavedURL === '') {
+			crrLsavedURL = amperSand; // trick, needs non empty to simplify conditions and logic below for reset
+		} //end if
 		//--
 		if(location.hash) { // ex: #!&id=test
-			crrSavedURL = String(location.hash.substring(2)); // remove #! from hash
+			crrSavedURL = _Utils$.stringTrim(String(location.hash.substring(2))); // remove #! from hash
 			//location.hash=''; // it leaves the # at the end and breaks self.location = ...
-			let clean_uri = String(location.protocol + '//' + location.host + location.pathname + location.search); // location.host returns also host and also the port
+			let clean_uri = String(location.protocol) + '//' + String(location.host) + String(location.pathname) + String(location.search); // location.host returns also host and also the port
 			try {
 				self.history.replaceState({}, document.title, String(clean_uri));
 			} catch(err) {
-				self.location = String(clean_uri);
+				setTimeout(() => {
+					self.location = String(clean_uri);
+				}, 250);
+				return; // must return here, will execute location redirect above
 			} //end try catch
-		} else if((crrSavedURL === '') && (crrCookieURL != '') && (crrCookieURL != '&')) {
-			crrSavedURL = String(crrCookieURL);
+		} else if((crrSavedURL === '') && (crrLsavedURL !== '') && (crrLsavedURL !== amperSand)) {
+			crrSavedURL = _Utils$.stringTrim(crrLsavedURL);
 		} else {
 			crrSavedURL = 'sortby=' + _Utils$.escape_url(sortColumn) + '&sortdir=' + _Utils$.escape_url(sortDir) + '&sorttype=' + _Utils$.escape_url(sortType) + '&ofs=' + _Utils$.format_number_int(offs, false);
-			if(crrCookieURL != '&') {
-				crrSavedURL += '&' + fdata;
+			if(crrLsavedURL !== amperSand) {
+				crrSavedURL += amperSand + fdata;
 			} //end if
+			crrSavedURL = _Utils$.stringTrim(crrSavedURL);
 		} //end if else
 		//--
-		_BwUtils$.setCookie(cookieURL, crrSavedURL);
+		_Dom$.storageSet(locStorageKeyUrl, crrSavedURL, isSessionStorage);
 		//--
-		let crrURL = String(jsonURL + '&' + crrSavedURL);
+		let crrURL = String(jsonURL + amperSand + crrSavedURL);
 		//--
 		_BwUtils$.AjaxRequestFromURL(crrURL, 'POST', 'json').done((msg) => { // {{{JQUERY-AJAX}}}
 			//--
@@ -156,9 +182,9 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 				crrOffset = _Utils$.format_number_int(msg.crrOffset, false);
 				itemsPerPage = _Utils$.format_number_int(msg.itemsPerPage, false);
 				itemsTotal = _Utils$.format_number_int(msg.totalRows, false);
-				sortColumn = String(msg.sortBy);
-				sortDir = String(msg.sortDir);
-				sortType = String(msg.sortType);
+				sortColumn = String(msg.sortBy || '');
+				sortDir = String(msg.sortDir || '');
+				sortType = String(msg.sortType || '');
 				clientSort = false;
 				if(msg.clientSort !== undefined) { // if the server-side did not provide the sorting
 					if(msg.clientSort === sortColumn) {
@@ -166,11 +192,11 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 					} //end if
 				} //end if
 				//--
-				if((formNameID !== null) && (formNameID != '')) {
+				if(formNameID !== '') {
 					if(msg.filter !== undefined) {
 						$.each(msg.filter, (index, value) => {
 							try {
-								$('#' + String(formNameID)).find(':input[name=' + _Utils$.escape_url(index) + ']').val(value); // https://api.jquery.com/input-selector/
+								$('#' + formNameID).find(':input[name=' + _Utils$.escape_url(index) + ']').val(value); // https://api.jquery.com/input-selector/
 							} catch(err) {
 								_p$.warn(_N$, 'WARN: Grid Failed to Set a Filter value: [' + value + '] on Control: [' + index + ']' + '\nDetails:', err);
 							} //end try catch
@@ -202,7 +228,7 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 				//--
 				_C$.grid.setSelectedRows([]);
 				_C$.grid.invalidate();
-			//	_C$.grid.removeAllRows(); // invalidate already does it
+				_C$.grid.removeAllRows(); // invalidate already does it but with this works smooth
 				if(sortDir === 'DESC') {
 					_C$.grid.setSortColumn(sortColumn, false);
 				} else {
@@ -220,8 +246,8 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 				if(tLstRec > itemsTotal) {
 					tLstRec = itemsTotal;
 				} //end if
-				if((infoListID != undefined) && (infoListID != '')) {
-					$('#' + String(infoListID)).text(String(crrOffset + ' - ' + tLstRec + ' / ' + itemsTotal));
+				if(infoListID !== '') {
+					$('#' + infoListID).text(String(crrOffset + ' - ' + tLstRec + ' / ' + itemsTotal));
 				} //end if
 				//--
 				_Utils$.evalJsFxCode( // EV.CTX
@@ -261,22 +287,24 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	//--
 
 	//-- inits the Grid
-	const initGrid = function(columns, options={}) {
+	const initGrid = (columns, options={}) => {
 		//--
 		_C$.grid = new _Grid$($('#' + String(gridID)), _C$.data, columns, options);
 		//--
-		let theSavedWidths = _BwUtils$.getCookie(cookieWidths);
-		if(theSavedWidths != '') {
+		let theSavedWidths = _Dom$.storageGet(locStorageKeyWidths, isSessionStorage);
+		if(theSavedWidths !== '') {
 			let arrSavedWidths = theSavedWidths.split(';');
 			$.each(columns, (index, value) => {
-				//_p$.log(_N$, columns[index].width);
-				let theCrrWidth = _Utils$.format_number_int(parseInt(arrSavedWidths[index])); // must parse from string with px (ex: 100px)
-				if(theCrrWidth < 5) {
-					theCrrWidth = 5
-				} else if(theCrrWidth > 1500) {
-					theCrrWidth = 1500
+				let theCrrWidth = _Utils$.format_number_int(arrSavedWidths[index], true); // must parse from string with px (ex: 100px)
+				if(theCrrWidth < 25) {
+					theCrrWidth = 25;
+				} else if(theCrrWidth > 1280) {
+					theCrrWidth = 1280;
 				} //end if else
-				columns[index].width = theCrrWidth;
+			//	_p$.log(_N$, 'initGrid', 'resize column:', index, 'from:', columns[index].currentWidth, 'to:', theCrrWidth, columns[index]);
+				columns[index].minWidth     = 0;
+				columns[index].maxWidth     = 0;
+				columns[index].width        = theCrrWidth;
 			});
 		} //end if
 		//--
@@ -285,9 +313,13 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 		_C$.grid.onColumnsResized = (colWidths) => {
 			let savedWidths = '', j = 0;
 			for(let j=0; j < colWidths.length; j++) {
-				savedWidths += String(colWidths[j]) + ';';
+				let crrWdth = parseInt(colWidths[j]);
+				if(!_Utils$.isFiniteNumber(crrWdth)) {
+					crrWdth = 25;
+				} //end if
+				savedWidths += String(parseInt(colWidths[j])) + ';';
 			} //end for
-			_BwUtils$.setCookie(cookieWidths, savedWidths);
+			_Dom$.storageSet(locStorageKeyWidths, savedWidths, isSessionStorage);
 		};
 		//--
 		_C$.grid.onSort = (sortCol, sortAsc) => {
@@ -324,9 +356,10 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	//--
 
 	//-- inits the NavPager (optional)
-	const initNavPager = function(pager_id, pagerDisplayPages=5) {
+	const initNavPager = (pager_id, pagerDisplayPages=5) => {
 		//--
-		if((pager_id == undefined) || (pager_id == '')) { // undefined tests also for null
+		pager_id = _Utils$.stringPureVal(pager_id);
+		if(pager_id === '') {
 			throw 'ERR: ' + _N$ + ': Invalid PagerID on initNavPager !';
 			return;
 		} //end if
@@ -337,7 +370,7 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 		} //end if
 		//--
 		_C$.navPager = $('#' + String(pager_id));
-		if(typeof(_C$.navPager.pagination) == 'undefined') {
+		if(typeof(_C$.navPager.pagination) === 'undefined') {
 			throw 'ERR: ' + _N$ + ': NavPager is N/A on initNavPager !';
 			return;
 		} //end if
@@ -349,7 +382,7 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 			edges: pagerDisplayPages,
 			onPageClick: (pageNumber, event) => {
 				if(event != undefined) {
-					if(event.type == 'click') {
+					if((event.type === 'click') || (event.type === 'touchend')) {
 						crrOffset = _Utils$.format_number_int((pageNumber - 1) * itemsPerPage, false);
 						loadGridData(crrOffset);
 					} //end if
@@ -365,9 +398,9 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	//--
 
 	//-- handle the rows selector and retuns array as [ rowNum => data[rowNum][selectedDataColumn], ... ]
-	const getSelectedRows = function(selectedDataColumn) {
+	const getSelectedRows = (selectedDataColumn) => {
 		//--
-		// the returning array can be iterated as: $.each(a, (key, value) => { if(value != 'undefined') { _p$.log(key, ':', value); } });
+		// the returning array can be iterated as: $.each(a, (key, value) => { if(value !== 'undefined') { _p$.log(key, ':', value); } });
 		//--
 		if(!selectedDataColumn) {
 			return [];
@@ -401,10 +434,12 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	//--
 
 	//-- reload the Grid
-	const reloadGrid = function(redirect=null) {
+	const reloadGrid = (redirect=null) => {
 		//--
-		if((redirect != undefined) && (redirect != '')) { // test undefined is also for null
-			self.location = String(redirect);
+		redirect = _Utils$.stringPureVal(redirect);
+		//--
+		if(redirect !== '') { // test undefined is also for null
+			self.location = redirect;
 		} else {
 			self.location = self.location; // self.location.reload(false); does not work
 		} //end if
@@ -413,9 +448,14 @@ const SmartGrid = class{constructor(gridID, infoListID, jsonURL, cookieStorePref
 	_C$.reloadGrid = reloadGrid;
 	//--
 
-}}; //END OBJECT-CLASS
+	//-- lock
+	Object.seal(_C$);
+//	Object.freeze(_C$); // do not freeze, there are some public props that must be set
+	//-- #
 
-Object.freeze(SmartGrid); // this must be cloned with new, thus the new object will not be frozen !
+}}; //END OBJECT-CLASS
+Object.seal(SmartGrid); // seal also the obj class def
+Object.freeze(SmartGrid); // freeze also the obj class def
 
 window.SmartGrid = SmartGrid; // global export
 

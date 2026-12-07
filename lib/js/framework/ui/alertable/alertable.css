@@ -1,0 +1,187 @@
+
+/*
+UI Alertable (SmartLightUI)
+(c) 2015-present unix-world.org
+License: BSD
+v.20261207
+*/
+
+/* Overlay {{{SYNC-OVERLAY}}} */
+#uxm-alertable-overlay,
+.uxm-alertable-overlay {
+	display: none;
+	position: fixed;
+	top: -50px;
+	left: -50px;
+	width: 1px;
+	height: 1px;
+	z-index: 1;
+	background: rgba(255, 255, 255, 0.1);
+	backdrop-filter: blur(1px);
+}
+
+/* Container */
+#uxm-alertable-container {
+	display: none;
+	position: fixed;
+	top: -50px;
+	left: -50px;
+	width: 1px;
+	height: 1px;
+	z-index: 1;
+	font-size: 1rem;
+	text-align: left;
+	color: #444444;
+	background: #FFFFFF;
+	border: 1px solid #ECECEC;
+	padding-left: 5px;
+	padding-right: 5px;
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+}
+#uxm-alertable-container.dark { /* dark theme */
+	color: #F0F0F0;
+	background: #3F3F3F;
+	border: 1px solid #555555;
+}
+
+#uxm-alertable-container #uxm-alertable-area-head {
+	height: 45px;
+	overflow: auto;
+}
+
+#uxm-alertable-container .header {
+	height: 45px;
+	line-height: 1.5;
+	background: #FFFFFF;
+	color: #444444;
+	font-size: 1.25rem;
+	font-weight: normal;
+	padding-left: 10px;
+	padding-right: 10px;
+	border-bottom: 1px solid #EEEEEE;
+	border-top-left-radius: 4px;
+	border-top-right-radius: 4px;
+}
+#uxm-alertable-container.dark .header { /* dark theme */
+	color: #F0F0F0;
+	background: #3F3F3F;
+	border-bottom: 1px solid #555555;
+}
+
+#uxm-alertable-container .message {
+	background: #FFFFFF;
+	color: #444444;
+	font-size: 1.125rem;
+	margin: 0;
+	padding-left: 10px;
+	padding-right: 10px;
+	padding-top: 12px;
+	padding-bottom: 7px;
+	overflow: auto;
+	height: 40%;
+	width: 97%;
+	width: calc(100% - 20px);
+}
+#uxm-alertable-container.dark .message { /* dark theme */
+	color: #F0F0F0;
+	background: #3F3F3F;
+}
+
+#uxm-alertable-container hr {
+	border: 0;
+	height: 0;
+	border-bottom: 1px solid #EEEEEE;
+}
+#uxm-alertable-container.dark hr { /* dark theme */
+	border: 0;
+	height: 0;
+	border-bottom: 1px solid #444555;
+}
+
+#uxm-alertable-container h1 {
+	font-size: 2.125rem;
+	display: block;
+}
+#uxm-alertable-container h2 {
+	font-size: 1.875rem;
+	display: block;
+}
+#uxm-alertable-container h3 {
+	font-size: 1.625rem;
+	display: block;
+}
+#uxm-alertable-container h4 {
+	font-size: 1.375rem;
+	display: block;
+}
+#uxm-alertable-container h5 {
+	font-size: 1.125rem;
+	display: block;
+}
+#uxm-alertable-container h6 {
+	font-size: 1rem;
+	display: block;
+}
+
+#uxm-alertable-container .buttons {
+	line-height: 28px;
+	float: right;
+	padding-top: 2px;
+	padding-right: 15px;
+	padding-bottom: 2px;
+	padding-left: 15px;
+}
+#uxm-alertable-container .buttons div {
+	float: right;
+	min-width: 78px;
+	margin-left: 8px;
+	color: #444444;
+	font-size: 1rem;
+	font-weight: bold;
+	text-align: center;
+	background: #FFFFFF;
+	border: 1px solid #DDDDDD;
+	cursor: pointer;
+	padding-left: 10px;
+	padding-right: 10px;
+	padding-top: 2px;
+	padding-bottom: 2px;
+	border-radius: 3px;
+}
+#uxm-alertable-container.dark .buttons div { /* dark theme */
+	color: #383838;
+	background: #EAEAEA;
+	border: 1px solid #444555;
+}
+#uxm-alertable-container .buttons div:focus,
+#uxm-alertable-container .buttons div:hover {
+	border: 1px solid #888888;
+}
+#uxm-alertable-container.dark .buttons div:focus,
+#uxm-alertable-container.dark .buttons div:hover { /* dark theme */
+	border: 1px solid #777888;
+}
+
+#uxm-alertable-container .buttons div span.txt {
+	display: inline-block;
+	margin-left: 4px;
+}
+#uxm-alertable-container .buttons div span.uicon {
+	display: inline-block;
+	width: 16px;
+	height: 14px;
+	background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20version%3D%221.1%22%20width%3D%2212px%22%20height%3D%2216px%22%20viewBox%3D%220%200%2012%2016%22%3E%0A%09%3Cg%20id%3D%22g1%22%20stroke%3D%22none%22%20stroke-width%3D%221%22%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%0A%09%09%3Cg%20id%3D%22g2%22%20fill%3D%22%23444444%22%3E%0A%09%09%09%3Cpolygon%20id%3D%22p1%22%20points%3D%2212%205%204%2013%200%209%201.5%207.5%204%2010%2010.5%203.5%22%3E%3C%2Fpolygon%3E%0A%09%09%3C%2Fg%3E%0A%09%3C%2Fg%3E%0A%3C%2Fsvg%3E');
+	background-repeat: no-repeat;
+	opacity: 0.78;
+}
+#uxm-alertable-container .buttons div span.uiconx {
+	display: inline-block;
+	width: 16px;
+	height: 14px;
+	background-image: url('data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20version%3D%221.1%22%20width%3D%2212px%22%20height%3D%2216px%22%20viewBox%3D%220%200%2012%2016%22%3E%0A%09%3Cg%20id%3D%22g1%22%20stroke%3D%22none%22%20stroke-width%3D%221%22%20fill%3D%22none%22%20fill-rule%3D%22evenodd%22%3E%0A%09%09%3Cg%20id%3D%22g2%22%20fill%3D%22%23444444%22%3E%0A%09%09%09%3Cpolygon%20id%3D%22p1%22%20points%3D%227.48%208%2011.23%2011.75%209.75%2013.23%206%209.48%202.25%2013.23%200.77%2011.75%204.52%208%200.77%204.25%202.25%202.77%206%206.52%209.75%202.77%2011.23%204.25%22%3E%3C%2Fpolygon%3E%0A%09%09%3C%2Fg%3E%0A%09%3C%2Fg%3E%0A%3C%2Fsvg%3E');
+	background-repeat: no-repeat;
+	opacity: 0.78;
+}
+
+/* END */

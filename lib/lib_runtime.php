@@ -31,7 +31,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !==
  * @ignore		THIS CLASS IS FOR INTERNAL USE ONLY !!!
  *
  * @depends 	classes: SmartFrameworkSecurity, SmartFrameworkRegistry, SmartUnicode, Smart, SmartHashCrypto, SmartFileSysUtils, SmartFileSystem, SmartUtils, SmartComponents ; constants: SMART_FRAMEWORK_NETSERVER_MAXLOAD, SMART_SOFTWARE_URL_ALLOW_PATHINFO, SMART_FRAMEWORK_SEMANTIC_URL_DISABLE, SMART_FRAMEWORK_VERSION, SMART_FRAMEWORK_COOKIES_DEFAULT_LIFETIME, SMART_FRAMEWORK_UUID_COOKIE_NAME, SMART_FRAMEWORK_UUID_COOKIE_SKIP, SMART_FRAMEWORK_INFO_DIR_LOG
- * @version		v.20260807
+ * @version		v.20260921
  * @package 	Application
  *
  */
@@ -39,6 +39,8 @@ final class SmartFrameworkRuntime {
 
 	// ::
 	// {{{SYNC-SMART-HTTP-STATUS-CODES}}}
+
+	private const REGEX_SESS_UUID_COOKIE_VALID_VALUE = '/^[A-Za-z0-9\.]+$/'; // B62 + dot for separing CRC64e
 
 	private static $NoCacheHeadersSent 		= false;
 
@@ -1594,7 +1596,7 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
-	public static function IsVisitorEntropyIDCookieAvaliable() : bool {
+	public static function IsVisitorUuidCookieAvaliable() : bool {
 		//--
 		$is_available = false;
 		//--
@@ -1632,23 +1634,48 @@ final class SmartFrameworkRuntime {
 
 
 	//======================================================================
+	public static function IsVisitorUuidCookieValid(?string $cookie) : bool {
+		//--
+		$cookie = (string) trim((string)$cookie);
+		//--
+		if(
+			((string)$cookie === '')
+			OR
+			((int)strlen((string)$cookie) < 40) OR ((int)strlen((string)$cookie) > 70)
+			OR
+			(!preg_match((string)self::REGEX_SESS_UUID_COOKIE_VALID_VALUE, (string)$cookie))
+		) { // if sh3a224 (b62) is mostly ~ 38 characters ; be flexible as +/- 4 characters (34..52 bytes)
+			return false;
+		} //end if
+		//--
+		if(!Smart::str_startswith((string)$cookie, (string)SmartUtils::client_ident_hashCrc64().'.')) { // sync with GoLang ; the uuid cookie prefix must be the CRC64e of Client Ident
+			return false;
+		} //end if
+		//--
+		return true;
+		//--
+	} //END FUNCTION
+	//======================================================================
+
+
+	//======================================================================
 	// Avoid run this function before Smart.Framework was loaded, it depends on it
 	// THIS FUNCTION IS FOR INTERNAL USE ONLY BY SMART-FRAMEWORK.RUNTIME !!!
-	public static function SetVisitorEntropyIDCookie() : bool {
+	public static function SetVisitorUuidCookie() : bool {
 		//--
 		if(!defined('SMART_FRAMEWORK_VERSION')) {
-			self::Raise500Error('Smart Runtime // Set Visitor Entropy ID Cookie :: Requires Smart.Framework to be loaded ...');
+			self::Raise500Error('Smart Runtime // Set Visitor UUID ID Cookie :: Requires Smart.Framework to be loaded ...');
 			return false;
 		} //end if
 		//--
 		if(defined('SMART_APP_VISITOR_COOKIE')) {
-			self::Raise500Error('SetVisitorEntropyIDCookie :: SMART_APP_VISITOR_COOKIE must not be re-defined ...');
+			self::Raise500Error('SetVisitorUuidCookie :: SMART_APP_VISITOR_COOKIE must not be re-defined ...');
 			return false;
 		} //end if
 		//--
 		$cookie = '';
 		//--
-		if(self::IsVisitorEntropyIDCookieAvaliable() === true) { // {{{SYNC-SMART-UNIQUE-COOKIE}}}
+		if(self::IsVisitorUuidCookieAvaliable() === true) { // {{{SYNC-SMART-UNIQUE-COOKIE}}}
 			//--
 			$wasset = false;
 			//--
@@ -1659,13 +1686,16 @@ final class SmartFrameworkRuntime {
 					$expire = 0;
 				} //end if
 			} //end if
-			//--
+			//-- sync with golang ; {{{SYNC-VISITOR-UUID-COOKIE-VALIDATION}}}
 			$cookie = (string) trim((string)SmartFrameworkRegistry::getCookieVar((string)SMART_FRAMEWORK_UUID_COOKIE_NAME));
-			if(((string)$cookie === '') OR ((int)strlen((string)$cookie) < 34) OR ((int)strlen((string)$cookie) > 52) OR (!preg_match('/^[A-Za-z0-9]+$/', (string)$cookie))) { // if sh3a224 (b62) is mostly ~ 38 characters ; be flexible as +/- 4 characters (34..52 bytes)
-				$entropy = (string) Smart::base_from_hex_convert((string)SmartHashCrypto::sh3a224((string)Smart::unique_entropy('uuid-cookie')), 62); // generate a random unique key ; cookie was not yet set or is invalid ; use B62 to avoid re-encode as url encode which will raise the size as encoding %xy non-letter or non-numeric chars ...
-				SmartUtils::set_cookie((string)SMART_FRAMEWORK_UUID_COOKIE_NAME, (string)$entropy, (int)$expire);
-				$cookie = (string) $entropy;
+			if(self::IsVisitorUuidCookieValid((string)$cookie) !== true) {
+				//--
+				$uuid = (string) SmartUtils::client_ident_hashCrc64().'.'.Smart::base_from_hex_convert((string)SmartHashCrypto::sh3a224((string)Smart::unique_entropy('uuid-cookie')), 62); // generate a random unique key ; cookie was not yet set or is invalid ; use B62 to avoid re-encode as url encode which will raise the size as encoding %xy non-letter or non-numeric chars ...
+				//--
+				SmartUtils::set_cookie((string)SMART_FRAMEWORK_UUID_COOKIE_NAME, (string)$uuid, (int)$expire);
+				$cookie = (string) $uuid;
 				$wasset = true;
+				//--
 			} //end if
 			if($wasset !== true) {
 				SmartUtils::set_cookie((string)SMART_FRAMEWORK_UUID_COOKIE_NAME, (string)$cookie, (int)$expire);

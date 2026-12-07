@@ -1,7 +1,19 @@
-<!-- v.20260128 -->
-<select title="Available Namespaces" id="areas-list" size="1" class="ux-field" style="min-width:200px !important; background:#FFFFFF !important; color:#444444 !important; padding-left:8px; padding-right:8px;" onChange="((list) => { if(typeof(list) == undefined) { return; } const url = list.val(); if(url != undefined) { self.location = String(url); } })(jQuery(this));">
-	<option value=""> --- Select a NameSpace --- </option>
-[%%%LOOP:AREAS%%%]
-	<option value="[###AREAS._-VAL-_|html###]">[###AREAS._-KEY-_|html###]</option>[%%%|N%%%]
-[%%%/LOOP:AREAS%%%]
-</select>
+<!-- v.20261128 -->
+<style>
+div#areas-list .ux-button,
+div#areas-list .ux-dropbutton,
+div#areas-list .ux-dropdown,
+div#areas-list .ux-dropdown * {
+	font-weight: normal !important;
+}
+</style>
+<div id="areas-list" class="ux-dropdown dark xl right">
+	<span class="ux-dropbutton"><i class="sfi sfi-menu-button-wide-fill"></i></span>
+	<ul>
+		[%%%LOOP:AREAS%%%]
+		<li>
+			<a class="ux-button ux-button-details ux-button-small" href="[###AREAS._-VAL-_|html###]" style="width:calc(100% - 20px);">&nbsp;[###AREAS._-KEY-_|html###]&nbsp;</a>
+		</li>
+		[%%%/LOOP:AREAS%%%]
+	</ul>
+</div>

@@ -1,6 +1,6 @@
 
 // [LIB - Smart.Framework / JS / Browser UI Utils - LightJsUI]
-// (c) 2006-2023 unix-world.org - all rights reserved
+// (c) 2006-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 
 // LICENSE: BSD
@@ -19,10 +19,10 @@
  * @requires		smartJ$Utils
  * @requires		smartJ$Date
  * @requires		smartJ$Browser
- * @requires		jQuery.gritter/jQuery.toastr
- * @requires		SmartSimpleDialog
- * @requires		SmartSimpleTabs
- * @requires		SmartAutoSuggest
+ * @requires		smartJ$UiNotify or jQuery.gritter/jQuery.toastr
+ * @requires		smartJ$UiAlertable or jQuery.alertable
+ * @requires		smartJ$UiAComplete
+ * @requires		smartJ$UiTabs
  * @requires		jQuery.ListSelect
  * @requires		jQuery.DatePicker
  * @requires		jQuery.TimePicker
@@ -32,7 +32,7 @@
  * @author unix-world.org
  * @license BSD
  * @file jquery.smartframework.ui.js
- * @version 20250205
+ * @version 20261110
  * @class smartJ$UI
  * @static
  * @frozen
@@ -46,163 +46,26 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 
 	const _p$ = console;
 
-	let SECURED = false;
-	_C$.secureClass = () => { // implements class security
-		if(SECURED === true) {
-			_p$.warn(_N$, 'Class is already SECURED');
-		} else {
-			SECURED = true;
-			Object.freeze(_C$);
-		} //end if
-	}; //END
-
 	const $ = jQuery; // jQuery referencing
 
 	const _Utils$ = smartJ$Utils;
 	const _Date$ = smartJ$Date;
-	const _BwUtils$ = smartJ$Browser; // just for reference and be sure is loaded
-	const _Dialog$ = SmartSimpleDialog;
-	const _Auto$Complete = SmartAutoSuggest;
-	const _Tab$ = SmartSimpleTabs;
+
+	const _Auto$Complete = smartJ$UiAComplete;
+	const _Tab$ = smartJ$UiTabs;
 
 	//=======================================
 
 	/**
 	 * Overlay CSS class
-	 * @default 'simpledialog-overlay'
+	 * @default 'uxm-alertable-overlay'
 	 * @var {String} overlayCssClass
 	 * @static
 	 * @memberof smartJ$UI
 	 */
-	_C$.overlayCssClass = 'simpledialog-overlay';
+	_C$.overlayCssClass = 'uxm-alertable-overlay';
 
 	//=======================================
-
-	/**
-	 * Create a Message Growl Notification
-	 *
-	 * @requires jQuery
-	 * @requires jQuery.gritter/jQuery.toastr
-	 *
-	 * @memberof smartJ$UI
-	 * @method GrowlAdd
-	 * @static
-	 *
-	 * @param 	{String} 		title 				a title for the notification (HTML) ; it can be empty string
-	 * @param 	{String} 		text 				the main notification message (HTML) ; it is mandatory
-	 * @param 	{String} 		image 				the URL link to a notification icon image (svg/gif/png/jpg/webp) or null
-	 * @param 	{Integer} 		time 				the notification display time in milliseconds ; use 0 for sticky ; between 0 (0 sec) and 60000 (60 sec)
-	 * @param 	{Boolean} 		sticky 				*Optional* FALSE by default (will auto-close after the display time expire) ; TRUE to set sticky (require manual close, will not auto-close)
-	 * @param 	{Enum} 			css_class 			*Optional* a CSS class name for the notification or empty string: info (white), hint (black), notice (blue), success (green), warning (yellow), error (pink), fail (red)
-	 * @param 	{Array-Obj} 	options 			*Optional* Extra Growl Properties:
-	 * 		{ // example of extra Options
-	 * 			before_open: 	() => {},
-	 * 			after_open: 	() => {},
-	 * 			before_close: 	() => {},
-	 * 			after_close: 	() => {}
-	 * 		}
-	 * @return 	{Boolean} 							TRUE if Success FALSE if Fail
-	 */
-	const GrowlAdd = function(title, html, image, time, sticky=false, css_class=null, options=null) {
-		//--
-		let growl_before_open = null;
-		let growl_after_open = null;
-		let growl_before_close = null;
-		let growl_after_close = null;
-		//--
-		if(options) {
-			if(options.hasOwnProperty('before_open')) {
-				growl_before_open = options.before_open;
-			} //end if
-			if(options.hasOwnProperty('after_open')) {
-				growl_after_open = options.after_open;
-			} //end if
-			if(options.hasOwnProperty('before_close')) {
-				growl_before_close = options.before_close;
-			} //end if
-			if(options.hasOwnProperty('after_close')) {
-				growl_after_close = options.after_close;
-			} //end if
-		} //end if
-		//--
-		if((image != undefined) && (image != '') && (image !== false)) { // undef tests also for null
-			image = '<img src="' + _Utils$.escape_html(image) + '" align="right">';
-		} else {
-			image = '';
-		} //end if
-		//--
-		if(typeof($.gritter) != 'undefined') {
-			//--
-			css_class = String($.gritter.translateCssClasses(css_class));
-			$.gritter.add({
-				class_name: String(css_class),
-				title: String(String(title) + String(image)),
-				text: String(html),
-				before_open:  growl_before_open,
-				after_open:   growl_after_open,
-				before_close: growl_before_close,
-				after_close:  growl_after_close,
-				time: (sticky ? 0 : time),
-				sticky: !! sticky, // bool
-			});
-			//--
-		} else if(typeof($.toastr) != 'undefined') {
-			//--
-			css_class = $.toastr.translateCssClasses(css_class);
-			$.toastr.notify({
-				appearanceClass: String(css_class),
-				title: String(String(title) + String(image)),
-				message: String(html),
-				onBeforeVisible: growl_before_open,
-				onVisible: growl_after_open,
-				onBeforeHidden: growl_before_close,
-				onHidden: growl_after_close,
-				timeOut: (sticky ? 0 : time),
-			});
-			//--
-		} else {
-			//--
-			return false;
-			//--
-		} //end if else
-		//--
-		return true;
-		//--
-	}; //END
-	_C$.GrowlAdd = GrowlAdd; // export
-
-	/**
-	 * Remove all Growl Notifications from the current browser window (page)
-	 *
-	 * @requires jQuery
-	 * @requires jQuery.gritter/jQuery.toastr
-	 *
-	 * @memberof smartJ$UI
-	 * @method GrowlRemove
-	 * @static
-	 *
-	 * @return 	{Boolean} 					TRUE if Success FALSE if Fail
-	 */
-	const GrowlRemove = function() {
-		//--
-		if(typeof($.gritter) != 'undefined') {
-			//--
-			$.gritter.removeAll();
-			//--
-		} else if(typeof($.toastr) != 'undefined') {
-			//--
-			$.toastr.clear();
-			//--
-		} else {
-			//--
-			return false;
-			//--
-		} //end if else
-		//--
-		return true
-		//--
-	}; //END
-	_C$.GrowlRemove = GrowlRemove; // export
 
 	/**
 	 * Display a Tooltip ; UI Component
@@ -221,7 +84,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 	const ToolTip = function(selector) { // ES6
 		//--
 		selector = _Utils$.stringPureVal(selector, true); // +trim
-		if(selector == '') {
+		if(selector === '') {
 			_p$.warn(_N$, 'ToolTip', 'Invalid or Empty Selector');
 			return;
 		} //end if
@@ -255,11 +118,164 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 	//=======================================
 
 	/**
+	 * Create a Message Growl Notification
+	 *
+	 * @requires smartJ$UiNotify
+	 * OR
+	 * @requires jQuery + jQuery.toastr/jQuery.gritter
+	 *
+	 * @memberof smartJ$UI
+	 * @method GrowlAdd
+	 * @static
+	 *
+	 * @param 	{String} 		title 				a title for the notification (HTML) ; it can be empty string
+	 * @param 	{String} 		text 				the main notification message (HTML) ; it is mandatory
+	 * @param 	{String} 		image 				the URL link to a notification icon image (svg/gif/png/jpg/webp) or null
+	 * @param 	{Integer} 		time 				the notification display time in milliseconds ; use 0 for sticky ; between 0 (0 sec) and 60000 (60 sec)
+	 * @param 	{Boolean} 		sticky 				*Optional* FALSE by default (will auto-close after the display time expire) ; TRUE to set sticky (require manual close, will not auto-close)
+	 * @param 	{Enum} 			css_class 			*Optional* a CSS class name for the notification or empty string: info (white), hint (black), notice (blue), success (green), warning (yellow), error (pink), fail (red)
+	 * @param 	{Array-Obj} 	options 			*Optional* Extra Growl Properties:
+	 * 		{ // example of extra Options
+	 * 			before_open: 	() => {},
+	 * 			after_open: 	() => {},
+	 * 			before_close: 	() => {},
+	 * 			after_close: 	() => {}
+	 * 		}
+	 * @return 	{Boolean} 							TRUE if Success FALSE if Fail
+	 */
+	const GrowlAdd = function(title, html, image, time, sticky=false, css_class=null, options=null) {
+		//--
+		const _m$ = 'GrowlAdd';
+		//--
+		let growl_before_open = null;
+		let growl_after_open = null;
+		let growl_before_close = null;
+		let growl_after_close = null;
+		//--
+		if(options) {
+			if(options.hasOwnProperty('before_open')) {
+				growl_before_open = options.before_open;
+			} //end if
+			if(options.hasOwnProperty('after_open')) {
+				growl_after_open = options.after_open;
+			} //end if
+			if(options.hasOwnProperty('before_close')) {
+				growl_before_close = options.before_close;
+			} //end if
+			if(options.hasOwnProperty('after_close')) {
+				growl_after_close = options.after_close;
+			} //end if
+		} //end if
+		//--
+		if((image != undefined) && (image != '') && (image !== false)) { // undef tests also for null
+			image = '<img src="' + _Utils$.escape_html(image) + '" align="right">';
+		} else {
+			image = '';
+		} //end if
+		//--
+		if((typeof(smartJ$UiNotify) !== 'undefined') || (typeof($.toastr) !== 'undefined')) {
+			//--
+			let $growl;
+			if(theGrowlType === 'toastr') {
+				$growl = $.toastr;
+				css_class = $growl.translateCssClasses(css_class);
+			} else {
+				$growl = smartJ$UiNotify; // no need to translate the css class, will auto translate it
+			} //end if else
+			//--
+			try {
+				$growl.notify({
+					appearanceClass: String(css_class),
+					title: String(String(title) + String(image)),
+					message: String(html),
+					onBeforeVisible: growl_before_open,
+					onVisible: growl_after_open,
+					onBeforeHidden: growl_before_close,
+					onHidden: growl_after_close,
+					timeOut: (sticky ? 0 : time),
+					progressBar: true,
+					newestOnTop: false, // if true will flicker with many growls
+				});
+			} catch(err) {
+				_p$.error(_N$, _m$, 'ERR: toastr:', err);
+				return false;
+			} //end try catch
+		} else if(typeof($.gritter) !== 'undefined') {
+			//--
+			try {
+				css_class = String($.gritter.translateCssClasses(css_class));
+				$.gritter.add({
+					class_name: String(css_class),
+					title: String(String(title) + String(image)),
+					text: String(html),
+					before_open:  growl_before_open,
+					after_open:   growl_after_open,
+					before_close: growl_before_close,
+					after_close:  growl_after_close,
+					time: (sticky ? 0 : time),
+					sticky: !! sticky, // bool
+				});
+			} catch(err) {
+				_p$.error(_N$, _m$, 'ERR: toastr:', err);
+				return false;
+			} //end try catch
+			//--
+		} else {
+			//--
+			return false;
+			//--
+		} //end if else
+		//--
+		return true;
+		//--
+	}; //END
+	_C$.GrowlAdd = GrowlAdd; // export
+
+	/**
+	 * Remove all Growl Notifications from the current browser window (page)
+	 *
+	 * @requires smartJ$UiNotify
+	 * OR
+	 * @requires jQuery + jQuery.toastr/jQuery.gritter
+	 *
+	 * @memberof smartJ$UI
+	 * @method GrowlRemove
+	 * @static
+	 *
+	 * @return 	{Boolean} 					TRUE if Success FALSE if Fail
+	 */
+	const GrowlRemove = function() {
+		//--
+		const _m$ = 'GrowlRemove';
+		//--
+		try {
+			if(typeof(smartJ$UiNotify) !== 'undefined') {
+				smartJ$UiNotify.clear();
+			} else if(typeof($.gritter) !== 'undefined') {
+				$.gritter.removeAll();
+			} else if(typeof($.toastr) !== 'undefined') {
+				$.toastr.clear();
+			} else {
+				return false;
+			} //end if else
+		} catch(err) {
+			_p$.error(_N$, _m$, 'ERR: toastr:', err);
+			return false;
+		} //end try catch
+		//--
+		return true
+		//--
+	}; //END
+	_C$.GrowlRemove = GrowlRemove; // export
+
+	//=======================================
+
+	/**
 	 * Display an Alert Dialog, with 1 button: OK ; UI Component
 	 *
-	 * @requires jQuery
-	 * @requires dialog/simple-dialog.css
-	 * @requires dialog/simple-dialog.js
+	 * @requires smartJ$UiAlertable
+	 * OR
+	 * @requires $.alertable
 	 *
 	 * @memberof smartJ$UI
 	 * @method DialogAlert
@@ -278,19 +294,17 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		// evcode params: -
 		//--
-		return _Dialog$.Dialog_Alert(y_message_html, evcode, y_title, y_width, y_height);
+		return smartJ$UiAlertable.alert(y_message_html, evcode, y_title, y_width, y_height);
 		//--
 	}; //END
 	_C$.DialogAlert = DialogAlert; // export
 
-	//=======================================
-
 	/**
 	 * Display a Confirm Dialog, with 2 buttons: OK and Cancel ; UI Component
 	 *
-	 * @requires jQuery
-	 * @requires dialog/simple-dialog.css
-	 * @requires dialog/simple-dialog.js
+	 * @requires smartJ$UiAlertable
+	 * OR
+	 * @requires $.alertable
 	 *
 	 * @memberof smartJ$UI
 	 * @method DialogConfirm
@@ -309,7 +323,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		// evcode params: -
 		//--
-		return _Dialog$.Dialog_Confirm(y_question_html, evcode, y_title, y_width, y_height);
+		return smartJ$UiAlertable.confirm(y_question_html, evcode, y_title, y_width, y_height);
 		//--
 	}; //END
 	_C$.DialogConfirm = DialogConfirm; // export
@@ -344,7 +358,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		elemID = _Utils$.stringPureVal(elemID, true); // +trim
 		elemID = _Utils$.create_htmid(elemID);
-		if(elemID == '') {
+		if(elemID === '') {
 			_p$.warn(_N$, 'SelectList', 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -441,7 +455,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		elemID = _Utils$.stringPureVal(elemID, true); // +trim
 		elemID = _Utils$.create_htmid(elemID);
-		if(elemID == '') {
+		if(elemID === '') {
 			_p$.warn(_N$, _m$, 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -453,12 +467,12 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		let the_initial_date = String(selDate);
 		let the_initial_altdate = '';
-		if(the_initial_date != '') {
+		if(the_initial_date !== '') {
 			the_initial_altdate = _Date$.formatDate(String(dateFmt), new Date(the_initial_date));
 			$('#date-entry-' + elemID).val(the_initial_altdate);
 		} //end if
 		//--
-		if((typeof(calMinDate) != 'undefined') || (calMinDate == 'undefined') || (calMinDate = '') || (calMinDate == null)) { // if not undefined or empty
+		if((typeof(calMinDate) !== 'undefined') || (calMinDate == 'undefined') || (calMinDate == '') || (calMinDate == null)) { // if not undefined or empty
 			calMinDate = _Date$.determineDate(calMinDate);
 			if(calMinDate == null) {
 				calMinDate = '';
@@ -468,7 +482,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		} else {
 			calMinDate = '';
 		} //end if else
-		if((typeof(calMaxDate) != 'undefined') || (calMaxDate == 'undefined') || (calMaxDate = '') || (calMaxDate == null)) { // if not undefined or empty
+		if((typeof(calMaxDate) !== 'undefined') || (calMaxDate == 'undefined') || (calMaxDate == '') || (calMaxDate == null)) { // if not undefined or empty
 			calMaxDate = _Date$.determineDate(calMaxDate);
 			if(calMaxDate == null) {
 				calMaxDate = '';
@@ -528,7 +542,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 			onSelect: (date, altdate, inst) => {
 				//--
 				date = _Utils$.stringPureVal(date, true); // +trim
-				if(date != '') {
+				if(date !== '') {
 					altdate = date; // altdate is rewritten and re-converted below because format is different than standard if used
 					try {
 						altdate = _Date$.formatDate(String(dateFmt), new Date(date));
@@ -602,7 +616,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		datepicker_id = _Utils$.stringPureVal(datepicker_id, true); // +trim
 		datepicker_id = _Utils$.create_htmid(datepicker_id);
-		if(datepicker_id == '') {
+		if(datepicker_id === '') {
 			_p$.warn(_N$, 'DatePickerDisplay', 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -653,7 +667,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		elemID = _Utils$.stringPureVal(elemID, true); // +trim
 		elemID = _Utils$.create_htmid(elemID);
-		if(elemID == '') {
+		if(elemID === '') {
 			_p$.warn(_N$, _m$, 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -684,7 +698,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 			onSelect: (time, inst) => {
 				//--
 				time = _Utils$.stringPureVal(time, true); // +trim
-				if(time != '') { //emulate on select because onSelect trigger twice (1 select hour + 2 select minutes), so if no time selected even if onClose means no onSelect !
+				if(time !== '') { // emulate on select because onSelect trigger twice (1 select hour + 2 select minutes), so if no time selected even if onClose means no onSelect !
 					_Utils$.evalJsFxCode( // EV.CTX
 						_N$ + '.' + _m$,
 						(typeof(evcode) === 'function' ?
@@ -743,7 +757,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		timepicker_id = _Utils$.stringPureVal(timepicker_id, true); // +trim
 		timepicker_id = _Utils$.create_htmid(timepicker_id);
-		if(timepicker_id == '') {
+		if(timepicker_id === '') {
 			_p$.warn(_N$, 'TimePickerDisplay', 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -784,8 +798,8 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 	 * smartJ$UI.TabsInit('tabs_draw');
 	 *
 	 * @requires jQuery
-	 * @requires tabs/jquery.tabs.css
-	 * @requires tabs/jquery.tabs.js
+	 * @requires tabs/tabs.css
+	 * @requires tabs/tabs.js
 	 *
 	 * @memberof smartJ$UI
 	 * @method TabsInit
@@ -793,10 +807,10 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 	 *
 	 * @param 	{String} 	tabs_id 			:: The HTML Element ID to bind to
 	 * @param 	{Integer+} 	tab_selected 		:: The selected tab number ; Default is zero
-	 * @param 	{Boolean} 	prevent_reload		:: *Optional* ; Default is TRUE ; If TRUE the tab content will not be reloaded after the first load
+	 * @param 	{Boolean} 	prevent_reload		:: *Optional* ; Default is FALSE ; If TRUE the tab content will not be reloaded after the first load
 	 * @return 	{Object} 						:: The jQuery HTML Element
 	 */
-	const TabsInit = (tabs_id, tab_selected=0, prevent_reload=true) => { // ES6
+	const TabsInit = (tabs_id, tab_selected=0, prevent_reload=false) => { // ES6
 		//--
 		return _Tab$.initTabs(tabs_id, tab_selected, prevent_reload);
 		//--
@@ -816,8 +830,8 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 	 * smartJ$UI.TabsActivate(true); // re-activate tabs
 	 *
 	 * @requires jQuery
-	 * @requires tabs/jquery.tabs.css
-	 * @requires tabs/jquery.tabs.js
+	 * @requires tabs/tabs.css
+	 * @requires tabs/tabs.js
 	 *
 	 * @memberof smartJ$UI
 	 * @method TabsActivate
@@ -840,8 +854,8 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 	 * Creates a Single-Value or Multi-Value AutoComplete (AutoSuggest) Field ; UI Component
 	 *
 	 * @requires jQuery
-	 * @requires autosuggest/smart-suggest.css
-	 * @requires autosuggest/smart-suggest.js
+	 * @requires autosuggest.css
+	 * @requires autosuggest.js
 	 *
 	 * @example
 	 * // the expected JSON structure that have to be served via the DataURL + ParamSrc
@@ -873,7 +887,7 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 		//--
 		elem_id = _Utils$.stringPureVal(elem_id, true); // +trim
 		elem_id = _Utils$.create_htmid(elem_id);
-		if(elem_id == '') {
+		if(elem_id === '') {
 			_p$.warn(_N$, _m$, 'Invalid or Empty Element ID');
 			return;
 		} //end if
@@ -1035,9 +1049,12 @@ const smartJ$UI = new class{constructor(){ // STATIC CLASS
 
 	//=======================================
 
-}}; //END CLASS
+	//-- lock
+	Object.seal(_C$);
+	Object.freeze(_C$);
+	//-- #
 
-smartJ$UI.secureClass(); // implements class security
+}}; //END CLASS
 
 window.smartJ$UI = smartJ$UI; // global export
 

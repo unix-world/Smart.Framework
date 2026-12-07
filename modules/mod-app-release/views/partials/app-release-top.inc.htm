@@ -42,7 +42,7 @@ const homeAppRun = () => {
 };
 </script>
 <script>
-$(() => {
+$(document).ready(() => {
 	$('#appcodepack-img').on('click', () => { homeSelRun(); }).addClass('pointerCursor');
 	$('#appcodepack-txt').on('click', () => { homeAppRun(); }).addClass('pointerCursor');
 });

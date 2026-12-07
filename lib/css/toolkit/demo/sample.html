@@ -29,11 +29,10 @@
 	box-shadow: none;
 }
 </style>
-<script src="../../../js/jquery/jquery.js"></script>
 <script src="../../../js/framework/smart-framework.pak.js"></script>
 <script>
-jQuery(() => {
-	smartJ$Browser.DateSmartsFields('ux-date-field');
+smartJ$Dom.$(document).ready(() => {
+	smartJ$Dom.dateSmartsFields('ux-date-field');
 });
 </script>
 </head>
@@ -42,7 +41,7 @@ jQuery(() => {
 <div style="width:100% !important; padding-left:10px; padding-top:2px; padding-right:10px; box-sizing: border-box !important; -moz-box-sizing: border-box !important; -webkit-box-sizing: border-box !important;">
 
 	<div class="ux-section">
-		<h1>UX Toolkit <span style="color:#CCCCCC!important; font-weight:normal!important; font-size:75%!important;">r.20260806</span> - Overview</h1>
+		<h1>UX Toolkit <span style="color:#CCCCCC!important; font-weight:normal!important; font-size:75%!important;">r.20261207</span> - Overview</h1>
 	</div>
 
 	<br>
@@ -59,7 +58,111 @@ jQuery(() => {
 
 <!-- Buttons -->
 
-	<div class="ux-subsection dark"><h2>Buttons</h2></div>
+	<div class="ux-subsection uxm"><h2>Buttons</h2></div>
+
+	<h3>DropDown Buttons</h3>
+
+	<div class="ux-dropdown light xl">
+		<span class="ux-dropbutton">DropDown Button</span>
+		<ul>
+			<li>Area 1</li>
+			<li>
+				<a href="#">Link 1.1</a>
+				<a href="#">Link 1.2</a>
+			</li>
+			<li>Area 2</li>
+			<li><a href="#">Link 2.1</a></li>
+			<li><a href="#">Link 2.2</a></li>
+			<li>Area 3</li>
+			<li>
+				<a href="#">Link 3.1</a>
+				<a href="#">Link 3.2</a>
+			</li>
+			<li>Area 4</li>
+			<li><a href="#">Link 4.1</a></li>
+			<li><a href="#">Link 4.2</a></li>
+			<li>Area 5</li>
+			<li>
+				<button class="ux-button ux-button-small">Link 5.1</button>
+				<a class="ux-button ux-button-primary ux-button-small" href="#">Link 5.2</a>
+				<a class="ux-button ux-button-secondary ux-button-small" href="#">Link 5.3</a>
+			</li>
+		</ul>
+	</div>
+
+	<div class="ux-dropdown dark">
+		<span class="ux-dropbutton">DropDown Button</span>
+		<ul>
+			<li>Area 1</li>
+			<li>
+				<a href="#">Link 1.1</a>
+				<a href="#">Link 1.2</a>
+			</li>
+			<li>Area 2</li>
+			<li><a href="#">Link 2.1</a></li>
+			<li><a href="#">Link 2.2</a></li>
+			<li>Area 3</li>
+			<li>
+				<a href="#">Link 3.1</a>
+				<a href="#">Link 3.2</a>
+			</li>
+			<li>Area 4</li>
+			<li><a href="#">Link 4.1</a></li>
+			<li><a href="#">Link 4.2</a></li>
+			<li>Area 5</li>
+			<li>
+				<button class="ux-button ux-button-small">Link 5.1</button>
+				<a class="ux-button ux-button-primary ux-button-small" href="#">Link 5.2</a>
+				<a class="ux-button ux-button-secondary ux-button-small" href="#">Link 5.3</a>
+			</li>
+		</ul>
+	</div>
+
+	<div class="ux-dropdown">
+		<span class="ux-droparea">DropDown Area</span>
+		<ul>
+			<li>Area 6</li>
+			<li><a href="#">Link 6.1</a></li>
+			<li><a href="#">Link 6.2</a></li>
+			<li>Area 7</li>
+			<li>
+				<button class="ux-button ux-button-small">Link 7.1</button>
+				<a class="ux-button ux-button-primary ux-button-small" href="#">Link 7.2</a>
+				<a class="ux-button ux-button-secondary ux-button-small" href="#">Link 7.3</a>
+			</li>
+			<li>Area 8</li>
+			<li>
+				<a href="#">Link 8.1</a>
+				<a href="#">Link 8.2</a>
+			</li>
+			<li>Area 9</li>
+			<li><a href="#">Link 9.1</a></li>
+			<li><a href="#">Link 9.2</a></li>
+		</ul>
+	</div>
+
+	<div class="ux-dropdown dark xl">
+		<span class="ux-droparea dark">DropDown Area</span>
+		<ul>
+			<li>Area 6</li>
+			<li><a href="#">Link 6.1</a></li>
+			<li><a href="#">Link 6.2</a></li>
+			<li>Area 7</li>
+			<li>
+				<button class="ux-button ux-button-small">Link 7.1</button>
+				<a class="ux-button ux-button-primary ux-button-small" href="#">Link 7.2</a>
+				<a class="ux-button ux-button-secondary ux-button-small" href="#">Link 7.3</a>
+			</li>
+			<li>Area 8</li>
+			<li>
+				<a href="#">Link 8.1</a>
+				<a href="#">Link 8.2</a>
+			</li>
+			<li>Area 9</li>
+			<li><a href="#">Link 9.1</a></li>
+			<li><a href="#">Link 9.2</a></li>
+		</ul>
+	</div>
 
 	<h3>Regular (Light) Buttons</h3>
 	<p>
@@ -343,6 +446,39 @@ jQuery(() => {
 		</tbody>
 	</table>
 
+	<h3>Alternate Table</h3>
+
+	<table class="ux-table-alt ux-table-hover">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Make</th>
+				<th>Model</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>1</td>
+				<td>Honda</td>
+				<td>Accord</td>
+				<td>2009</td>
+			</tr>
+			<tr>
+				<td>2</td>
+				<td>Toyota</td>
+				<td>Camry</td>
+				<td>2012</td>
+			</tr>
+			<tr>
+				<td>3</td>
+				<td>Hyundai</td>
+				<td>Elantra</td>
+				<td>2010</td>
+			</tr>
+		</tbody>
+	</table>
+
 	<h3>Table using width, alignment, reflow</h3>
 
 	<table class="ux-table ux-table-bordered ux-reflow-table" width="500">
@@ -409,6 +545,39 @@ jQuery(() => {
 		</tbody>
 	</table>
 
+	<br>
+
+	<table class="ux-table-alt ux-table-bordered">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Make</th>
+				<th>Model</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>1</td>
+				<td>Honda</td>
+				<td>Accord</td>
+				<td>2009</td>
+			</tr>
+			<tr>
+				<td>2</td>
+				<td>Toyota</td>
+				<td>Camry</td>
+				<td>2012</td>
+			</tr>
+			<tr>
+				<td>3</td>
+				<td>Hyundai</td>
+				<td>Elantra</td>
+				<td>2010</td>
+			</tr>
+		</tbody>
+	</table>
+
 	<h3>Bordered Table with rowspan</h3>
 
 	<table class="ux-table ux-table-bordered">
@@ -440,9 +609,40 @@ jQuery(() => {
 		</tbody>
 	</table>
 
+	<br>
+
+	<table class="ux-table-alt ux-table-bordered ux-table-striped">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Make</th>
+				<th>Model</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td rowspan="3">1</td>
+				<td>Honda</td>
+				<td>Accord</td>
+				<td>2009</td>
+			</tr>
+			<tr>
+				<td>Toyota</td>
+				<td>Camry</td>
+				<td>2012</td>
+			</tr>
+			<tr>
+				<td>Hyundai</td>
+				<td>Elantra</td>
+				<td>2010</td>
+			</tr>
+		</tbody>
+	</table>
+
 	<h3>Bordered Table with colspan</h3>
 
-	<table class="ux-table ux-table-bordered">
+	<table class="ux-table ux-table-bordered ux-table-striped">
 		<thead>
 			<tr>
 				<th>#</th>
@@ -460,7 +660,38 @@ jQuery(() => {
 			</tr>
 			<tr>
 				<td>2</td>
-				<td colspan="3">[ redacted ]</td>
+				<td colspan="3">[ merged ]</td>
+			</tr>
+			<tr>
+				<td>3</td>
+				<td>Hyundai</td>
+				<td>Elantra</td>
+				<td>2010</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<br>
+
+	<table class="ux-table-alt ux-table-bordered">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Make</th>
+				<th>Model</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>1</td>
+				<td>Toyota</td>
+				<td>Camry</td>
+				<td>2012</td>
+			</tr>
+			<tr>
+				<td>2</td>
+				<td colspan="3">[ merged ]</td>
 			</tr>
 			<tr>
 				<td>3</td>
@@ -504,7 +735,40 @@ jQuery(() => {
 		</tbody>
 	</table>
 
-	<h3>Striped Table</h3>
+	<br>
+
+	<table class="ux-table-alt ux-table-horizontal">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Make</th>
+				<th>Model</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>1</td>
+				<td>Honda</td>
+				<td>Accord</td>
+				<td>2009</td>
+			</tr>
+			<tr>
+				<td>2</td>
+				<td>Toyota</td>
+				<td>Camry</td>
+				<td>2012</td>
+			</tr>
+			<tr>
+				<td>3</td>
+				<td>Hyundai</td>
+				<td>Elantra</td>
+				<td>2010</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<h3>Striped Table (manual selector)</h3>
 
 	<table class="ux-table">
 		<thead>
@@ -567,9 +831,135 @@ jQuery(() => {
 		</tbody>
 	</table>
 
-	<h3>Nth Child Striped Table</h3>
+	<br>
+
+	<table class="ux-table-alt">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Make</th>
+				<th>Model</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr class="ux-tr-odd">
+				<td>1</td>
+				<td>Honda</td>
+				<td>Accord</td>
+				<td>2009</td>
+			</tr>
+			<tr class="ux-tr-even">
+				<td>2</td>
+				<td>Toyota</td>
+				<td>Camry</td>
+				<td>2012</td>
+			</tr>
+			<tr class="ux-tr-odd">
+				<td>3</td>
+				<td>Hyundai</td>
+				<td>Elantra</td>
+				<td>2010</td>
+			</tr>
+			<tr class="ux-tr-even">
+				<td>4</td>
+				<td>Ford</td>
+				<td>Focus</td>
+				<td>2008</td>
+			</tr>
+			<tr class="ux-tr-odd">
+				<td>5</td>
+				<td>Nissan</td>
+				<td>Sentra</td>
+				<td>2011</td>
+			</tr>
+			<tr class="ux-tr-even">
+				<td>6</td>
+				<td>BMW</td>
+				<td>M3</td>
+				<td>2009</td>
+			</tr>
+			<tr class="ux-tr-odd">
+				<td>7</td>
+				<td>Honda</td>
+				<td>Civic</td>
+				<td>2010</td>
+			</tr>
+			<tr class="ux-tr-even">
+				<td>8</td>
+				<td>Kia</td>
+				<td>Soul</td>
+				<td>2010</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<h3>Nth Child Striped Table (auto selector)</h3>
 
 	<table class="ux-table ux-table-striped">
+		<thead>
+			<tr>
+				<th>#</th>
+				<th>Make</th>
+				<th>Model</th>
+				<th>Year</th>
+			</tr>
+		</thead>
+		<tbody>
+			<tr>
+				<td>1</td>
+				<td>Honda</td>
+				<td>Accord</td>
+				<td>2009</td>
+			</tr>
+			<tr>
+				<td>2</td>
+				<td>Toyota</td>
+				<td>Camry</td>
+				<td>2012</td>
+			</tr>
+			<tr>
+				<td>3</td>
+				<td>Hyundai</td>
+				<td>Elantra</td>
+				<td>2010</td>
+			</tr>
+			<tr>
+				<td>4</td>
+				<td>Ford</td>
+				<td>Focus</td>
+				<td>2008</td>
+			</tr>
+			<tr>
+				<td>5</td>
+				<td>Nissan</td>
+				<td>Sentra</td>
+				<td>2011</td>
+			</tr>
+			<tr>
+				<td>6</td>
+				<td>BMW</td>
+				<td>M3</td>
+				<td>2009</td>
+			</tr>
+			<tr>
+				<td>7</td>
+				<td>Honda</td>
+				<td>Civic</td>
+				<td>2010</td>
+			</tr>
+			<tr>
+				<td>8</td>
+				<td>Kia</td>
+				<td>Soul</td>
+				<td>2010</td>
+			</tr>
+		</tbody>
+	</table>
+
+	<br>
+
+	<table class="ux-table-alt ux-table-striped">
 		<thead>
 			<tr>
 				<th>#</th>
@@ -672,7 +1062,7 @@ jQuery(() => {
 				<td>Toyota</td>
 				<td>Camry</td>
 				<td>
-					<table class="ux-table ux-table-bordered">
+					<table class="ux-table-alt ux-table-bordered">
 						<thead>
 							<tr>
 								<th>Fuel</th>
@@ -697,7 +1087,57 @@ jQuery(() => {
 				<td>Hyundai</td>
 				<td>Elantra</td>
 				<td>
-					<table class="ux-table ux-table-bordered">
+					<table class="ux-table ux-table-horizontal">
+						<thead>
+							<tr>
+								<th>Fuel</th>
+								<th>Year</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>Diesel</td>
+								<td>2010</td>
+							</tr>
+							<tr>
+								<td>Petrol</td>
+								<td>2010</td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td>4</td>
+				<td>Hyundai</td>
+				<td>Elantra v2</td>
+				<td>
+					<table class="ux-table-alt ux-table-noborder">
+						<thead>
+							<tr>
+								<th>Fuel</th>
+								<th>Year</th>
+							</tr>
+						</thead>
+						<tbody>
+							<tr>
+								<td>Diesel</td>
+								<td>2010</td>
+							</tr>
+							<tr>
+								<td>Petrol</td>
+								<td>2010</td>
+							</tr>
+						</tbody>
+					</table>
+				</td>
+			</tr>
+			<tr>
+				<td>5</td>
+				<td>Hyundai</td>
+				<td>Elantra v3</td>
+				<td>
+					<table class="ux-table ux-table-default">
 						<thead>
 							<tr>
 								<th>Fuel</th>
@@ -734,7 +1174,7 @@ jQuery(() => {
 			<div class="ux-grid-row ux-flex-center-container">
 				<div class="ux-grid-col c12">
 					<div style="width:200px;">
-						<input type="date" class="ux-field ux-date-field" name="doc-date" id="input-date" value="2024-12-21" min="2024-11-01" max="2024-12-31" step="2" title="Click to change the Date" autocomplete="off">
+						<input type="date" class="ux-field ux-date-field" name="doc-date" id="input-date" value="2026-10-07" min="2025-11-01" max="2026-12-31" step="2" title="Click to change the Date" autocomplete="off">
 					</div>
 				</div>
 			</div>
@@ -1730,82 +2170,30 @@ jQuery(() => {
 
 	<br>
 
-	<div class="ux-dropdown">
-		<span class="ux-dropbutton">DropDown Button</span>
-		<ul>
-			<li>Area 1</li>
-			<li>
-				<a href="#">Link 1.1</a>
-				<a href="#">Link 1.2</a>
+	<div class="ux-menu ux-menubar-color-uxmdark" style="width:275px;">
+		<a href="javascript:void(0)" class="ux-menu-heading">Title</a>
+		<ul class="ux-menu-list">
+			<li class="ux-menu-item"><a href="#" class="ux-menu-link">Home</a></li>
+			<li class="ux-menu-item"><a href="#" class="ux-menu-link">About</a></li>
+			<li class="ux-menu-item ux-menu-has-children">
+				<a href="#" class="ux-menu-link">Blog</a>
+				<ul class="ux-menu-children">
+					<li class="ux-menu-item"><a class="ux-menu-link" href="#handlebars">Handlebars Helpers</a></li>
+					<li class="ux-menu-item"><a class="ux-menu-link" href="#liquid">Liquid Helpers</a></li>
+					<li class="ux-menu-item"><a class="ux-menu-link" href="#react">React Mixins</a></li>
+					<li class="ux-menu-item ux-menu-has-children">
+						<a href="#" class="ux-menu-link">More Stuff</a>
+						<ul class="ux-menu-children">
+							<li class="ux-menu-item"><a class="ux-menu-link" href="#foo">Foo</a></li>
+							<li class="ux-menu-item"><a class="ux-menu-link" href="#bar">Bar</a></li>
+							<li class="ux-menu-item"><a class="ux-menu-link" href="#baz">Baz</a></li>
+						</ul>
+					</li>
+				</ul>
 			</li>
-			<li>Area 2</li>
-			<li><a href="#">Link 2.1</a></li>
-			<li><a href="#">Link 2.2</a></li>
-			<li>Area 3</li>
-			<li>
-				<a href="#">Link 3.1</a>
-				<a href="#">Link 3.2</a>
-			</li>
-			<li>Area 4</li>
-			<li><a href="#">Link 4.1</a></li>
-			<li><a href="#">Link 4.2</a></li>
-			<li>Area 5</li>
-			<li>
-				<button class="ux-button ux-button-small">Link 5.1</button>
-				<a class="ux-button ux-button-primary ux-button-small" href="#">Link 5.2</a>
-				<a class="ux-button ux-button-secondary ux-button-small" href="#">Link 5.3</a>
-			</li>
-		</ul>
-	</div>
-
-	<div class="ux-dropdown light">
-		<span class="ux-dropbutton">DropDown Button</span>
-		<ul>
-			<li>Area 1</li>
-			<li>
-				<a href="#">Link 1.1</a>
-				<a href="#">Link 1.2</a>
-			</li>
-			<li>Area 2</li>
-			<li><a href="#">Link 2.1</a></li>
-			<li><a href="#">Link 2.2</a></li>
-			<li>Area 3</li>
-			<li>
-				<a href="#">Link 3.1</a>
-				<a href="#">Link 3.2</a>
-			</li>
-			<li>Area 4</li>
-			<li><a href="#">Link 4.1</a></li>
-			<li><a href="#">Link 4.2</a></li>
-			<li>Area 5</li>
-			<li>
-				<button class="ux-button ux-button-small">Link 5.1</button>
-				<a class="ux-button ux-button-primary ux-button-small" href="#">Link 5.2</a>
-				<a class="ux-button ux-button-secondary ux-button-small" href="#">Link 5.3</a>
-			</li>
-		</ul>
-	</div>
-
-	<div class="ux-dropdown">
-		<span class="ux-droparea">DropDown Area</span>
-		<ul>
-			<li>Area 6</li>
-			<li><a href="#">Link 6.1</a></li>
-			<li><a href="#">Link 6.2</a></li>
-			<li>Area 7</li>
-			<li>
-				<button class="ux-button ux-button-small">Link 7.1</button>
-				<a class="ux-button ux-button-primary ux-button-small" href="#">Link 7.2</a>
-				<a class="ux-button ux-button-secondary ux-button-small" href="#">Link 7.3</a>
-			</li>
-			<li>Area 8</li>
-			<li>
-				<a href="#">Link 8.1</a>
-				<a href="#">Link 8.2</a>
-			</li>
-			<li>Area 9</li>
-			<li><a href="#">Link 9.1</a></li>
-			<li><a href="#">Link 9.2</a></li>
+			<li class="ux-menu-item"><a href="#" class="ux-menu-link">Contact</a></li>
+			<li class="ux-menu-item"><a href="#" class="ux-menu-link">GitHub</a></li>
+			<li class="ux-menu-item"><a href="#" class="ux-menu-link">Twitter</a></li>
 		</ul>
 	</div>
 
@@ -1996,19 +2384,35 @@ jQuery(() => {
 	<div align="left">
 		<!-- a simple div with some links -->
 		<div class="ux-stepsbar">
-			<a href="#steps" class="active">Browse</a>
-			<a href="#steps">Compare</a>
-			<a href="#steps">Order Confirmation</a>
-			<a href="#steps">Checkout</a>
+			<a href="#step1" class="active">Browse</a>
+			<a href="#step2">Compare</a>
+			<a href="#step3">Order Confirmation</a>
+			<a href="#step4">Checkout</a>
+		</div>
+		<br>
+		<br>
+		<div class="ux-stepsbar">
+			<span class="active">Browse</span>
+			<span>Compare</span>
+			<span>Order Confirmation</span>
+			<span>Checkout</span>
 		</div>
 		<br>
 		<br>
 		<!-- another version - flat style with animated hover effect -->
 		<div class="ux-stepsbar ux-stepsbar-light">
-			<a href="#steps">Browse</a>
-			<a href="#steps" class="active">Compare</a>
-			<a href="#steps">Order Confirmation</a>
-			<a href="#steps">Checkout</a>
+			<a href="#step1">Browse</a>
+			<a href="#step2" class="active">Compare</a>
+			<a href="#step3">Order Confirmation</a>
+			<a href="#step4">Checkout</a>
+		</div>
+		<br>
+		<br>
+		<div class="ux-stepsbar ux-stepsbar-light">
+			<span>Browse</span>
+			<span class="active">Compare</span>
+			<span>Order Confirmation</span>
+			<span>Checkout</span>
 		</div>
 	</div>
 

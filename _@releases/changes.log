@@ -2,6 +2,42 @@
 # CHANGELOG / MIGRATION NOTES :: SMART.FRAMEWORK #
 ## This apply only for for Milestone Releases
 
+December 07, 2026
+	* bug fix release
+
+November 30, 2026
+	* bug fix release: fixed JS esQuery children() and parent() when passing selector argument
+	* refactoring equalities vs casts for PHP 8.5: [===]+[!==]
+	* fix bugs in PHP classes: Lib Utils constant miss prefixed with zero
+	* update CA file from latest CURL version
+	* TLS mode use CA file in init - fixing all the situations where PHP system wide CA file is old or deprecated
+
+November 20, 2026
+	* bug fix release: fixed js esQuery (form entries toArray to work in older browsers)
+	* mod auth users fixes
+	* js and css improvements and new plugins
+
+October 20, 2026
+	* bug fix release: fixed js esQuery (.forEach with return)
+	* fixed several js BigFloat bugs
+	* new ui components: pinentry, table, tabs, calendar
+	* other changes regarding the migration from jQuery to esQuery
+
+October 16, 2026
+	* fix escape CSS in JS/PHP to allow realistic CSS values ; old CSS Escape was dumb
+	* major refactoring of SF.Js Framework (stable) ; added: (esQuery) smartJ$Dom ; smartJ$BigFloat
+	* major refactoring (stable) of Js UI Alert / Notify / AutoComplete
+	* started transition to esQuery from jQuery (stable ... but there is more to do, gradually ...)
+	* refactoring of mod app release ; App Code Unpack no more depends on jQuery, depends on esQuery + SF.JS
+	* fixed modules to reflect this transition
+	* other fixes related to this transition: templates
+	* moved SmartGetFileSystem from lib filesystem to lib smart + depends on SmartFileSysUtils and no more on SmartFileSystem
+	* extended SmartFileSysUtils with renameFileOrDir() and getUploadedFile() ; some fixes for SmartFileSysUtils
+	* added missing html entities in Smart class
+
+September 29, 2026
+	* renamed SerializeFormAsObject as serializeFormAsArrObj and moved inside smartJ$Dom
+
 August 29, 2026
 	* fix styles for js math latex
 	* css / javascript code optimizations and fixes

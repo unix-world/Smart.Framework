@@ -1,4 +1,4 @@
-<!-- v.20260208 -->
+<!-- v.20261016 -->
 <script>
 const AppID = '[###APP-ID|js###]';
 const ReleasePackage = '[###RELEASE-PACKAGE|js###]';
@@ -19,7 +19,7 @@ const runDeployPackage = () => {
 			null,
 			'Notice &nbsp; <i class="sfi sfi-package-import"></i>',
 			700,
-			200,
+			250,
 			'alertable',
 			true // title is HTML
 		);
@@ -31,7 +31,7 @@ const runDeployPackage = () => {
 		() => { self.location = String(url); },
 		'Confirm Deploy the Release Package &nbsp; <i class="sfi sfi-package-import"></i>',
 		700,
-		320,
+		370,
 		'alertable',
 		true // title is HTML
 	);

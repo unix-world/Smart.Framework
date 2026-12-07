@@ -1,4 +1,4 @@
-<!-- View: list-records v.20260902 -->
+<!-- View: list-records v.20261122 -->
 [@@@SUB-TEMPLATE:!modules/mod-auth-admins/templates/js-uix.inc.htm!@@@]
 [@@@SUB-TEMPLATE:partials/styles.mtpl.htm@@@]
 <style>
@@ -86,17 +86,17 @@ jQuery(() => {
 		const the_id = smartJ$Utils.stringPureVal(dataContext['id']);
 		const active = smartJ$Utils.format_number_int(smartJ$Utils.stringPureVal(dataContext['active']));
 		const isErr  = smartJ$Utils.format_number_int(smartJ$Utils.stringPureVal(dataContext['errs']));
-		let cssClass = 'ux-button-special';
+		let cssClass = 'ux-button-xtra';
 		let theIcon = 'sfi-cog';
 		if(isErr > 0) {
 			if(active != 1) {
 				theIcon = 'sfi-gear-alt';
 			} else {
-				cssClass = 'ux-button-highlight';
+				cssClass = 'ux-button-info';
 			}
 		} else {
 			if(active != 1) {
-				cssClass = 'ux-button-info';
+				cssClass = 'ux-button-magic';
 				theIcon = 'sfi-gear-alt';
 			} else {
 				cssClass = 'ux-button-regular';

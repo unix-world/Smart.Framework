@@ -3,7 +3,7 @@
 
 /*
  * SmartQUnit 1.3.2 [ES6]
- * @version 20260831
+ * @version 20261110
  *
  * (c) 2018-present unix-world.org
  * Released under the BSD license
@@ -11,21 +11,12 @@
 
 const SmartQUnit = new class{constructor(){ // STATIC CLASS
 	const _N$ = 'SmartQUnit';
+	const VER = '20261110';
 
 	// :: static
 	const _C$ = this; // self referencing
 
 	const _p$ = console;
-
-	let SECURED = false;
-	_C$.secureClass = () => { // implements class security
-		if(SECURED === true) {
-			_p$.warn(_N$, 'Class is already SECURED');
-		} else {
-			SECURED = true;
-			Object.freeze(_C$);
-		} //end if
-	}; //END
 
 	const $ = jQuery; // jQuery referencing
 
@@ -180,9 +171,12 @@ const SmartQUnit = new class{constructor(){ // STATIC CLASS
 		return String(text || '').replace(/[&\<\>"]/g, (m) => map[m]);
 	}; //END
 
-}}; //END CLASS
+	//-- lock
+	Object.seal(_C$);
+	Object.freeze(_C$);
+	//-- #
 
-SmartQUnit.secureClass(); // implements class security
+}}; //END CLASS
 
 window.SmartQUnit = SmartQUnit; // global export
 

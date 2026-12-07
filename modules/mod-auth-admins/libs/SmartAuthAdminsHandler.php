@@ -12,6 +12,8 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
 } //end if
 //-----------------------------------------------------
 
+// [===]+[!==] ready
+
 //# Depends on:
 //	* Smart
 //	* SmartUnicode
@@ -41,7 +43,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * Required constants: APP_AUTH_PRIVILEGES (must be set in set in config-admin.php)
  * Required configuration: $configs['app-auth']['adm-namespaces'][ 'Admins Manager' => 'admin.php?page=auth-admins.manager.stml', ... ] (must be set in set in config-admin.php)
  *
- * @version 	v.20260128
+ * @version 	v.20261127
  * @package 	development:modules:AuthAdmins
  *
  */
@@ -92,7 +94,7 @@ final class SmartAuthAdminsHandler
 
 		//--
 		$errPreCheck = (string) self::preCheckForbiddenConditions();
-		if((string)$errPreCheck != '') {
+		if((string)$errPreCheck !== '') {
 			\SmartFrameworkRuntime::Raise403Error((string)$errPreCheck);
 			die((string)self::getClassName().'::'.__METHOD__.' # 403 # '.$errPreCheck);
 			return;
@@ -101,7 +103,7 @@ final class SmartAuthAdminsHandler
 
 		//--
 		$errPreCheck = (string) self::preCheckInternalErrorConditions((bool)$disable_tokens, (bool)$disable_2fa);
-		if((string)$errPreCheck != '') {
+		if((string)$errPreCheck !== '') {
 			\SmartFrameworkRuntime::Raise500Error((string)$errPreCheck);
 			die((string)self::getClassName().'::'.__METHOD__.' # 500 # '.$errPreCheck);
 			return;
@@ -117,7 +119,7 @@ final class SmartAuthAdminsHandler
 		} //end if
 		//--
 		$errPreCheck = (string) self::preCheckBadGatewayConditions((bool)$enforce_https);
-		if((string)$errPreCheck != '') {
+		if((string)$errPreCheck !== '') {
 			\SmartFrameworkRuntime::Raise502Error((string)$errPreCheck);
 			die((string)self::getClassName().'::'.__METHOD__.' # 502 # '.$errPreCheck);
 			return;
@@ -126,7 +128,7 @@ final class SmartAuthAdminsHandler
 
 		//--
 		$errPreCheck = (string) self::preCheckServiceUnavailableConditions();
-		if((string)$errPreCheck != '') {
+		if((string)$errPreCheck !== '') {
 			\SmartFrameworkRuntime::Raise503Error((string)$errPreCheck);
 			die((string)self::getClassName().'::'.__METHOD__.' # 503 # '.$errPreCheck);
 			return;
@@ -152,7 +154,7 @@ final class SmartAuthAdminsHandler
 		//--
 		if($init_db !== null) {
 			//--
-			if((string)$init_db != '') { // 1st elem is the error
+			if((string)$init_db !== '') { // 1st elem is the error
 				\SmartFrameworkRuntime::Raise503Error((string)$init_db);
 				die((string)self::getClassName().':INIT-FAILED');
 			} //end if
@@ -201,11 +203,11 @@ final class SmartAuthAdminsHandler
 		if(
 			($auth_valid === true)
 			AND
-			((string)$auth_error == '')
+			((string)$auth_error === '')
 			AND
 			((int)$auth_safe > 0)
 			AND
-			((string)$auth_select != '')
+			((string)$auth_select !== '')
 			AND
 			\array_key_exists((string)$auth_select, (array)$auth_data) // array key exists
 			AND
@@ -235,15 +237,15 @@ final class SmartAuthAdminsHandler
 						AND
 						($auth_data[(string)$auth_select]['is-valid'] === true)
 						AND
-						((string)$auth_data[(string)$auth_select]['error-msg'] == '')
+						((string)$auth_data[(string)$auth_select]['error-msg'] === '')
 					) {
 						//--
 						if(
-							((string)\trim((string)$auth_data[(string)$auth_select]['user-name']) != '')
+							((string)\trim((string)$auth_data[(string)$auth_select]['user-name']) !== '')
 							AND
-							((string)$auth_data[(string)$auth_select]['pass-hash'] == '')
+							((string)$auth_data[(string)$auth_select]['pass-hash'] === '')
 							AND
-							((string)\trim((string)$auth_data[(string)$auth_select]['token-key']) != '')
+							((string)\trim((string)$auth_data[(string)$auth_select]['token-key']) !== '')
 							AND
 							(\SmartAuth::validate_auth_username(
 								(string) $auth_data[(string)$auth_select]['user-name'],
@@ -284,13 +286,13 @@ final class SmartAuthAdminsHandler
 						AND
 						($auth_data[(string)$auth_select]['is-valid'] === true)
 						AND
-						((string)$auth_data[(string)$auth_select]['error-msg'] == '')
+						((string)$auth_data[(string)$auth_select]['error-msg'] === '')
 					) {
 						//--
 						if(
-							((string)\trim((string)$auth_data[(string)$auth_select]['user-name']) != '')
+							((string)\trim((string)$auth_data[(string)$auth_select]['user-name']) !== '')
 							AND
-							((string)\trim((string)$auth_data[(string)$auth_select]['pass-hash']) != '')
+							((string)\trim((string)$auth_data[(string)$auth_select]['pass-hash']) !== '')
 							AND
 							(\SmartAuth::validate_auth_username(
 								(string) $auth_data[(string)$auth_select]['user-name'],
@@ -355,11 +357,11 @@ final class SmartAuthAdminsHandler
 						AND
 						($auth_data[(string)$auth_select]['is-valid'] === true)
 						AND
-						((string)$auth_data[(string)$auth_select]['error-msg'] == '')
+						((string)$auth_data[(string)$auth_select]['error-msg'] === '')
 					) {
 						//--
 						if(
-							((string)\trim((string)$auth_data[(string)$auth_select]['token-key']) != '')
+							((string)\trim((string)$auth_data[(string)$auth_select]['token-key']) !== '')
 							AND
 							((int)\Smart::array_size($auth_data[(string)$auth_select]['token-data']) > 0)
 							AND
@@ -389,15 +391,15 @@ final class SmartAuthAdminsHandler
 							AND
 							\array_key_exists('user-name', (array)$auth_data[(string)$auth_select]['token-data'])
 							AND
-							((string)$auth_data[(string)$auth_select]['token-data']['user-name'] != '')
+							((string)$auth_data[(string)$auth_select]['token-data']['user-name'] !== '')
 							AND
-							((string)$auth_data[(string)$auth_select]['token-data']['user-name'] == (string)$auth_data[(string)$auth_select]['user-name'])
+							((string)$auth_data[(string)$auth_select]['token-data']['user-name'] === (string)$auth_data[(string)$auth_select]['user-name'])
 							AND
 							\array_key_exists('pass-hash', (array)$auth_data[(string)$auth_select]['token-data'])
 							AND
-							((int)\strlen((string)$auth_data[(string)$auth_select]['token-data']['pass-hash']) == (int)\SmartHashCrypto::PASSWORD_HASH_LENGTH)
+							((int)\strlen((string)$auth_data[(string)$auth_select]['token-data']['pass-hash']) === (int)\SmartHashCrypto::PASSWORD_HASH_LENGTH)
 							AND
-							((string)$auth_data[(string)$auth_select]['token-data']['pass-hash'] == (string)$auth_data[(string)$auth_select]['pass-hash'])
+							((string)$auth_data[(string)$auth_select]['token-data']['pass-hash'] === (string)$auth_data[(string)$auth_select]['pass-hash'])
 							AND
 							((int)\Smart::array_size($auth_data[(string)$auth_select]['restr-ip']) > 0) // this is mandatory for a SWT Token
 							AND
@@ -407,9 +409,9 @@ final class SmartAuthAdminsHandler
 							AND
 							((int)\Smart::array_type_test($auth_data[(string)$auth_select]['restr-priv']) === 1) // needs to be a non-associative array list with Privileges Restrictions
 							AND
-							((string)\trim((string)$auth_data[(string)$auth_select]['user-name']) != '')
+							((string)\trim((string)$auth_data[(string)$auth_select]['user-name']) !== '')
 							AND
-							((string)\trim((string)$auth_data[(string)$auth_select]['pass-hash']) != '')
+							((string)\trim((string)$auth_data[(string)$auth_select]['pass-hash']) !== '')
 							AND
 							(\SmartAuth::validate_auth_username(
 								(string) $auth_data[(string)$auth_select]['user-name'],
@@ -582,9 +584,9 @@ final class SmartAuthAdminsHandler
 			//-- manage STK Token Validation ; if valid, get the real password hash
 			$the_stk_token_is_really_valid = false;
 			if(
-				((string)\trim((string)$auth_user_name) != '')
+				((string)\trim((string)$auth_user_name) !== '')
 				AND
-				((string)\trim((string)$auth_user_pass_hash) != '')
+				((string)\trim((string)$auth_user_pass_hash) !== '')
 			) {
 				if($is_stk_token_auth === true) {
 					//--
@@ -607,15 +609,15 @@ final class SmartAuthAdminsHandler
 							AND
 							($validate_stk_token['ernum'] === 0)
 							AND
-							((string)\trim((string)$validate_stk_token['auth-id']) != '')
+							((string)\trim((string)$validate_stk_token['auth-id']) !== '')
 							AND
 							((string)$validate_stk_token['auth-id'] === (string)$auth_user_name)
 							AND
-							((string)\trim((string)$validate_stk_token['key']) != '')
+							((string)\trim((string)$validate_stk_token['key']) !== '')
 							AND
 							((string)$validate_stk_token['key'] === (string)$auth_user_pass_hash)
 							AND
-							((string)\trim((string)$validate_stk_token['seed']) != '')
+							((string)\trim((string)$validate_stk_token['seed']) !== '')
 							AND
 							((string)$auth_user_pass_hash === (string)\SmartModExtLib\AuthAdmins\AuthTokens::createPublicPassKey((string)$auth_user_name, (string)$validate_stk_token['seed']))
 							AND
@@ -659,9 +661,9 @@ final class SmartAuthAdminsHandler
 			$account_data = null; // by default, consider it is an INVALID Sign-In, having Username and/or Password empty !
 			//--
 			if(
-				((string)\trim((string)$auth_user_name) != '')
+				((string)\trim((string)$auth_user_name) !== '')
 				AND
-				((string)\trim((string)$auth_user_pass_hash) != '')
+				((string)\trim((string)$auth_user_pass_hash) !== '')
 			) { // if the combination of userName/passHash is not empty, try to read login data just ; if does not match a valid/active account will return an empty array
 				//--
 				$account_data = (array) $modelAdmins->getLoginData(
@@ -700,7 +702,7 @@ final class SmartAuthAdminsHandler
 				} //end if
 				//-- 2FA break point
 				$is_2fa_valid = true;
-				if(($use_2fa === true) AND (($require_2fa === true) || ((string)($account_data['fa2'] ?? null) != ''))) { // optional use 2FA, only if enabled for this account
+				if(($use_2fa === true) AND (($require_2fa === true) || ((string)($account_data['fa2'] ?? null) !== ''))) { // optional use 2FA, only if enabled for this account
 					$is_2fa_valid = (bool) self::isAuth2FAValid(
 						(string) ($account_data['id'] ?? null),
 						(bool)   $use_2fa,
@@ -962,10 +964,10 @@ final class SmartAuthAdminsHandler
 			return 'Set in config the `APP_AUTH_ADMIN_INIT_IP_ADDRESS` constant !'."\n".'The `APP_AUTH_ADMIN_INIT_IP_ADDRESS` constant is required to initialize this Authentication plugin ...';
 		} //end if
 		$init_ip_addr = (string) \Smart::ip_addr_compress((string)\APP_AUTH_ADMIN_INIT_IP_ADDRESS);
-		if((string)\trim((string)$init_ip_addr) == '') {
+		if((string)\trim((string)$init_ip_addr) === '') {
 			return 'The config value of `APP_AUTH_ADMIN_INIT_IP_ADDRESS` constant is wrong !'."\n".'The current value for `APP_AUTH_ADMIN_INIT_IP_ADDRESS` constant is: `'.\APP_AUTH_ADMIN_INIT_IP_ADDRESS.'` ...';
 		} //end if
-		if((string)$init_ip_addr != (string)\SmartUtils::get_ip_client()) {
+		if((string)$init_ip_addr !== (string)\SmartUtils::get_ip_client()) {
 			return 'The config value of `APP_AUTH_ADMIN_INIT_IP_ADDRESS` constant is restricting you to access the initialization of this area !'."\n".'Your IP Address is: `'.\SmartUtils::get_ip_client().'` ...';
 		} //end if
 		//--
@@ -1027,7 +1029,7 @@ final class SmartAuthAdminsHandler
 		if(
 			((int)\Smart::array_size($select_user) <= 0)
 			OR
-			((string)($select_user['id'] ?? null) != (string)\APP_AUTH_ADMIN_USERNAME)
+			((string)($select_user['id'] ?? null) !== (string)\APP_AUTH_ADMIN_USERNAME)
 		) {
 			return 'AUTH DB Failed to Find the account for: `'.$init_username.'`';
 		} //end if

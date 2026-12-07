@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [Smart.Framework / INIT] v.20260228
+// [Smart.Framework / INIT] v.20261016
 // (c) 2006-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 // {{{SYNC-SMART-APP-INI-SETTINGS}}}
@@ -62,7 +62,7 @@ const SMART_FRAMEWORK_SSL_VFY_PEER = 					false;										// SSL/TLS Context Ver
 const SMART_FRAMEWORK_SSL_VFY_PEER_NAME = 				false;										// SSL/TLS Context Verify Peer Name: verify_peer_name ; default: false ; allow also wildcard names *
 const SMART_FRAMEWORK_SSL_ALLOW_SELF_SIGNED = 			true;										// SSL/TLS Context Allow Self-Signed Certificates: allow_self_signed ; default: true ; generally must allow self-signed certificates but verified above
 const SMART_FRAMEWORK_SSL_DISABLE_COMPRESS = 			true;										// SSL/TLS Context Allow Self-Signed Certificates: disable_compression ; default: true ; help mitigate the CRIME attack vector
-const SMART_FRAMEWORK_SSL_CA_FILE = 					'';											// SSL/TLS Context CA Path: cafile ; default: '' ; if non-empty, must point to something like 'etc/cacert.pem' or another path to a certification authority pem
+const SMART_FRAMEWORK_SSL_CA_FILE = 					'etc/cacert.pem';							// SSL/TLS Context CA Path: cafile ; default: '' ; if non-empty, must point to something like 'etc/cacert.pem' or another path to a certification authority pem
 //---------------------------------------- SERVER-SIDE PROXY OR REVERSE PROXY SETTINGS :: TO BE USED ONLY WHEN RUNNING SMART FRAMEWORK (EX: UNDER APACHE/PHP) BEHIND A REVERSE PROXY / LOAD BALANCER (EX: HAPROXY or VARNISH) :: BE SURE YOU KNOWN WHAT YOU ARE DOING BEFORE ENABLING THIS SECTION :: !!! IF ENABLING THESE SETTINGS AND THEY ARE WRONG MAY LEAD TO CATASTROPHIC SCENARIOS FROM THE SECURITY POINT OF VIEW !!!
 const SMART_FRAMEWORK_SRVPROXY_ENABLED =  				false; 										// only change this and also the SMART_FRAMEWORK_SRVPROXY_CLIENT_IP and SMART_FRAMEWORK_SRVPROXY_CLIENT_PROXY_IP when using a server proxy like haproxy or varnish to serve the apache/php application or website ; in this case the REMOTE_ADDR will always be the haproxy's / varnish's IP address and the real client IP must come from another custom trusted header that haproxy / varnish will be rewriting and safe forwarding to apache by setting in the haproxy config this: `option forwardfor` / or varnish config these: `remove req.http.X-Forwarded-For;`, 'set req.http.X-Forwarded-For = req.http.rlnclientipaddr;'
 //const SMART_FRAMEWORK_SRVPROXY_CLIENT_IP =  			'HTTP_X_FORWARDED_CLIENT_IP'; 				// used to detect the real client's IP behind a load balancer / reverse proxy (ex: haproxy or varnish) ; here must be set the trusted header key that returns the real client IP (ex: use a trusted header like 'HTTP_X_FORWARDED_FOR' or 'HTTP_X_REAL_IP' or 'HTTP_CLIENT_IP' that is considered the trusted real visitor's IP header instead of the default 'REMOTE_ADDR' which in this case may become the proxy's IP address instead of clien's IP address) ; if no proxy server is set this must NOT be defined at all as the default TRUSTED key is always 'REMOTE_ADDR'
@@ -205,7 +205,7 @@ if(defined('SMART_FRAMEWORK_TIMEZONE')) {
 //-- set default mime type to HTML
 ini_set('default_mimetype', 'text/html'); // this is required as default, this is a framework for web
 //-- REQUEST VARIABLES CHECK
-if(((string)strtoupper((string)ini_get('request_order')) != 'GP') AND (stripos((string)ini_get('variables_order'), 'GP') === false)) { // If request_order is not set, variables_order is used for $_REQUEST contents
+if(((string)strtoupper((string)ini_get('request_order')) !== 'GP') AND (stripos((string)ini_get('variables_order'), 'GP') === false)) { // If request_order is not set, variables_order is used for $_REQUEST contents
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI `request_order` MUST BE SET TO: `GP` OR IF THIS IS NOT SET the `variables_order` MUST CONTAIN the `G` and `P` IN THIS ORDER: `GP`'); // must not contain 'C' for cookies or 'S' for server, due to security concerns ; GET (G) must be prior to POST (P)
 } //end if
@@ -218,29 +218,29 @@ if(!ini_get('enable_post_data_reading')) {
 //	@apache_setenv('no-gzip', 1); // turn off GZip Compression in Apache
 //} //end if
 ini_set('zlib.output_compression', '0'); // disable ZLib PHP Internal Output Compression as it will break sensitive control over headings and timeouts
-if((string)ini_get('zlib.output_compression') != '0') {
+if((string)ini_get('zlib.output_compression') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI ZLib Output Compression must be disabled !');
 } //end if
 //-- output handlers
-if((string)ini_get('zlib.output_handler') != '') {
+if((string)ini_get('zlib.output_handler') !== '') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Zlib Output Handler must be unset !');
 } //end if
-if((string)ini_get('output_handler') != '') {
+if((string)ini_get('output_handler') !== '') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Output Handler must be unset !');
 } //end if
 //-- charset
-if((string)ini_get('zend.multibyte') != '0') {
+if((string)ini_get('zend.multibyte') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // PHP.INI Zend-MultiByte must be disabled ! Unicode support is managed via MBString into Smart.Framework ...');
 } //end if
-if((string)SMART_FRAMEWORK_CHARSET != 'UTF-8') {
+if((string)SMART_FRAMEWORK_CHARSET !== 'UTF-8') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The SMART_FRAMEWORK_CHARSET must be set to `UTF-8` !');
 } //end if
-if((string)SMART_FRAMEWORK_SQL_CHARSET != 'UTF8') {
+if((string)SMART_FRAMEWORK_SQL_CHARSET !== 'UTF8') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The SMART_FRAMEWORK_SQL_CHARSET must be set to `UTF8` !');
 } //end if
@@ -295,11 +295,11 @@ if((int)ini_get('pcre.jit') > 0) {
 	} //end if
 } //end if
 //---------------------------------------- session checks
-if((string)ini_get('session.auto_start') != '0') {
+if((string)ini_get('session.auto_start') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Session AutoSTART must be DISABLED !');
 } //end if
-if((string)ini_get('session.use_trans_sid') != '0') {
+if((string)ini_get('session.use_trans_sid') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Session TransSID must be DISABLED !');
 } //end if

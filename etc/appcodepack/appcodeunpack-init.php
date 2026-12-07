@@ -1,6 +1,6 @@
 <?php
 // [@[#[!NO-STRIP!]#]@]
-// [AppCodeUnpack / INIT] v.20260228 s.20260228.2358
+// [AppCodeUnpack / INIT] v.20261016 s.20261016.2358
 // (c) 2013-present unix-world.org - all rights reserved
 // r.8.7 / smart.framework.v.8.7
 // {{{SYNC-SMART-APP-INI-SETTINGS}}}
@@ -163,7 +163,7 @@ if(defined('SMART_FRAMEWORK_TIMEZONE')) {
 //-- set default mime type to HTML
 ini_set('default_mimetype', 'text/html'); // this is required as default, this is a framework for web
 //-- REQUEST VARIABLES CHECK
-if(((string)strtoupper((string)ini_get('request_order')) != 'GP') AND (stripos((string)ini_get('variables_order'), 'GP') === false)) { // If request_order is not set, variables_order is used for $_REQUEST contents
+if(((string)strtoupper((string)ini_get('request_order')) !== 'GP') AND (stripos((string)ini_get('variables_order'), 'GP') === false)) { // If request_order is not set, variables_order is used for $_REQUEST contents
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI `request_order` MUST BE SET TO: `GP` OR IF THIS IS NOT SET the `variables_order` MUST CONTAIN the `G` and `P` IN THIS ORDER: `GP`'); // must not contain 'C' for cookies or 'S' for server, due to security concerns ; GET (G) must be prior to POST (P)
 } //end if
@@ -176,29 +176,29 @@ if(!ini_get('enable_post_data_reading')) {
 //	@apache_setenv('no-gzip', 1); // turn off GZip Compression in Apache
 //} //end if
 ini_set('zlib.output_compression', '0'); // disable ZLib PHP Internal Output Compression as it will break sensitive control over headings and timeouts
-if((string)ini_get('zlib.output_compression') != '0') {
+if((string)ini_get('zlib.output_compression') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI ZLib Output Compression must be disabled !');
 } //end if
 //-- output handlers
-if((string)ini_get('zlib.output_handler') != '') {
+if((string)ini_get('zlib.output_handler') !== '') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Zlib Output Handler must be unset !');
 } //end if
-if((string)ini_get('output_handler') != '') {
+if((string)ini_get('output_handler') !== '') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Output Handler must be unset !');
 } //end if
 //-- charset
-if((string)ini_get('zend.multibyte') != '0') {
+if((string)ini_get('zend.multibyte') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // PHP.INI Zend-MultiByte must be disabled ! Unicode support is managed via MBString into Smart.Framework ...');
 } //end if
-if((string)SMART_FRAMEWORK_CHARSET != 'UTF-8') {
+if((string)SMART_FRAMEWORK_CHARSET !== 'UTF-8') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The SMART_FRAMEWORK_CHARSET must be set to `UTF-8` !');
 } //end if
-if((string)SMART_FRAMEWORK_SQL_CHARSET != 'UTF8') {
+if((string)SMART_FRAMEWORK_SQL_CHARSET !== 'UTF8') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The SMART_FRAMEWORK_SQL_CHARSET must be set to `UTF8` !');
 } //end if
@@ -251,11 +251,11 @@ ini_set('pcre.recursion_limit', '800000');									// PCRE Recursion Limit 800K 
 //	die('Smart.Framework INI // The PHP.INI PCRE JIT could not be DISABLED !');
 //} //end if
 //---------------------------------------- session checks
-if((string)ini_get('session.auto_start') != '0') {
+if((string)ini_get('session.auto_start') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Session AutoSTART must be DISABLED !');
 } //end if
-if((string)ini_get('session.use_trans_sid') != '0') {
+if((string)ini_get('session.use_trans_sid') !== '0') {
 	@http_response_code(500);
 	die('Smart.Framework INI // The PHP.INI Session TransSID must be DISABLED !');
 } //end if
@@ -276,7 +276,7 @@ const SMART_FRAMEWORK_INITS = 'SET'; // avoid reload inits again (if accidentaly
 
 //======= [standalone app]
 
-//== v.20260129
+//== v.20260807
 //--
 ini_set('display_errors', '1'); 																							// temporary enable this to display bootstrap errors if any ; will be managed later by Smart Error Handler
 error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED); 																		// on bootstrap show real-time errors (sync with Smart Error Handler)

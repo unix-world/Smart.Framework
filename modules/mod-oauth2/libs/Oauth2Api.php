@@ -25,7 +25,7 @@ if(!\defined('\\SMART_FRAMEWORK_RUNTIME_READY')) { // this must be defined in th
  * Class: \SmartModExtLib\Oauth2\Oauth2Api
  * Manages the OAuth2 API Requests
  *
- * @version 	v.20260816
+ * @version 	v.20261127
  * @package 	modules:Oauth2
  *
  */
@@ -580,7 +580,15 @@ final class Oauth2Api {
 	} //END FUNCTION
 
 
-	public static function deleteApiAccessToken(string $id) : int {
+	/**
+	 * Manually Updates the API Access Token by ID
+	 *
+	 * @param STRING 		$id 			The unique API ID
+	 * @param STRING 		$token 			The Access Token
+	 * @param STRING 		$expdate 		The expiration date as YYYY-MM-DD
+	 * @return INTEGER 						On SUCCESS will return 1
+	 */
+	public static function updateManuallyTheApiAccessToken(string $id, string $token, string $expdate) : int {
 		//--
 		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
 			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
@@ -588,9 +596,60 @@ final class Oauth2Api {
 		} //end if
 		//--
 		$arr = (array) self::getApiData((string)$id, false); // no need to decrypt here, just test if exists
-		//--
 		if((int)\Smart::array_size($arr) <= 0) {
-			return -999;
+			return -777;
+		} //end if
+		//--
+		$token = (string) \trim((string)$token);
+		if((string)$token === '') {
+			return -778;
+		} //end if
+		//--
+		$expdate = (string) \trim((string)$expdate);
+		if((string)$expdate === '') {
+			return -779;
+		} //end if
+		$epochDate = (int) \strtotime((string)$expdate);
+		if((string)$expdate !== (string)\date('Y-m-d', (int)$epochDate)) {
+			return -780;
+		} //end if
+		$expIn = (int) ((int)$epochDate - (int)\time());
+		if((int)$expIn < 3600) {
+			return -781;
+		} //end if
+		//--
+		return (int) self::getDataModel()->updateRecordAccessToken(
+			(string) $id,
+			(int)    $expIn,
+			(string) $token
+		);
+		//--
+	} //END FUNCTION
+
+
+	/**
+	 * Delete the API Access Token by ID
+	 *
+	 * @param STRING 		$id 			The unique API ID
+	 * @param STRING 		$disallowActive If set to TRUE will disallow delete if Active
+	 * @return INTEGER 						On SUCCESS will return 1
+	 */
+	public static function deleteApiAccessToken(string $id, bool $disallowActive=true) : int {
+		//--
+		if((string)\trim((string)\SmartAuth::get_auth_id()) === '') {
+			\Smart::log_warning(__METHOD__.' # requires an Authenticated User !');
+			return -888;
+		} //end if
+		//--
+		$arr = (array) self::getApiData((string)$id, false); // no need to decrypt here, just test if exists
+		if((int)\Smart::array_size($arr) <= 0) {
+			return -777;
+		} //end if
+		//--
+		if($disallowActive !== false) {
+			if((string)$arr['active'] !== '0') {
+				return -999;
+			} //end if
 		} //end if
 		//--
 		return (int) self::getDataModel()->deleteRecord((string)$id);

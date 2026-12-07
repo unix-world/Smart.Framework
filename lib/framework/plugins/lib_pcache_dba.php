@@ -4,11 +4,13 @@
 // r.8.7 / smart.framework.v.8.7
 
 //----------------------------------------------------- PREVENT SEPARATE EXECUTION WITH VERSION CHECK
-if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 'smart.framework.v.8.7')) {
+if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION !== 'smart.framework.v.8.7')) {
 	@http_response_code(500);
 	die('Invalid Framework Version in PHP Script: '.@basename(__FILE__).' ...');
 } //end if
 //-----------------------------------------------------
+
+// [===]+[!==] ready
 
 
 //======================================================
@@ -49,7 +51,7 @@ if((!defined('SMART_FRAMEWORK_VERSION')) || ((string)SMART_FRAMEWORK_VERSION != 
  *
  * @access 		PUBLIC
  * @depends 	Smart, PHP DBA Extension, SmartDbaUtilDb, SmartDbaDb
- * @version 	v.20260128
+ * @version 	v.20261203
  * @package 	Application:Plugins:PersistentCache:Dba
  *
  */
@@ -254,14 +256,14 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 			Smart::log_warning(__METHOD__.' # Invalid Realm: '.$y_realm);
 			return false;
 		} //end if
-		if((string)$y_key != '*') {
+		if((string)$y_key !== '*') {
 			if(!self::validateKey((string)$y_key)) {
 				Smart::log_warning(__METHOD__.' # Invalid Key: '.$y_key);
 				return false;
 			} //end if
 		} //end if
 		//--
-		if((string)$y_key == '*') { // delete all keys in this realm
+		if((string)$y_key === '*') { // delete all keys in this realm
 			//--
 			return (bool) \SmartFileSysUtils::deleteFileOrDir( // recursive delete all p-cache folder
 				(string) self::getSafeStorageNameDir((string)$y_realm),
@@ -292,7 +294,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 		//--
 		// This will spread the realms in 000..FFF sub-folders ~ 4096 sub-folders
 		//-- {{{SYNC-PREFIXES-FOR-FS-CACHE}}}
-		if(((string)trim((string)$y_realm) == '') OR (!self::validateRealm((string)$y_realm))) {
+		if(((string)trim((string)$y_realm) === '') OR (!self::validateRealm((string)$y_realm))) {
 			$y_realm = 'default';
 		} //end if
 		//--
@@ -309,11 +311,11 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 		//--
 		// This function will spread the cache files in a range of 0-0-0 z-z-z as of ~ 50000 (+50000 lock files) files for each realm but divided in 37 sub-dirs (very reasonable ; ex, for 10 million keys in a realm will store no more than 200 keys in a db file)
 		//--
-		if(((string)$y_key == '') OR ((string)$y_key == '*')) {
+		if(((string)$y_key === '') OR ((string)$y_key === '*')) {
 			return 'dba-pcache-error.err'; // this must not have the .dba extension to force driver raise error
 		} //end if
 		//-- {{{SYNC-PREFIXES-FOR-FS-CACHE}}}
-		if(((string)trim((string)$y_realm) == '') OR (!self::validateRealm((string)$y_realm))) {
+		if(((string)trim((string)$y_realm) === '') OR (!self::validateRealm((string)$y_realm))) {
 			$y_realm = 'default';
 		} //end if
 		$cachePathPrefix = (string) self::cachePathPrefix(3, $y_realm, $y_key); // this is already safe path
@@ -345,7 +347,7 @@ class SmartDbaPersistentCache extends SmartAbstractPersistentCache {
 			(bool)   $is_fatal_err 			// fatal err
 		); // use the connection values from configs
 		//--
-		if(Smart::random_number(0, 100) == 10) { // 1% chance to cleanup ; no need to check if init, DBA is iterating keys to do the cleanup so at init there are no keys ...
+		if((int)Smart::random_number(0, 100) === 10) { // 1% chance to cleanup ; no need to check if init, DBA is iterating keys to do the cleanup so at init there are no keys ...
 			$obj->clearExpiredKeys(25); // limit to 10% of 250 = 25 vs sessions ... have to be very fast, it is a pcache manager ; also the cache keys are bigger in size than sessions !
 		} //end if
 		//--
